@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Expediente Médico - CoParenting</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed": "#002113",
+                      "surface-container-high": "#dce9ff",
+                      "on-error-container": "#93000a",
+                      "on-primary-container": "#fefcff",
+                      "background": "#f8f9ff",
+                      "surface-container-low": "#eff4ff",
+                      "on-background": "#0b1c30",
+                      "inverse-primary": "#adc6ff",
+                      "inverse-on-surface": "#eaf1ff",
+                      "category-education": "#DBEAFE",
+                      "tertiary-fixed": "#ffddb8",
+                      "surface-tint": "#005ac2",
+                      "secondary-container": "#6cf8bb",
+                      "outline-variant": "#c2c6d6",
+                      "brand-deep": "#1E40AF",
+                      "primary-fixed-dim": "#adc6ff",
+                      "on-surface-variant": "#424754",
+                      "on-surface": "#0b1c30",
+                      "status-critical": "#EF4444",
+                      "error": "#ba1a1a",
+                      "on-primary-fixed": "#001a42",
+                      "on-secondary-container": "#00714d",
+                      "category-health": "#FEE2E2",
+                      "surface-container-lowest": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed-variant": "#004395",
+                      "tertiary-fixed-dim": "#ffb95f",
+                      "on-tertiary": "#ffffff",
+                      "surface-variant": "#d3e4fe",
+                      "on-primary": "#ffffff",
+                      "inverse-surface": "#213145",
+                      "tertiary": "#825100",
+                      "status-pending": "#EA580C",
+                      "secondary-fixed-dim": "#4edea3",
+                      "on-tertiary-fixed-variant": "#653e00",
+                      "surface-dim": "#cbdbf5",
+                      "surface-container-highest": "#d3e4fe",
+                      "primary": "#0058be",
+                      "on-tertiary-container": "#fffbff",
+                      "primary-fixed": "#d8e2ff",
+                      "tertiary-container": "#a36700",
+                      "surface": "#f8f9ff",
+                      "category-clothing": "#F3E8FF",
+                      "primary-container": "#2170e4",
+                      "on-secondary-fixed-variant": "#005236",
+                      "on-secondary": "#ffffff",
+                      "on-tertiary-fixed": "#2a1700",
+                      "surface-container": "#e5eeff",
+                      "secondary": "#006c49",
+                      "surface-bright": "#f8f9ff",
+                      "secondary-fixed": "#6ffbbe",
+                      "outline": "#727785"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "padding-large": "20px",
+                      "gap-inline": "8px",
+                      "gap-component": "12px",
+                      "container-max": "1280px",
+                      "margin-section": "32px",
+                      "base": "4px",
+                      "padding-standard": "16px"
+              },
+              "fontFamily": {
+                      "label-md": ["Inter"],
+                      "body-base": ["Inter"],
+                      "headline-h2": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "headline-h1": ["Inter"],
+                      "caption": ["Inter"],
+                      "body-bold": ["Inter"]
+              },
+              "fontSize": {
+                      "label-md": ["14px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                      "body-base": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "headline-h2": ["20px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                      "display-lg": ["36px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "headline-h1": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                      "caption": ["12px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                      "body-bold": ["16px", {"lineHeight": "1.5", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        body {
+            background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 50%, #F1F5F9 100%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-base text-on-surface antialiased">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-padding-standard h-16 w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-gap-inline">
+<span class="material-symbols-outlined text-primary text-headline-h1" data-icon="family_history">family_history</span>
+<h1 class="font-headline-h1 text-headline-h1 text-primary">CoParenting</h1>
+</div>
+<div class="flex items-center gap-padding-standard">
+<button class="material-symbols-outlined text-on-surface-variant hover:opacity-80 transition-opacity" data-icon="notifications">notifications</button>
+<div class="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden">
+<img alt="Profile" data-alt="A professional headshot of a friendly parent with a soft-focus background, wearing business casual attire. The image is brightly lit with high-key studio lighting, reflecting a warm and trustworthy atmosphere consistent with a modern childcare application. The colors are muted and professional, emphasizing a reliable persona." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFOSO6ZGnKXdZLAzuD-A5BLBaxG1NCowVKOMQN1dQ8fWhq9lbBj_uN47KMpctWZ10OPYmrok5zYxJ9BQ4c_i4AWlw59RwQXRrTOf817bbeGny45Q1_TNOC98pkjxy5npu6qjZMlfTK7HdGSOzeZhRfahuLIiXAUy67jeX1jXmsShMa0orR3k_l8yZYTP4NTVA9BGg-B48aFk8V6JN4WbQyImgos1JAdN4jutEnYvKt2UomoxtXybmgxOe7XdOY4eGC6_xwf4Kj2L8"/>
+</div>
+</div>
+</div>
+</header>
+<main class="pt-24 pb-32 px-padding-standard max-w-container-max mx-auto">
+<!-- Title & Hero Summary -->
+<section class="mb-margin-section">
+<h2 class="font-headline-h1 text-headline-h1 mb-base">Expediente Médico</h2>
+<p class="font-body-base text-on-surface-variant">Claridad y acceso inmediato para la salud de tu hijo.</p>
+</section>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-margin-section">
+<!-- Sidebar / Quick Info -->
+<aside class="lg:col-span-4 space-y-margin-section">
+<!-- Información Vital Card -->
+<div class="glass-card rounded-xl p-padding-large shadow-sm hover:shadow-lg transition-all">
+<div class="flex items-center gap-gap-inline mb-padding-standard">
+<span class="material-symbols-outlined text-status-critical" data-icon="emergency" style="font-variation-settings: 'FILL' 1;">emergency</span>
+<h3 class="font-headline-h2 text-headline-h2">Información Vital</h3>
+</div>
+<div class="space-y-gap-component">
+<div class="flex items-center justify-between p-gap-component bg-surface-container-low rounded-lg">
+<span class="font-label-md text-label-md text-on-surface-variant">Tipo de Sangre</span>
+<span class="font-headline-h2 text-headline-h2 text-status-critical">O+</span>
+</div>
+<div class="p-gap-component bg-category-health rounded-lg">
+<span class="font-label-md text-label-md text-status-critical block mb-base">Alergias Conocidas</span>
+<div class="flex flex-wrap gap-base">
+<span class="bg-white/80 px-2 py-1 rounded-full text-caption font-caption text-status-critical border border-status-critical/20">🥜 Maní</span>
+<span class="bg-white/80 px-2 py-1 rounded-full text-caption font-caption text-status-critical border border-status-critical/20">💊 Penicilina</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Contactos Médicos -->
+<div class="glass-card rounded-xl p-padding-large shadow-sm">
+<div class="flex items-center gap-gap-inline mb-padding-standard">
+<span class="material-symbols-outlined text-primary" data-icon="contact_phone">contact_phone</span>
+<h3 class="font-headline-h2 text-headline-h2">Contactos Médicos</h3>
+</div>
+<div class="space-y-padding-standard">
+<!-- Pediatra -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-gap-component">
+<div class="w-10 h-10 bg-primary-fixed rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-fixed" data-icon="medical_services">medical_services</span>
+</div>
+<div>
+<p class="font-body-bold text-body-bold">Dra. Elena Ruiz</p>
+<p class="font-caption text-caption text-on-surface-variant">Pediatra</p>
+</div>
+</div>
+<button class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed active:scale-90 transition-transform shadow-sm">
+<span class="material-symbols-outlined" data-icon="call" style="font-variation-settings: 'FILL' 1;">call</span>
+</button>
+</div>
+<!-- Dentista -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-gap-component">
+<div class="w-10 h-10 bg-surface-container-high rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="dentistry">dentistry</span>
+</div>
+<div>
+<p class="font-body-bold text-body-bold">Dr. Marco Polo</p>
+<p class="font-caption text-caption text-on-surface-variant">Odontólogo</p>
+</div>
+</div>
+<button class="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed active:scale-90 transition-transform shadow-sm">
+<span class="material-symbols-outlined" data-icon="call" style="font-variation-settings: 'FILL' 1;">call</span>
+</button>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<section class="lg:col-span-8">
+<!-- Historial de Vacunas (Bento-style list) -->
+<div class="glass-card rounded-xl p-padding-large shadow-sm mb-margin-section">
+<div class="flex justify-between items-center mb-margin-section">
+<div class="flex items-center gap-gap-inline">
+<span class="material-symbols-outlined text-primary" data-icon="vaccines">vaccines</span>
+<h3 class="font-headline-h2 text-headline-h2">Historial de Vacunas</h3>
+</div>
+<button class="flex items-center gap-base text-primary font-label-md hover:opacity-70 transition-opacity">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+                            Añadir Registro
+                        </button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-padding-standard">
+<!-- Vacuna Item -->
+<div class="p-padding-standard rounded-lg border border-outline-variant hover:border-primary transition-colors group">
+<div class="flex justify-between items-start mb-gap-component">
+<span class="bg-secondary-container text-on-secondary-container font-caption text-caption px-2 py-0.5 rounded">Completada</span>
+<span class="font-caption text-caption text-on-surface-variant">12 Oct 2023</span>
+</div>
+<p class="font-body-bold text-body-bold group-hover:text-primary transition-colors">Triple Viral (SRP)</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Dosis de refuerzo - Clínica Central</p>
+</div>
+<!-- Vacuna Item -->
+<div class="p-padding-standard rounded-lg border border-outline-variant hover:border-primary transition-colors group">
+<div class="flex justify-between items-start mb-gap-component">
+<span class="bg-secondary-container text-on-secondary-container font-caption text-caption px-2 py-0.5 rounded">Completada</span>
+<span class="font-caption text-caption text-on-surface-variant">15 Sep 2023</span>
+</div>
+<p class="font-body-bold text-body-bold group-hover:text-primary transition-colors">Influenza Estacional</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Dosis anual - Farmacia Salud</p>
+</div>
+<!-- Vacuna Item Pendiente -->
+<div class="p-padding-standard rounded-lg border-2 border-dashed border-status-pending/40 bg-status-pending/5 group">
+<div class="flex justify-between items-start mb-gap-component">
+<span class="bg-status-pending text-white font-caption text-caption px-2 py-0.5 rounded">Pendiente</span>
+<span class="font-caption text-caption text-status-pending font-bold">Próx: Nov 2024</span>
+</div>
+<p class="font-body-bold text-body-bold">Refuerzo DPT</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Difteria, Tos Ferina y Tétanos</p>
+</div>
+<!-- Placeholder for more -->
+<div class="p-padding-standard rounded-lg border border-outline-variant flex flex-col items-center justify-center text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined text-[32px] mb-base" data-icon="history">history</span>
+<p class="font-caption text-caption">Ver historial completo</p>
+</div>
+</div>
+</div>
+<!-- Medical Documents Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-padding-standard">
+<div class="glass-card p-padding-standard rounded-xl shadow-sm flex flex-col items-center text-center group cursor-pointer">
+<div class="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-gap-component group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[28px]" data-icon="description">description</span>
+</div>
+<p class="font-label-md text-label-md">Recetas Recientes</p>
+<p class="font-caption text-caption text-on-surface-variant">3 archivos</p>
+</div>
+<div class="glass-card p-padding-standard rounded-xl shadow-sm flex flex-col items-center text-center group cursor-pointer">
+<div class="w-12 h-12 bg-tertiary-fixed text-tertiary-container rounded-full flex items-center justify-center mb-gap-component group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[28px]" data-icon="lab_research">lab_research</span>
+</div>
+<p class="font-label-md text-label-md">Resultados Laboratorio</p>
+<p class="font-caption text-caption text-on-surface-variant">1 archivo</p>
+</div>
+<div class="glass-card p-padding-standard rounded-xl shadow-sm flex flex-col items-center text-center group cursor-pointer">
+<div class="w-12 h-12 bg-category-health text-status-critical rounded-full flex items-center justify-center mb-gap-component group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[28px]" data-icon="radiology">radiology</span>
+</div>
+<p class="font-label-md text-label-md">Placas y Rayos X</p>
+<p class="font-caption text-caption text-on-surface-variant">0 archivos</p>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Navigation Shell Logic -->
+<!-- Side Nav for Desktop (Hidden on Mobile) -->
+<nav class="hidden md:flex fixed left-0 top-16 h-[calc(100vh-64px)] w-20 flex-col items-center py-padding-large bg-surface border-r border-outline-variant z-40 transition-all hover:w-64 group">
+<div class="flex flex-col gap-gap-component w-full px-2">
+<!-- Active Tab: Expediente Médico maps to "Salud" or logically sits as its own. Based on JSON, we follow "Salud" logic -->
+<a class="flex items-center bg-primary-container text-on-primary-container rounded-xl px-4 py-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="health_and_safety" style="font-variation-settings: 'FILL' 1;">health_and_safety</span>
+<span class="ml-4 opacity-0 group-hover:opacity-100 transition-opacity font-label-md whitespace-nowrap">Expediente Médico</span>
+</a>
+<a class="flex items-center text-on-surface-variant hover:bg-surface-container rounded-xl px-4 py-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="folder_shared">folder_shared</span>
+<span class="ml-4 opacity-0 group-hover:opacity-100 transition-opacity font-label-md whitespace-nowrap">Repositorio</span>
+</a>
+<a class="flex items-center text-on-surface-variant hover:bg-surface-container rounded-xl px-4 py-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+<span class="ml-4 opacity-0 group-hover:opacity-100 transition-opacity font-label-md whitespace-nowrap">Reportes</span>
+</a>
+</div>
+<div class="mt-auto w-full px-2">
+<a class="flex items-center text-on-surface-variant hover:bg-surface-container rounded-xl px-4 py-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="ml-4 opacity-0 group-hover:opacity-100 transition-opacity font-label-md whitespace-nowrap">Ajustes</span>
+</a>
+</div>
+</nav>
+<!-- Bottom Nav for Mobile (Hidden on Desktop) -->
+<nav class="fixed bottom-0 left-0 w-full md:hidden flex justify-around items-center px-base py-gap-component bg-surface-container-lowest border-t border-outline-variant z-50">
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl px-4 py-1 active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="medical_services" style="font-variation-settings: 'FILL' 1;">medical_services</span>
+<span class="font-label-md text-[10px]">Salud</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="folder_shared">folder_shared</span>
+<span class="font-label-md text-[10px]">Documentos</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-label-md text-[10px]">Gastos</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 active:scale-90 transition-transform">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-md text-[10px]">Ajustes</span>
+</button>
+</nav>
+<!-- Atmospheric Effect -->
+<div class="fixed inset-0 -z-10 pointer-events-none opacity-20 overflow-hidden">
+<div class="absolute top-[-10%] left-[-5%] w-[400px] h-[400px] bg-primary rounded-full blur-[120px]"></div>
+<div class="absolute bottom-[10%] right-[-5%] w-[350px] h-[350px] bg-secondary-container rounded-full blur-[100px]"></div>
+</div>
+<script>
+        // Simple micro-interaction for cards
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-2px)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0px)';
+            });
+        });
+    </script>
+</body></html>

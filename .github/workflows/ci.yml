@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  quality:
+    name: Quality Gates
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java for Firebase emulators
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install mobile dependencies
+        run: npm ci
+        working-directory: apps/mobile
+
+      - name: Install functions dependencies
+        run: npm ci
+        working-directory: functions
+
+      - name: Build web prototype
+        run: npm run build
+
+      - name: Typecheck mobile app
+        run: npm run mobile:typecheck
+
+      - name: Test Firebase Functions
+        run: npm --prefix functions test
+
+      - name: Test Firebase Rules
+        run: npm run firebase:test:rules
+
+      - name: Audit root production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit mobile production dependencies
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: apps/mobile
+
+      - name: Audit functions production dependencies
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: functions

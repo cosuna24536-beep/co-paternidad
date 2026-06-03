@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Co-Parent Connect - Gastos</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container-high": "#dce9ff",
+                        "on-secondary-fixed": "#002113",
+                        "on-error": "#ffffff",
+                        "on-background": "#0b1c30",
+                        "inverse-primary": "#adc6ff",
+                        "profile-mama": "linear-gradient(to right, #F87171, #DB2777)",
+                        "surface-container-low": "#eff4ff",
+                        "on-primary-container": "#fefcff",
+                        "background": "#f8f9ff",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#6cf8bb",
+                        "surface-tint": "#005ac2",
+                        "tertiary-fixed": "#ffddb8",
+                        "inverse-on-surface": "#eaf1ff",
+                        "category-education": "#DBEAFE",
+                        "on-surface-variant": "#424754",
+                        "on-surface": "#0b1c30",
+                        "primary-fixed-dim": "#adc6ff",
+                        "brand-deep": "#1E40AF",
+                        "outline-variant": "#c2c6d6",
+                        "status-critical": "#EF4444",
+                        "on-primary-fixed": "#001a42",
+                        "error": "#ba1a1a",
+                        "category-health": "#FEE2E2",
+                        "on-secondary-container": "#00714d",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "on-primary-fixed-variant": "#004395",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "inverse-surface": "#213145",
+                        "on-primary": "#ffffff",
+                        "surface-variant": "#d3e4fe",
+                        "surface-page": "linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 50%, #F1F5F9 100%)",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "secondary-fixed-dim": "#4edea3",
+                        "status-pending": "#EA580C",
+                        "tertiary": "#825100",
+                        "primary": "#0058be",
+                        "surface-container-highest": "#d3e4fe",
+                        "surface-dim": "#cbdbf5",
+                        "category-clothing": "#F3E8FF",
+                        "surface": "#f8f9ff",
+                        "tertiary-container": "#a36700",
+                        "primary-fixed": "#d8e2ff",
+                        "on-tertiary-container": "#fffbff",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#005236",
+                        "primary-container": "#2170e4",
+                        "surface-bright": "#f8f9ff",
+                        "secondary-fixed": "#6ffbbe",
+                        "surface-container": "#e5eeff",
+                        "secondary": "#006c49",
+                        "on-tertiary-fixed": "#2a1700",
+                        "outline": "#727785"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gap-component": "12px",
+                        "container-max": "1280px",
+                        "padding-large": "20px",
+                        "gap-inline": "8px",
+                        "margin-section": "32px",
+                        "base": "4px",
+                        "padding-standard": "16px"
+                    },
+                    "fontFamily": {
+                        "body-bold": ["Inter"],
+                        "headline-h1": ["Inter"],
+                        "caption": ["Inter"],
+                        "headline-h2": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-base": ["Inter"],
+                        "label-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "body-bold": ["16px", {"lineHeight": "1.5", "fontWeight": "700"}],
+                        "headline-h1": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "caption": ["12px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                        "headline-h2": ["20px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                        "display-lg": ["36px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "body-base": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-md": ["14px", {"lineHeight": "1.4", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 50%, #F1F5F9 100%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .balance-gradient {
+            background: linear-gradient(105deg, #1E40AF 0%, #0058be 100%);
+        }
+        .scroll-hide::-webkit-scrollbar {
+            display: none;
+        }
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="text-on-surface pb-32">
+<!-- Top App Bar -->
+<header class="w-full sticky top-0 bg-surface/80 dark:bg-surface-dim/80 backdrop-blur-md shadow-sm z-50">
+<div class="flex justify-between items-center w-full px-padding-standard max-w-container-max mx-auto h-16">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-fixed shadow-sm">
+<img alt="Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA-AjPp_PHpxgYyW0vbgmdZ1VJIXmSACQk5VKW40ZrkW07xhL6iUbw02is9OESu8VJqGbWrOww_pFOxQyQ0gmZL_VxU_H2d9cnpinK_ahdOerJzRG61RH_a1woCGqZMTId5PX-x202wZ_avf-hwS0yMDsqPJ6XZqrJVlwJIyMWS16D8DlFLF6Hj-48oCQHhdCCZbcxDlmyL7dvg9Z43sMWJluTJCZnpektk0Kn872reD-XqbUMikAVLnQ21Si6ry7j7o2FpNm1xjng"/>
+</div>
+<h1 class="font-headline-h1 text-headline-h1 text-primary">Co-Parent Connect</h1>
+</div>
+<button class="text-on-surface-variant hover:opacity-80 transition-opacity active:scale-95 duration-200">
+<span class="material-symbols-outlined text-2xl">notifications</span>
+</button>
+</div>
+</header>
+<main class="max-w-container-max mx-auto px-padding-standard mt-6 space-y-margin-section">
+<!-- Child Selector -->
+<section class="flex gap-gap-inline overflow-x-auto scroll-hide py-1">
+<button class="flex items-center gap-2 px-5 py-2 bg-primary text-on-primary rounded-full shadow-lg transition-all active:scale-95 shrink-0">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span class="font-label-md text-label-md">Todos</span>
+</button>
+<button class="flex items-center gap-2 px-5 py-2 bg-surface-container-lowest border border-outline-variant text-on-surface-variant rounded-full hover:bg-surface-container transition-all active:scale-95 shrink-0">
+<div class="w-5 h-5 rounded-full overflow-hidden bg-primary-fixed-dim flex items-center justify-center text-[10px] font-bold">S</div>
+<span class="font-label-md text-label-md">Sofia</span>
+</button>
+<button class="flex items-center gap-2 px-5 py-2 bg-surface-container-lowest border border-outline-variant text-on-surface-variant rounded-full hover:bg-surface-container transition-all active:scale-95 shrink-0">
+<div class="w-5 h-5 rounded-full overflow-hidden bg-secondary-fixed-dim flex items-center justify-center text-[10px] font-bold">M</div>
+<span class="font-label-md text-label-md">Mateo</span>
+</button>
+</section>
+<!-- Balance Banner -->
+<section class="balance-gradient p-padding-large rounded-xl text-on-primary-container shadow-lg flex flex-col gap-2 relative overflow-hidden">
+<!-- Decorative circle -->
+<div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+<p class="font-body-sm text-body-sm opacity-90 uppercase tracking-wider">Estado de cuenta</p>
+<div class="flex items-baseline gap-2">
+<h2 class="font-display-lg text-display-lg text-white">Papá debe a Mamá $225</h2>
+</div>
+<p class="font-caption text-caption opacity-80 mt-1">Última actualización: Hoy, 10:45 AM</p>
+<div class="flex gap-3 mt-4">
+<button class="px-6 py-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-lg font-label-md text-label-md text-white transition-colors">
+                    Liquidar Saldo
+                </button>
+<a class="px-6 py-2 bg-secondary-container text-on-secondary-container hover:opacity-90 rounded-lg font-label-md text-label-md transition-all" href="{{DATA:SCREEN:SCREEN_16}}">
+                    Ver Reportes
+                </a>
+</div>
+</section>
+<!-- Expenses List -->
+<section class="space-y-4">
+<div class="flex justify-between items-center px-1">
+<h3 class="font-headline-h2 text-headline-h2 text-on-surface">Gastos Recientes</h3>
+<a class="text-primary font-label-md text-label-md flex items-center gap-1" href="{{DATA:SCREEN:SCREEN_16}}">
+                    Ver todo
+                    <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</a>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+<!-- Expense Item 1 -->
+<article class="bg-white border border-outline-variant p-padding-large rounded-xl hover:shadow-lg transition-all group relative">
+<div class="flex justify-between items-start">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="bg-category-education text-[#1E40AF] px-3 py-1 rounded-full text-[12px] font-bold flex items-center gap-1">
+                                    🎓 Educación
+                                </span>
+<span class="text-status-pending font-caption text-caption flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-pending"></span>
+                                    Pendiente
+                                </span>
+</div>
+<h4 class="font-body-bold text-body-bold text-on-surface pt-2">Uniformes escolares</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sofia • 12 Oct 2023</p>
+</div>
+<div class="text-right">
+<span class="font-headline-h2 text-headline-h2 text-on-surface">$120.00</span>
+<p class="font-caption text-caption text-on-surface-variant">Pagó: Mamá</p>
+</div>
+</div>
+<button class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-2 text-error hover:bg-error-container/20 rounded-full">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</article>
+<!-- Expense Item 2 -->
+<article class="bg-white border border-outline-variant p-padding-large rounded-xl hover:shadow-lg transition-all group relative">
+<div class="flex justify-between items-start">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="bg-category-health text-[#991B1B] px-3 py-1 rounded-full text-[12px] font-bold flex items-center gap-1">
+                                    🏥 Salud
+                                </span>
+<span class="text-secondary font-caption text-caption flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                    Liquidado
+                                </span>
+</div>
+<h4 class="font-body-bold text-body-bold text-on-surface pt-2">Consulta Pediatra</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Mateo • 10 Oct 2023</p>
+</div>
+<div class="text-right">
+<span class="font-headline-h2 text-headline-h2 text-on-surface">$85.00</span>
+<p class="font-caption text-caption text-on-surface-variant">Pagó: Papá</p>
+</div>
+</div>
+<button class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-2 text-error hover:bg-error-container/20 rounded-full">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</article>
+<!-- Expense Item 3 -->
+<article class="bg-white border border-outline-variant p-padding-large rounded-xl hover:shadow-lg transition-all group relative">
+<div class="flex justify-between items-start">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="bg-category-clothing text-[#6B21A8] px-3 py-1 rounded-full text-[12px] font-bold flex items-center gap-1">
+                                    👕 Ropa
+                                </span>
+<span class="text-status-pending font-caption text-caption flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-pending"></span>
+                                    Pendiente
+                                </span>
+</div>
+<h4 class="font-body-bold text-body-bold text-on-surface pt-2">Zapatillas deporte</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Mateo • 08 Oct 2023</p>
+</div>
+<div class="text-right">
+<span class="font-headline-h2 text-headline-h2 text-on-surface">$45.00</span>
+<p class="font-caption text-caption text-on-surface-variant">Pagó: Mamá</p>
+</div>
+</div>
+<button class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-2 text-error hover:bg-error-container/20 rounded-full">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</article>
+<!-- Expense Item 4 -->
+<article class="bg-white border border-outline-variant p-padding-large rounded-xl hover:shadow-lg transition-all group relative">
+<div class="flex justify-between items-start">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="bg-surface-container-high text-primary px-3 py-1 rounded-full text-[12px] font-bold flex items-center gap-1">
+                                    🎨 Actividades
+                                </span>
+<span class="text-secondary font-caption text-caption flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                                    Liquidado
+                                </span>
+</div>
+<h4 class="font-body-bold text-body-bold text-on-surface pt-2">Clase de pintura</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Sofia • 05 Oct 2023</p>
+</div>
+<div class="text-right">
+<span class="font-headline-h2 text-headline-h2 text-on-surface">$30.00</span>
+<p class="font-caption text-caption text-on-surface-variant">Pagó: Papá</p>
+</div>
+</div>
+<button class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-2 text-error hover:bg-error-container/20 rounded-full">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</article>
+</div>
+</section>
+</main>
+<!-- FAB -->
+<button class="fixed right-6 bottom-24 w-14 h-14 bg-gradient-to-br from-primary-container to-primary text-white rounded-full shadow-2xl flex items-center justify-center active:scale-90 transition-transform z-40">
+<span class="material-symbols-outlined text-[32px]">add</span>
+</button>
+<!-- Bottom Navigation Bar (Updated to 5-tab standard) -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface dark:bg-surface-container-lowest border-t border-outline-variant dark:border-outline shadow-lg rounded-t-xl">
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors active:scale-90 duration-200 py-1 px-3 min-w-[64px]">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-md text-[11px]">Inicio</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors active:scale-90 duration-200 py-1 px-3 min-w-[64px]">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-md text-[11px]">Calendario</span>
+</button>
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 active:scale-90 transition-transform min-w-[72px]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">payments</span>
+<span class="font-label-md text-[11px]">Gastos</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors active:scale-90 duration-200 py-1 px-3 min-w-[64px]">
+<span class="material-symbols-outlined">assignment</span>
+<span class="font-label-md text-[11px]">Tareas</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors active:scale-90 duration-200 py-1 px-3 min-w-[64px]">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-[11px]">Perfil</span>
+</button>
+</nav>
+<script>
+        // Micro-interaction: Active state for child selector
+        const childButtons = document.querySelectorAll('section.flex button');
+        childButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                childButtons.forEach(b => {
+                    b.classList.remove('bg-primary', 'text-on-primary', 'shadow-lg');
+                    b.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+                });
+                btn.classList.add('bg-primary', 'text-on-primary', 'shadow-lg');
+                btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+            });
+        });
+
+        // Atmospheric effect: Soft hover pulse for balance banner
+        const banner = document.querySelector('.balance-gradient');
+        if (banner) {
+            banner.addEventListener('mousemove', (e) => {
+                const rect = banner.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                banner.style.background = `radial-gradient(circle at ${x}px ${y}px, #2563EB 0%, #1E40AF 70%)`;
+            });
+            banner.addEventListener('mouseleave', () => {
+                banner.style.background = 'linear-gradient(105deg, #1E40AF 0%, #0058be 100%)';
+            });
+        }
+    </script>
+</body></html>

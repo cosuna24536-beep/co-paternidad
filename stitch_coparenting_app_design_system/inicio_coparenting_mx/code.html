@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es-MX"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Co-Parent Connect - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed": "#6ffbbe",
+                    "secondary": "#006c49",
+                    "status-pending": "#EA580C",
+                    "surface-tint": "#005ac2",
+                    "on-error-container": "#93000a",
+                    "on-secondary-fixed": "#002113",
+                    "surface-container-highest": "#d3e4fe",
+                    "on-secondary-fixed-variant": "#005236",
+                    "status-critical": "#EF4444",
+                    "on-surface-variant": "#424754",
+                    "tertiary-fixed-dim": "#ffb95f",
+                    "primary-fixed": "#d8e2ff",
+                    "on-primary-fixed-variant": "#004395",
+                    "tertiary-fixed": "#ffddb8",
+                    "secondary-fixed-dim": "#4edea3",
+                    "error": "#ba1a1a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-tertiary-fixed-variant": "#653e00",
+                    "on-tertiary": "#ffffff",
+                    "tertiary-container": "#a36700",
+                    "on-secondary-container": "#00714d",
+                    "surface-bright": "#f8f9ff",
+                    "secondary-container": "#6cf8bb",
+                    "primary": "#0058be",
+                    "outline": "#727785",
+                    "surface-dim": "#cbdbf5",
+                    "surface-container": "#e5eeff",
+                    "on-primary-container": "#fefcff",
+                    "inverse-surface": "#213145",
+                    "category-education": "#DBEAFE",
+                    "surface-container-low": "#eff4ff",
+                    "on-primary": "#ffffff",
+                    "brand-deep": "#1E40AF",
+                    "category-health": "#FEE2E2",
+                    "outline-variant": "#c2c6d6",
+                    "on-error": "#ffffff",
+                    "inverse-primary": "#adc6ff",
+                    "primary-container": "#2170e4",
+                    "error-container": "#ffdad6",
+                    "surface-container-high": "#dce9ff",
+                    "background": "#f8f9ff",
+                    "on-secondary": "#ffffff",
+                    "surface-page": "linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 50%, #F1F5F9 100%)",
+                    "on-background": "#0b1c30",
+                    "inverse-on-surface": "#eaf1ff",
+                    "primary-fixed-dim": "#adc6ff",
+                    "on-primary-fixed": "#001a42",
+                    "profile-mama": "linear-gradient(to right, #F87171, #DB2777)",
+                    "on-surface": "#0b1c30",
+                    "surface-variant": "#d3e4fe",
+                    "tertiary": "#825100",
+                    "on-tertiary-fixed": "#2a1700",
+                    "surface": "#f8f9ff",
+                    "category-clothing": "#F3E8FF",
+                    "on-tertiary-container": "#fffbff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.5rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gap-inline": "8px",
+                    "padding-large": "20px",
+                    "padding-standard": "16px",
+                    "gap-component": "12px",
+                    "container-max": "1280px",
+                    "base": "4px",
+                    "margin-section": "32px"
+            },
+            "fontFamily": {
+                    "label-md": ["Inter"],
+                    "caption": ["Inter"],
+                    "headline-h2": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "body-base": ["Inter"],
+                    "body-bold": ["Inter"],
+                    "headline-h1": ["Inter"],
+                    "body-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "label-md": ["14px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                    "caption": ["12px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                    "headline-h2": ["20px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                    "display-lg": ["36px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-base": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "body-bold": ["16px", {"lineHeight": "1.5", "fontWeight": "700"}],
+                    "headline-h1": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                    "body-sm": ["14px", {"lineHeight": "1.5", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 50%, #F1F5F9 100%);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: #0b1c30;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="pb-24">
+<!-- TopAppBar -->
+<header class="w-full sticky top-0 z-40 bg-surface/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center w-full px-padding-standard max-w-container-max mx-auto h-16">
+<div class="flex items-center gap-3 active:scale-95 transition-transform duration-200 cursor-pointer">
+<div class="w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center bg-white shadow-sm">
+<img alt="CoParenting Logo" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0uij1s1TpIW9C4vMB9wgz0wGCmTSZZznM5Q0q9H2WjJYUZ0AwNcLP7lNjarPQBx15kp_67O32ajfMJYa4jWlAnZJrfuzoAIKQfRY0Xdjjf89OhUmvFrY1ciLOYg0AK4C5x5vP0Jn09AtdFLpr6IQLZ8h1UPQNyKRRZxURlG3zedWy56c8l59YrcWHWlNNEsaFAU4cEi7e1js-0q7xSLKwgu2w4ireQdPIV-NgRXX_3P2rdmPOSmp9AHhG7E"/>
+</div>
+<h1 class="font-headline-h1 text-headline-h1 text-primary">Co-Parent Connect</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:opacity-80 transition-opacity p-2 rounded-full hover:bg-surface-container-high">
+                    notifications
+                </button>
+<div class="w-10 h-10 rounded-full border-2 border-primary-container overflow-hidden flex items-center justify-center bg-white">
+<img alt="Perfil de Mamá" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKv_eEo55ltWYAWDkU7Wt5hmm0lQjE074v_uBHaa7iDe-KwoMIzFe1YuknUVDsA_GDDYjx2m-6LZ9uOFsWpbYz6IwV_G93sLt5dKsHX9uSL1dYsvq2FB984oT1Y33eRYfWAmtGjmeoAZ0tPniGqQ5GKk6NdhZSk4JMhNbxVAKa6kPGMOmkmuHdvjr6zwjEpAYk4S9UxIQNe5Z7eWVtDYh-Y6OiN0K40sx_uVmpigK3SeFZR9oOMmltbKWqvQqiGOo92idyQmK6ppc"/>
+</div>
+</div>
+</div>
+</header>
+<main class="max-w-container-max mx-auto px-padding-standard space-y-margin-section mt-6">
+<!-- Child Selector -->
+<section class="space-y-4">
+<h2 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider px-1">Hijos</h2>
+<div class="flex gap-4 overflow-x-auto scrollbar-hide pb-2">
+<button class="flex-shrink-0 flex flex-col items-center gap-2 group">
+<div class="w-20 h-20 rounded-full bg-white border-4 border-primary shadow-lg flex items-center justify-center text-3xl group-active:scale-95 transition-transform">
+                        👧
+                    </div>
+<span class="font-body-bold text-body-bold text-primary">Sofía</span>
+<span class="font-caption text-caption text-on-surface-variant">8 años</span>
+</button>
+<button class="flex-shrink-0 flex flex-col items-center gap-2 group opacity-60">
+<div class="w-20 h-20 rounded-full bg-white border-2 border-slate-200 flex items-center justify-center text-3xl group-active:scale-95 transition-transform">
+                        👦
+                    </div>
+<span class="font-body-bold text-body-bold text-on-surface">Mateo</span>
+<span class="font-caption text-caption text-on-surface-variant">5 años</span>
+</button>
+<button class="flex-shrink-0 flex flex-col items-center gap-2 group opacity-40">
+<div class="w-20 h-20 rounded-full border-2 border-dashed border-slate-400 flex items-center justify-center text-slate-400 group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-4xl">add</span>
+</div>
+<span class="font-body-bold text-body-bold text-on-surface">Nuevo</span>
+<span class="font-caption text-caption text-transparent">.</span>
+</button>
+</div>
+</section>
+<!-- Action Grid (Quick Entry Points) -->
+<section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<a class="p-4 bg-white border border-slate-200 rounded-xl flex flex-col items-center gap-2 hover:bg-surface-container-low transition-colors cursor-pointer group shadow-sm" href="#">
+<div class="w-12 h-12 rounded-full bg-secondary-container/30 flex items-center justify-center text-on-secondary-container group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>add_circle</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Registrar Gasto</span>
+<span class="font-caption text-caption text-on-surface-variant">$ MXN</span>
+</a>
+<a class="p-4 bg-white border border-slate-200 rounded-xl flex flex-col items-center gap-2 hover:bg-surface-container-low transition-colors cursor-pointer group shadow-sm" href="#">
+<div class="w-12 h-12 rounded-full bg-primary-fixed/30 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>calendar_add_on</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Evento</span>
+</a>
+<a class="p-4 bg-white border border-slate-200 rounded-xl flex flex-col items-center gap-2 hover:bg-surface-container-low transition-colors cursor-pointer group shadow-sm" href="#">
+<div class="w-12 h-12 rounded-full bg-tertiary-fixed/30 flex items-center justify-center text-tertiary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>task_alt</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Tarea</span>
+</a>
+<a class="p-4 bg-white border border-slate-200 rounded-xl flex flex-col items-center gap-2 hover:bg-surface-container-low transition-colors cursor-pointer group shadow-sm" href="#">
+<div class="w-12 h-12 rounded-full bg-category-clothing/50 flex items-center justify-center text-purple-700 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>photo_library</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface">Galería</span>
+</a>
+</section>
+<!-- Mediator Chat IA Prominent Entry -->
+<section>
+<div class="bg-surface-container-high border border-primary/20 rounded-2xl p-6 flex items-center gap-6 shadow-sm hover:shadow-md transition-shadow cursor-pointer relative overflow-hidden group">
+<div class="absolute right-0 top-0 opacity-10 group-hover:scale-110 transition-transform duration-500">
+<span class="material-symbols-outlined text-[120px] text-primary">smart_toy</span>
+</div>
+<div class="w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center shadow-lg shrink-0">
+<span class="material-symbols-outlined text-4xl" style='font-variation-settings: "FILL" 1;'>smart_toy</span>
+</div>
+<div class="relative z-10">
+<h3 class="font-headline-h2 text-headline-h2 text-primary mb-1">Mediador IA</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Resuelve desacuerdos o redacta mensajes asertivos con nuestra inteligencia artificial neutral.</p>
+<button class="mt-3 flex items-center gap-2 text-primary font-label-md hover:gap-3 transition-all">
+                        Iniciar mediación <span class="material-symbols-outlined text-base">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-margin-section">
+<!-- Upcoming Events Section -->
+<section class="space-y-4">
+<div class="flex justify-between items-center px-1">
+<h2 class="font-headline-h2 text-headline-h2 text-on-surface">Próximos Eventos</h2>
+<button class="text-primary font-label-md text-label-md hover:underline">Ver todo</button>
+</div>
+<div class="bg-white border border-slate-200 rounded-xl p-padding-large shadow-sm hover:shadow-lg transition-all group">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-category-education rounded-lg flex items-center justify-center text-brand-deep">
+<span class="material-symbols-outlined">piano</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h4 class="font-body-bold text-body-bold text-on-surface">Clase de Piano</h4>
+<span class="bg-category-education text-brand-deep text-[10px] uppercase font-bold px-2 py-0.5 rounded-full">🎹 Actividad</span>
+</div>
+<div class="flex flex-col gap-1 mt-1 text-on-surface-variant">
+<div class="flex items-center gap-1.5 font-body-sm"><span class="material-symbols-outlined text-[18px]">schedule</span> Hoy, 16:00</div>
+<div class="flex items-center gap-1.5 font-body-sm"><span class="material-symbols-outlined text-[18px]">location_on</span> Centro de Música Downtown</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Tasks Section -->
+<section class="space-y-4">
+<div class="flex justify-between items-center px-1">
+<h2 class="font-headline-h2 text-headline-h2 text-on-surface">Tareas Pendientes</h2>
+<button class="text-primary font-label-md text-label-md hover:underline">Ver todo</button>
+</div>
+<div class="bg-white border border-slate-200 rounded-xl p-padding-large shadow-sm hover:shadow-lg transition-all group">
+<div class="flex items-start gap-4">
+<button class="mt-1 w-6 h-6 border-2 border-slate-300 rounded-md flex items-center justify-center hover:border-primary transition-colors task-checkbox">
+<span class="material-symbols-outlined text-white text-[16px]">check</span>
+</button>
+<div class="flex-grow">
+<div class="flex items-center justify-between">
+<h4 class="font-body-bold text-body-bold text-on-surface">Renovar pasaporte</h4>
+<span class="bg-category-health text-error font-bold text-[10px] uppercase px-2 py-0.5 rounded-full">⚠️ Prioridad</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant mt-2">
+<span class="material-symbols-outlined text-[18px]">event_busy</span>
+<span class="font-body-sm text-body-sm">Vence: 10 de junio</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Chat IA Floating Action Button (Mediation Access) -->
+<button class="fixed right-6 bottom-24 w-14 h-14 bg-brand-deep text-white rounded-full shadow-2xl flex items-center justify-center active:scale-90 transition-all z-40 hover:bg-primary">
+<span class="material-symbols-outlined text-3xl" style='font-variation-settings: "FILL" 1;'>smart_toy</span>
+</button>
+<!-- Bottom Navigation Bar (Consistent 5-Tab Structure) -->
+<nav class="fixed bottom-0 w-full z-50 bg-surface border-t border-outline-variant flex justify-around items-center px-2 py-2 shadow-lg rounded-t-xl">
+<!-- Inicio (Home) - Active -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1.5 active:scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined" style='font-variation-settings: "FILL" 1;'>home</span>
+<span class="font-label-md text-label-md">Inicio</span>
+</a>
+<!-- Calendario (Calendar) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-xl active:scale-95 shrink-0" href="#">
+<span class="material-symbols-outlined">calendar_today</span>
+<span class="font-label-md text-label-md">Calendario</span>
+</a>
+<!-- Gastos (Payments/Expenses) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-xl active:scale-95 shrink-0" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-label-md text-label-md">Gastos</span>
+</a>
+<!-- Tareas (Assignment/Tasks) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-xl active:scale-95 shrink-0" href="#">
+<span class="material-symbols-outlined">assignment</span>
+<span class="font-label-md text-label-md">Tareas</span>
+</a>
+<!-- Perfil (Account/Profile) -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors p-2 rounded-xl active:scale-95 shrink-0" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-label-md">Perfil</span>
+</a>
+</nav>
+<script>
+        // Micro-interaction for task completion
+        document.querySelectorAll('.task-checkbox').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const icon = this.querySelector('.material-symbols-outlined');
+                const isChecked = icon.classList.contains('text-primary');
+                if (isChecked) {
+                    icon.classList.replace('text-primary', 'text-white');
+                    this.classList.remove('border-primary', 'bg-primary/10');
+                    this.closest('.bg-white').style.opacity = "1";
+                } else {
+                    icon.classList.replace('text-white', 'text-primary');
+                    this.classList.add('border-primary', 'bg-primary/10');
+                    this.closest('.bg-white').style.opacity = "0.6";
+                }
+            });
+        });
+    </script>
+</body></html>
