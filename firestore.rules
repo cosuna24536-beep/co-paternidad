@@ -72,10 +72,7 @@ service cloud.firestore {
     }
 
     match /family_invites/{inviteCode} {
-      allow get: if false;
-      allow list: if false;
-      allow create, update, delete: if false;
-      allow delete: if false;
+      allow read, write: if false;
     }
 
     match /privacy_requests/{requestId} {

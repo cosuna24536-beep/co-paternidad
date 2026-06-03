@@ -65,13 +65,17 @@ export const SUBSCRIPTION_PLANS = [
   }
 ];
 
+function demoEndDate(daysFromNow) {
+  return new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+}
+
 export const DEFAULT_FAMILY_SUBSCRIPTION = {
   familyId: 'family_demo_001',
   payerUserId: 'user_mama',
   planId: 'essential_monthly',
   status: SUBSCRIPTION_STATUS.TRIALING,
-  trialEndsAt: '2026-06-09',
-  currentPeriodEndsAt: '2026-06-09',
+  trialEndsAt: demoEndDate(14),
+  currentPeriodEndsAt: demoEndDate(14),
   store: 'prototype',
   renewalLabel: '14 dias gratis, luego $99 MXN/mes'
 };

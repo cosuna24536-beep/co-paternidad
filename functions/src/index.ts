@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
@@ -965,18 +965,9 @@ async function assertCanUseEssentialCore(familyId: string, uid: string) {
 async function assertCanAdministerFamilyMembers(familyId: string, uid: string) {
   const role = await getMemberRole(familyId, uid);
 
-  if (role === 'payer') {
-    return;
+  if (role !== 'payer') {
+    throw new HttpsError('permission-denied', 'Only the family payer can manage adults.');
   }
-
-  const subscriptionSnapshot = await db.doc(`families/${familyId}/subscriptions/current`).get();
-  const subscription = subscriptionSnapshot.data();
-
-  if (optionalString(subscription?.payerUserId) === uid) {
-    return;
-  }
-
-  throw new HttpsError('permission-denied', 'Only the family payer can manage adults.');
 }
 
 async function assertActiveFamilyMember(familyId: string, uid: string) {
@@ -1157,7 +1148,7 @@ function optionalIsoDate(value: unknown, field: string) {
 }
 
 function getPrivacyRequestId(uid: string, type: PrivacyRequestType) {
-  return `${Buffer.from(uid).toString('base64url')}_${type}`;
+  return `${createHash('sha256').update(uid).digest('hex').slice(0, 32)}_${type}`;
 }
 
 async function createUniqueInviteCode() {

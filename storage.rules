@@ -30,14 +30,12 @@ service firebase.storage {
     }
 
     function hasUsableEssentialAccess(familyId) {
+      let sub = firestore.get(subscriptionPath(familyId)).data;
       return firestore.exists(subscriptionPath(familyId))
-        && firestore.get(subscriptionPath(familyId)).data.entitlements.hasAny(['essential_access'])
+        && sub.entitlements.hasAny(['essential_access'])
         && (
-          firestore.get(subscriptionPath(familyId)).data.status in ['active', 'trialing']
-          || (
-            firestore.get(subscriptionPath(familyId)).data.status == 'canceled'
-            && firestore.get(subscriptionPath(familyId)).data.currentPeriodEndsAt > request.time
-          )
+          sub.status in ['active', 'trialing']
+          || (sub.status == 'canceled' && sub.currentPeriodEndsAt > request.time)
         );
     }
 

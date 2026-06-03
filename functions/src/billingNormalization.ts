@@ -57,5 +57,6 @@ export function normalizeSubscriptionStatus(eventType: string): SubscriptionStat
     return 'canceled';
   }
 
+  console.warn(`[billingNormalization] Unknown RevenueCat event type: ${eventType}`);
   return 'none';
 }
