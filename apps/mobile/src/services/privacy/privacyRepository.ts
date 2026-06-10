@@ -1,7 +1,4 @@
-import { httpsCallable } from 'firebase/functions';
-
-import { FirebaseNotConfiguredError } from '../firebase/errors';
-import { getFirebaseServices } from '../firebase/client';
+import { apiRequest } from '../api/client';
 
 export type PrivacyRequestType = 'account_deletion' | 'data_export';
 export type PrivacyRequestStatus = 'pending' | 'in_review' | 'completed' | 'rejected';
@@ -23,50 +20,21 @@ type PrivacyRequestInput = {
 export async function requestAccountDeletion(
   input: PrivacyRequestInput
 ): Promise<PrivacyRequestResult> {
-  return callPrivacyFunction('requestAccountDeletion', input);
+  return apiRequest<PrivacyRequestResult>('/privacy/account-deletion', {
+    body: JSON.stringify({ activeFamilyId: input.activeFamilyId ?? null }),
+    method: 'POST'
+  });
 }
 
 export async function requestDataExport(
   input: PrivacyRequestInput
 ): Promise<PrivacyRequestResult> {
-  return callPrivacyFunction('requestDataExport', input);
+  return apiRequest<PrivacyRequestResult>('/privacy/data-export', {
+    body: JSON.stringify({ activeFamilyId: input.activeFamilyId ?? null }),
+    method: 'POST'
+  });
 }
 
 export async function getMyPrivacyRequests(): Promise<PrivacyRequestsResult> {
-  const services = getFirebaseServices();
-
-  if (!services) {
-    throw new FirebaseNotConfiguredError();
-  }
-
-  const callable = httpsCallable<void, PrivacyRequestsResult>(
-    services.functions,
-    'getMyPrivacyRequests'
-  );
-  const result = await callable();
-
-  return {
-    requests: Array.isArray(result.data.requests) ? result.data.requests : []
-  };
-}
-
-async function callPrivacyFunction(
-  functionName: 'requestAccountDeletion' | 'requestDataExport',
-  input: PrivacyRequestInput
-) {
-  const services = getFirebaseServices();
-
-  if (!services) {
-    throw new FirebaseNotConfiguredError();
-  }
-
-  const callable = httpsCallable<PrivacyRequestInput, PrivacyRequestResult>(
-    services.functions,
-    functionName
-  );
-  const result = await callable({
-    activeFamilyId: input.activeFamilyId ?? null
-  });
-
-  return result.data;
+  return apiRequest<PrivacyRequestsResult>('/privacy/requests');
 }

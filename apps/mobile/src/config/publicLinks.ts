@@ -14,7 +14,21 @@ export function getPublicWebBaseUrl() {
     return null;
   }
 
-  return value.replace(/\/+$/, '');
+  try {
+    const url = new URL(value);
+    const isLocalHost =
+      url.hostname === 'localhost' ||
+      url.hostname === '127.0.0.1' ||
+      url.hostname === '::1';
+
+    if (url.protocol !== 'https:' && !isLocalHost) {
+      return null;
+    }
+
+    return value.replace(/\/+$/, '');
+  } catch {
+    return null;
+  }
 }
 
 export function getPublicLegalUrl(key: PublicLegalLinkKey) {

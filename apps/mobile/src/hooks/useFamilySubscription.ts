@@ -11,12 +11,12 @@ import { subscribeFamilySubscription } from '../services/billing/familySubscript
 
 type UseFamilySubscriptionOptions = {
   familyId: string | null;
-  firebaseConfigured: boolean;
+  apiConfigured: boolean;
 };
 
 export function useFamilySubscription({
   familyId,
-  firebaseConfigured
+  apiConfigured
 }: UseFamilySubscriptionOptions) {
   const [subscription, setSubscription] = useState<FamilySubscription>({
     ...EMPTY_FAMILY_SUBSCRIPTION,
@@ -36,13 +36,13 @@ export function useFamilySubscription({
       return;
     }
 
-    if (!firebaseConfigured) {
+    if (!apiConfigured) {
       setSubscription({
         ...EMPTY_FAMILY_SUBSCRIPTION,
         familyId
       });
       setIsLoadingSubscription(false);
-      setSubscriptionError('Firebase no esta configurado.');
+      setSubscriptionError('El servicio de suscripcion aun no esta disponible.');
       return;
     }
 
@@ -64,7 +64,7 @@ export function useFamilySubscription({
         setIsLoadingSubscription(false);
       }
     );
-  }, [familyId, firebaseConfigured]);
+  }, [familyId, apiConfigured]);
 
   const gates = useMemo(
     () => ({

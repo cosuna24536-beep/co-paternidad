@@ -11,11 +11,11 @@ import {
 } from '../services/user/userProfileRepository';
 
 type UseActiveFamilyOptions = {
-  firebaseConfigured: boolean;
+  apiConfigured: boolean;
   userId: string | null;
 };
 
-export function useActiveFamily({ firebaseConfigured, userId }: UseActiveFamilyOptions) {
+export function useActiveFamily({ apiConfigured, userId }: UseActiveFamilyOptions) {
   const [activeFamilyId, setActiveFamilyIdState] = useState<string | null>(null);
   const [isLoadingActiveFamily, setIsLoadingActiveFamily] = useState(false);
 
@@ -40,7 +40,7 @@ export function useActiveFamily({ firebaseConfigured, userId }: UseActiveFamilyO
           return;
         }
 
-        if (firebaseConfigured) {
+        if (apiConfigured) {
           const profile = await getUserProfile(userId);
 
           if (profile?.activeFamilyId) {
@@ -67,7 +67,7 @@ export function useActiveFamily({ firebaseConfigured, userId }: UseActiveFamilyO
     return () => {
       isMounted = false;
     };
-  }, [firebaseConfigured, userId]);
+  }, [apiConfigured, userId]);
 
   const setActiveFamilyId = useCallback(
     async (familyId: string | null) => {
@@ -84,11 +84,11 @@ export function useActiveFamily({ firebaseConfigured, userId }: UseActiveFamilyO
         await clearStoredActiveFamilyId(userId);
       }
 
-      if (firebaseConfigured) {
+      if (apiConfigured) {
         await setUserActiveFamilyId(userId, familyId);
       }
     },
-    [firebaseConfigured, userId]
+    [apiConfigured, userId]
   );
 
   return {

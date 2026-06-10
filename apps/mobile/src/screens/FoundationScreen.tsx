@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } fro
 import * as DocumentPicker from 'expo-document-picker';
 import {
   Linking,
+  Platform,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -11,9 +12,7 @@ import {
   View,
   useWindowDimensions
 } from 'react-native';
-import type { User } from 'firebase/auth';
-
-import { getFirebaseSetupState } from '../config/firebase';
+import { getApiSetupState } from '../config/api';
 import {
   getPublicLegalSetupState,
   getPublicLegalUrl,
@@ -50,10 +49,12 @@ import { useActiveFamily } from '../hooks/useActiveFamily';
 import { useFamilySubscription } from '../hooks/useFamilySubscription';
 import {
   registerWithEmail,
+  reauthenticateEmailUser,
   sendPasswordReset,
   signInWithEmail,
   signOutCurrentUser,
-  subscribeToAuthState
+  subscribeToAuthState,
+  type AppUser
 } from '../services/auth/emailAuth';
 import {
   configureRevenueCatForFamily,
@@ -100,8 +101,9 @@ const statusCopy = {
   ready: 'Listo',
   pending: 'Pendiente'
 };
-const isUsingFirebaseEmulators = process.env.EXPO_PUBLIC_USE_FIREBASE_EMULATORS === 'true';
 const isPlusIaLaunchEnabled = process.env.EXPO_PUBLIC_ENABLE_PLUS_IA === 'true';
+const showTechnicalStatus =
+  process.env.EXPO_PUBLIC_SHOW_TECHNICAL_STATUS === 'true';
 const manageableMemberRoles: Exclude<FamilyRole, 'payer'>[] = [
   FAMILY_ROLES.CO_PARENT,
   FAMILY_ROLES.GUARDIAN,
@@ -113,16 +115,19 @@ const agreementTypes: AgreementRequest['type'][] = [
   'document_request'
 ];
 const todayIsoDate = new Date().toISOString().slice(0, 10);
+const APPLE_SUBSCRIPTIONS_URL = 'https://apps.apple.com/account/subscriptions';
+const GOOGLE_PLAY_SUBSCRIPTIONS_URL =
+  'https://play.google.com/store/account/subscriptions';
 
 export function FoundationScreen() {
   const { width: viewportWidth } = useWindowDimensions();
   const contentWidth = Math.max(240, Math.min(viewportWidth - 120, 640));
-  const firebaseState = useMemo(() => getFirebaseSetupState(), []);
+  const apiState = useMemo(() => getApiSetupState(), []);
   const publicLegalState = useMemo(() => getPublicLegalSetupState(), []);
   const revenueCatState = useMemo(() => getRevenueCatSetupState(), []);
   const [billingStatus, setBillingStatus] = useState(statusCopy.pending);
   const [authMode, setAuthMode] = useState<'register' | 'signIn'>('register');
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [displayName, setDisplayName] = useState('Mama');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -153,6 +158,7 @@ export function FoundationScreen() {
   const [agreementRequests, setAgreementRequests] = useState<AgreementRequest[]>([]);
   const [familyFiles, setFamilyFiles] = useState<FamilyFileRecord[]>([]);
   const [privacyRequests, setPrivacyRequests] = useState<PrivacyRequestResult[]>([]);
+  const [accountDeletionPassword, setAccountDeletionPassword] = useState('');
   const [coreActionInProgress, setCoreActionInProgress] = useState(false);
   const [fileUploadInProgress, setFileUploadInProgress] = useState(false);
   const [packageOptions, setPackageOptions] = useState<RevenueCatPackageOption[]>([]);
@@ -165,7 +171,7 @@ export function FoundationScreen() {
     isLoadingActiveFamily,
     setActiveFamilyId
   } = useActiveFamily({
-    firebaseConfigured: firebaseState.configured,
+    apiConfigured: apiState.configured,
     userId: user?.uid ?? null
   });
   const {
@@ -176,7 +182,7 @@ export function FoundationScreen() {
     hasAiAccess
   } = useFamilySubscription({
     familyId: activeFamilyId,
-    firebaseConfigured: firebaseState.configured
+    apiConfigured: apiState.configured
   });
   const activePlan = useMemo(
     () => getSubscriptionPlan(subscription.planId),
@@ -246,7 +252,7 @@ export function FoundationScreen() {
 
   useEffect(() => {
     if (!revenueCatState.configuredForCurrentPlatform) {
-      setBillingStatus('Faltan API keys');
+      setBillingStatus('No disponible');
       return;
     }
 
@@ -257,7 +263,7 @@ export function FoundationScreen() {
 
     configureRevenueCatForFamily(activeFamilyId)
       .then((result) => {
-        setBillingStatus(result.configured ? statusCopy.ready : 'Faltan API keys');
+        setBillingStatus(result.configured ? statusCopy.ready : 'No disponible');
       })
       .catch((error) => {
         setBillingStatus('Error');
@@ -301,7 +307,7 @@ export function FoundationScreen() {
   }, [activeFamilyId, billingStatus]);
 
   useEffect(() => {
-    if (!firebaseState.configured) {
+    if (!apiState.configured) {
       return;
     }
 
@@ -310,10 +316,10 @@ export function FoundationScreen() {
     } catch (error) {
       setStatusMessage(getErrorMessage(error));
     }
-  }, [firebaseState.configured]);
+  }, [apiState.configured]);
 
   useEffect(() => {
-    if (!activeFamilyId || !firebaseState.configured) {
+    if (!activeFamilyId || !apiState.configured) {
       setChildProfiles([]);
       setFamilyMembers([]);
       setActiveChildId(null);
@@ -346,10 +352,10 @@ export function FoundationScreen() {
       unsubscribeChildren();
       unsubscribeMembers();
     };
-  }, [activeFamilyId, firebaseState.configured]);
+  }, [activeFamilyId, apiState.configured]);
 
   useEffect(() => {
-    if (!activeFamilyId || !firebaseState.configured) {
+    if (!activeFamilyId || !apiState.configured) {
       setEventCount(0);
       setExpenseCount(0);
       setAgreementCount(0);
@@ -395,13 +401,13 @@ export function FoundationScreen() {
     return () => {
       unsubscribers.forEach((unsubscribe) => unsubscribe());
     };
-  }, [activeFamilyId, firebaseState.configured]);
+  }, [activeFamilyId, apiState.configured]);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadPrivacyRequests() {
-      if (!firebaseState.configured || !user) {
+      if (!apiState.configured || !user) {
         setPrivacyRequests([]);
         return;
       }
@@ -424,7 +430,7 @@ export function FoundationScreen() {
     return () => {
       isMounted = false;
     };
-  }, [firebaseState.configured, user]);
+  }, [apiState.configured, user]);
 
   useEffect(() => {
     setAgreementAssigneeId((currentAssigneeId) => {
@@ -437,8 +443,8 @@ export function FoundationScreen() {
   }, [activeAdultMembers]);
 
   const handleAuth = async () => {
-    if (!firebaseState.configured) {
-      setStatusMessage('Configura Firebase en apps/mobile/.env para activar Auth.');
+    if (!apiState.configured) {
+      setStatusMessage('El servicio de acceso aun no esta disponible.');
       return;
     }
 
@@ -466,8 +472,8 @@ export function FoundationScreen() {
   };
 
   const handlePasswordReset = async () => {
-    if (!firebaseState.configured) {
-      setStatusMessage('Configura Firebase en apps/mobile/.env para recuperar password.');
+    if (!apiState.configured) {
+      setStatusMessage('La recuperacion de password aun no esta disponible.');
       return;
     }
 
@@ -641,7 +647,7 @@ export function FoundationScreen() {
     }
 
     if (!hasEssentialAccess) {
-      setStatusMessage('El backend aun no confirma essential_access para esta familia.');
+      setStatusMessage('El servicio aun no confirma acceso Esencial para esta familia.');
       return;
     }
 
@@ -686,7 +692,7 @@ export function FoundationScreen() {
     }
 
     if (!hasEssentialAccess) {
-      setStatusMessage('El backend aun no confirma essential_access para esta familia.');
+      setStatusMessage('El servicio aun no confirma acceso Esencial para esta familia.');
       return;
     }
 
@@ -731,7 +737,7 @@ export function FoundationScreen() {
     }
 
     if (!hasEssentialAccess) {
-      setStatusMessage('El backend aun no confirma essential_access para esta familia.');
+      setStatusMessage('El servicio aun no confirma acceso Esencial para esta familia.');
       return;
     }
 
@@ -779,7 +785,7 @@ export function FoundationScreen() {
     }
 
     if (!hasEssentialAccess) {
-      setStatusMessage('El backend aun no confirma essential_access para esta familia.');
+      setStatusMessage('El servicio aun no confirma acceso Esencial para esta familia.');
       return;
     }
 
@@ -819,14 +825,14 @@ export function FoundationScreen() {
 
     if (!revenueCatState.configuredForCurrentPlatform) {
       setStatusMessage(
-        'Faltan claves de RevenueCat. Cuando existan, aqui se abrira el paywall nativo.'
+        'Las compras dentro de la app aun no estan disponibles.'
       );
       return;
     }
 
     setStatusMessage(hasEssentialAccess
-      ? 'RevenueCat esta listo, pero no hay paquete Plus IA disponible en los offerings.'
-      : 'RevenueCat esta identificado por familia, pero no hay offerings disponibles todavia.'
+      ? 'Las compras estan listas, pero Plus IA aun no esta disponible.'
+      : 'No hay planes disponibles para comprar en este momento.'
     );
   };
 
@@ -882,8 +888,8 @@ export function FoundationScreen() {
       });
       setStatusMessage(
         result.entitlements.length > 0
-          ? 'Compras restauradas. Esperando sincronizacion del backend.'
-          : 'No se encontraron entitlements activos en RevenueCat.'
+          ? 'Compras restauradas. Esperando sincronizacion del servicio.'
+          : 'No se encontraron accesos activos para restaurar.'
       );
     } catch (error) {
       setStatusMessage(getErrorMessage(error));
@@ -898,14 +904,9 @@ export function FoundationScreen() {
       return;
     }
 
-    if (!isUsingFirebaseEmulators) {
-      setStatusMessage('El acceso local solo funciona con Firebase emulators.');
-      return;
-    }
-
     try {
       setPurchaseInProgress(true);
-      setStatusMessage('Activando Esencial local en emuladores...');
+      setStatusMessage('Activando Esencial local...');
       const result = await grantEmulatorEssentialAccess(activeFamilyId);
       setStatusMessage(
         `Esencial local activo hasta ${new Date(result.currentPeriodEndsAt).toLocaleDateString('es-MX')}.`
@@ -918,8 +919,8 @@ export function FoundationScreen() {
   };
 
   const handlePrivacyRequest = async (type: PrivacyRequestType) => {
-    if (!firebaseState.configured) {
-      setStatusMessage('Configura Firebase en apps/mobile/.env para activar privacidad.');
+    if (!apiState.configured) {
+      setStatusMessage('El servicio de privacidad aun no esta disponible.');
       return;
     }
 
@@ -930,6 +931,16 @@ export function FoundationScreen() {
 
     try {
       setPrivacyActionInProgress(true);
+      if (type === 'account_deletion') {
+        if (!accountDeletionPassword) {
+          setStatusMessage('Confirma tu password para solicitar eliminacion de cuenta.');
+          return;
+        }
+
+        setStatusMessage('Reautenticando cuenta...');
+        await reauthenticateEmailUser(user, accountDeletionPassword);
+      }
+
       setStatusMessage('Registrando solicitud...');
       const result =
         type === 'account_deletion'
@@ -937,8 +948,13 @@ export function FoundationScreen() {
           : await requestDataExport({ activeFamilyId });
       const currentRequests = await getMyPrivacyRequests();
       setPrivacyRequests(currentRequests.requests);
+      if (type === 'account_deletion') {
+        setAccountDeletionPassword('');
+      }
       setStatusMessage(
-        `${privacyRequestLabel(result.type)} recibida. Folio: ${result.requestId}. Estado: ${privacyStatusLabel(result.status)}.`
+        type === 'account_deletion'
+          ? `${privacyRequestLabel(result.type)} recibida. Folio: ${result.requestId}. Estado: ${privacyStatusLabel(result.status)}. Si tienes una suscripcion activa, cancelala tambien desde Apple o Google.`
+          : `${privacyRequestLabel(result.type)} recibida. Folio: ${result.requestId}. Estado: ${privacyStatusLabel(result.status)}.`
       );
     } catch (error) {
       setStatusMessage(getErrorMessage(error));
@@ -959,7 +975,7 @@ export function FoundationScreen() {
     }
 
     if (!hasEssentialAccess) {
-      setStatusMessage('El backend aun no confirma essential_access para subir archivos.');
+      setStatusMessage('El servicio aun no confirma acceso Esencial para subir archivos.');
       return;
     }
 
@@ -994,9 +1010,22 @@ export function FoundationScreen() {
     const url = getPublicLegalUrl(key);
 
     if (!url) {
-      setStatusMessage('Configura EXPO_PUBLIC_PUBLIC_WEB_BASE_URL para abrir paginas legales.');
+      setStatusMessage('Las paginas legales aun no estan disponibles desde la app.');
       return;
     }
+
+    try {
+      await Linking.openURL(url);
+    } catch (error) {
+      setStatusMessage(getErrorMessage(error));
+    }
+  };
+
+  const handleOpenSubscriptionManagement = async () => {
+    const url =
+      Platform.OS === 'android'
+        ? GOOGLE_PLAY_SUBSCRIPTIONS_URL
+        : APPLE_SUBSCRIPTIONS_URL;
 
     try {
       await Linking.openURL(url);
@@ -1016,44 +1045,46 @@ export function FoundationScreen() {
           </Text>
         </View>
 
-        <View style={styles.grid}>
-          <StatusCard
-            label="Firebase"
-            value={firebaseState.configured ? statusCopy.ready : statusCopy.pending}
-            tone={firebaseState.configured ? 'ready' : 'pending'}
-            detail={
-              firebaseState.configured
-                ? 'Auth, Firestore y Storage pueden inicializarse.'
-                : `${firebaseState.missingKeys.length} variables por configurar.`
-            }
-          />
-          <StatusCard
-            label="RevenueCat"
-            value={billingStatus}
-            tone={billingStatus === statusCopy.ready ? 'ready' : 'pending'}
-            detail={
-              revenueCatState.configuredForCurrentPlatform
-                ? `Configurado para ${revenueCatState.platform}.`
-                : 'Sin claves de iOS/Android en el entorno.'
-            }
-          />
-          <StatusCard
-            label="Familia activa"
-            value={
-              isLoadingActiveFamily
-                ? 'Cargando'
-                : activeFamilyId
-                  ? 'Seleccionada'
-                  : 'Pendiente'
-            }
-            tone={activeFamilyId ? 'ready' : 'pending'}
-            detail={
-              activeFamilyId
-                ? 'La app recordara esta familia por usuario.'
-                : 'Crea o unete a una familia para continuar.'
-            }
-          />
-        </View>
+        {showTechnicalStatus && (
+          <View style={styles.grid}>
+            <StatusCard
+              label="API VPS"
+              value={apiState.configured ? statusCopy.ready : statusCopy.pending}
+              tone={apiState.configured ? 'ready' : 'pending'}
+              detail={
+                apiState.configured
+                  ? 'Backend Hostinger listo para auth, familias y archivos.'
+                  : `${apiState.missingKeys.length} variables por configurar.`
+              }
+            />
+            <StatusCard
+              label="RevenueCat"
+              value={billingStatus}
+              tone={billingStatus === statusCopy.ready ? 'ready' : 'pending'}
+              detail={
+                revenueCatState.configuredForCurrentPlatform
+                  ? `Configurado para ${revenueCatState.platform}.`
+                  : 'Sin claves de iOS/Android en el entorno.'
+              }
+            />
+            <StatusCard
+              label="Familia activa"
+              value={
+                isLoadingActiveFamily
+                  ? 'Cargando'
+                  : activeFamilyId
+                    ? 'Seleccionada'
+                    : 'Pendiente'
+              }
+              tone={activeFamilyId ? 'ready' : 'pending'}
+              detail={
+                activeFamilyId
+                  ? 'La app recordara esta familia por usuario.'
+                  : 'Crea o unete a una familia para continuar.'
+              }
+            />
+          </View>
+        )}
 
         <Section title="Planes">
           {SUBSCRIPTION_PLANS.filter((plan) => isPlusIaLaunchEnabled || !plan.includesAi).map((plan) => (
@@ -1073,18 +1104,20 @@ export function FoundationScreen() {
           )}
         </Section>
 
-        <Section title="Entitlements">
-          <View style={styles.entitlementRow}>
-            <Text style={styles.entitlementText}>{ENTITLEMENTS.ESSENTIAL_ACCESS}</Text>
-            <Text style={styles.entitlementLabel}>Core</Text>
-          </View>
-          {(isPlusIaLaunchEnabled || hasAiAccess) && (
+        {showTechnicalStatus && (
+          <Section title="Entitlements">
             <View style={styles.entitlementRow}>
-              <Text style={styles.entitlementText}>{ENTITLEMENTS.AI_ACCESS}</Text>
-              <Text style={styles.entitlementLabel}>Plus IA</Text>
+              <Text style={styles.entitlementText}>{ENTITLEMENTS.ESSENTIAL_ACCESS}</Text>
+              <Text style={styles.entitlementLabel}>Core</Text>
             </View>
-          )}
-        </Section>
+            {(isPlusIaLaunchEnabled || hasAiAccess) && (
+              <View style={styles.entitlementRow}>
+                <Text style={styles.entitlementText}>{ENTITLEMENTS.AI_ACCESS}</Text>
+                <Text style={styles.entitlementLabel}>Plus IA</Text>
+              </View>
+            )}
+          </Section>
+        )}
 
         <Section title="Suscripcion familiar">
           <StatusCard
@@ -1099,7 +1132,7 @@ export function FoundationScreen() {
             detail={
               activePlan
                 ? `${activePlan.displayName} ${formatPeriodEnd(subscription.currentPeriodEndsAt)}`
-                : 'Sin plan confirmado por backend.'
+                : 'Sin plan confirmado por el servicio.'
             }
           />
           <View style={styles.accessGrid}>
@@ -1113,7 +1146,7 @@ export function FoundationScreen() {
           )}
           {!hasEssentialAccess && (
             <Text style={styles.statusDetail}>
-              Sin `essential_access`, calendario, gastos y acuerdos quedan bloqueados.
+              Sin acceso Esencial, calendario, gastos y acuerdos quedan bloqueados.
             </Text>
           )}
           {isLoadingPackages && (
@@ -1153,14 +1186,17 @@ export function FoundationScreen() {
             }
             variant="secondary"
           />
-          {isUsingFirebaseEmulators && (
-            <ActionButton
-              label="Activar Esencial local"
-              onPress={handleGrantEmulatorAccess}
-              disabled={!user || !activeFamilyId || hasEssentialAccess || purchaseInProgress}
-              variant="secondary"
-            />
-          )}
+          <ActionButton
+            label="Gestionar suscripcion"
+            onPress={handleOpenSubscriptionManagement}
+            variant="secondary"
+          />
+          <ActionButton
+            label="Activar Esencial local"
+            onPress={handleGrantEmulatorAccess}
+            disabled={!user || !activeFamilyId || hasEssentialAccess || purchaseInProgress}
+            variant="secondary"
+          />
         </Section>
 
         <Section title="Perfiles de hijos">
@@ -1290,13 +1326,13 @@ export function FoundationScreen() {
           <ActionButton
             label={authMode === 'register' ? 'Crear cuenta' : 'Entrar'}
             onPress={handleAuth}
-            disabled={!firebaseState.configured}
+            disabled={!apiState.configured}
           />
           {authMode === 'signIn' && (
             <ActionButton
               label="Recuperar password"
               onPress={handlePasswordReset}
-              disabled={!firebaseState.configured || !email.trim()}
+              disabled={!apiState.configured || !email.trim()}
               variant="secondary"
             />
           )}
@@ -1308,11 +1344,16 @@ export function FoundationScreen() {
         <Section title="Privacidad y soporte">
           <Text style={styles.statusDetail}>
             Exportacion y eliminacion se inician desde la app y quedan en cola
-            backend para revisar datos compartidos, billing y auditoria.
+            del servicio para revisar datos compartidos, suscripcion y auditoria.
+          </Text>
+          <Text style={styles.statusDetail}>
+            La eliminacion de cuenta no cancela automaticamente una suscripcion
+            de Apple o Google; gestion tambien disponible en la seccion de
+            suscripcion familiar.
           </Text>
           {!publicLegalState.configured && (
             <Text style={styles.warningText}>
-              Falta EXPO_PUBLIC_PUBLIC_WEB_BASE_URL para abrir paginas legales desde la app.
+              Las paginas legales aun no estan configuradas para abrir desde la app.
             </Text>
           )}
           <View style={styles.compactList}>
@@ -1325,17 +1366,31 @@ export function FoundationScreen() {
               <PrivacyRequestRow key={request.requestId} request={request} />
             ))}
           </View>
+          {user && (
+            <Field
+              label="Password para eliminar cuenta"
+              value={accountDeletionPassword}
+              onChangeText={setAccountDeletionPassword}
+              placeholder="Confirma tu password"
+              secureTextEntry
+            />
+          )}
           <View style={styles.modeRow}>
             <ActionButton
               label="Exportar datos"
               onPress={() => handlePrivacyRequest('data_export')}
-              disabled={!user || !firebaseState.configured || privacyActionInProgress}
+              disabled={!user || !apiState.configured || privacyActionInProgress}
               variant="secondary"
             />
             <ActionButton
               label="Eliminar cuenta"
               onPress={() => handlePrivacyRequest('account_deletion')}
-              disabled={!user || !firebaseState.configured || privacyActionInProgress}
+              disabled={
+                !user ||
+                !apiState.configured ||
+                privacyActionInProgress ||
+                !accountDeletionPassword.trim()
+              }
               variant="secondary"
             />
           </View>
@@ -1417,7 +1472,7 @@ export function FoundationScreen() {
           </View>
           {!hasEssentialAccess && (
             <Text style={styles.warningText}>
-              Se requiere `essential_access` confirmado para crear datos familiares.
+              Se requiere acceso Esencial confirmado para crear datos familiares.
             </Text>
           )}
           {!activeChildId && (
@@ -1589,7 +1644,7 @@ export function FoundationScreen() {
           </Text>
           {!hasEssentialAccess && (
             <Text style={styles.warningText}>
-              Necesitas `essential_access` confirmado para subir archivos.
+              Necesitas acceso Esencial confirmado para subir archivos.
             </Text>
           )}
           <View style={styles.legalGrid}>
@@ -1937,7 +1992,7 @@ function ActionButton({
 }
 
 function getErrorMessage(error: unknown) {
-  const authMessage = getFirebaseAuthErrorMessage(error);
+  const authMessage = getAuthErrorMessage(error);
 
   if (authMessage) {
     return authMessage;
@@ -1950,7 +2005,7 @@ function getErrorMessage(error: unknown) {
   return 'Ocurrio un error inesperado.';
 }
 
-function getFirebaseAuthErrorMessage(error: unknown) {
+function getAuthErrorMessage(error: unknown) {
   const code =
     typeof error === 'object' &&
     error !== null &&
@@ -2113,12 +2168,17 @@ function filterAvailablePurchaseOptions(input: {
   isPlusIaLaunchEnabled: boolean;
   options: RevenueCatPackageOption[];
 }) {
+  const visibleOptions = input.options.filter((option) =>
+    option.planId === 'essential_monthly' ||
+    (input.isPlusIaLaunchEnabled && option.planId === 'plus_ia_monthly')
+  );
+
   if (input.hasAiAccess) {
     return [];
   }
 
   if (!input.hasEssentialAccess) {
-    return input.options;
+    return visibleOptions;
   }
 
   if (!input.isCurrentUserPayer) {
@@ -2126,7 +2186,7 @@ function filterAvailablePurchaseOptions(input: {
   }
 
   return input.isPlusIaLaunchEnabled
-    ? input.options.filter((option) => option.planId === 'plus_ia_monthly')
+    ? visibleOptions.filter((option) => option.planId === 'plus_ia_monthly')
     : [];
 }
 
@@ -2170,7 +2230,7 @@ function getSubscriptionGuidance(input: {
   }
 
   if (input.hasEssentialAccess && input.isCurrentUserPayer) {
-    return 'Esencial esta activo. Solo se mostrara Plus IA si existe en RevenueCat para hacer upgrade.';
+    return 'Esencial esta activo. Plus IA solo se mostrara cuando este disponible para upgrade.';
   }
 
   return null;
