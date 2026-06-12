@@ -249,7 +249,7 @@ function SettingsRow({ label, sub, onPress, isLast }: SettingsRowProps) {
   return (
     <TouchableOpacity style={[styles.settingsRow, !isLast && styles.rowBorder]} onPress={onPress}>
       <View style={styles.settingsRowIcon}>
-        <MaterialIcons name="person-outline" size={16} color={colors.primary} />
+        <MaterialIcons name={iconForRow(label)} size={16} color={colors.primary} />
       </View>
       <View style={styles.settingsRowText}>
         <Text style={styles.settingsRowLabel}>{label}</Text>
@@ -260,13 +260,25 @@ function SettingsRow({ label, sub, onPress, isLast }: SettingsRowProps) {
   );
 }
 
+function iconForRow(label: string) {
+  if (label.includes('Ayuda')) return 'open-in-new';
+  if (label.includes('Términos') || label.includes('Privacidad')) return 'description';
+  if (label.includes('Personal')) return 'person-outline';
+  if (label.includes('Seguridad')) return 'shield';
+  if (label.includes('Suscripción')) return 'credit-card';
+  return 'chevron-right';
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
   },
   content: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
     paddingBottom: 40,
+    gap: spacing.md,
   },
   backBar: {
     backgroundColor: '#ffffff',
@@ -290,9 +302,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     paddingVertical: spacing.xxl,
     paddingHorizontal: spacing.xl,
-    marginBottom: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.outlineVariant,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: colors.outlineVariant,
+    shadowColor: '#0b1c30',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.05,
+    shadowRadius: 18,
+    elevation: 2,
   },
   avatarWrap: {
     marginBottom: spacing.md,
@@ -350,12 +367,15 @@ const styles = StyleSheet.create({
   },
   section: {
     backgroundColor: '#ffffff',
-    marginHorizontal: spacing.lg,
-    marginBottom: spacing.md,
-    borderRadius: radius.lg,
+    borderRadius: 28,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: colors.outlineVariant,
+    shadowColor: '#0b1c30',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.04,
+    shadowRadius: 14,
+    elevation: 1,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -480,10 +500,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    marginHorizontal: spacing.lg,
     marginTop: spacing.sm,
     paddingVertical: spacing.lg,
-    borderRadius: radius.lg,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.errorContainer,
     backgroundColor: '#fff5f5',

@@ -53,6 +53,7 @@ export function CalendarScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [selectedChild, setSelectedChild] = useState<'all' | string>('all');
 
   const now = new Date();
   const [viewYear, setViewYear] = useState(now.getFullYear());
@@ -90,6 +91,11 @@ export function CalendarScreen() {
       .filter((e) => e.date.startsWith(prefix))
       .sort((a, b) => a.date.localeCompare(b.date));
   }, [familyEvents, viewYear, viewMonth]);
+
+  const visibleEvents = monthEvents.filter((event) =>
+    selectedChild === 'all' ? true : event.childId === selectedChild
+  );
+  const calendarDays = Array.from({ length: 14 }, (_, index) => index + 1);
 
   function prevMonth() {
     if (viewMonth === 0) { setViewMonth(11); setViewYear((y) => y - 1); }
@@ -137,17 +143,70 @@ export function CalendarScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
+        {activeFamilyId && childProfiles.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={styles.filterRow}>
+              {childProfiles.filter((child) => child.isActive).map((child) => (
+                <TouchableOpacity
+                  key={child.id}
+                  style={[styles.filterChip, selectedChild === child.id && styles.filterChipActive]}
+                  onPress={() => setSelectedChild(child.id)}
+                >
+                  <View style={[styles.filterInitial, selectedChild === child.id && styles.filterInitialActive]}>
+                    <Text style={[styles.filterInitialText, selectedChild === child.id && styles.filterInitialTextActive]}>
+                      {child.displayName[0].toUpperCase()}
+                    </Text>
+                  </View>
+                  <Text style={[styles.filterChipText, selectedChild === child.id && styles.filterChipTextActive]}>
+                    {child.displayName.split(' ')[0]}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+              <TouchableOpacity
+                style={[styles.filterChip, selectedChild === 'all' && styles.filterChipActive]}
+                onPress={() => setSelectedChild('all')}
+              >
+                <MaterialIcons name="groups-2" size={20} color={selectedChild === 'all' ? colors.onPrimary : colors.onSurfaceVariant} />
+                <Text style={[styles.filterChipText, selectedChild === 'all' && styles.filterChipTextActive]}>Ambos</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
+        )}
+
         {/* Month navigation */}
         <View style={styles.monthNav}>
-          <TouchableOpacity onPress={prevMonth} style={styles.navBtn}>
-            <MaterialIcons name="chevron-left" size={28} color={colors.primary} />
-          </TouchableOpacity>
-          <Text style={styles.monthTitle}>
-            {MONTH_NAMES[viewMonth]} {viewYear}
-          </Text>
-          <TouchableOpacity onPress={nextMonth} style={styles.navBtn}>
-            <MaterialIcons name="chevron-right" size={28} color={colors.primary} />
-          </TouchableOpacity>
+          <View style={styles.monthNavHeader}>
+            <Text style={styles.monthTitle}>
+              {MONTH_NAMES[viewMonth]} {viewYear}
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
+              <TouchableOpacity onPress={prevMonth} style={styles.navBtn}>
+                <MaterialIcons name="chevron-left" size={32} color={colors.onBackground} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={nextMonth} style={styles.navBtn}>
+                <MaterialIcons name="chevron-right" size={32} color={colors.onBackground} />
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View style={styles.weekdayRow}>
+            {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day) => (
+              <Text key={day} style={styles.weekdayText}>{day}</Text>
+            ))}
+          </View>
+          <View style={styles.daysGrid}>
+            {calendarDays.map((day) => {
+              const active = day === now.getDate();
+              const hasEvent = visibleEvents.some((event) => Number(event.date.slice(8, 10)) === day);
+              return (
+                <View key={day} style={styles.dayCell}>
+                  <View style={[styles.dayCircle, active && styles.dayCircleActive]}>
+                    <Text style={[styles.dayText, active && styles.dayTextActive]}>{day}</Text>
+                  </View>
+                  <View style={[styles.dayDot, hasEvent && styles.dayDotActive]} />
+                </View>
+              );
+            })}
+          </View>
         </View>
 
         {/* Status / access warning */}
@@ -178,7 +237,7 @@ export function CalendarScreen() {
         {/* Events list */}
         {isLoading ? (
           <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.xl }} />
-        ) : monthEvents.length === 0 ? (
+        ) : visibleEvents.length === 0 ? (
           <View style={styles.emptyCard}>
             <MaterialIcons name="event-note" size={48} color={colors.outline} />
             <Text style={styles.emptyTitle}>Sin eventos este mes</Text>
@@ -188,7 +247,7 @@ export function CalendarScreen() {
           </View>
         ) : (
           <View style={styles.eventsList}>
-            {monthEvents.map((event) => (
+            {visibleEvents.map((event) => (
               <View key={event.id} style={styles.eventCard}>
                 <View style={styles.eventLeft}>
                   <View style={styles.dateBadge}>
@@ -255,22 +314,126 @@ const styles = StyleSheet.create({
     paddingBottom: 90,
     gap: spacing.lg,
   },
+  filterRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingRight: spacing.xl,
+  },
+  filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: radius.full,
+    backgroundColor: colors.surfaceContainerLow,
+    borderWidth: 1,
+    borderColor: colors.surfaceContainerLow,
+  },
+  filterChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  filterInitial: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.surfaceContainerHigh,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterInitialActive: {
+    backgroundColor: 'rgba(255,255,255,0.16)',
+  },
+  filterInitialText: {
+    ...typography.bodyBold,
+    color: colors.onBackground,
+  },
+  filterInitialTextActive: {
+    color: colors.onPrimary,
+  },
+  filterChipText: {
+    ...typography.bodyBold,
+    color: colors.onSurfaceVariant,
+  },
+  filterChipTextActive: {
+    color: colors.onPrimary,
+  },
   monthNav: {
+    backgroundColor: colors.surfaceContainerLowest,
+    borderRadius: 28,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xl,
+    borderWidth: 1,
+    borderColor: colors.outlineVariant,
+    shadowColor: '#0b1c30',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.05,
+    shadowRadius: 18,
+    elevation: 2,
+    gap: spacing.lg,
+  },
+  monthNavHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: radius.md,
-    padding: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.outlineVariant,
   },
   navBtn: {
-    padding: spacing.sm,
+    padding: spacing.xs,
   },
   monthTitle: {
-    ...typography.headlineH2,
+    ...typography.displayLg,
     color: colors.onBackground,
+  },
+  weekdayRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing.md,
+  },
+  weekdayText: {
+    ...typography.labelMd,
+    color: colors.onSurfaceVariant,
+    width: 34,
+    textAlign: 'center',
+  },
+  daysGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: spacing.md,
+    justifyContent: 'space-between',
+    marginTop: spacing.lg,
+  },
+  dayCell: {
+    width: '14.2%',
+    alignItems: 'center',
+    gap: 6,
+  },
+  dayCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayCircleActive: {
+    backgroundColor: colors.primary,
+  },
+  dayText: {
+    ...typography.bodyBase,
+    color: colors.onBackground,
+  },
+  dayTextActive: {
+    color: colors.onPrimary,
+    fontFamily: 'Inter_700Bold',
+  },
+  dayDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'transparent',
+  },
+  dayDotActive: {
+    backgroundColor: colors.primary,
   },
   warningCard: {
     flexDirection: 'row',
@@ -320,19 +483,24 @@ const styles = StyleSheet.create({
   },
   eventCard: {
     backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: radius.md,
+    borderRadius: 24,
     padding: spacing.lg,
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.md,
     borderWidth: 1,
     borderColor: colors.outlineVariant,
+    shadowColor: '#0b1c30',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    elevation: 2,
   },
   eventLeft: {},
   dateBadge: {
-    width: 44,
-    height: 52,
-    borderRadius: radius.sm,
+    width: 54,
+    height: 54,
+    borderRadius: 16,
     backgroundColor: colors.surfaceContainer,
     alignItems: 'center',
     justifyContent: 'center',

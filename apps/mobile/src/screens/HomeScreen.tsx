@@ -52,6 +52,7 @@ export function HomeScreen() {
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([]);
   const [familyEvents, setFamilyEvents] = useState<FamilyEvent[]>([]);
   const [familyExpenses, setFamilyExpenses] = useState<FamilyExpense[]>([]);
+  const [selectedChild, setSelectedChild] = useState<string | 'all'>('all');
 
   const { activeFamilyId, isLoadingActiveFamily } = useActiveFamily({
     apiConfigured: apiState.configured,
@@ -98,7 +99,6 @@ export function HomeScreen() {
 
   const activeChildren = childProfiles.filter((c) => c.isActive);
   const activeMembers = familyMembers.filter((m) => m.isActive);
-  const currentMember = familyMembers.find((m) => m.userId === user?.uid);
   const familyName = activeFamilyId
     ? (activeChildren[0]?.familyId ? `Familia` : 'Mi familia')
     : 'Mi familia';
@@ -106,11 +106,17 @@ export function HomeScreen() {
     ? `Hola, ${user.displayName.split(' ')[0]}`
     : 'Bienvenido';
 
-  const totalExpenses = familyExpenses.reduce((sum, e) => sum + e.amountMXN, 0);
-  const upcomingEvents = familyEvents
+  const visibleChildIds =
+    selectedChild === 'all' ? activeChildren.map((child) => child.id) : [selectedChild];
+  const visibleEvents = familyEvents.filter((event) => visibleChildIds.includes(event.childId));
+  const visibleExpenses = familyExpenses.filter((expense) => visibleChildIds.includes(expense.childId));
+  const totalExpenses = visibleExpenses.reduce((sum, e) => sum + e.amountMXN, 0);
+  const pendingExpenses = visibleExpenses.filter((expense) => expense.status !== 'settled');
+  const upcomingEvents = visibleEvents
     .filter((e) => e.date >= new Date().toISOString().slice(0, 10))
     .slice(0, 3);
-  const recentExpenses = familyExpenses.slice(0, 3);
+  const recentExpenses = visibleExpenses.slice(0, 3);
+  const balanceLabel = pendingExpenses.length > 0 ? 'Balance Actual' : 'Resumen Familiar';
 
   const isLoading = isLoadingActiveFamily || isLoadingSubscription;
 
@@ -126,8 +132,6 @@ export function HomeScreen() {
       </View>
     );
   }
-
-  const [selectedChild, setSelectedChild] = useState<string | 'all'>('all');
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -150,11 +154,22 @@ export function HomeScreen() {
           <Text style={styles.childSelectorLabel}>HIJOS</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View style={styles.childSelectorRow}>
+              <TouchableOpacity
+                style={styles.childChip}
+                onPress={() => setSelectedChild('all')}
+              >
+                <View style={[styles.childAvatar, selectedChild === 'all' && styles.childAvatarActive]}>
+                  <MaterialIcons name="groups-2" size={28} color={selectedChild === 'all' ? colors.onPrimary : colors.primary} />
+                </View>
+                <Text style={[styles.childChipName, selectedChild === 'all' && styles.childChipNameActive]}>
+                  Ambos
+                </Text>
+              </TouchableOpacity>
               {activeChildren.map((child) => (
                 <TouchableOpacity
                   key={child.id}
                   style={styles.childChip}
-                  onPress={() => setSelectedChild(selectedChild === child.id ? 'all' : child.id)}
+                  onPress={() => setSelectedChild(child.id)}
                 >
                   <View style={[styles.childAvatar, selectedChild === child.id && styles.childAvatarActive]}>
                     <Text style={[styles.childAvatarText, selectedChild === child.id && { color: colors.onPrimary }]}>
@@ -168,6 +183,21 @@ export function HomeScreen() {
               ))}
             </View>
           </ScrollView>
+        </View>
+      )}
+
+      {activeFamilyId && hasEssentialAccess && (
+        <View style={styles.balanceHero}>
+          <Text style={styles.balanceHeroLabel}>{balanceLabel}</Text>
+          <Text style={styles.balanceHeroAmount}>{formatMXN(totalExpenses)}</Text>
+          <Text style={styles.balanceHeroMeta}>
+            {pendingExpenses.length > 0
+              ? `${pendingExpenses.length} gastos pendientes de conciliacion`
+              : `${activeMembers.length} adultos coordinando el espacio familiar`}
+          </Text>
+          <TouchableOpacity style={styles.balanceHeroButton}>
+            <Text style={styles.balanceHeroButtonText}>Ver detalle</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -281,7 +311,36 @@ export function HomeScreen() {
             <Text style={styles.sectionTitle}>Tareas Pendientes</Text>
             <Text style={styles.seeAll}>Ver todo</Text>
           </View>
-          <Text style={styles.emptyLine}>Sin tareas pendientes.</Text>
+          <Text style={styles.emptyLine}>
+            {pendingExpenses.length > 0 ? 'Tienes acuerdos y revisiones por resolver esta semana.' : 'Sin tareas pendientes.'}
+          </Text>
+        </View>
+      )}
+
+      {activeFamilyId && (
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Gastos Recientes</Text>
+            <Text style={styles.seeAll}>Ver todo</Text>
+          </View>
+          {recentExpenses.length === 0 ? (
+            <Text style={styles.emptyLine}>Aun no hay gastos registrados.</Text>
+          ) : (
+            recentExpenses.map((expense) => (
+              <View key={expense.id} style={styles.expenseRow}>
+                <View style={styles.expenseIcon}>
+                  <MaterialIcons name="receipt-long" size={18} color={colors.primary} />
+                </View>
+                <View style={styles.expenseInfo}>
+                  <Text style={styles.expenseTitle}>{expense.description}</Text>
+                  <Text style={styles.expenseMeta}>
+                    {formatMXN(expense.amountMXN)} • {expense.status === 'settled' ? 'Liquidado' : 'Pendiente'}
+                  </Text>
+                </View>
+                <View style={[styles.statusDot, expense.status === 'settled' ? styles.dotGreen : styles.dotOrange]} />
+              </View>
+            ))
+          )}
         </View>
       )}
     </ScrollView>
@@ -375,7 +434,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.onSurfaceVariant,
     marginBottom: spacing.sm,
-    letterSpacing: 0.5,
+    letterSpacing: 1.2,
   },
   childSelectorRow: {
     flexDirection: 'row',
@@ -385,28 +444,33 @@ const styles = StyleSheet.create({
   childChip: {
     alignItems: 'center',
     gap: spacing.xs,
-    width: 64,
+    width: 76,
   },
   childAvatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: colors.surfaceContainerLow,
+    width: 74,
+    height: 74,
+    borderRadius: 37,
+    backgroundColor: colors.surfaceContainerLowest,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: 'transparent',
+    borderColor: colors.outlineVariant,
   },
   childAvatarActive: {
     backgroundColor: colors.primary,
-    borderColor: colors.primaryContainer,
+    borderColor: colors.primary,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    elevation: 6,
   },
   childAvatarText: {
-    ...typography.bodyBold,
+    ...typography.headlineH2,
     color: colors.primary,
   },
   childChipName: {
-    ...typography.caption,
+    ...typography.labelMd,
     color: colors.onSurfaceVariant,
     textAlign: 'center',
   },
@@ -418,27 +482,72 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.md,
+    justifyContent: 'space-between',
   },
   actionCard: {
-    width: '47%',
+    width: '47.5%',
     backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: radius.md,
-    padding: spacing.lg,
+    borderRadius: 22,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
     borderWidth: 1,
     borderColor: colors.outlineVariant,
+    shadowColor: '#0b1c30',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    elevation: 3,
   },
   actionIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },
   actionLabel: {
-    ...typography.labelMd,
+    ...typography.bodyBold,
     color: colors.onBackground,
+  },
+  balanceHero: {
+    backgroundColor: colors.primary,
+    borderRadius: 28,
+    padding: spacing.xl,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.22,
+    shadowRadius: 24,
+    elevation: 6,
+  },
+  balanceHeroLabel: {
+    ...typography.labelMd,
+    color: 'rgba(255,255,255,0.86)',
+    marginBottom: spacing.sm,
+  },
+  balanceHeroAmount: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 42,
+    lineHeight: 48,
+    color: colors.onPrimary,
+  },
+  balanceHeroMeta: {
+    ...typography.bodyBase,
+    color: 'rgba(255,255,255,0.88)',
+    marginTop: spacing.sm,
+  },
+  balanceHeroButton: {
+    alignSelf: 'flex-start',
+    marginTop: spacing.xl,
+    backgroundColor: colors.surfaceContainerLowest,
+    borderRadius: 20,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+  },
+  balanceHeroButtonText: {
+    ...typography.bodyBold,
+    color: colors.primary,
   },
   iaBanner: {
     backgroundColor: colors.surfaceContainerLow,
@@ -478,11 +587,16 @@ const styles = StyleSheet.create({
   },
   section: {
     backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: radius.md,
+    borderRadius: 24,
     padding: spacing.lg,
     gap: spacing.md,
     borderWidth: 1,
     borderColor: colors.outlineVariant,
+    shadowColor: '#0b1c30',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.05,
+    shadowRadius: 18,
+    elevation: 2,
   },
   sectionHeader: {
     flexDirection: 'row',

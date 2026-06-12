@@ -59,7 +59,7 @@
     },
     "android": {
       "package": "com.coparentingmx.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "allowBackup": false,
       "googleServicesFile": "./google-services.json",
       "blockedPermissions": [

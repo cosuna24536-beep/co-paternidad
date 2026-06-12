@@ -72,6 +72,7 @@ export function GastosScreen() {
   const [childProfiles, setChildProfiles] = useState<ChildProfile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [selectedChild, setSelectedChild] = useState<'all' | string>('all');
 
   const { activeFamilyId } = useActiveFamily({
     apiConfigured: apiState.configured,
@@ -111,6 +112,9 @@ export function GastosScreen() {
     () => familyExpenses.reduce((sum, e) => sum + e.amountMXN, 0),
     [familyExpenses]
   );
+  const visibleExpenses = familyExpenses.filter((expense) =>
+    selectedChild === 'all' ? true : expense.childId === selectedChild
+  );
 
   function childName(childId: string) {
     return childProfiles.find((c) => c.id === childId)?.displayName ?? '—';
@@ -146,6 +150,22 @@ export function GastosScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
+        {activeFamilyId && childProfiles.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View style={styles.filterRow}>
+              <FilterChip label="Todos" active={selectedChild === 'all'} onPress={() => setSelectedChild('all')} />
+              {childProfiles.filter((child) => child.isActive).map((child) => (
+                <FilterChip
+                  key={child.id}
+                  label={child.displayName.split(' ')[0]}
+                  active={selectedChild === child.id}
+                  onPress={() => setSelectedChild(child.id)}
+                />
+              ))}
+            </View>
+          </ScrollView>
+        )}
+
         {/* Balance header */}
         <View style={styles.balanceCard}>
           <Text style={styles.balanceLabel}>Total registrado</Text>
@@ -191,7 +211,7 @@ export function GastosScreen() {
         {/* Expenses list */}
         {isLoading ? (
           <ActivityIndicator color={colors.primary} style={{ marginTop: spacing.xl }} />
-        ) : familyExpenses.length === 0 ? (
+        ) : visibleExpenses.length === 0 ? (
           <View style={styles.emptyCard}>
             <MaterialIcons name="account-balance-wallet" size={48} color={colors.outline} />
             <Text style={styles.emptyTitle}>Sin gastos registrados</Text>
@@ -201,7 +221,7 @@ export function GastosScreen() {
           </View>
         ) : (
           <View style={styles.list}>
-            {familyExpenses.map((expense) => (
+            {visibleExpenses.map((expense) => (
               <View key={expense.id} style={styles.expenseCard}>
                 <View style={[styles.expenseIconWrap, { backgroundColor: getCategoryBg(expense.description) }]}>
                   <MaterialIcons
@@ -264,11 +284,21 @@ const styles = StyleSheet.create({
     paddingBottom: 90,
     gap: spacing.lg,
   },
+  filterRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingRight: spacing.xl,
+  },
   balanceCard: {
     backgroundColor: colors.primary,
-    borderRadius: radius.lg,
+    borderRadius: 28,
     padding: spacing.xl,
     gap: spacing.md,
+    shadowColor: colors.primary,
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.22,
+    shadowRadius: 22,
+    elevation: 6,
   },
   balanceLabel: {
     ...typography.labelMd,
@@ -276,8 +306,8 @@ const styles = StyleSheet.create({
   },
   balanceAmount: {
     fontFamily: 'Inter_700Bold',
-    fontSize: 36,
-    lineHeight: 42,
+    fontSize: 44,
+    lineHeight: 50,
     color: colors.onPrimary,
   },
   balanceRow: {
@@ -350,18 +380,23 @@ const styles = StyleSheet.create({
   },
   expenseCard: {
     backgroundColor: colors.surfaceContainerLowest,
-    borderRadius: radius.md,
+    borderRadius: 24,
     padding: spacing.lg,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     borderWidth: 1,
     borderColor: colors.outlineVariant,
+    shadowColor: '#0b1c30',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    elevation: 2,
   },
   expenseIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 50,
+    height: 50,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -370,7 +405,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   expenseTitle: {
-    ...typography.labelMd,
+    ...typography.bodyBold,
     color: colors.onBackground,
   },
   expenseMeta: {
@@ -411,3 +446,21 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
   },
 });
+
+function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity
+      style={{
+        paddingHorizontal: spacing.xl,
+        paddingVertical: spacing.md,
+        borderRadius: radius.full,
+        backgroundColor: active ? colors.primary : colors.surfaceContainerLowest,
+        borderWidth: 1,
+        borderColor: active ? colors.primary : colors.outlineVariant
+      }}
+      onPress={onPress}
+    >
+      <Text style={{ ...typography.labelMd, color: active ? colors.onPrimary : colors.onSurfaceVariant }}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
