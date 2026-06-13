@@ -60,6 +60,7 @@
       "package": "com.coparentingmx.app",
       "versionCode": 7,
       "allowBackup": false,
+      "googleServicesFile": "./google-services.json",
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
