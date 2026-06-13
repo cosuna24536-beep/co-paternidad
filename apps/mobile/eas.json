@@ -19,7 +19,8 @@
     },
     "production": {
       "channel": "production",
-      "environment": "production"
+      "environment": "production",
+      "credentialsSource": "local"
     }
   },
   "submit": {

@@ -1,4 +1,5 @@
 node_modules
+apps/mobile/credentials.json
 apps/mobile/firebase-ios-sdk-main/
 firebase-ios-sdk-main/
 dist
