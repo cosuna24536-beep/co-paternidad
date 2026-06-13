@@ -25,7 +25,6 @@ vite-dev*.log
 *.mobileprovision
 *.p8
 GoogleService-Info.plist
-google-services.json
 serviceAccountKey*.json
 secrets/
 !secrets/.gitkeep
