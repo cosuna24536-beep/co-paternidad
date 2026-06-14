@@ -1,0 +1,1351 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { basename, join, normalize } from 'node:path';
+
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import multipart from '@fastify/multipart';
+import rateLimit from '@fastify/rate-limit';
+import sensible from '@fastify/sensible';
+import fastify, { type FastifyRequest } from 'fastify';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { z } from 'zod';
+import { OAuth2Client } from 'google-auth-library';
+
+const googleClient = new OAuth2Client();
+
+import { env } from './config.js';
+import { pool, withTransaction } from './db.js';
+import type { AuthUser, FamilyRole } from './types.js';
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    user?: AuthUser;
+  }
+}
+
+const managerRoles: FamilyRole[] = ['payer', 'coParent', 'guardian'];
+const assignableRoles: FamilyRole[] = ['coParent', 'guardian', 'viewer'];
+const allowedFolders = ['receipts', 'diary', 'docs'] as const;
+const allowedAgreementTypes = ['schedule_change', 'expense_review', 'document_request'] as const;
+const allowedAgreementResponses = ['accepted', 'countered', 'declined'] as const;
+const maxUploadBytes = 10 * 1024 * 1024;
+
+const app = fastify({
+  logger: {
+    level: env.NODE_ENV === 'production' ? 'info' : 'debug',
+    redact: ['req.headers.authorization']
+  }
+});
+
+await app.register(helmet);
+await app.register(cors, {
+  origin: env.NODE_ENV === 'production' ? [env.PUBLIC_WEB_BASE_URL] : true
+});
+await app.register(rateLimit, {
+  max: 120,
+  timeWindow: '1 minute'
+});
+await app.register(sensible);
+await app.register(multipart, {
+  limits: {
+    fileSize: maxUploadBytes,
+    files: 1
+  }
+});
+
+app.get('/health', async () => {
+  const result = await pool.query('select now() as now');
+
+  return {
+    ok: true,
+    database: Boolean(result.rows[0]?.now)
+  };
+});
+
+app.post('/auth/register', async (request) => {
+  const input = registerSchema.parse(request.body);
+  const passwordHash = await bcrypt.hash(input.password, 12);
+
+  const result = await pool.query<{
+    id: string;
+    email: string;
+    display_name: string;
+  }>(
+    `insert into users (email, password_hash, display_name)
+     values ($1, $2, $3)
+     returning id, email, display_name`,
+    [input.email.toLowerCase(), passwordHash, input.displayName]
+  );
+
+  const user = mapUser(result.rows[0]);
+
+  return {
+    token: signToken(user),
+    user
+  };
+});
+
+app.post('/auth/login', async (request, reply) => {
+  const input = loginSchema.parse(request.body);
+  const result = await pool.query<{
+    id: string;
+    email: string;
+    password_hash: string;
+    display_name: string;
+  }>(
+    'select id, email, password_hash, display_name from users where email = $1',
+    [input.email.toLowerCase()]
+  );
+  const row = result.rows[0];
+
+  if (!row || !(await bcrypt.compare(input.password, row.password_hash))) {
+    return reply.code(401).send({ error: 'invalid_credentials' });
+  }
+
+  const user = mapUser(row);
+
+  return {
+    token: signToken(user),
+    user
+  };
+});
+
+app.post('/auth/google', async (request, reply) => {
+  const input = z.object({ idToken: z.string() }).parse(request.body);
+
+  if (!env.GOOGLE_CLIENT_ID) {
+    return reply.code(501).send({ error: 'google_auth_not_configured' });
+  }
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: input.idToken,
+      audience: env.GOOGLE_CLIENT_ID,
+    });
+    payload = ticket.getPayload();
+  } catch (error) {
+    return reply.code(401).send({ error: 'invalid_google_token' });
+  }
+
+  if (!payload || !payload.email) {
+    return reply.code(400).send({ error: 'google_payload_invalid' });
+  }
+
+  const email = payload.email.toLowerCase();
+  const googleId = payload.sub;
+  const displayName = payload.name || 'Usuario de Google';
+
+  // Buscar si el usuario ya existe por email o google_id
+  const result = await pool.query<{
+    id: string;
+    email: string;
+    display_name: string;
+    google_id: string | null;
+  }>(
+    'select id, email, display_name, google_id from users where email = $1 or google_id = $2',
+    [email, googleId]
+  );
+
+  let row = result.rows[0];
+
+  if (row) {
+    // Si existe pero no tiene google_id, lo enlazamos
+    if (!row.google_id) {
+      await pool.query('update users set google_id = $1 where id = $2', [googleId, row.id]);
+    }
+  } else {
+    // No existe, lo creamos sin password_hash
+    const insertResult = await pool.query<{
+      id: string;
+      email: string;
+      display_name: string;
+      google_id: string | null;
+    }>(
+      `insert into users (email, display_name, google_id)
+       values ($1, $2, $3)
+       returning id, email, display_name, google_id`,
+      [email, displayName, googleId]
+    );
+    row = insertResult.rows[0];
+  }
+
+  const user = mapUser(row);
+
+  return {
+    token: signToken(user),
+    user
+  };
+});
+app.post('/auth/password-reset', async (request) => {
+  loginEmailSchema.parse(request.body);
+
+  return {
+    accepted: true
+  };
+});
+
+app.get('/me', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const profile = await pool.query(
+    'select active_family_id from users where id = $1',
+    [user.id]
+  );
+
+  return {
+    user,
+    activeFamilyId: profile.rows[0]?.active_family_id ?? null
+  };
+});
+
+app.patch('/me/active-family', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const input = z.object({ familyId: uuidSchema.nullable() }).parse(request.body);
+
+  if (input.familyId) {
+    await requireActiveMember(input.familyId, user.id);
+  }
+
+  await pool.query('update users set active_family_id = $1, updated_at = now() where id = $2', [
+    input.familyId,
+    user.id
+  ]);
+
+  return {
+    activeFamilyId: input.familyId
+  };
+});
+
+app.post('/families', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const input = createFamilySchema.parse(request.body);
+
+  return withTransaction(async (client) => {
+    const family = await client.query<{ id: string }>(
+      `insert into families (name, created_by_user_id)
+       values ($1, $2)
+       returning id`,
+      [input.familyName, user.id]
+    );
+    const familyId = family.rows[0].id;
+
+    await client.query(
+      `insert into family_members (family_id, user_id, role, display_name)
+       values ($1, $2, 'payer', $3)`,
+      [familyId, user.id, input.displayName]
+    );
+    await client.query(
+      `insert into subscriptions (family_id, payer_user_id, plan_id, status, store, entitlements, current_period_ends_at)
+       values ($1, $2, 'essential_monthly', 'trialing', 'prototype', array['essential_access'], now() + interval '14 days')`,
+      [familyId, user.id]
+    );
+    await client.query(
+      'update users set active_family_id = $1, updated_at = now() where id = $2',
+      [familyId, user.id]
+    );
+
+    let childId: string | null = null;
+
+    if (input.childName) {
+      const child = await client.query<{ id: string }>(
+        `insert into children (family_id, display_name, avatar_label)
+         values ($1, $2, $3)
+         returning id`,
+        [familyId, input.childName, input.childName.slice(0, 1).toUpperCase()]
+      );
+      childId = child.rows[0].id;
+    }
+
+    await writeAudit(client, familyId, user.id, 'family.created', 'families', familyId);
+
+    return {
+      childId,
+      familyId
+    };
+  });
+});
+
+app.get('/families/:familyId', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const [children, members, subscription] = await Promise.all([
+    pool.query(
+      `select id, display_name, birth_date, avatar_label, is_active
+       from children where family_id = $1 order by created_at asc`,
+      [familyId]
+    ),
+    pool.query(
+      `select user_id, role, display_name, invited_by_user_id, joined_at, is_active
+       from family_members where family_id = $1 order by joined_at asc`,
+      [familyId]
+    ),
+    pool.query('select * from subscriptions where family_id = $1', [familyId])
+  ]);
+
+  return {
+    children: children.rows.map(mapChild),
+    members: members.rows.map(mapMember),
+    subscription: mapSubscription(familyId, subscription.rows[0])
+  };
+});
+
+app.post('/families/:familyId/invites', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireManager(familyId, user.id);
+
+  const code = await createUniqueInviteCode();
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+  await pool.query(
+    `insert into family_invites (code, family_id, created_by_user_id, expires_at)
+     values ($1, $2, $3, $4)`,
+    [code, familyId, user.id, expiresAt]
+  );
+  await writeAudit(pool, familyId, user.id, 'invite.created', 'family_invites', code);
+
+  return {
+    code,
+    expiresAt: expiresAt.toISOString()
+  };
+});
+
+app.post('/families/join', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const input = joinFamilySchema.parse(request.body);
+  const code = input.inviteCode.toUpperCase();
+
+  return withTransaction(async (client) => {
+    const invite = await client.query<{
+      family_id: string;
+      created_by_user_id: string;
+      expires_at: Date;
+      is_active: boolean;
+    }>('select * from family_invites where code = $1 for update', [code]);
+    const row = invite.rows[0];
+
+    if (!row || !row.is_active || row.expires_at.getTime() < Date.now()) {
+      return reply.code(400).send({ error: 'invalid_invite' });
+    }
+
+    await client.query(
+      `insert into family_members (family_id, user_id, role, display_name, invited_by_user_id, invite_code)
+       values ($1, $2, 'coParent', $3, $4, $5)`,
+      [row.family_id, user.id, input.displayName, row.created_by_user_id, code]
+    );
+    await client.query(
+      `update family_invites
+       set accepted_at = now(), accepted_by_user_id = $1, is_active = false
+       where code = $2`,
+      [user.id, code]
+    );
+    await client.query(
+      'update users set active_family_id = $1, updated_at = now() where id = $2',
+      [row.family_id, user.id]
+    );
+    await writeAudit(client, row.family_id, user.id, 'invite.accepted', 'family_invites', code);
+
+    return {
+      familyId: row.family_id
+    };
+  });
+});
+
+app.post('/families/:familyId/children', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = createChildSchema.parse(request.body);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into children (family_id, display_name, birth_date, avatar_label)
+     values ($1, $2, $3, $4)
+     returning id`,
+    [familyId, input.displayName, input.birthDate ?? null, input.displayName.slice(0, 1).toUpperCase()]
+  );
+  await writeAudit(pool, familyId, user.id, 'child.created', 'children', result.rows[0].id);
+
+  return {
+    childId: result.rows[0].id
+  };
+});
+
+app.patch('/families/:familyId/members/:memberUserId/role', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const params = memberParamsSchema.parse(request.params);
+  const input = z.object({ role: z.enum(assignableRoles) }).parse(request.body);
+
+  await requirePayer(params.familyId, user.id);
+
+  if (params.memberUserId === user.id) {
+    throw app.httpErrors.badRequest('cannot_change_own_role');
+  }
+
+  await pool.query(
+    `update family_members
+     set role = $1, updated_at = now()
+     where family_id = $2 and user_id = $3 and role <> 'payer'`,
+    [input.role, params.familyId, params.memberUserId]
+  );
+  await writeAudit(pool, params.familyId, user.id, 'member.role_updated', 'members', params.memberUserId);
+
+  return {
+    memberUserId: params.memberUserId,
+    role: input.role
+  };
+});
+
+app.delete('/families/:familyId/members/:memberUserId', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const params = memberParamsSchema.parse(request.params);
+
+  await requirePayer(params.familyId, user.id);
+
+  if (params.memberUserId === user.id) {
+    throw app.httpErrors.badRequest('cannot_deactivate_self');
+  }
+
+  await pool.query(
+    `update family_members
+     set is_active = false, deactivated_at = now(), deactivated_by_user_id = $1, updated_at = now()
+     where family_id = $2 and user_id = $3 and role <> 'payer'`,
+    [user.id, params.familyId, params.memberUserId]
+  );
+  await writeAudit(pool, params.familyId, user.id, 'member.deactivated', 'members', params.memberUserId);
+
+  return {
+    isActive: false,
+    memberUserId: params.memberUserId
+  };
+});
+
+app.get('/families/:familyId/core/:collection', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const params = coreCollectionParamsSchema.parse(request.params);
+
+  await requireActiveMember(params.familyId, user.id);
+
+  const table = tableForCoreCollection(params.collection);
+  const result = await pool.query(
+    `select * from ${table} where family_id = $1 order by created_at desc limit 100`,
+    [params.familyId]
+  );
+
+  return {
+    items: result.rows.map((row) => mapCoreRow(params.collection, row))
+  };
+});
+
+app.post('/families/:familyId/events', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = createEventSchema.parse(request.body);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+  await requireActiveChild(familyId, input.childId);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into events (family_id, child_id, title, event_date, event_time, location, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7)
+     returning id`,
+    [familyId, input.childId, input.title, input.date, input.time ?? null, input.location ?? null, user.id]
+  );
+  await writeAudit(pool, familyId, user.id, 'event.created', 'events', result.rows[0].id);
+
+  return {
+    eventId: result.rows[0].id
+  };
+});
+
+app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = createExpenseSchema.parse(request.body);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+  await requireActiveChild(familyId, input.childId);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id)
+     values ($1, $2, $3, $4, $5)
+     returning id`,
+    [familyId, input.childId, input.description, input.amountMXN, user.id]
+  );
+  await writeAudit(pool, familyId, user.id, 'expense.created', 'expenses', result.rows[0].id);
+
+  return {
+    expenseId: result.rows[0].id
+  };
+});
+
+app.post('/families/:familyId/agreements', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = createAgreementSchema.parse(request.body);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+  await requireActiveChild(familyId, input.childId);
+  await requireActiveMember(familyId, input.assignedToUserId);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into agreement_requests
+      (family_id, child_id, type, title, description, created_by_user_id, assigned_to_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7)
+     returning id`,
+    [familyId, input.childId, input.type, input.title, input.description, user.id, input.assignedToUserId]
+  );
+  await writeAudit(pool, familyId, user.id, 'agreement.created', 'agreement_requests', result.rows[0].id);
+
+  return {
+    agreementId: result.rows[0].id
+  };
+});
+
+app.post('/families/:familyId/ai/chat', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = aiChatSchema.parse(request.body);
+
+  await requireUsableAiAccess(familyId, user.id);
+
+  if (!env.NVIDIA_API_KEY) {
+    throw app.httpErrors.serviceUnavailable('nvidia_not_configured');
+  }
+
+  const familySnapshot = await pool.query<{
+    child_name: string;
+    family_name: string;
+    member_name: string;
+  }>(
+    `select
+        f.name as family_name,
+        c.display_name as child_name,
+        fm.display_name as member_name
+     from families f
+     left join children c on c.family_id = f.id and c.id = $2
+     left join family_members fm on fm.family_id = f.id and fm.user_id = $3 and fm.is_active = true
+     where f.id = $1`,
+    [familyId, input.childId ?? null, user.id]
+  );
+
+  const snapshot = familySnapshot.rows[0];
+  const systemMessage = buildAgreementAiSystemPrompt({
+    childName: snapshot?.child_name ?? null,
+    familyName: snapshot?.family_name ?? null,
+    memberName: snapshot?.member_name ?? user.displayName
+  });
+
+  const upstreamResponse = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json'
+    },
+    body: JSON.stringify({
+      model: env.NVIDIA_API_MODEL,
+      messages: [
+        { role: 'system', content: systemMessage },
+        ...input.messages.map((message) => ({
+          role: message.role,
+          content: message.content
+        }))
+      ],
+      temperature: 0.5,
+      max_tokens: 500
+    })
+  });
+
+  if (!upstreamResponse.ok) {
+    const upstreamText = await upstreamResponse.text();
+    request.log.error(
+      {
+        body: upstreamText,
+        statusCode: upstreamResponse.status
+      },
+      'NVIDIA request failed'
+    );
+    throw app.httpErrors.badGateway('nvidia_ai_error');
+  }
+
+  const upstreamBody = (await upstreamResponse.json()) as {
+    choices?: Array<{
+      message?: {
+        content?: string | Array<{ text?: string; type?: string }>;
+      };
+    }>;
+    model?: string;
+    usage?: {
+      completion_tokens?: number;
+      prompt_tokens?: number;
+      total_tokens?: number;
+    };
+  };
+
+  const assistantMessage = normalizeAssistantContent(
+    upstreamBody.choices?.[0]?.message?.content
+  );
+
+  if (!assistantMessage) {
+    throw app.httpErrors.badGateway('ai_empty_response');
+  }
+
+  await writeAudit(pool, familyId, user.id, 'ai.chat.used', 'families', familyId, {
+    childId: input.childId ?? null,
+    messageCount: input.messages.length,
+    model: upstreamBody.model ?? env.NVIDIA_API_MODEL
+  });
+
+  return {
+    message: assistantMessage,
+    model: upstreamBody.model ?? env.NVIDIA_API_MODEL,
+    usage: {
+      completionTokens: upstreamBody.usage?.completion_tokens ?? null,
+      promptTokens: upstreamBody.usage?.prompt_tokens ?? null,
+      totalTokens: upstreamBody.usage?.total_tokens ?? null
+    }
+  };
+});
+
+app.post('/families/:familyId/agreements/:agreementId/respond', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const params = agreementParamsSchema.parse(request.params);
+  const input = z.object({ status: z.enum(allowedAgreementResponses) }).parse(request.body);
+
+  await requireActiveMember(params.familyId, user.id);
+
+  await pool.query(
+    `update agreement_requests
+     set status = $1, updated_at = now()
+     where id = $2 and family_id = $3 and assigned_to_user_id = $4`,
+    [input.status, params.agreementId, params.familyId, user.id]
+  );
+  await writeAudit(pool, params.familyId, user.id, `agreement.${input.status}`, 'agreement_requests', params.agreementId);
+
+  return {
+    agreementId: params.agreementId,
+    status: input.status
+  };
+});
+
+app.get('/families/:familyId/files', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query(
+    `select * from family_files
+     where family_id = $1
+     order by created_at desc
+     limit 50`,
+    [familyId]
+  );
+
+  return {
+    files: result.rows.map(mapFamilyFile)
+  };
+});
+
+app.post('/families/:familyId/files', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const role = await requireUsableEssentialAccess(familyId, user.id);
+
+  if (!managerRoles.includes(role)) {
+    throw app.httpErrors.forbidden('manager_role_required');
+  }
+
+  const data = await request.file();
+
+  if (!data) {
+    throw app.httpErrors.badRequest('file_required');
+  }
+
+  const folder = z.enum(allowedFolders).parse(readMultipartField(data.fields.folder));
+  const contentType = data.mimetype || 'application/octet-stream';
+
+  if (!isAllowedContentType(contentType)) {
+    throw app.httpErrors.badRequest('unsupported_file_type');
+  }
+
+  const bytes = await data.toBuffer();
+
+  if (bytes.length > maxUploadBytes) {
+    throw app.httpErrors.badRequest('file_too_large');
+  }
+
+  const displayName = sanitizeDisplayName(data.filename || 'archivo-familiar');
+  const fileId = randomUuid();
+  const storagePath = buildStoragePath(familyId, folder, fileId, displayName);
+  const absolutePath = safeUploadPath(storagePath);
+
+  await mkdir(join(env.UPLOAD_ROOT, 'families', familyId, folder), { recursive: true });
+  await writeFile(absolutePath, bytes);
+
+  await pool.query(
+    `insert into family_files
+      (id, family_id, folder, display_name, content_type, size_bytes, storage_path, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [fileId, familyId, folder, displayName, contentType, bytes.length, storagePath, user.id]
+  );
+  await writeAudit(pool, familyId, user.id, 'file.uploaded', 'family_files', fileId);
+
+  return {
+    file: mapFamilyFile({
+      id: fileId,
+      family_id: familyId,
+      folder,
+      display_name: displayName,
+      content_type: contentType,
+      size_bytes: bytes.length,
+      storage_path: storagePath,
+      created_by_user_id: user.id,
+      created_at: new Date()
+    })
+  };
+});
+
+app.get('/families/:familyId/files/:fileId/download', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const params = fileParamsSchema.parse(request.params);
+
+  await requireActiveMember(params.familyId, user.id);
+
+  const result = await pool.query(
+    `select display_name, content_type, storage_path from family_files
+     where id = $1 and family_id = $2`,
+    [params.fileId, params.familyId]
+  );
+  const row = result.rows[0];
+
+  if (!row) {
+    throw app.httpErrors.notFound('file_not_found');
+  }
+
+  return reply
+    .type(row.content_type)
+    .header('content-disposition', `attachment; filename="${basename(row.display_name)}"`)
+    .send(createReadStream(safeUploadPath(row.storage_path)));
+});
+
+app.post('/privacy/account-deletion', { preHandler: requireAuth }, async (request) => {
+  return createPrivacyRequest(request, 'account_deletion');
+});
+
+app.post('/privacy/data-export', { preHandler: requireAuth }, async (request) => {
+  return createPrivacyRequest(request, 'data_export');
+});
+
+app.get('/privacy/requests', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const result = await pool.query(
+    `select id, status, type from privacy_requests
+     where user_id = $1
+     order by created_at desc`,
+    [user.id]
+  );
+
+  return {
+    requests: result.rows.map((row) => ({
+      requestId: row.id,
+      status: row.status,
+      type: row.type
+    }))
+  };
+});
+
+app.post('/webhooks/revenuecat', async (request, reply) => {
+  if (request.headers.authorization !== env.REVENUECAT_WEBHOOK_AUTH_HEADER) {
+    return reply.code(401).send({ error: 'unauthorized' });
+  }
+
+  const input = revenueCatWebhookSchema.parse(request.body);
+  const event = input.event;
+  const familyId = event.subscriber_attributes?.coparenting_family_id?.value ?? event.app_user_id;
+  const purchaserUserId = event.subscriber_attributes?.coparenting_purchaser_uid?.value ?? null;
+
+  if (!familyId) {
+    return reply.code(400).send({ error: 'missing_family_id' });
+  }
+
+  const activeMemberIds = await pool.query(
+    'select user_id from family_members where family_id = $1 and is_active = true',
+    [familyId]
+  );
+  const payerUserId = activeMemberIds.rows.some((row) => row.user_id === purchaserUserId)
+    ? purchaserUserId
+    : null;
+
+  await pool.query(
+    `insert into subscriptions
+      (family_id, payer_user_id, plan_id, status, store, current_period_ends_at, entitlements,
+       revenuecat_event_type, revenuecat_product_id, updated_at)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, now())
+     on conflict (family_id) do update set
+       payer_user_id = excluded.payer_user_id,
+       plan_id = excluded.plan_id,
+       status = excluded.status,
+       store = excluded.store,
+       current_period_ends_at = excluded.current_period_ends_at,
+       entitlements = excluded.entitlements,
+       revenuecat_event_type = excluded.revenuecat_event_type,
+       revenuecat_product_id = excluded.revenuecat_product_id,
+       updated_at = now()`,
+    [
+      familyId,
+      payerUserId,
+      normalizePlanId(event.product_id),
+      normalizeSubscriptionStatus(event.type),
+      event.store ?? 'revenuecat',
+      event.expiration_at_ms ? new Date(event.expiration_at_ms) : null,
+      normalizeEntitlements(event.entitlement_ids),
+      event.type,
+      event.product_id ?? null
+    ]
+  );
+
+  return {
+    received: true
+  };
+});
+
+app.setErrorHandler((error, request, reply) => {
+  if (error instanceof z.ZodError) {
+    return reply.code(400).send({
+      error: 'invalid_request',
+      issues: error.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        message: issue.message
+      }))
+    });
+  }
+
+  request.log.error(error);
+  const statusCode = isHttpError(error) ? error.statusCode : 500;
+
+  return reply.code(statusCode).send({
+    error: statusCode >= 500 ? 'internal_error' : error instanceof Error ? error.message : 'request_failed'
+  });
+});
+
+await app.listen({
+  host: env.HOST,
+  port: env.PORT
+});
+
+function signToken(user: AuthUser) {
+  return jwt.sign(user, env.JWT_SECRET, {
+    audience: 'coparentingmx-mobile',
+    expiresIn: '30d',
+    issuer: 'coparentingmx-api',
+    subject: user.id
+  });
+}
+
+async function requireAuth(request: FastifyRequest) {
+  const header = request.headers.authorization;
+  const token = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : null;
+
+  if (!token) {
+    throw app.httpErrors.unauthorized('auth_required');
+  }
+
+  try {
+    const payload = jwt.verify(token, env.JWT_SECRET, {
+      audience: 'coparentingmx-mobile',
+      issuer: 'coparentingmx-api'
+    }) as AuthUser;
+    request.user = {
+      displayName: payload.displayName,
+      email: payload.email,
+      id: payload.id
+    };
+  } catch {
+    throw app.httpErrors.unauthorized('invalid_token');
+  }
+}
+
+async function requireActiveMember(familyId: string, userId: string): Promise<FamilyRole> {
+  const result = await pool.query<{ role: FamilyRole }>(
+    `select role from family_members
+     where family_id = $1 and user_id = $2 and is_active = true`,
+    [familyId, userId]
+  );
+  const role = result.rows[0]?.role;
+
+  if (!role) {
+    throw app.httpErrors.forbidden('family_access_required');
+  }
+
+  return role;
+}
+
+async function requireManager(familyId: string, userId: string) {
+  const role = await requireActiveMember(familyId, userId);
+
+  if (!managerRoles.includes(role)) {
+    throw app.httpErrors.forbidden('manager_role_required');
+  }
+
+  return role;
+}
+
+async function requirePayer(familyId: string, userId: string) {
+  const role = await requireActiveMember(familyId, userId);
+
+  if (role !== 'payer') {
+    throw app.httpErrors.forbidden('payer_role_required');
+  }
+}
+
+async function requireUsableEssentialAccess(familyId: string, userId: string) {
+  const role = await requireManager(familyId, userId);
+  const subscription = await pool.query(
+    `select status, entitlements, current_period_ends_at
+     from subscriptions where family_id = $1`,
+    [familyId]
+  );
+  const row = subscription.rows[0];
+  const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
+  const hasAccess = entitlements.includes('essential_access');
+  const active =
+    row?.status === 'active' ||
+    row?.status === 'trialing' ||
+    (row?.status === 'canceled' && row?.current_period_ends_at?.getTime?.() > Date.now());
+
+  if (!hasAccess || !active) {
+    throw app.httpErrors.paymentRequired('essential_access_required');
+  }
+
+  return role;
+}
+
+async function requireUsableAiAccess(familyId: string, userId: string) {
+  const role = await requireUsableEssentialAccess(familyId, userId);
+  const subscription = await pool.query(
+    `select status, store, entitlements, current_period_ends_at
+     from subscriptions where family_id = $1`,
+    [familyId]
+  );
+  const row = subscription.rows[0];
+  const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
+  const hasAccess = entitlements.includes('ai_access');
+  const active =
+    row?.status === 'active' ||
+    row?.status === 'trialing' ||
+    (row?.status === 'canceled' && row?.current_period_ends_at?.getTime?.() > Date.now());
+
+  const prototypeOverride = row?.store === 'prototype' && active;
+
+  if ((!hasAccess || !active) && !prototypeOverride) {
+    throw app.httpErrors.paymentRequired('ai_access_required');
+  }
+
+  return role;
+}
+
+async function requireActiveChild(familyId: string, childId: string) {
+  const result = await pool.query(
+    'select id from children where id = $1 and family_id = $2 and is_active = true',
+    [childId, familyId]
+  );
+
+  if (!result.rows[0]) {
+    throw app.httpErrors.badRequest('child_not_found');
+  }
+}
+
+async function writeAudit(
+  client: Pick<typeof pool, 'query'>,
+  familyId: string,
+  actorUserId: string,
+  action: string,
+  resourceType: string,
+  resourceId: string,
+  metadata: Record<string, unknown> = {}
+) {
+  await client.query(
+    `insert into audit_entries (family_id, actor_user_id, action, resource_type, resource_id, metadata)
+     values ($1, $2, $3, $4, $5, $6)`,
+    [familyId, actorUserId, action, resourceType, resourceId, JSON.stringify(metadata)]
+  );
+}
+
+async function createUniqueInviteCode() {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const code = randomBytes(4).toString('hex').toUpperCase();
+    const result = await pool.query('select code from family_invites where code = $1', [code]);
+
+    if (!result.rows[0]) {
+      return code;
+    }
+  }
+
+  throw app.httpErrors.internalServerError('invite_code_generation_failed');
+}
+
+async function createPrivacyRequest(
+  request: FastifyRequest,
+  type: 'account_deletion' | 'data_export'
+) {
+  const user = request.user!;
+  const input = z.object({ activeFamilyId: uuidSchema.nullable().optional() }).parse(request.body ?? {});
+
+  if (input.activeFamilyId) {
+    await requireActiveMember(input.activeFamilyId, user.id);
+  }
+
+  const requestId = `${createHash('sha256').update(user.id).digest('hex').slice(0, 32)}_${type}`;
+
+  await pool.query(
+    `insert into privacy_requests (id, user_id, active_family_id, email, type, status)
+     values ($1, $2, $3, $4, $5, 'pending')
+     on conflict (id) do update set
+       active_family_id = excluded.active_family_id,
+       email = excluded.email,
+       status = 'pending',
+       updated_at = now()`,
+    [requestId, user.id, input.activeFamilyId ?? null, user.email, type]
+  );
+
+  if (input.activeFamilyId) {
+    await writeAudit(pool, input.activeFamilyId, user.id, `privacy.${type}.requested`, 'privacy_requests', requestId);
+  }
+
+  return {
+    requestId,
+    status: 'pending',
+    type
+  };
+}
+
+function mapUser(row: { id: string; email: string; display_name: string }): AuthUser {
+  return {
+    displayName: row.display_name,
+    email: row.email,
+    id: row.id
+  };
+}
+
+function mapChild(row: Record<string, unknown>) {
+  const displayName = String(row.display_name ?? 'Perfil sin nombre');
+
+  return {
+    avatarLabel: String(row.avatar_label ?? displayName.slice(0, 1).toUpperCase()),
+    birthDate: row.birth_date instanceof Date ? row.birth_date.toISOString().slice(0, 10) : null,
+    displayName,
+    id: String(row.id),
+    isActive: row.is_active === true
+  };
+}
+
+function mapMember(row: Record<string, unknown>) {
+  return {
+    displayName: String(row.display_name ?? 'Adulto autorizado'),
+    id: String(row.user_id),
+    invitedByUserId: row.invited_by_user_id ? String(row.invited_by_user_id) : null,
+    isActive: row.is_active === true,
+    joinedAt: row.joined_at instanceof Date ? row.joined_at.toISOString() : null,
+    role: row.role,
+    userId: String(row.user_id)
+  };
+}
+
+function mapSubscription(familyId: string, row: Record<string, unknown> | undefined) {
+  return {
+    currentPeriodEndsAt: row?.current_period_ends_at instanceof Date
+      ? row.current_period_ends_at.toISOString()
+      : null,
+    entitlements: Array.isArray(row?.entitlements) ? row.entitlements : [],
+    familyId,
+    payerUserId: row?.payer_user_id ? String(row.payer_user_id) : null,
+    planId: row?.plan_id ? String(row.plan_id) : null,
+    status: row?.status ? String(row.status) : 'none',
+    store: row?.store ? String(row.store) : null
+  };
+}
+
+function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', row: Record<string, unknown>) {
+  if (collection === 'events') {
+    return {
+      childId: row.child_id,
+      createdByUserId: row.created_by_user_id,
+      date: row.event_date instanceof Date ? row.event_date.toISOString().slice(0, 10) : '',
+      id: row.id,
+      location: row.location ?? null,
+      status: row.status,
+      time: row.event_time ?? null,
+      title: row.title
+    };
+  }
+
+  if (collection === 'expenses') {
+    return {
+      amountMXN: Number(row.amount_mxn ?? 0),
+      childId: row.child_id,
+      description: row.description,
+      id: row.id,
+      paidByUserId: row.paid_by_user_id,
+      status: row.status
+    };
+  }
+
+  return {
+    assignedToUserId: row.assigned_to_user_id,
+    childId: row.child_id,
+    createdByUserId: row.created_by_user_id,
+    description: row.description,
+    id: row.id,
+    status: row.status,
+    title: row.title,
+    type: row.type
+  };
+}
+
+function mapFamilyFile(row: Record<string, unknown>) {
+  return {
+    contentType: String(row.content_type),
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : null,
+    createdByUserId: String(row.created_by_user_id),
+    displayName: String(row.display_name),
+    familyId: String(row.family_id),
+    folder: row.folder,
+    id: String(row.id),
+    size: Number(row.size_bytes ?? 0),
+    storagePath: String(row.storage_path)
+  };
+}
+
+function tableForCoreCollection(collection: 'events' | 'expenses' | 'agreement_requests') {
+  return collection;
+}
+
+function isAllowedContentType(contentType: string) {
+  return contentType.startsWith('image/') || contentType === 'application/pdf';
+}
+
+function sanitizeDisplayName(value: string) {
+  return value.trim() || 'archivo-familiar';
+}
+
+function sanitizePathSegment(value: string) {
+  return sanitizeDisplayName(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80) || 'archivo';
+}
+
+function buildStoragePath(familyId: string, folder: string, fileId: string, displayName: string) {
+  return `families/${familyId}/${folder}/${fileId}-${sanitizePathSegment(displayName)}`;
+}
+
+function safeUploadPath(storagePath: string) {
+  const relative = normalize(storagePath);
+
+  if (relative.startsWith('..') || relative.includes('..\\') || relative.includes('../')) {
+    throw app.httpErrors.badRequest('invalid_storage_path');
+  }
+
+  return join(env.UPLOAD_ROOT, relative);
+}
+
+function randomUuid() {
+  return randomBytes(16).toString('hex').replace(
+    /^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
+    '$1-$2-$3-$4-$5'
+  );
+}
+
+function normalizePlanId(productId: string | null | undefined) {
+  if (!productId) {
+    return null;
+  }
+
+  if (productId.includes('plus_ia_monthly')) {
+    return 'plus_ia_monthly';
+  }
+
+  if (productId.includes('essential_monthly')) {
+    return 'essential_monthly';
+  }
+
+  return null;
+}
+
+function normalizeSubscriptionStatus(eventType: string) {
+  if (['INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION', 'NON_RENEWING_PURCHASE', 'PRODUCT_CHANGE'].includes(eventType)) {
+    return 'active';
+  }
+
+  if (eventType === 'BILLING_ISSUE') {
+    return 'past_due';
+  }
+
+  if (eventType === 'EXPIRATION') {
+    return 'expired';
+  }
+
+  if (eventType === 'CANCELLATION') {
+    return 'canceled';
+  }
+
+  return 'none';
+}
+
+function normalizeEntitlements(entitlementIds: string[] | null | undefined) {
+  if (!entitlementIds) {
+    return [];
+  }
+
+  return ['essential_access', 'ai_access'].filter((entitlement) =>
+    entitlementIds.includes(entitlement)
+  );
+}
+
+function readMultipartField(field: unknown) {
+  if (!field || Array.isArray(field) || typeof field !== 'object' || !('value' in field)) {
+    return undefined;
+  }
+
+  return field.value;
+}
+
+function isHttpError(error: unknown): error is Error & { statusCode: number } {
+  return (
+    error instanceof Error &&
+    'statusCode' in error &&
+    typeof (error as { statusCode?: unknown }).statusCode === 'number'
+  );
+}
+
+const uuidSchema = z.string().uuid();
+const registerSchema = z.object({
+  displayName: z.string().trim().min(1).max(120),
+  email: z.string().trim().email(),
+  password: z.string().min(8).max(200)
+});
+const loginSchema = z.object({
+  email: z.string().trim().email(),
+  password: z.string().min(1).max(200)
+});
+const loginEmailSchema = z.object({
+  email: z.string().trim().email()
+});
+const familyParamsSchema = z.object({
+  familyId: uuidSchema
+});
+const memberParamsSchema = z.object({
+  familyId: uuidSchema,
+  memberUserId: uuidSchema
+});
+const agreementParamsSchema = z.object({
+  agreementId: uuidSchema,
+  familyId: uuidSchema
+});
+const fileParamsSchema = z.object({
+  familyId: uuidSchema,
+  fileId: uuidSchema
+});
+const coreCollectionParamsSchema = z.object({
+  collection: z.enum(['events', 'expenses', 'agreement_requests']),
+  familyId: uuidSchema
+});
+const createFamilySchema = z.object({
+  childName: z.string().trim().min(1).max(80).optional(),
+  displayName: z.string().trim().min(1).max(120),
+  familyName: z.string().trim().min(1).max(160)
+});
+const joinFamilySchema = z.object({
+  displayName: z.string().trim().min(1).max(120),
+  inviteCode: z.string().trim().min(6).max(20)
+});
+const createChildSchema = z.object({
+  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  displayName: z.string().trim().min(1).max(80)
+});
+const createEventSchema = z.object({
+  childId: uuidSchema,
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  location: z.string().trim().max(160).optional(),
+  time: z.string().trim().max(20).optional(),
+  title: z.string().trim().min(1).max(120)
+});
+const createExpenseSchema = z.object({
+  amountMXN: z.number().nonnegative().max(1000000),
+  childId: uuidSchema,
+  description: z.string().trim().min(1).max(240)
+});
+const createAgreementSchema = z.object({
+  assignedToUserId: uuidSchema,
+  childId: uuidSchema,
+  description: z.string().trim().min(1).max(1000),
+  title: z.string().trim().min(1).max(160),
+  type: z.enum(allowedAgreementTypes)
+});
+const aiChatSchema = z.object({
+  childId: uuidSchema.nullable().optional(),
+  messages: z.array(z.object({
+    content: z.string().trim().min(1).max(2000),
+    role: z.enum(['user', 'assistant'])
+  })).min(1).max(12)
+});
+const revenueCatWebhookSchema = z.object({
+  event: z.object({
+    app_user_id: z.string().optional(),
+    entitlement_ids: z.array(z.string()).nullable().optional(),
+    expiration_at_ms: z.number().nullable().optional(),
+    product_id: z.string().optional(),
+    store: z.string().optional(),
+    subscriber_attributes: z.record(z.string(), z.object({ value: z.string().optional() })).optional(),
+    type: z.string()
+  })
+});
+
+function buildAgreementAiSystemPrompt(input: {
+  childName: string | null;
+  familyName: string | null;
+  memberName: string | null;
+}) {
+  return [
+    'Eres el asistente IA de CoParenting MX.',
+    'Tu funcion es ayudar a redactar mensajes neutrales, claros y accionables para coordinacion de crianza compartida.',
+    'Responde siempre en espanol claro para Mexico.',
+    'No des asesoria legal, no diagnostiques salud mental o dinamicas familiares, y no suplantes a un abogado, medico o terapeuta.',
+    'No ordenes acciones automaticas ni afirmes que un cambio ya se aplico en calendario, gastos o documentos.',
+    'Si el usuario pide algo riesgoso o fuera de alcance, ofrece una alternativa prudente y sugiere confirmacion humana.',
+    'Prioriza comunicacion no confrontativa, hechos verificables, propuestas concretas, y opciones de acuerdo.',
+    input.familyName ? `Contexto de familia: ${input.familyName}.` : null,
+    input.childName ? `Perfil infantil activo: ${input.childName}.` : null,
+    input.memberName ? `Persona que consulta: ${input.memberName}.` : null,
+    'Cuando ayude, puede proponer borradores de mensaje, puntos de acuerdo o pasos siguientes.'
+  ].filter(Boolean).join(' ');
+}
+
+function normalizeAssistantContent(
+  content: string | Array<{ text?: string; type?: string }> | undefined
+) {
+  if (typeof content === 'string') {
+    return content.trim();
+  }
+
+  if (Array.isArray(content)) {
+    return content
+      .map((item) => item?.text?.trim() ?? '')
+      .filter(Boolean)
+      .join('\n')
+      .trim();
+  }
+
+  return '';
+}
