@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'ai_chat_screen.dart';
+import 'p2p_chat_screen.dart';
 
 class MessagesScreen extends StatelessWidget {
   const MessagesScreen({super.key});
@@ -15,7 +16,6 @@ class MessagesScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          // Solo el Mediador IA está disponible como chat funcional
           _buildChatItem(
             context,
             name: 'Mediador IA',
@@ -23,20 +23,20 @@ class MessagesScreen extends StatelessWidget {
             time: '',
             unread: 0,
             isAI: true,
+            onTap: () {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
+            },
           ),
-          const SizedBox(height: 16),
-          Center(
-            child: Column(
-              children: [
-                Icon(Icons.lock_outline, color: Colors.grey.shade300, size: 48),
-                const SizedBox(height: 8),
-                Text(
-                  'Los chats entre co-padres\nestarán disponibles próximamente.',
-                  style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
+          _buildChatItem(
+            context,
+            name: 'Chat Familiar',
+            lastMessage: 'Conversación directa con el co-padre/madre.',
+            time: '',
+            unread: 0,
+            isAI: false,
+            onTap: () {
+              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const P2pChatScreen()));
+            },
           ),
         ],
       ),
@@ -49,6 +49,7 @@ class MessagesScreen extends StatelessWidget {
     required String lastMessage,
     required String time,
     required int unread,
+    required VoidCallback onTap,
     bool isAI = false,
   }) {
     final theme = Theme.of(context);
@@ -61,18 +62,19 @@ class MessagesScreen extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 26,
-              backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
-              child: Icon(Icons.smart_toy, color: theme.colorScheme.primary),
+              backgroundColor: isAI ? theme.colorScheme.primary.withValues(alpha: 0.1) : Colors.green.withValues(alpha: 0.1),
+              child: Icon(isAI ? Icons.smart_toy : Icons.family_restroom, color: isAI ? theme.colorScheme.primary : Colors.green),
             ),
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                child: Icon(Icons.bolt, size: 12, color: theme.colorScheme.primary),
+            if (isAI)
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  child: Icon(Icons.bolt, size: 12, color: theme.colorScheme.primary),
+                ),
               ),
-            ),
           ],
         ),
         title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -91,10 +93,8 @@ class MessagesScreen extends StatelessWidget {
                 decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
                 child: Text(unread.toString(), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
               )
-            : null,
-        onTap: () {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
-        },
+            : const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }

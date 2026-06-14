@@ -1,53 +1,547 @@
 import 'package:flutter/material.dart';
+import '../services/family_service.dart';
 
-class _ComingSoonScreen extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final String description;
+class MedicalRecordScreen extends StatefulWidget {
+  const MedicalRecordScreen({super.key});
 
-  const _ComingSoonScreen({
-    required this.title,
-    required this.icon,
-    required this.description,
-  });
+  @override
+  State<MedicalRecordScreen> createState() => _MedicalRecordScreenState();
+}
+
+class _MedicalRecordScreenState extends State<MedicalRecordScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  bool _isLoading = true;
+  bool _noFamily = false;
+  bool _noChild = false;
+
+  String? _selectedChildId;
+  String? _selectedChildName;
+  List<Map<String, dynamic>> _children = [];
+
+  List<dynamic> _allergies = [];
+  List<dynamic> _vaccines = [];
+  List<dynamic> _records = [];
+
+  static const _severityLabels = {
+    'leve': ('Leve', Colors.green),
+    'moderada': ('Moderada', Colors.orange),
+    'grave': ('Grave', Colors.red),
+  };
+
+  static const _recordTypeIcons = {
+    'receta': (Icons.receipt_long, Colors.blue),
+    'cita': (Icons.event, Colors.purple),
+    'diagnostico': (Icons.local_hospital, Colors.red),
+    'otro': (Icons.folder_open, Colors.grey),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+    _init();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _init() async {
+    if (familyService.familyId == null) {
+      setState(() { _noFamily = true; _isLoading = false; });
+      return;
+    }
+    final children = await familyService.fetchChildren();
+    if (children.isEmpty) {
+      setState(() { _noChild = true; _isLoading = false; });
+      return;
+    }
+    setState(() {
+      _children = children;
+      _selectedChildId = children[0]['id'] as String;
+      _selectedChildName = children[0]['displayName'] as String? ?? 'Hijo/a';
+    });
+    await _loadMedical();
+  }
+
+  Future<void> _loadMedical() async {
+    if (_selectedChildId == null) return;
+    setState(() => _isLoading = true);
+    final data = await familyService.fetchMedical(_selectedChildId!);
+    setState(() {
+      _allergies = data?['allergies'] as List? ?? [];
+      _vaccines = data?['vaccines'] as List? ?? [];
+      _records = data?['records'] as List? ?? [];
+      _isLoading = false;
+    });
+  }
+
+  // ── Helpers de fecha ────────────────────────────────────────────────────────
+  String _formatDate(String? raw) {
+    if (raw == null || raw.isEmpty) return '—';
+    try {
+      final d = DateTime.parse(raw);
+      return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  String _todayIso() {
+    final now = DateTime.now();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
+
+  // ── Diálogo genérico ─────────────────────────────────────────────────────────
+  Future<void> _showAddAllergyDialog() async {
+    final nameCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+    String severity = 'leve';
+
+    await showDialog(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, setS) => AlertDialog(
+          title: const Text('Añadir Alergia'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre de la alergia *', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              TextField(controller: notesCtrl, decoration: const InputDecoration(labelText: 'Notas (opcional)', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: severity,
+                decoration: const InputDecoration(labelText: 'Severidad', border: OutlineInputBorder()),
+                items: const [
+                  DropdownMenuItem(value: 'leve', child: Text('Leve')),
+                  DropdownMenuItem(value: 'moderada', child: Text('Moderada')),
+                  DropdownMenuItem(value: 'grave', child: Text('Grave')),
+                ],
+                onChanged: (v) => setS(() => severity = v!),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+            ElevatedButton(
+              onPressed: () async {
+                if (nameCtrl.text.trim().isEmpty) return;
+                final ok = await familyService.addAllergy(
+                  _selectedChildId!,
+                  name: nameCtrl.text.trim(),
+                  notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                  severity: severity,
+                );
+                if (c.mounted) Navigator.pop(c);
+                if (ok) await _loadMedical();
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showAddVaccineDialog() async {
+    final nameCtrl = TextEditingController();
+    final appliedCtrl = TextEditingController();
+    final nextCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Añadir Vacuna'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre de la vacuna *', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              TextField(controller: appliedCtrl, decoration: const InputDecoration(labelText: 'Fecha aplicada (AAAA-MM-DD)', border: OutlineInputBorder()), keyboardType: TextInputType.datetime),
+              const SizedBox(height: 12),
+              TextField(controller: nextCtrl, decoration: const InputDecoration(labelText: 'Próxima dosis (AAAA-MM-DD)', border: OutlineInputBorder()), keyboardType: TextInputType.datetime),
+              const SizedBox(height: 12),
+              TextField(controller: notesCtrl, decoration: const InputDecoration(labelText: 'Notas (opcional)', border: OutlineInputBorder())),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          ElevatedButton(
+            onPressed: () async {
+              if (nameCtrl.text.trim().isEmpty) return;
+              final ok = await familyService.addVaccine(
+                _selectedChildId!,
+                vaccineName: nameCtrl.text.trim(),
+                appliedDate: appliedCtrl.text.trim().isEmpty ? null : appliedCtrl.text.trim(),
+                nextDoseDate: nextCtrl.text.trim().isEmpty ? null : nextCtrl.text.trim(),
+                notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+              );
+              if (c.mounted) Navigator.pop(c);
+              if (ok) await _loadMedical();
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showAddRecordDialog() async {
+    final titleCtrl = TextEditingController();
+    final doctorCtrl = TextEditingController();
+    final descCtrl = TextEditingController();
+    String recordType = 'cita';
+
+    await showDialog(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, setS) => AlertDialog(
+          title: const Text('Añadir Registro'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  value: recordType,
+                  decoration: const InputDecoration(labelText: 'Tipo', border: OutlineInputBorder()),
+                  items: const [
+                    DropdownMenuItem(value: 'cita', child: Text('Cita médica')),
+                    DropdownMenuItem(value: 'receta', child: Text('Receta')),
+                    DropdownMenuItem(value: 'diagnostico', child: Text('Diagnóstico')),
+                    DropdownMenuItem(value: 'otro', child: Text('Otro')),
+                  ],
+                  onChanged: (v) => setS(() => recordType = v!),
+                ),
+                const SizedBox(height: 12),
+                TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: 'Título *', border: OutlineInputBorder())),
+                const SizedBox(height: 12),
+                TextField(controller: doctorCtrl, decoration: const InputDecoration(labelText: 'Doctor/a (opcional)', border: OutlineInputBorder())),
+                const SizedBox(height: 12),
+                TextField(controller: descCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Descripción (opcional)', border: OutlineInputBorder())),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+            ElevatedButton(
+              onPressed: () async {
+                if (titleCtrl.text.trim().isEmpty) return;
+                final ok = await familyService.addMedicalRecord(
+                  _selectedChildId!,
+                  title: titleCtrl.text.trim(),
+                  recordDate: _todayIso(),
+                  recordType: recordType,
+                  doctorName: doctorCtrl.text.trim().isEmpty ? null : doctorCtrl.text.trim(),
+                  description: descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
+                );
+                if (c.mounted) Navigator.pop(c);
+                if (ok) await _loadMedical();
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _deleteEntry(String section, String entryId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Eliminar'),
+        content: const Text('¿Estás seguro de que deseas eliminar este registro?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (confirm == true) {
+      await familyService.deleteMedicalEntry(_selectedChildId!, section, entryId);
+      await _loadMedical();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    if (_noFamily) {
+      return _buildEmptyState(
+        icon: Icons.family_restroom,
+        title: 'Sin familia registrada',
+        body: 'Crea o únete a una familia en Ajustes de Familia para usar este módulo.',
+      );
+    }
+
+    if (_noChild) {
+      return _buildEmptyState(
+        icon: Icons.child_care,
+        title: 'Sin hijos registrados',
+        body: 'Primero agrega a tu hijo/a en la familia para poder registrar su expediente médico.',
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('Expediente Médico', style: TextStyle(fontWeight: FontWeight.bold)),
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: const [
+            Tab(icon: Icon(Icons.warning_amber_rounded, size: 18), text: 'Alergias'),
+            Tab(icon: Icon(Icons.vaccines, size: 18), text: 'Vacunas'),
+            Tab(icon: Icon(Icons.receipt_long, size: 18), text: 'Registros'),
+          ],
+        ),
+        actions: [
+          if (_children.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: DropdownButton<String>(
+                value: _selectedChildId,
+                underline: const SizedBox.shrink(),
+                icon: const Icon(Icons.arrow_drop_down),
+                items: _children.map((c) {
+                  return DropdownMenuItem<String>(
+                    value: c['id'] as String,
+                    child: Text(c['displayName'] as String? ?? 'Hijo/a'),
+                  );
+                }).toList(),
+                onChanged: (id) async {
+                  setState(() {
+                    _selectedChildId = id;
+                    _selectedChildName = _children.firstWhere((c) => c['id'] == id)['displayName'] as String?;
+                  });
+                  await _loadMedical();
+                },
+              ),
+            ),
+        ],
       ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : TabBarView(
+              controller: _tabController,
+              children: [
+                _buildAllergyTab(theme),
+                _buildVaccineTab(theme),
+                _buildRecordsTab(theme),
+              ],
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          switch (_tabController.index) {
+            case 0: _showAddAllergyDialog();
+            case 1: _showAddVaccineDialog();
+            case 2: _showAddRecordDialog();
+          }
+        },
+        backgroundColor: theme.colorScheme.primary,
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
+    );
+  }
+
+  Widget _buildAllergyTab(ThemeData theme) {
+    if (_allergies.isEmpty) {
+      return _buildTabEmpty('Sin alergias registradas', 'Registra alergias conocidas para mantener al co-padre/madre informado/a.');
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _allergies.length,
+      itemBuilder: (_, i) {
+        final a = _allergies[i] as Map<String, dynamic>;
+        final sev = a['severity'] as String? ?? 'leve';
+        final (label, color) = _severityLabels[sev] ?? ('Leve', Colors.green);
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: color.withValues(alpha: 0.1),
+              child: Icon(Icons.warning_amber_rounded, color: color),
+            ),
+            title: Text(a['name'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if ((a['notes'] as String?)?.isNotEmpty == true) Text(a['notes'] as String),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+                  child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+            isThreeLine: true,
+            trailing: IconButton(
+              icon: const Icon(Icons.delete_outline, color: Colors.grey),
+              onPressed: () => _deleteEntry('allergies', a['id'] as String),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildVaccineTab(ThemeData theme) {
+    if (_vaccines.isEmpty) {
+      return _buildTabEmpty('Sin vacunas registradas', 'Lleva el registro de la cartilla de vacunación de tu hijo/a.');
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _vaccines.length,
+      itemBuilder: (_, i) {
+        final v = _vaccines[i] as Map<String, dynamic>;
+        final applied = _formatDate(v['applied_date'] as String?);
+        final next = _formatDate(v['next_dose_date'] as String?);
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
+              child: Icon(Icons.vaccines, color: theme.colorScheme.primary),
+            ),
+            title: Text(v['vaccine_name'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 4),
+                if (applied != '—') Row(children: [const Icon(Icons.check_circle_outline, size: 14, color: Colors.green), const SizedBox(width: 4), Text('Aplicada: $applied', style: const TextStyle(fontSize: 12))]),
+                if (next != '—') Row(children: [const Icon(Icons.schedule, size: 14, color: Colors.orange), const SizedBox(width: 4), Text('Próxima: $next', style: const TextStyle(fontSize: 12))]),
+                if ((v['notes'] as String?)?.isNotEmpty == true) Text(v['notes'] as String, style: const TextStyle(fontSize: 12)),
+              ],
+            ),
+            isThreeLine: true,
+            trailing: IconButton(
+              icon: const Icon(Icons.delete_outline, color: Colors.grey),
+              onPressed: () => _deleteEntry('vaccines', v['id'] as String),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildRecordsTab(ThemeData theme) {
+    if (_records.isEmpty) {
+      return _buildTabEmpty('Sin registros médicos', 'Agrega citas, recetas o diagnósticos para compartirlos con el co-padre/madre.');
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _records.length,
+      itemBuilder: (_, i) {
+        final r = _records[i] as Map<String, dynamic>;
+        final type = r['record_type'] as String? ?? 'otro';
+        final (icon, color) = _recordTypeIcons[type] ?? (Icons.folder_open, Colors.grey);
+        final date = _formatDate(r['record_date'] as String?);
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: color.withValues(alpha: 0.1),
+              child: Icon(icon, color: color),
+            ),
+            title: Text(r['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 4),
+                Row(children: [const Icon(Icons.calendar_today, size: 13, color: Colors.grey), const SizedBox(width: 4), Text(date, style: const TextStyle(fontSize: 12))]),
+                if ((r['doctor_name'] as String?)?.isNotEmpty == true)
+                  Row(children: [const Icon(Icons.person_outline, size: 13, color: Colors.grey), const SizedBox(width: 4), Text(r['doctor_name'] as String, style: const TextStyle(fontSize: 12))]),
+                if ((r['description'] as String?)?.isNotEmpty == true)
+                  Text(r['description'] as String, style: const TextStyle(fontSize: 12), maxLines: 2, overflow: TextOverflow.ellipsis),
+              ],
+            ),
+            isThreeLine: true,
+            trailing: IconButton(
+              icon: const Icon(Icons.delete_outline, color: Colors.grey),
+              onPressed: () => _deleteEntry('records', r['id'] as String),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildTabEmpty(String title, String body) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.folder_open, size: 60, color: Colors.grey.shade300),
+            const SizedBox(height: 16),
+            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Text(body, style: TextStyle(color: Colors.grey.shade500, fontSize: 13), textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            Text('Toca + para añadir', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Scaffold _buildEmptyState({required IconData icon, required String title, required String body}) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Expediente Médico', style: TextStyle(fontWeight: FontWeight.bold))),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 80, color: Colors.grey.shade300),
+              Icon(icon, size: 64, color: Colors.grey.shade300),
+              const SizedBox(height: 16),
+              Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Text(body, style: TextStyle(color: Colors.grey.shade500), textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Re-export para mantener compatibilidad de imports
+class SchoolScreen extends StatelessWidget {
+  const SchoolScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Escuela', style: TextStyle(fontWeight: FontWeight.bold))),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.school_outlined, size: 80, color: Colors.grey.shade300),
               const SizedBox(height: 24),
-              Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              const Text('Escuela', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              Text(
-                description,
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 15, height: 1.5),
-                textAlign: TextAlign.center,
-              ),
+              Text('Aquí podrás compartir circulares, calificaciones y pagos escolares con el co-padre/madre.', style: TextStyle(color: Colors.grey.shade500, fontSize: 15, height: 1.5), textAlign: TextAlign.center),
               const SizedBox(height: 32),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.blue.shade100),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.schedule, size: 16, color: Colors.blue.shade400),
-                    const SizedBox(width: 8),
-                    Text('Próximamente', style: TextStyle(color: Colors.blue.shade600, fontWeight: FontWeight.w600)),
-                  ],
-                ),
+                decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.blue.shade100)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.schedule, size: 16, color: Colors.blue.shade400), const SizedBox(width: 8), Text('Próximamente', style: TextStyle(color: Colors.blue.shade600, fontWeight: FontWeight.w600))]),
               ),
             ],
           ),
@@ -57,41 +551,33 @@ class _ComingSoonScreen extends StatelessWidget {
   }
 }
 
-class MedicalRecordScreen extends StatelessWidget {
-  const MedicalRecordScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const _ComingSoonScreen(
-      title: 'Expediente Médico',
-      icon: Icons.medical_services_outlined,
-      description: 'Aquí podrás registrar alergias, vacunas, recetas y citas médicas de tu hijo/a compartidas con el co-padre/madre.',
-    );
-  }
-}
-
-class SchoolScreen extends StatelessWidget {
-  const SchoolScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const _ComingSoonScreen(
-      title: 'Escuela',
-      icon: Icons.school_outlined,
-      description: 'Aquí podrás compartir circulares, calificaciones y pagos escolares con el co-padre/madre.',
-    );
-  }
-}
-
 class LegalDocumentsScreen extends StatelessWidget {
   const LegalDocumentsScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
-    return const _ComingSoonScreen(
-      title: 'Documentos Legales',
-      icon: Icons.gavel_outlined,
-      description: 'Aquí podrán subir y compartir documentos legales como actas de nacimiento, convenios y seguros de manera segura.',
+    return Scaffold(
+      appBar: AppBar(title: const Text('Documentos Legales', style: TextStyle(fontWeight: FontWeight.bold))),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.gavel_outlined, size: 80, color: Colors.grey.shade300),
+              const SizedBox(height: 24),
+              const Text('Documentos Legales', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              Text('Aquí podrán subir y compartir documentos legales de manera segura.', style: TextStyle(color: Colors.grey.shade500, fontSize: 15, height: 1.5), textAlign: TextAlign.center),
+              const SizedBox(height: 32),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.blue.shade100)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.schedule, size: 16, color: Colors.blue.shade400), const SizedBox(width: 8), Text('Próximamente', style: TextStyle(color: Colors.blue.shade600, fontWeight: FontWeight.w600))]),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

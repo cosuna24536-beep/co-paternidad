@@ -217,6 +217,245 @@ class FamilyService {
       return false;
     }
   }
+
+  // Módulo Médico
+  Future<Map<String, dynamic>?> fetchMedical(String childId) async {
+    if (_familyId == null) return null;
+    try {
+      return await ApiClient.request('/families/$_familyId/children/$childId/medical');
+    } catch (e) {
+      print('Error fetching medical: $e');
+      return null;
+    }
+  }
+
+  Future<bool> addAllergy(String childId, {required String name, String? notes, String severity = 'leve'}) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/children/$childId/medical/allergies',
+        method: 'POST',
+        body: {'name': name, if (notes != null) 'notes': notes, 'severity': severity},
+      );
+      return response != null && response['allergyId'] != null;
+    } catch (e) {
+      print('Error adding allergy: $e');
+      return false;
+    }
+  }
+
+  Future<bool> addVaccine(String childId, {
+    required String vaccineName,
+    String? appliedDate,
+    String? nextDoseDate,
+    String? notes,
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/children/$childId/medical/vaccines',
+        method: 'POST',
+        body: {
+          'vaccineName': vaccineName,
+          if (appliedDate != null) 'appliedDate': appliedDate,
+          if (nextDoseDate != null) 'nextDoseDate': nextDoseDate,
+          if (notes != null) 'notes': notes,
+        },
+      );
+      return response != null && response['vaccineId'] != null;
+    } catch (e) {
+      print('Error adding vaccine: $e');
+      return false;
+    }
+  }
+
+  Future<bool> addMedicalRecord(String childId, {
+    required String title,
+    required String recordDate,
+    String recordType = 'otro',
+    String? description,
+    String? doctorName,
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/children/$childId/medical/records',
+        method: 'POST',
+        body: {
+          'title': title,
+          'recordDate': recordDate,
+          'recordType': recordType,
+          if (description != null) 'description': description,
+          if (doctorName != null) 'doctorName': doctorName,
+        },
+      );
+      return response != null && response['recordId'] != null;
+    } catch (e) {
+      print('Error adding medical record: $e');
+      return false;
+    }
+  }
+
+  Future<bool> deleteMedicalEntry(String childId, String section, String entryId) async {
+    if (_familyId == null) return false;
+    try {
+      await ApiClient.request(
+        '/families/$_familyId/children/$childId/medical/$section/$entryId',
+        method: 'DELETE',
+      );
+      return true;
+    } catch (e) {
+      print('Error deleting medical entry: $e');
+      return false;
+    }
+  // Módulo Escolar
+  Future<List<dynamic>> fetchSchool(String childId) async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId/children/$childId/school');
+      if (response != null && response['items'] != null) {
+        return response['items'] as List<dynamic>;
+      }
+    } catch (e) {
+      print('Error fetching school data: $e');
+    }
+    return [];
+  }
+
+  Future<bool> addSchoolAnnouncement(String childId, {
+    required String title,
+    String category = 'otro',
+    String? description,
+    String? eventDate,
+    double? amountMxn,
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/children/$childId/school',
+        method: 'POST',
+        body: {
+          'title': title,
+          'category': category,
+          if (description != null) 'description': description,
+          if (eventDate != null) 'eventDate': eventDate,
+          if (amountMxn != null) 'amountMxn': amountMxn,
+        },
+      );
+      return response != null && response['itemId'] != null;
+    } catch (e) {
+      print('Error adding school announcement: $e');
+      return false;
+    }
+  }
+
+  Future<bool> deleteSchoolAnnouncement(String childId, String itemId) async {
+    if (_familyId == null) return false;
+    try {
+      await ApiClient.request(
+        '/families/$_familyId/children/$childId/school/$itemId',
+        method: 'DELETE',
+      );
+      return true;
+    } catch (e) {
+      print('Error deleting school announcement: $e');
+      return false;
+    }
+  }
+
+  // Módulo Legal
+  Future<List<dynamic>> fetchLegal() async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId/legal');
+      if (response != null && response['items'] != null) {
+        return response['items'] as List<dynamic>;
+      }
+    } catch (e) {
+      print('Error fetching legal documents: $e');
+    }
+    return [];
+  }
+
+  Future<bool> addLegalDocument({
+    required String title,
+    String docType = 'otro',
+    String? description,
+    String? expiryDate,
+    String? childId,
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/legal',
+        method: 'POST',
+        body: {
+          'title': title,
+          'docType': docType,
+          if (description != null) 'description': description,
+          if (expiryDate != null) 'expiryDate': expiryDate,
+          if (childId != null) 'childId': childId,
+        },
+      );
+      return response != null && response['docId'] != null;
+    } catch (e) {
+      print('Error adding legal document: $e');
+      return false;
+    }
+  }
+
+  Future<bool> deleteLegalDocument(String docId) async {
+    if (_familyId == null) return false;
+    try {
+      await ApiClient.request(
+        '/families/$_familyId/legal/$docId',
+        method: 'DELETE',
+      );
+      return true;
+    } catch (e) {
+      print('Error deleting legal document: $e');
+      return false;
+    }
+  }
+
+  // Módulo de Gastos (Balance)
+  Future<Map<String, dynamic>?> fetchExpensesBalance() async {
+    if (_familyId == null) return null;
+    try {
+      return await ApiClient.request('/families/$_familyId/core/expenses/balance');
+    } catch (e) {
+      print('Error fetching expenses balance: $e');
+      return null;
+    }
+  }
+  // Módulo de Chat P2P
+  Future<List<dynamic>> fetchChatMessages() async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId/chat');
+      if (response != null && response['messages'] != null) {
+        return response['messages'] as List<dynamic>;
+      }
+    } catch (e) {
+      print('Error fetching chat messages: $e');
+    }
+    return [];
+  }
+
+  Future<bool> sendChatMessage(String content) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/chat',
+        method: 'POST',
+        body: {'content': content},
+      );
+      return response != null && response['messageId'] != null;
+    } catch (e) {
+      print('Error sending chat message: $e');
+      return false;
+    }
+  }
 }
 
 final familyService = FamilyService();

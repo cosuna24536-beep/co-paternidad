@@ -533,6 +533,313 @@ app.post('/families/:familyId/diary', { preHandler: requireAuth }, async (reques
   return { postId: result.rows[0].id };
 });
 
+// ─── Módulo Médico ───────────────────────────────────────────────────────────
+
+// GET /families/:familyId/children/:childId/medical  → resumen completo
+app.get('/families/:familyId/children/:childId/medical', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { childId } = z.object({ childId: uuidSchema }).parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+  await requireActiveChild(familyId, childId);
+
+  const [allergies, vaccines, records] = await Promise.all([
+    pool.query(
+      `select id, name, notes, severity, created_at from medical_allergies
+       where family_id = $1 and child_id = $2 order by created_at desc`,
+      [familyId, childId]
+    ),
+    pool.query(
+      `select id, vaccine_name, applied_date, next_dose_date, notes, created_at from medical_vaccines
+       where family_id = $1 and child_id = $2 order by created_at desc`,
+      [familyId, childId]
+    ),
+    pool.query(
+      `select id, record_type, title, description, doctor_name, record_date, created_at from medical_records
+       where family_id = $1 and child_id = $2 order by record_date desc`,
+      [familyId, childId]
+    )
+  ]);
+
+  return {
+    allergies: allergies.rows,
+    vaccines: vaccines.rows,
+    records: records.rows
+  };
+});
+
+// POST /families/:familyId/children/:childId/medical/allergies
+app.post('/families/:familyId/children/:childId/medical/allergies', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { childId } = z.object({ childId: uuidSchema }).parse(request.params);
+  const input = z.object({
+    name: z.string().trim().min(1).max(120),
+    notes: z.string().trim().max(300).optional(),
+    severity: z.enum(['leve', 'moderada', 'grave']).default('leve')
+  }).parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+  await requireActiveChild(familyId, childId);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into medical_allergies (family_id, child_id, name, notes, severity, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6) returning id`,
+    [familyId, childId, input.name, input.notes ?? null, input.severity, user.id]
+  );
+  return { allergyId: result.rows[0].id };
+});
+
+// POST /families/:familyId/children/:childId/medical/vaccines
+app.post('/families/:familyId/children/:childId/medical/vaccines', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { childId } = z.object({ childId: uuidSchema }).parse(request.params);
+  const input = z.object({
+    vaccineName: z.string().trim().min(1).max(120),
+    appliedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    nextDoseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    notes: z.string().trim().max(300).optional()
+  }).parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+  await requireActiveChild(familyId, childId);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into medical_vaccines (family_id, child_id, vaccine_name, applied_date, next_dose_date, notes, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7) returning id`,
+    [familyId, childId, input.vaccineName, input.appliedDate ?? null, input.nextDoseDate ?? null, input.notes ?? null, user.id]
+  );
+  return { vaccineId: result.rows[0].id };
+});
+
+// POST /families/:familyId/children/:childId/medical/records
+app.post('/families/:familyId/children/:childId/medical/records', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { childId } = z.object({ childId: uuidSchema }).parse(request.params);
+  const input = z.object({
+    recordType: z.enum(['receta', 'cita', 'diagnostico', 'otro']).default('otro'),
+    title: z.string().trim().min(1).max(160),
+    description: z.string().trim().max(500).optional(),
+    doctorName: z.string().trim().max(120).optional(),
+    recordDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+  }).parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+  await requireActiveChild(familyId, childId);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into medical_records (family_id, child_id, record_type, title, description, doctor_name, record_date, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+    [familyId, childId, input.recordType, input.title, input.description ?? null, input.doctorName ?? null, input.recordDate, user.id]
+  );
+  return { recordId: result.rows[0].id };
+});
+
+// DELETE genérico para entradas médicas
+app.delete('/families/:familyId/children/:childId/medical/:section/:entryId', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const params = z.object({ childId: uuidSchema, section: z.enum(['allergies', 'vaccines', 'records']), entryId: uuidSchema }).parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const tableMap = { allergies: 'medical_allergies', vaccines: 'medical_vaccines', records: 'medical_records' } as const;
+  const table = tableMap[params.section];
+
+  await pool.query(`delete from ${table} where id = $1 and family_id = $2`, [params.entryId, familyId]);
+  return reply.code(204).send();
+});
+
+// ─── Módulo Escolar ──────────────────────────────────────────────────────────
+
+app.get('/families/:familyId/children/:childId/school', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { childId } = z.object({ childId: uuidSchema }).parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+  await requireActiveChild(familyId, childId);
+
+  const result = await pool.query(
+    `select id, category, title, description, event_date, amount_mxn, status, created_at
+     from school_announcements
+     where family_id = $1 and child_id = $2 order by created_at desc`,
+    [familyId, childId]
+  );
+  return { items: result.rows };
+});
+
+app.post('/families/:familyId/children/:childId/school', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { childId } = z.object({ childId: uuidSchema }).parse(request.params);
+  const input = z.object({
+    category: z.enum(['circular', 'calificacion', 'pago', 'otro']).default('otro'),
+    title: z.string().trim().min(1).max(160),
+    description: z.string().trim().max(500).optional(),
+    eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    amountMxn: z.number().positive().optional(),
+    status: z.enum(['pendiente', 'pagado', 'visto']).default('pendiente'),
+  }).parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+  await requireActiveChild(familyId, childId);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into school_announcements (family_id, child_id, category, title, description, event_date, amount_mxn, status, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
+    [familyId, childId, input.category, input.title, input.description ?? null, input.eventDate ?? null, input.amountMxn ?? null, input.status, user.id]
+  );
+  return { itemId: result.rows[0].id };
+});
+
+app.patch('/families/:familyId/children/:childId/school/:itemId/status', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const params = z.object({ childId: uuidSchema, itemId: uuidSchema }).parse(request.params);
+  const { status } = z.object({ status: z.enum(['pendiente', 'pagado', 'visto']) }).parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+  await pool.query(`update school_announcements set status = $1 where id = $2 and family_id = $3`, [status, params.itemId, familyId]);
+  return { ok: true };
+});
+
+app.delete('/families/:familyId/children/:childId/school/:itemId', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const params = z.object({ childId: uuidSchema, itemId: uuidSchema }).parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+  await pool.query(`delete from school_announcements where id = $1 and family_id = $2`, [params.itemId, familyId]);
+  return reply.code(204).send();
+});
+
+// ─── Módulo Documentos Legales ───────────────────────────────────────────────
+
+app.get('/families/:familyId/legal', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query(
+    `select ld.id, ld.doc_type, ld.title, ld.description, ld.expiry_date, ld.file_url, ld.created_at,
+            c.display_name as child_name
+     from legal_documents ld
+     left join children c on c.id = ld.child_id
+     where ld.family_id = $1 order by ld.created_at desc`,
+    [familyId]
+  );
+  return { items: result.rows };
+});
+
+app.post('/families/:familyId/legal', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = z.object({
+    docType: z.enum(['acta_nacimiento', 'pasaporte', 'seguro', 'convenio', 'otro']).default('otro'),
+    title: z.string().trim().min(1).max(160),
+    description: z.string().trim().max(500).optional(),
+    expiryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    childId: uuidSchema.optional(),
+  }).parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into legal_documents (family_id, child_id, doc_type, title, description, expiry_date, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7) returning id`,
+    [familyId, input.childId ?? null, input.docType, input.title, input.description ?? null, input.expiryDate ?? null, user.id]
+  );
+  return { docId: result.rows[0].id };
+});
+
+app.delete('/families/:familyId/legal/:docId', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { docId } = z.object({ docId: uuidSchema }).parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+  await pool.query(`delete from legal_documents where id = $1 and family_id = $2`, [docId, familyId]);
+  return reply.code(204).send();
+});
+
+// ─── Balance Real de Gastos ──────────────────────────────────────────────────
+
+app.get('/families/:familyId/core/expenses/balance', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query(
+    `select
+       coalesce(sum(amount_mxn) filter (where paid_by_user_id = $2), 0) as i_paid,
+       coalesce(sum(amount_mxn) filter (where paid_by_user_id != $2), 0) as other_paid,
+       count(*) as total_count
+     from expenses
+     where family_id = $1`,
+    [familyId, user.id]
+  );
+  const row = result.rows[0];
+  const iPaid = parseFloat(row.i_paid);
+  const otherPaid = parseFloat(row.other_paid);
+  const total = iPaid + otherPaid;
+  const myShare = total / 2;
+  return {
+    iPaid,
+    otherPaid,
+    total,
+    iOwe: Math.max(0, myShare - iPaid),
+    theyOwe: Math.max(0, iPaid - myShare),
+    totalCount: parseInt(row.total_count),
+  };
+});
+
+// ─── Chat P2P ────────────────────────────────────────────────────────────────
+
+app.get('/families/:familyId/chat', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  // Marcar como leídos los que no sean del usuario
+  await pool.query(
+    `update chat_messages set is_read = true where family_id = $1 and sender_user_id != $2`,
+    [familyId, user.id]
+  );
+
+  const result = await pool.query(
+    `select cm.id, cm.sender_user_id, cm.content, cm.is_read, cm.created_at,
+            u.display_name as sender_name
+     from chat_messages cm
+     join users u on u.id = cm.sender_user_id
+     where cm.family_id = $1
+     order by cm.created_at asc`,
+    [familyId]
+  );
+  return { messages: result.rows };
+});
+
+app.post('/families/:familyId/chat', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = z.object({ content: z.string().trim().min(1) }).parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query<{ id: string, created_at: Date }>(
+    `insert into chat_messages (family_id, sender_user_id, content)
+     values ($1, $2, $3) returning id, created_at`,
+    [familyId, user.id, input.content]
+  );
+  return { messageId: result.rows[0].id, createdAt: result.rows[0].created_at };
+});
+
 app.post('/families/:familyId/agreements', { preHandler: requireAuth }, async (request) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);

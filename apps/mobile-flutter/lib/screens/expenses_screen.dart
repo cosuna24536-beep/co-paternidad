@@ -13,6 +13,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   bool _isBalanceVisible = true;
   bool _isLoading = true;
   List<dynamic> _expenses = [];
+  Map<String, dynamic>? _balance;
 
   @override
   void initState() {
@@ -22,9 +23,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
   Future<void> _loadExpenses() async {
     setState(() => _isLoading = true);
-    final expenses = await familyService.fetchExpenses();
+    final results = await Future.wait([
+      familyService.fetchExpensesBalance(),
+      familyService.fetchExpenses(),
+    ]);
     setState(() {
-      _expenses = expenses;
+      _balance = results[0] as Map<String, dynamic>?;
+      _expenses = results[1] as List<dynamic>? ?? [];
       _isLoading = false;
     });
   }
@@ -72,11 +77,6 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           if (description.isEmpty || amount == null) return;
 
                           setStateDialog(() => isSubmitting = true);
-                          // Por ahora pasamos un childId estático o vacío si el backend lo permite, 
-                          // o idealmente el childId que devuelva la API de la familia.
-                          // Si falla por UUID inválido, en el futuro seleccionaremos el hijo.
-                          // Asumiremos que el backend no falla si le mandamos un child_id existente o vacío,
-                          // pero la API exige childId. Para evitar errores enviamos null o un texto vacío y vemos.
                           final success = await familyService.createExpense(
                             childId: '00000000-0000-0000-0000-000000000000', // Placeholder
                             description: description,
@@ -112,6 +112,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final theme = Theme.of(context);
     final myUserId = authService.currentUser?.id;
 
+    final iOwe = _balance?['iOwe'] as num? ?? 0.0;
+    final theyOwe = _balance?['theyOwe'] as num? ?? 0.0;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
@@ -140,7 +143,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Resumen del mes',
+                          'Balance Actual',
                           style: TextStyle(fontSize: 14, color: Colors.grey),
                         ),
                         const SizedBox(height: 16),
@@ -150,7 +153,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               child: _buildBalanceCard(
                                 context,
                                 'Te deben',
-                                _isBalanceVisible ? '\$120.00' : '***',
+                                _isBalanceVisible ? '\$${theyOwe.toStringAsFixed(2)}' : '***',
                                 theme.colorScheme.secondary,
                                 Icons.arrow_downward,
                               ),
@@ -160,7 +163,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               child: _buildBalanceCard(
                                 context,
                                 'Tú debes',
-                                _isBalanceVisible ? '\$45.00' : '***',
+                                _isBalanceVisible ? '\$${iOwe.toStringAsFixed(2)}' : '***',
                                 theme.colorScheme.error,
                                 Icons.arrow_upward,
                               ),
