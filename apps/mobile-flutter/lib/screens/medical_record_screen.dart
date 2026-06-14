@@ -51,12 +51,18 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
   Future<void> _init() async {
     if (familyService.familyId == null) {
-      setState(() { _noFamily = true; _isLoading = false; });
+      setState(() {
+        _noFamily = true;
+        _isLoading = false;
+      });
       return;
     }
     final children = await familyService.fetchChildren();
     if (children.isEmpty) {
-      setState(() { _noChild = true; _isLoading = false; });
+      setState(() {
+        _noChild = true;
+        _isLoading = false;
+      });
       return;
     }
     setState(() {
@@ -109,13 +115,28 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre de la alergia *', border: OutlineInputBorder())),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre de la alergia *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
               const SizedBox(height: 12),
-              TextField(controller: notesCtrl, decoration: const InputDecoration(labelText: 'Notas (opcional)', border: OutlineInputBorder())),
+              TextField(
+                controller: notesCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Notas (opcional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: severity,
-                decoration: const InputDecoration(labelText: 'Severidad', border: OutlineInputBorder()),
+                initialValue: severity,
+                decoration: const InputDecoration(
+                  labelText: 'Severidad',
+                  border: OutlineInputBorder(),
+                ),
                 items: const [
                   DropdownMenuItem(value: 'leve', child: Text('Leve')),
                   DropdownMenuItem(value: 'moderada', child: Text('Moderada')),
@@ -126,14 +147,19 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('Cancelar'),
+            ),
             ElevatedButton(
               onPressed: () async {
                 if (nameCtrl.text.trim().isEmpty) return;
                 final ok = await familyService.addAllergy(
                   _selectedChildId!,
                   name: nameCtrl.text.trim(),
-                  notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                  notes: notesCtrl.text.trim().isEmpty
+                      ? null
+                      : notesCtrl.text.trim(),
                   severity: severity,
                 );
                 if (c.mounted) Navigator.pop(c);
@@ -161,27 +187,62 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nombre de la vacuna *', border: OutlineInputBorder())),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre de la vacuna *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
               const SizedBox(height: 12),
-              TextField(controller: appliedCtrl, decoration: const InputDecoration(labelText: 'Fecha aplicada (AAAA-MM-DD)', border: OutlineInputBorder()), keyboardType: TextInputType.datetime),
+              TextField(
+                controller: appliedCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Fecha aplicada (AAAA-MM-DD)',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.datetime,
+              ),
               const SizedBox(height: 12),
-              TextField(controller: nextCtrl, decoration: const InputDecoration(labelText: 'Próxima dosis (AAAA-MM-DD)', border: OutlineInputBorder()), keyboardType: TextInputType.datetime),
+              TextField(
+                controller: nextCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Próxima dosis (AAAA-MM-DD)',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType: TextInputType.datetime,
+              ),
               const SizedBox(height: 12),
-              TextField(controller: notesCtrl, decoration: const InputDecoration(labelText: 'Notas (opcional)', border: OutlineInputBorder())),
+              TextField(
+                controller: notesCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Notas (opcional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('Cancelar'),
+          ),
           ElevatedButton(
             onPressed: () async {
               if (nameCtrl.text.trim().isEmpty) return;
               final ok = await familyService.addVaccine(
                 _selectedChildId!,
                 vaccineName: nameCtrl.text.trim(),
-                appliedDate: appliedCtrl.text.trim().isEmpty ? null : appliedCtrl.text.trim(),
-                nextDoseDate: nextCtrl.text.trim().isEmpty ? null : nextCtrl.text.trim(),
-                notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                appliedDate: appliedCtrl.text.trim().isEmpty
+                    ? null
+                    : appliedCtrl.text.trim(),
+                nextDoseDate: nextCtrl.text.trim().isEmpty
+                    ? null
+                    : nextCtrl.text.trim(),
+                notes: notesCtrl.text.trim().isEmpty
+                    ? null
+                    : notesCtrl.text.trim(),
               );
               if (c.mounted) Navigator.pop(c);
               if (ok) await _loadMedical();
@@ -209,27 +270,55 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
-                  value: recordType,
-                  decoration: const InputDecoration(labelText: 'Tipo', border: OutlineInputBorder()),
+                  initialValue: recordType,
+                  decoration: const InputDecoration(
+                    labelText: 'Tipo',
+                    border: OutlineInputBorder(),
+                  ),
                   items: const [
                     DropdownMenuItem(value: 'cita', child: Text('Cita médica')),
                     DropdownMenuItem(value: 'receta', child: Text('Receta')),
-                    DropdownMenuItem(value: 'diagnostico', child: Text('Diagnóstico')),
+                    DropdownMenuItem(
+                      value: 'diagnostico',
+                      child: Text('Diagnóstico'),
+                    ),
                     DropdownMenuItem(value: 'otro', child: Text('Otro')),
                   ],
                   onChanged: (v) => setS(() => recordType = v!),
                 ),
                 const SizedBox(height: 12),
-                TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: 'Título *', border: OutlineInputBorder())),
+                TextField(
+                  controller: titleCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Título *',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
                 const SizedBox(height: 12),
-                TextField(controller: doctorCtrl, decoration: const InputDecoration(labelText: 'Doctor/a (opcional)', border: OutlineInputBorder())),
+                TextField(
+                  controller: doctorCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Doctor/a (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
                 const SizedBox(height: 12),
-                TextField(controller: descCtrl, maxLines: 3, decoration: const InputDecoration(labelText: 'Descripción (opcional)', border: OutlineInputBorder())),
+                TextField(
+                  controller: descCtrl,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Descripción (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('Cancelar'),
+            ),
             ElevatedButton(
               onPressed: () async {
                 if (titleCtrl.text.trim().isEmpty) return;
@@ -238,8 +327,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   title: titleCtrl.text.trim(),
                   recordDate: _todayIso(),
                   recordType: recordType,
-                  doctorName: doctorCtrl.text.trim().isEmpty ? null : doctorCtrl.text.trim(),
-                  description: descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
+                  doctorName: doctorCtrl.text.trim().isEmpty
+                      ? null
+                      : doctorCtrl.text.trim(),
+                  description: descCtrl.text.trim().isEmpty
+                      ? null
+                      : descCtrl.text.trim(),
                 );
                 if (c.mounted) Navigator.pop(c);
                 if (ok) await _loadMedical();
@@ -257,11 +350,19 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       context: context,
       builder: (c) => AlertDialog(
         title: const Text('Eliminar'),
-        content: const Text('¿Estás seguro de que deseas eliminar este registro?'),
+        content: const Text(
+          '¿Estás seguro de que deseas eliminar este registro?',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancelar'),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(c, true),
             child: const Text('Eliminar'),
           ),
@@ -269,7 +370,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       ),
     );
     if (confirm == true) {
-      await familyService.deleteMedicalEntry(_selectedChildId!, section, entryId);
+      await familyService.deleteMedicalEntry(
+        _selectedChildId!,
+        section,
+        entryId,
+      );
       await _loadMedical();
     }
   }
@@ -282,7 +387,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildEmptyState(
         icon: Icons.family_restroom,
         title: 'Sin familia registrada',
-        body: 'Crea o únete a una familia en Ajustes de Familia para usar este módulo.',
+        body:
+            'Crea o únete a una familia en Ajustes de Familia para usar este módulo.',
       );
     }
 
@@ -290,17 +396,24 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildEmptyState(
         icon: Icons.child_care,
         title: 'Sin hijos registrados',
-        body: 'Primero agrega a tu hijo/a en la familia para poder registrar su expediente médico.',
+        body:
+            'Primero agrega a tu hijo/a en la familia para poder registrar su expediente médico.',
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Expediente Médico', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Expediente Médico',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         bottom: TabBar(
           controller: _tabController,
           tabs: const [
-            Tab(icon: Icon(Icons.warning_amber_rounded, size: 18), text: 'Alergias'),
+            Tab(
+              icon: Icon(Icons.warning_amber_rounded, size: 18),
+              text: 'Alergias',
+            ),
             Tab(icon: Icon(Icons.vaccines, size: 18), text: 'Vacunas'),
             Tab(icon: Icon(Icons.receipt_long, size: 18), text: 'Registros'),
           ],
@@ -322,7 +435,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 onChanged: (id) async {
                   setState(() {
                     _selectedChildId = id;
-                    _selectedChildName = _children.firstWhere((c) => c['id'] == id)['displayName'] as String?;
+                    _selectedChildName =
+                        _children.firstWhere(
+                              (c) => c['id'] == id,
+                            )['displayName']
+                            as String?;
                   });
                   await _loadMedical();
                 },
@@ -343,9 +460,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           switch (_tabController.index) {
-            case 0: _showAddAllergyDialog();
-            case 1: _showAddVaccineDialog();
-            case 2: _showAddRecordDialog();
+            case 0:
+              _showAddAllergyDialog();
+            case 1:
+              _showAddVaccineDialog();
+            case 2:
+              _showAddRecordDialog();
           }
         },
         backgroundColor: theme.colorScheme.primary,
@@ -356,7 +476,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
   Widget _buildAllergyTab(ThemeData theme) {
     if (_allergies.isEmpty) {
-      return _buildTabEmpty('Sin alergias registradas', 'Registra alergias conocidas para mantener al co-padre/madre informado/a.');
+      return _buildTabEmpty(
+        'Sin alergias registradas',
+        'Registra alergias conocidas para mantener al co-padre/madre informado/a.',
+      );
     }
     return ListView.builder(
       padding: const EdgeInsets.all(16),
@@ -372,16 +495,33 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               backgroundColor: color.withValues(alpha: 0.1),
               child: Icon(Icons.warning_amber_rounded, color: color),
             ),
-            title: Text(a['name'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(
+              a['name'] as String? ?? '',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if ((a['notes'] as String?)?.isNotEmpty == true) Text(a['notes'] as String),
+                if ((a['notes'] as String?)?.isNotEmpty == true)
+                  Text(a['notes'] as String),
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
-                  child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -398,7 +538,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
   Widget _buildVaccineTab(ThemeData theme) {
     if (_vaccines.isEmpty) {
-      return _buildTabEmpty('Sin vacunas registradas', 'Lleva el registro de la cartilla de vacunación de tu hijo/a.');
+      return _buildTabEmpty(
+        'Sin vacunas registradas',
+        'Lleva el registro de la cartilla de vacunación de tu hijo/a.',
+      );
     }
     return ListView.builder(
       padding: const EdgeInsets.all(16),
@@ -414,14 +557,49 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
               child: Icon(Icons.vaccines, color: theme.colorScheme.primary),
             ),
-            title: Text(v['vaccine_name'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(
+              v['vaccine_name'] as String? ?? '',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 4),
-                if (applied != '—') Row(children: [const Icon(Icons.check_circle_outline, size: 14, color: Colors.green), const SizedBox(width: 4), Text('Aplicada: $applied', style: const TextStyle(fontSize: 12))]),
-                if (next != '—') Row(children: [const Icon(Icons.schedule, size: 14, color: Colors.orange), const SizedBox(width: 4), Text('Próxima: $next', style: const TextStyle(fontSize: 12))]),
-                if ((v['notes'] as String?)?.isNotEmpty == true) Text(v['notes'] as String, style: const TextStyle(fontSize: 12)),
+                if (applied != '—')
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.check_circle_outline,
+                        size: 14,
+                        color: Colors.green,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Aplicada: $applied',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                if (next != '—')
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.schedule,
+                        size: 14,
+                        color: Colors.orange,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Próxima: $next',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
+                if ((v['notes'] as String?)?.isNotEmpty == true)
+                  Text(
+                    v['notes'] as String,
+                    style: const TextStyle(fontSize: 12),
+                  ),
               ],
             ),
             isThreeLine: true,
@@ -437,7 +615,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
   Widget _buildRecordsTab(ThemeData theme) {
     if (_records.isEmpty) {
-      return _buildTabEmpty('Sin registros médicos', 'Agrega citas, recetas o diagnósticos para compartirlos con el co-padre/madre.');
+      return _buildTabEmpty(
+        'Sin registros médicos',
+        'Agrega citas, recetas o diagnósticos para compartirlos con el co-padre/madre.',
+      );
     }
     return ListView.builder(
       padding: const EdgeInsets.all(16),
@@ -445,7 +626,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       itemBuilder: (_, i) {
         final r = _records[i] as Map<String, dynamic>;
         final type = r['record_type'] as String? ?? 'otro';
-        final (icon, color) = _recordTypeIcons[type] ?? (Icons.folder_open, Colors.grey);
+        final (icon, color) =
+            _recordTypeIcons[type] ?? (Icons.folder_open, Colors.grey);
         final date = _formatDate(r['record_date'] as String?);
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
@@ -454,16 +636,47 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               backgroundColor: color.withValues(alpha: 0.1),
               child: Icon(icon, color: color),
             ),
-            title: Text(r['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(
+              r['title'] as String? ?? '',
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 4),
-                Row(children: [const Icon(Icons.calendar_today, size: 13, color: Colors.grey), const SizedBox(width: 4), Text(date, style: const TextStyle(fontSize: 12))]),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.calendar_today,
+                      size: 13,
+                      color: Colors.grey,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(date, style: const TextStyle(fontSize: 12)),
+                  ],
+                ),
                 if ((r['doctor_name'] as String?)?.isNotEmpty == true)
-                  Row(children: [const Icon(Icons.person_outline, size: 13, color: Colors.grey), const SizedBox(width: 4), Text(r['doctor_name'] as String, style: const TextStyle(fontSize: 12))]),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.person_outline,
+                        size: 13,
+                        color: Colors.grey,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        r['doctor_name'] as String,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
+                  ),
                 if ((r['description'] as String?)?.isNotEmpty == true)
-                  Text(r['description'] as String, style: const TextStyle(fontSize: 12), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Text(
+                    r['description'] as String,
+                    style: const TextStyle(fontSize: 12),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
               ],
             ),
             isThreeLine: true,
@@ -486,20 +699,39 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           children: [
             Icon(Icons.folder_open, size: 60, color: Colors.grey.shade300),
             const SizedBox(height: 16),
-            Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
-            Text(body, style: TextStyle(color: Colors.grey.shade500, fontSize: 13), textAlign: TextAlign.center),
+            Text(
+              body,
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
-            Text('Toca + para añadir', style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
+            Text(
+              'Toca + para añadir',
+              style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Scaffold _buildEmptyState({required IconData icon, required String title, required String body}) {
+  Scaffold _buildEmptyState({
+    required IconData icon,
+    required String title,
+    required String body,
+  }) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Expediente Médico', style: TextStyle(fontWeight: FontWeight.bold))),
+      appBar: AppBar(
+        title: const Text(
+          'Expediente Médico',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+      ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32.0),
@@ -508,9 +740,19 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             children: [
               Icon(icon, size: 64, color: Colors.grey.shade300),
               const SizedBox(height: 16),
-              Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text(body, style: TextStyle(color: Colors.grey.shade500), textAlign: TextAlign.center),
+              Text(
+                body,
+                style: TextStyle(color: Colors.grey.shade500),
+                textAlign: TextAlign.center,
+              ),
             ],
           ),
         ),
@@ -518,5 +760,3 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     );
   }
 }
-
-

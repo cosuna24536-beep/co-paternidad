@@ -30,7 +30,10 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
 
   Future<void> _init() async {
     if (familyService.familyId == null) {
-      setState(() { _noFamily = true; _isLoading = false; });
+      setState(() {
+        _noFamily = true;
+        _isLoading = false;
+      });
       return;
     }
     _children = await familyService.fetchChildren();
@@ -73,51 +76,105 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
-                  value: docType,
-                  decoration: const InputDecoration(labelText: 'Tipo de Documento', border: OutlineInputBorder()),
+                  initialValue: docType,
+                  decoration: const InputDecoration(
+                    labelText: 'Tipo de Documento',
+                    border: OutlineInputBorder(),
+                  ),
                   items: const [
-                    DropdownMenuItem(value: 'acta_nacimiento', child: Text('Acta de Nacimiento')),
-                    DropdownMenuItem(value: 'pasaporte', child: Text('Pasaporte / Visa')),
-                    DropdownMenuItem(value: 'seguro', child: Text('Póliza de Seguro')),
-                    DropdownMenuItem(value: 'convenio', child: Text('Convenio Legal')),
-                    DropdownMenuItem(value: 'otro', child: Text('Otro Documento')),
+                    DropdownMenuItem(
+                      value: 'acta_nacimiento',
+                      child: Text('Acta de Nacimiento'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'pasaporte',
+                      child: Text('Pasaporte / Visa'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'seguro',
+                      child: Text('Póliza de Seguro'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'convenio',
+                      child: Text('Convenio Legal'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'otro',
+                      child: Text('Otro Documento'),
+                    ),
                   ],
                   onChanged: (v) => setS(() => docType = v!),
                 ),
                 const SizedBox(height: 12),
                 if (_children.isNotEmpty) ...[
                   DropdownButtonFormField<String?>(
-                    value: selectedChildId,
-                    decoration: const InputDecoration(labelText: 'Asignar a hijo/a (opcional)', border: OutlineInputBorder()),
+                    initialValue: selectedChildId,
+                    decoration: const InputDecoration(
+                      labelText: 'Asignar a hijo/a (opcional)',
+                      border: OutlineInputBorder(),
+                    ),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('General (Familiar)')),
-                      ..._children.map((child) => DropdownMenuItem(
-                            value: child['id'] as String,
-                            child: Text(child['displayName'] as String? ?? 'Hijo/a'),
-                          )),
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text('General (Familiar)'),
+                      ),
+                      ..._children.map(
+                        (child) => DropdownMenuItem(
+                          value: child['id'] as String,
+                          child: Text(
+                            child['displayName'] as String? ?? 'Hijo/a',
+                          ),
+                        ),
+                      ),
                     ],
                     onChanged: (v) => setS(() => selectedChildId = v),
                   ),
                   const SizedBox(height: 12),
                 ],
-                TextField(controller: titleCtrl, decoration: const InputDecoration(labelText: 'Título *', border: OutlineInputBorder())),
+                TextField(
+                  controller: titleCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Título *',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
                 const SizedBox(height: 12),
-                TextField(controller: descCtrl, maxLines: 2, decoration: const InputDecoration(labelText: 'Descripción / Ubicación', border: OutlineInputBorder())),
+                TextField(
+                  controller: descCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Descripción / Ubicación',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
                 const SizedBox(height: 12),
-                TextField(controller: dateCtrl, decoration: const InputDecoration(labelText: 'Vencimiento (AAAA-MM-DD)', border: OutlineInputBorder())),
+                TextField(
+                  controller: dateCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Vencimiento (AAAA-MM-DD)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('Cancelar'),
+            ),
             ElevatedButton(
               onPressed: () async {
                 if (titleCtrl.text.trim().isEmpty) return;
                 final ok = await familyService.addLegalDocument(
                   title: titleCtrl.text.trim(),
                   docType: docType,
-                  description: descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
-                  expiryDate: dateCtrl.text.trim().isEmpty ? null : dateCtrl.text.trim(),
+                  description: descCtrl.text.trim().isEmpty
+                      ? null
+                      : descCtrl.text.trim(),
+                  expiryDate: dateCtrl.text.trim().isEmpty
+                      ? null
+                      : dateCtrl.text.trim(),
                   childId: selectedChildId,
                 );
                 if (c.mounted) Navigator.pop(c);
@@ -138,9 +195,15 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
         title: const Text('Eliminar'),
         content: const Text('¿Seguro que deseas eliminar este documento?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancelar'),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(c, true),
             child: const Text('Eliminar'),
           ),
@@ -164,11 +227,21 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.gavel_outlined, size: 60, color: Colors.grey.shade300),
+                Icon(
+                  Icons.gavel_outlined,
+                  size: 60,
+                  color: Colors.grey.shade300,
+                ),
                 const SizedBox(height: 16),
-                const Text('Sin familia registrada', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Sin familia registrada',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 8),
-                Text('Configura tu familia en Ajustes primero.', style: TextStyle(color: Colors.grey.shade500)),
+                Text(
+                  'Configura tu familia en Ajustes primero.',
+                  style: TextStyle(color: Colors.grey.shade500),
+                ),
               ],
             ),
           ),
@@ -178,77 +251,128 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Documentos Legales', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Documentos Legales',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _documents.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.insert_drive_file_outlined,
+                      size: 60,
+                      color: Colors.grey.shade300,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Bóveda Vacía',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Registra aquí los metadatos y fechas de vencimiento de documentos importantes.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey.shade500),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _documents.length,
+              itemBuilder: (_, i) {
+                final doc = _documents[i] as Map<String, dynamic>;
+                final type = doc['doc_type'] as String? ?? 'otro';
+                final (icon, color) =
+                    _docTypeIcons[type] ??
+                    (Icons.insert_drive_file, Colors.grey);
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: color.withValues(alpha: 0.1),
+                      child: Icon(icon, color: color),
+                    ),
+                    title: Text(
+                      doc['title'] as String? ?? '',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.insert_drive_file_outlined, size: 60, color: Colors.grey.shade300),
-                        const SizedBox(height: 16),
-                        const Text('Bóveda Vacía', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 8),
-                        Text('Registra aquí los metadatos y fechas de vencimiento de documentos importantes.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade500)),
+                        const SizedBox(height: 4),
+                        if (doc['child_name'] != null) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.shade50,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              'Hijo/a: ${doc['child_name']}',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.blue.shade700,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+                        if ((doc['description'] as String?)?.isNotEmpty == true)
+                          Text(
+                            doc['description'] as String,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        if (doc['expiry_date'] != null) ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.warning_amber_rounded,
+                                size: 14,
+                                color: Colors.orange,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Vence: ${_formatDate(doc['expiry_date'])}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.orange,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
-                  ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _documents.length,
-                  itemBuilder: (_, i) {
-                    final doc = _documents[i] as Map<String, dynamic>;
-                    final type = doc['doc_type'] as String? ?? 'otro';
-                    final (icon, color) = _docTypeIcons[type] ?? (Icons.insert_drive_file, Colors.grey);
-
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: color.withValues(alpha: 0.1),
-                          child: Icon(icon, color: color),
-                        ),
-                        title: Text(doc['title'] as String? ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 4),
-                            if (doc['child_name'] != null) ...[
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(4)),
-                                child: Text('Hijo/a: ${doc['child_name']}', style: TextStyle(fontSize: 10, color: Colors.blue.shade700)),
-                              ),
-                              const SizedBox(height: 4),
-                            ],
-                            if ((doc['description'] as String?)?.isNotEmpty == true)
-                              Text(doc['description'] as String, maxLines: 2, overflow: TextOverflow.ellipsis),
-                            if (doc['expiry_date'] != null) ...[
-                              const SizedBox(height: 4),
-                              Row(
-                                children: [
-                                  const Icon(Icons.warning_amber_rounded, size: 14, color: Colors.orange),
-                                  const SizedBox(width: 4),
-                                  Text('Vence: ${_formatDate(doc['expiry_date'])}', style: const TextStyle(fontSize: 12, color: Colors.orange)),
-                                ],
-                              ),
-                            ]
-                          ],
-                        ),
-                        isThreeLine: true,
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Colors.grey),
-                          onPressed: () => _delete(doc['id'] as String),
-                        ),
+                    isThreeLine: true,
+                    trailing: IconButton(
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: Colors.grey,
                       ),
-                    );
-                  },
-                ),
+                      onPressed: () => _delete(doc['id'] as String),
+                    ),
+                  ),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddDialog,
         child: const Icon(Icons.add),

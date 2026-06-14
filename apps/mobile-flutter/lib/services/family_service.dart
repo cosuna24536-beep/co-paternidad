@@ -18,10 +18,7 @@ class FamilyService {
       final response = await ApiClient.request(
         '/families',
         method: 'POST',
-        body: {
-          'familyName': familyName,
-          'displayName': displayName,
-        },
+        body: {'familyName': familyName, 'displayName': displayName},
       );
       if (response != null && response['familyId'] != null) {
         await authService.refreshActiveFamilyId();
@@ -38,7 +35,9 @@ class FamilyService {
   Future<List<dynamic>> fetchExpenses() async {
     if (_familyId == null) return [];
     try {
-      final response = await ApiClient.request('/families/$_familyId/core/expenses');
+      final response = await ApiClient.request(
+        '/families/$_familyId/core/expenses',
+      );
       if (response != null && response['items'] != null) {
         return response['items'] as List<dynamic>;
       }
@@ -52,7 +51,9 @@ class FamilyService {
   Future<List<dynamic>> fetchEvents() async {
     if (_familyId == null) return [];
     try {
-      final response = await ApiClient.request('/families/$_familyId/core/events');
+      final response = await ApiClient.request(
+        '/families/$_familyId/core/events',
+      );
       if (response != null && response['items'] != null) {
         return response['items'] as List<dynamic>;
       }
@@ -92,7 +93,8 @@ class FamilyService {
       final response = await ApiClient.request(
         '/families/$_familyId/invites',
         method: 'POST',
-        body: {}, // Podría requerir role u origin, enviar vacío por defecto si el backend lo permite
+        body:
+            {}, // Podría requerir role u origin, enviar vacío por defecto si el backend lo permite
       );
       return response?['code'];
     } catch (e) {
@@ -129,13 +131,11 @@ class FamilyService {
       final response = await ApiClient.request(
         '/families/$_familyId/ai/chat',
         method: 'POST',
-        body: {
-          if (childId != null) 'childId': childId,
-          'messages': messages,
-        },
+        body: {'childId': ?childId, 'messages': messages},
       );
       return {
-        'message': response?['message'] ?? response?['text'] ?? response?['content'],
+        'message':
+            response?['message'] ?? response?['text'] ?? response?['content'],
         'eventProposal': response?['eventProposal'],
       };
     } catch (e) {
@@ -161,8 +161,8 @@ class FamilyService {
           'childId': childId,
           'title': title,
           'date': date,
-          if (time != null) 'time': time,
-          if (location != null) 'location': location,
+          'time': ?time,
+          'location': ?location,
         },
       );
       return response != null && response['eventId'] != null;
@@ -179,7 +179,9 @@ class FamilyService {
       final response = await ApiClient.request('/families/$_familyId');
       if (response != null && response['children'] != null) {
         return List<Map<String, dynamic>>.from(
-          (response['children'] as List).map((c) => Map<String, dynamic>.from(c))
+          (response['children'] as List).map(
+            (c) => Map<String, dynamic>.from(c),
+          ),
         );
       }
     } catch (e) {
@@ -187,6 +189,7 @@ class FamilyService {
     }
     return [];
   }
+
   // Diario de Vida
   Future<List<dynamic>> fetchDiary() async {
     if (_familyId == null) return [];
@@ -214,7 +217,7 @@ class FamilyService {
         body: {
           'content': content,
           'authorName': authorName,
-          if (avatarUrl != null) 'avatarUrl': avatarUrl,
+          'avatarUrl': ?avatarUrl,
         },
       );
       return response != null && response['postId'] != null;
@@ -228,20 +231,27 @@ class FamilyService {
   Future<Map<String, dynamic>?> fetchMedical(String childId) async {
     if (_familyId == null) return null;
     try {
-      return await ApiClient.request('/families/$_familyId/children/$childId/medical');
+      return await ApiClient.request(
+        '/families/$_familyId/children/$childId/medical',
+      );
     } catch (e) {
       print('Error fetching medical: $e');
       return null;
     }
   }
 
-  Future<bool> addAllergy(String childId, {required String name, String? notes, String severity = 'leve'}) async {
+  Future<bool> addAllergy(
+    String childId, {
+    required String name,
+    String? notes,
+    String severity = 'leve',
+  }) async {
     if (_familyId == null) return false;
     try {
       final response = await ApiClient.request(
         '/families/$_familyId/children/$childId/medical/allergies',
         method: 'POST',
-        body: {'name': name, if (notes != null) 'notes': notes, 'severity': severity},
+        body: {'name': name, 'notes': ?notes, 'severity': severity},
       );
       return response != null && response['allergyId'] != null;
     } catch (e) {
@@ -250,7 +260,8 @@ class FamilyService {
     }
   }
 
-  Future<bool> addVaccine(String childId, {
+  Future<bool> addVaccine(
+    String childId, {
     required String vaccineName,
     String? appliedDate,
     String? nextDoseDate,
@@ -263,9 +274,9 @@ class FamilyService {
         method: 'POST',
         body: {
           'vaccineName': vaccineName,
-          if (appliedDate != null) 'appliedDate': appliedDate,
-          if (nextDoseDate != null) 'nextDoseDate': nextDoseDate,
-          if (notes != null) 'notes': notes,
+          'appliedDate': ?appliedDate,
+          'nextDoseDate': ?nextDoseDate,
+          'notes': ?notes,
         },
       );
       return response != null && response['vaccineId'] != null;
@@ -275,7 +286,8 @@ class FamilyService {
     }
   }
 
-  Future<bool> addMedicalRecord(String childId, {
+  Future<bool> addMedicalRecord(
+    String childId, {
     required String title,
     required String recordDate,
     String recordType = 'otro',
@@ -291,8 +303,8 @@ class FamilyService {
           'title': title,
           'recordDate': recordDate,
           'recordType': recordType,
-          if (description != null) 'description': description,
-          if (doctorName != null) 'doctorName': doctorName,
+          'description': ?description,
+          'doctorName': ?doctorName,
         },
       );
       return response != null && response['recordId'] != null;
@@ -302,7 +314,11 @@ class FamilyService {
     }
   }
 
-  Future<bool> deleteMedicalEntry(String childId, String section, String entryId) async {
+  Future<bool> deleteMedicalEntry(
+    String childId,
+    String section,
+    String entryId,
+  ) async {
     if (_familyId == null) return false;
     try {
       await ApiClient.request(
@@ -320,7 +336,9 @@ class FamilyService {
   Future<List<dynamic>> fetchSchool(String childId) async {
     if (_familyId == null) return [];
     try {
-      final response = await ApiClient.request('/families/$_familyId/children/$childId/school');
+      final response = await ApiClient.request(
+        '/families/$_familyId/children/$childId/school',
+      );
       if (response != null && response['items'] != null) {
         return response['items'] as List<dynamic>;
       }
@@ -330,7 +348,8 @@ class FamilyService {
     return [];
   }
 
-  Future<bool> addSchoolAnnouncement(String childId, {
+  Future<bool> addSchoolAnnouncement(
+    String childId, {
     required String title,
     String category = 'otro',
     String? description,
@@ -345,9 +364,9 @@ class FamilyService {
         body: {
           'title': title,
           'category': category,
-          if (description != null) 'description': description,
-          if (eventDate != null) 'eventDate': eventDate,
-          if (amountMxn != null) 'amountMxn': amountMxn,
+          'description': ?description,
+          'eventDate': ?eventDate,
+          'amountMxn': ?amountMxn,
         },
       );
       return response != null && response['itemId'] != null;
@@ -400,9 +419,9 @@ class FamilyService {
         body: {
           'title': title,
           'docType': docType,
-          if (description != null) 'description': description,
-          if (expiryDate != null) 'expiryDate': expiryDate,
-          if (childId != null) 'childId': childId,
+          'description': ?description,
+          'expiryDate': ?expiryDate,
+          'childId': ?childId,
         },
       );
       return response != null && response['docId'] != null;
@@ -430,12 +449,15 @@ class FamilyService {
   Future<Map<String, dynamic>?> fetchExpensesBalance() async {
     if (_familyId == null) return null;
     try {
-      return await ApiClient.request('/families/$_familyId/core/expenses/balance');
+      return await ApiClient.request(
+        '/families/$_familyId/core/expenses/balance',
+      );
     } catch (e) {
       print('Error fetching expenses balance: $e');
       return null;
     }
   }
+
   // Módulo de Chat P2P
   Future<List<dynamic>> fetchChatMessages() async {
     if (_familyId == null) return [];
