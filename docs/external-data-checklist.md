@@ -4,6 +4,9 @@ Use this checklist before creating `.firebaserc`, `apps/mobile/.env`, Firebase
 secrets, RevenueCat products, EAS builds, or store submissions. Do not commit
 secret files or private credentials.
 
+After collecting the values, apply them with
+`docs/store-external-environment-setup.md`.
+
 ## Legal And Public Support
 
 - Legal business name or responsible person: `C&A Solutions`.
@@ -76,6 +79,13 @@ secret files or private credentials.
 - EAS project linked if needed.
 - Decision to let EAS manage iOS/Android credentials.
 - EAS environment variables set for development, preview, and production.
+- `EXPO_PUBLIC_PUBLIC_WEB_BASE_URL=https://co-paternidad.web.app` in local env and
+  EAS environments.
+- `EXPO_PUBLIC_API_BASE_URL=https://coparenting-api.caalisolutions.com` in local env and
+  EAS environments for store builds.
+- `EXPO_PUBLIC_USE_FIREBASE_EMULATORS=false` for store builds.
+- `EXPO_PUBLIC_ENABLE_PLUS_IA=false` for v1 store launch.
+- `EXPO_PUBLIC_SHOW_TECHNICAL_STATUS=false` for store builds.
 - Development build target device available for sandbox testing.
 
 ## Launch Decision

@@ -34,8 +34,10 @@ Before review:
 ## Screenshots
 
 Capture screenshots from an EAS development or preview build with sandbox data:
+Use `docs/store-screenshot-manifest-template.md` in the private launch workspace
+to track which iOS/Android screenshots were captured for each scenario.
 
-- Welcome/configured state with Firebase and subscription ready.
+- Welcome screen with calendar, expenses, agreements and family scope visible.
 - Account registration or sign-in screen.
 - Family creation and active child profile.
 - Esencial paywall/trial screen showing price and renewal context.
@@ -49,12 +51,16 @@ Avoid screenshots that show:
 
 - Placeholder legal text.
 - Emulator-only access controls.
+- Technical diagnostics such as Firebase, RevenueCat, env vars or entitlements.
 - Real minors' names, receipts, documents, or personal emails.
 - Plus IA as available unless legal, safety, and product review are complete.
 
 ## Store Metadata
 
 - App name: `CoParenting MX`.
+- Bundle ID: `com.coparentingmx.app`.
+- Android package: `com.coparentingmx.app`.
+- Store metadata draft: `docs/store-submission-metadata.md`.
 - Subtitle/short description: focus on calendario, gastos, documentos and Centro
   de Acuerdos for family coordination.
 - Subscription copy must mention family-level access, 14-day trial, monthly
@@ -65,6 +71,8 @@ Avoid screenshots that show:
 ## Privacy Disclosures
 
 Match Apple App Privacy and Google Play Data Safety to the real implementation:
+
+- Working disclosure draft: `docs/store-privacy-disclosures.md`.
 
 - Account identifiers and contact information.
 - User-generated family coordination content.
@@ -77,12 +85,10 @@ later, update this checklist and the public privacy policy before review.
 
 ## Final Gates
 
-- `npm run doctor`
-- `npm run build`
-- `npm run mobile:typecheck`
-- `npm run functions:build`
-- `npm --prefix functions test`
-- `npm run firebase:test:rules`
-- `npm audit --omit=dev --audit-level=high`
-- `npm --prefix apps/mobile audit --omit=dev --audit-level=high`
-- `npm --prefix functions audit --omit=dev --audit-level=high`
+- Repo-only while external store accounts are not configured:
+  `npm run store:preflight:repo`.
+- Final submission after Firebase, RevenueCat, EAS and public legal URLs are
+  configured: `npm run store:preflight`.
+- `npm run doctor` must be green before submitting to App Store Connect or
+  Google Play. It intentionally fails until the private external evidence flags
+  in `.store-submission.env` are true.

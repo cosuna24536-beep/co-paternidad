@@ -38,25 +38,5 @@ jobs:
         run: npm ci
         working-directory: functions
 
-      - name: Build web prototype
-        run: npm run build
-
-      - name: Typecheck mobile app
-        run: npm run mobile:typecheck
-
-      - name: Test Firebase Functions
-        run: npm --prefix functions test
-
-      - name: Test Firebase Rules
-        run: npm run firebase:test:rules
-
-      - name: Audit root production dependencies
-        run: npm audit --omit=dev --audit-level=high
-
-      - name: Audit mobile production dependencies
-        run: npm audit --omit=dev --audit-level=high
-        working-directory: apps/mobile
-
-      - name: Audit functions production dependencies
-        run: npm audit --omit=dev --audit-level=high
-        working-directory: functions
+      - name: Run repo store preflight
+        run: npm run store:preflight:repo

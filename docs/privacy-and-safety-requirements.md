@@ -58,8 +58,10 @@ donde otro adulto tenga acceso legitimo. Se necesita una politica revisada para
 registros compartidos, retenciones legales, auditoria y billing.
 
 Estado implementado en MVP: la app movil ya puede iniciar solicitudes
-`data_export` y `account_deletion` por Cloud Functions. La ejecucion real de
-exportar/borrar datos sigue pendiente de politica legal y proceso operativo.
+`data_export` y `account_deletion` por Cloud Functions. La solicitud de
+eliminacion requiere reautenticacion con password antes de registrarse. La
+ejecucion real de exportar/borrar datos sigue pendiente de politica legal y
+proceso operativo.
 
 ## Disclosures De Privacidad En Stores
 

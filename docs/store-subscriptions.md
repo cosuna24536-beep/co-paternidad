@@ -9,6 +9,10 @@ Estado actual: este repositorio contiene un prototipo web en React/Vite y una ba
 | Familiar Esencial | `essential_monthly` | `$99 MXN/mes` | 14 dias | `essential_access` |
 | Familiar Plus IA | `plus_ia_monthly` | `$149 MXN/mes` | 14 dias | `essential_access`, `ai_access` |
 
+Local guard: `npm run store:check:billing-consistency` validates that these
+product ids, prices, plan names and entitlements stay aligned across mobile,
+web prototype, Firebase Functions and store-readiness docs.
+
 ## Modelo Familiar
 
 - La suscripcion desbloquea una familia completa, no solo al usuario comprador.

@@ -1,0 +1,91 @@
+# CoParenting MX - Store Compliance Questionnaire
+
+Use this file as the working checklist for App Store Connect and Google Play
+compliance questions. Confirm every answer inside the store consoles against
+the final production build before submission.
+
+## App Category And Audience
+
+- Primary category: Productivity or Lifestyle, depending on final store
+  positioning.
+- Target users: adults authorized to coordinate family logistics.
+- Children are profiles/data only in v1.
+- Children do not create accounts, sign in, message, vote, receive
+  notifications or make purchases.
+- The app is not directed to children.
+- Screenshots and review accounts must not include real minors' data.
+
+## Age Rating / Content
+
+Expected v1 content posture:
+
+- No gambling.
+- No contests.
+- No alcohol, tobacco, drugs or controlled substances.
+- No medical treatment claims.
+- No legal advice, custody advice, diagnosis or automated dispute resolution.
+- No dating, social discovery or public user-generated content feed.
+- No unrestricted web browser.
+- No violent, sexual, hateful or graphic content created by the app.
+- User-generated family content is private to authorized family adults and is
+  governed by backend family access controls.
+
+Final store-console age rating must be confirmed by answering Apple/Google
+questionnaires truthfully for the submitted build.
+
+## Encryption / Export Compliance
+
+- iOS declares `usesNonExemptEncryption=false` in `apps/mobile/app.json`.
+- App Transport Security keeps arbitrary HTTP loads disabled for production.
+- The app uses standard HTTPS/TLS through Firebase, RevenueCat, Apple and
+  Google services.
+- The app does not implement custom cryptography.
+- Reconfirm export compliance in App Store Connect for each submitted build.
+
+## Tracking / Ads
+
+- No ads in v1.
+- No third-party advertising SDK in v1.
+- No cross-app tracking or advertising attribution SDK in v1.
+- No App Tracking Transparency prompt is expected in v1.
+- If analytics, attribution, ads or tracking are added later, update
+  `docs/store-privacy-disclosures.md`, public privacy policy and store console
+  answers before release.
+
+## User-Generated Content And Safety
+
+- Adults may upload receipts, documents and family photos.
+- Uploaded files are private to authorized family members with usable
+  `essential_access`.
+- There is no public feed, public profile, open chat or public discovery.
+- Family file uploads are limited by Storage Rules and backend metadata
+  registration.
+- Account deletion and data export can be initiated from inside the app.
+
+## Content Rights
+
+- App icon, splash, screenshots and listing copy must be owned by C&A Solutions
+  or explicitly licensed for store use.
+- Store screenshots must use fictional/sandbox data only.
+- Do not use real receipts, legal documents, private addresses, emails or
+  minors' information in store assets.
+- Do not use third-party logos, court seals, government marks or legal-service
+  branding unless rights are confirmed outside git.
+
+## Paid Digital Content
+
+- Digital subscription unlocks use Apple App Store / Google Play in-app
+  purchases through RevenueCat.
+- No external web payment links are shown for mobile digital unlocks.
+- Subscription is family-level, not per-user.
+- `essential_monthly` is the visible v1 launch product.
+- `plus_ia_monthly` is prepared but hidden unless separately approved.
+
+## Before Setting Submission Flags
+
+- Store-console compliance answers match this file.
+- Compliance answers match `docs/store-privacy-disclosures.md`.
+- Compliance answers match public legal pages.
+- Compliance answers match the final EAS production build.
+- Any answer that changes data collection, audience, content, encryption,
+  tracking or payments is reflected in docs and public legal copy before review.

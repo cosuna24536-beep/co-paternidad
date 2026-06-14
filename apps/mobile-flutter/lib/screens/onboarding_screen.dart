@@ -1,0 +1,233 @@
+import 'package:flutter/material.dart';
+import 'login_screen.dart';
+
+class OnboardingScreen extends StatefulWidget {
+  const OnboardingScreen({super.key});
+
+  @override
+  State<OnboardingScreen> createState() => _OnboardingScreenState();
+}
+
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  final PageController _pageController = PageController();
+  int _currentPage = 0;
+
+  final List<Map<String, dynamic>> _onboardingData = [
+    {
+      'title': 'Bienvenido a\nCoParenting MX',
+      'description': 'Crianza compartida con claridad y sin conflictos.',
+      'icon': Icons.family_restroom,
+      'color': const Color(0xFFE3F2FD),
+      'iconColor': const Color(0xFF0058BE),
+    },
+    {
+      'title': 'Organización\nTotal',
+      'description': 'Sincroniza eventos, clases y citas médicas de tus hijos en un solo lugar. Ambos estarán siempre informados.',
+      'icon': Icons.calendar_month_rounded,
+      'color': const Color(0xFFE8F5E9),
+      'iconColor': const Color(0xFF2E7D32),
+    },
+    {
+      'title': 'Gastos\nTransparentes',
+      'description': 'Registra gastos y consulta el balance de forma discreta. Sin sorpresas, solo cuentas claras por el bienestar de tus hijos.',
+      'icon': Icons.account_balance_wallet_rounded,
+      'color': const Color(0xFFFFF3E0),
+      'iconColor': const Color(0xFFE65100),
+    },
+    {
+      'title': 'Mediación\nInteligente',
+      'description': 'Nuestro asistente IA te ayuda a negociar cambios de horario con empatía, automatizando los ajustes en el calendario.',
+      'icon': Icons.smart_toy_rounded,
+      'color': const Color(0xFFF3E5F5),
+      'iconColor': const Color(0xFF6A1B9A),
+    },
+  ];
+
+  void _nextPage() {
+    if (_currentPage < _onboardingData.length - 1) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeIn,
+      );
+    } else {
+      _navigateToLogin();
+    }
+  }
+
+  void _navigateToLogin() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Botón Saltar
+            Align(
+              alignment: Alignment.topRight,
+              child: TextButton(
+                onPressed: _navigateToLogin,
+                child: Text(
+                  'Saltar',
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            
+            // PageView
+            Expanded(
+              child: PageView.builder(
+                controller: _pageController,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentPage = index;
+                  });
+                },
+                itemCount: _onboardingData.length,
+                itemBuilder: (context, index) {
+                  final data = _onboardingData[index];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Logotipo superior (solo en las pantallas 2, 3 y 4)
+                        if (index != 0) ...[
+                          Image.network(
+                            'https://lh3.googleusercontent.com/aida/AP1WRLs-vtRvCh8kSblHh0-9Q4gUunAeMEggD9Wd_3MLfb9qPIJY_JRKycH1nwl-IEkeBH7jGbVZjBqvJDvwxA_kKXmve1H_WIKcD74G5mRBVHw-82Ejv-oT5qy40Uf7yDUv2L6VaCUo4suMCF8IcvlOXlh4e7vRulTuz_lL7TpaDIgGfkBt6P7a4E9Ohl0_r_HSsYmF1gb5rIULtPvjAlHT3_fuKzKFGAuzKn_RAYABO4WUXXMFlPA4RwVE-c0',
+                            height: 60,
+                          ),
+                          const SizedBox(height: 32),
+                        ],
+                        
+                        // Imagen / Icono ilustrativo
+                        Container(
+                          height: 250,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: data['color'] as Color,
+                            borderRadius: BorderRadius.circular(32),
+                          ),
+                          child: Center(
+                            child: index == 0
+                                ? Image.network(
+                                    'https://lh3.googleusercontent.com/aida/AP1WRLs-vtRvCh8kSblHh0-9Q4gUunAeMEggD9Wd_3MLfb9qPIJY_JRKycH1nwl-IEkeBH7jGbVZjBqvJDvwxA_kKXmve1H_WIKcD74G5mRBVHw-82Ejv-oT5qy40Uf7yDUv2L6VaCUo4suMCF8IcvlOXlh4e7vRulTuz_lL7TpaDIgGfkBt6P7a4E9Ohl0_r_HSsYmF1gb5rIULtPvjAlHT3_fuKzKFGAuzKn_RAYABO4WUXXMFlPA4RwVE-c0',
+                                    height: 150,
+                                    fit: BoxFit.contain,
+                                  )
+                                : Icon(
+                                    data['icon'] as IconData,
+                                    size: 100,
+                                    color: data['iconColor'] as Color,
+                                  ),
+                          ),
+                        ),
+                        const SizedBox(height: 48),
+                        
+                        // Título
+                        Text(
+                          data['title'] as String,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            height: 1.2,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        
+                        // Descripción
+                        Text(
+                          data['description'] as String,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            
+            // Indicadores y Botón
+            Padding(
+              padding: const EdgeInsets.all(32.0),
+              child: Column(
+                children: [
+                  // Dot Indicators
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      _onboardingData.length,
+                      (index) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        height: 8,
+                        width: _currentPage == index ? 24 : 8,
+                        decoration: BoxDecoration(
+                          color: _currentPage == index
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.primary.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  
+                  // Botón Siguiente / Comenzar
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: _nextPage,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            _currentPage == _onboardingData.length - 1
+                                ? 'Comenzar'
+                                : 'Siguiente',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward, size: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

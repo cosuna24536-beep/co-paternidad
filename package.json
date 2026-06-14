@@ -4,36 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "doctor": "node scripts/doctor.mjs",
-    "mobile:start": "npm --prefix apps/mobile run start",
-    "mobile:android": "npm --prefix apps/mobile run android",
-    "mobile:ios": "npm --prefix apps/mobile run ios",
-    "mobile:web": "npm --prefix apps/mobile run web",
-    "mobile:config": "npm --prefix apps/mobile run config",
-    "mobile:typecheck": "npm --prefix apps/mobile run typecheck",
-    "mobile:eas:build:development": "npm --prefix apps/mobile run eas:build:development",
-    "mobile:eas:build:preview": "npm --prefix apps/mobile run eas:build:preview",
-    "mobile:eas:build:production": "npm --prefix apps/mobile run eas:build:production",
-    "mobile:eas:submit:production": "npm --prefix apps/mobile run eas:submit:production",
-    "functions:install": "npm --prefix functions install",
-    "functions:build": "npm --prefix functions run build",
-    "firebase:emulators": "node scripts/firebase-emulators.mjs",
-    "firebase:test:rules": "node scripts/firebase-test-rules.mjs"
-  },
-  "dependencies": {
-    "lucide-react": "^0.468.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
-  },
-  "devDependencies": {
-    "@firebase/rules-unit-testing": "^5.0.1",
-    "@vitejs/plugin-react": "^4.3.4",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
-    "vite": "^6.0.3"
+    "flutter:start": "cd apps/mobile-flutter && flutter run",
+    "flutter:android": "cd apps/mobile-flutter && flutter run -d android",
+    "flutter:ios": "cd apps/mobile-flutter && flutter run -d ios",
+    "flutter:build:android": "cd apps/mobile-flutter && flutter build apk",
+    "flutter:build:ios": "cd apps/mobile-flutter && flutter build ios",
+    "api:install": "npm --prefix apps/api install",
+    "api:build": "npm --prefix apps/api run build",
+    "api:dev": "npm --prefix apps/api run dev",
+    "api:migrate": "npm --prefix apps/api run migrate",
+    "api:typecheck": "npm --prefix apps/api run typecheck"
   }
 }

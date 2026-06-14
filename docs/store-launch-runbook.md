@@ -18,6 +18,8 @@ Store y Google Play. Evita secretos y datos especificos de cuentas.
 - Firebase Hosting puede servir el build `dist` para publicar las paginas
   legales si no hay otro dominio publico confirmado.
 - Los gates de CI estan en `.github/workflows/ci.yml`.
+- Estado de readiness local y pendientes externos:
+  `docs/store-readiness-status.md`.
 
 ## Cuentas Requeridas
 
@@ -29,6 +31,20 @@ Store y Google Play. Evita secretos y datos especificos de cuentas.
 
 Antes de crear archivos locales con configuracion real, completar
 `docs/external-data-checklist.md`.
+Para cargar Firebase, RevenueCat y EAS sin commitear secretos, seguir
+`docs/store-external-environment-setup.md`.
+Primero ejecutar `npm run store:bootstrap:local-env` para crear los archivos
+locales ignorados por git si aun no existen.
+Usar `npm run store:eas:env-template` para imprimir comandos EAS con
+placeholders/defaults seguros antes de llenar valores reales fuera de git.
+Para reunir la evidencia final de submission, completar
+`docs/store-submission-evidence.md`.
+Para preparar las notas privadas de Apple/Google Review sin commitear cuentas
+sandbox, usar `docs/store-review-package-template.md`.
+Para contestar compliance de stores sobre edad, contenido, cifrado, tracking,
+derechos y pagos, usar `docs/store-compliance-questionnaire.md`.
+Para ver un resumen corto de pendientes externos sin revisar todo el doctor,
+ejecutar `npm run store:status`.
 
 La decision de infraestructura v1 esta documentada en
 `docs/infrastructure-options.md`: Firebase queda como backend movil principal,
@@ -56,6 +72,10 @@ Preferencia de lanzamiento: publicar solo `essential_monthly` primero, salvo que
 el flujo IA ya tenga revision legal, de seguridad y de producto. Mantener
 `plus_ia_monthly` preparado pero oculto si no esta listo.
 
+La app movil filtra offerings de RevenueCat por plan reconocido. Con
+`EXPO_PUBLIC_ENABLE_PLUS_IA=false`, cualquier paquete `plus_ia_monthly` queda
+oculto aunque RevenueCat lo incluya en el offering actual.
+
 ## Setup Firebase
 
 1. Crear proyecto Firebase.
@@ -68,10 +88,32 @@ el flujo IA ya tenga revision legal, de seguridad y de producto. Mantener
    publico de Firebase.
 8. Configurar `EXPO_PUBLIC_PUBLIC_WEB_BASE_URL` con la URL base publica donde
    viviran las paginas legales y de soporte.
-9. Desplegar Functions, Firestore Rules, Storage Rules e indices.
-10. Desplegar Hosting despues de `npm run build` si se usara Firebase Hosting
-    para las paginas legales.
-11. Configurar el secreto del webhook RevenueCat:
+9. Desplegar Firestore Rules, Storage Rules e indices:
+
+```bash
+npm run firebase:deploy:rules
+```
+
+10. Desplegar Functions:
+
+```bash
+npm run firebase:deploy:functions
+```
+
+11. Desplegar Hosting despues de `npm run build` si se usara Firebase Hosting
+    para las paginas legales:
+
+```bash
+npm run firebase:deploy:hosting
+```
+
+Tambien se puede desplegar todo Firebase con:
+
+```bash
+npm run firebase:deploy:all
+```
+
+12. Configurar el secreto del webhook RevenueCat:
 
 ```bash
 firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH_HEADER
@@ -113,8 +155,51 @@ Los scripts EAS usan `npx --yes eas-cli@20.0.0`, asi que no requieren una
 instalacion global de EAS. Si requieren login de Expo y credenciales reales de
 Apple/Google.
 
-Usar development build para pruebas sandbox de RevenueCat. Expo Go no basta
-porque RevenueCat usa codigo nativo.
+Usar builds internos `development` o `preview` para pruebas sandbox de
+RevenueCat. Expo Go no basta porque RevenueCat usa codigo nativo.
+
+No agregar `expo-dev-client` al `plugins` base de `app.json` ni como
+dependencia movil para store readiness. Las builds internas actuales son
+standalone/internal builds, no dev-client builds, para evitar permisos y textos
+del dev launcher en Android/iOS.
+
+La introspeccion nativa debe confirmar que Android deshabilita backup
+automatico, que `SYSTEM_ALERT_WINDOW` queda removido con `tools:node=remove` y
+que iOS no permite cargas HTTP arbitrarias. Esto se valida con:
+
+```bash
+npm run mobile:introspect:check
+```
+
+La app movil debe construir enlaces legales desde
+`EXPO_PUBLIC_PUBLIC_WEB_BASE_URL`, aceptar HTTPS publico y solo permitir HTTP en
+localhost para desarrollo. Esto se valida con:
+
+```bash
+npm run mobile:check:public-links
+```
+
+La app movil no debe incluir enlaces de pago externo para desbloquear funciones
+digitales. Solo se permiten los enlaces de gestion de suscripcion de Apple y
+Google. Esto se valida con:
+
+```bash
+npm run mobile:check:store-policy
+```
+
+## iOS Privacy Manifest
+
+`apps/mobile/app.json` declara `ios.privacyManifests` para las APIs de
+required-reason detectadas en React Native, AsyncStorage y Expo SDK:
+
+- `NSPrivacyAccessedAPICategoryUserDefaults`
+- `NSPrivacyAccessedAPICategoryFileTimestamp`
+- `NSPrivacyAccessedAPICategoryDiskSpace`
+- `NSPrivacyAccessedAPICategorySystemBootTime`
+
+Antes de enviar a review, subir un build a TestFlight y revisar los correos de
+App Store Connect. Apple puede reportar motivos faltantes si una dependencia
+nativa nueva agrega otra API sensible.
 
 ## Matriz De Pruebas Sandbox
 
@@ -179,20 +264,61 @@ RevenueCat/Apple/Google antes de review.
 No subir a stores hasta que todo pase:
 
 ```bash
-npm run doctor
-npm run build
-npm run mobile:typecheck
-npm --prefix functions test
-npm run firebase:test:rules
-npm audit --omit=dev --audit-level=high
-npm --prefix apps/mobile audit --omit=dev --audit-level=high
-npm --prefix functions audit --omit=dev --audit-level=high
+npm run store:preflight
 ```
+
+El preflight completo ejecuta `npm run store:check:legal-urls` contra
+`EXPO_PUBLIC_PUBLIC_WEB_BASE_URL`, asi que las paginas legales publicas deben
+estar desplegadas y accesibles antes de submission.
+
+Para verificar solo el estado del repo sin credenciales externas:
+
+```bash
+npm run store:preflight:repo
+```
+
+CI ejecuta `npm run store:preflight:repo`, incluyendo estos gates repo-only:
+
+- `doctor:repo`
+- `store:check:ignore-policy`
+- `store:check:external-readiness`
+- `store:check:submission-flags`
+- `store:check:preflight-docs`
+- `store:check:compliance`
+- `mobile:config`
+- `mobile:check:release-version`
+- `mobile:check:eas-store-config`
+- `mobile:introspect:check`
+- `mobile:check:env-example`
+- `mobile:check:public-links`
+- `mobile:check:store-policy`
+- `mobile:check:privacy-disclosures`
+- `mobile:check:store-review-flows`
+- `store:check:privacy-requests`
+- `store:check:billing-consistency`
+- `store:check:revenuecat-webhook`
+- `store:check:assets-readiness`
+- `mobile:typecheck`
+- `build`
+- `store:check:legal-artifacts`
+- `npm --prefix functions test`
+- `firebase:test:rules`
+- `npm audit --omit=dev --audit-level=high`
+- `npm --prefix apps/mobile audit --omit=dev --audit-level=high`
+- `npm --prefix functions audit --omit=dev --audit-level=high`
+
+Antes de subir a App Store Connect o Google Play, ejecutar
+`npm run store:preflight` localmente o en un entorno seguro con `.firebaserc`,
+Firebase, RevenueCat y productos sandbox reales.
+Usar `npm run store:status` antes del preflight completo para confirmar que no
+queden credenciales o flags de evidencia pendientes.
 
 `npm run doctor` fallara hasta que existan `.firebaserc`,
 `apps/mobile/.env`, claves Firebase y claves RevenueCat reales.
 Tambien advertira si `public/legal/*.html` conserva placeholders legales.
 Tambien advertira si falta `EXPO_PUBLIC_PUBLIC_WEB_BASE_URL`.
+Tambien fallara si las variables requeridas usan valores placeholder como
+`CHANGE_ME`, `TODO` o `coparenting-mx-dev`.
 
 ## Referencias Oficiales
 
