@@ -486,6 +486,53 @@ app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (req
   };
 });
 
+app.get('/families/:familyId/diary', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query(
+    `select id, author_name, content, image_url, avatar_url, created_at 
+     from diary_posts 
+     where family_id = $1 
+     order by created_at desc limit 50`,
+    [familyId]
+  );
+
+  return {
+    items: result.rows.map((r) => ({
+      id: r.id,
+      authorName: r.author_name,
+      content: r.content,
+      imageUrl: r.image_url,
+      avatarUrl: r.avatar_url,
+      createdAt: r.created_at
+    }))
+  };
+});
+
+app.post('/families/:familyId/diary', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = z.object({
+    content: z.string().min(1),
+    authorName: z.string().default('Usuario'),
+    avatarUrl: z.string().optional()
+  }).parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into diary_posts (family_id, created_by_user_id, author_name, content, avatar_url)
+     values ($1, $2, $3, $4, $5)
+     returning id`,
+    [familyId, user.id, input.authorName, input.content, input.avatarUrl ?? null]
+  );
+  
+  return { postId: result.rows[0].id };
+});
+
 app.post('/families/:familyId/agreements', { preHandler: requireAuth }, async (request) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
