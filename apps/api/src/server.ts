@@ -1293,10 +1293,11 @@ async function requireUsableEssentialAccess(familyId: string, userId: string) {
   const row = subscription.rows[0];
   const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
   const hasAccess = entitlements.includes('essential_access');
+  const periodValid = (row?.current_period_ends_at?.getTime?.() ?? 0) > Date.now();
   const active =
     row?.status === 'active' ||
-    row?.status === 'trialing' ||
-    (row?.status === 'canceled' && row?.current_period_ends_at?.getTime?.() > Date.now());
+    (row?.status === 'trialing' && periodValid) ||
+    (row?.status === 'canceled' && periodValid);
 
   if (!hasAccess || !active) {
     throw app.httpErrors.paymentRequired('essential_access_required');
@@ -1315,10 +1316,11 @@ async function requireUsableAiAccess(familyId: string, userId: string) {
   const row = subscription.rows[0];
   const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
   const hasAccess = entitlements.includes('ai_access');
+  const periodValid = (row?.current_period_ends_at?.getTime?.() ?? 0) > Date.now();
   const active =
     row?.status === 'active' ||
-    row?.status === 'trialing' ||
-    (row?.status === 'canceled' && row?.current_period_ends_at?.getTime?.() > Date.now());
+    (row?.status === 'trialing' && periodValid) ||
+    (row?.status === 'canceled' && periodValid);
 
   const prototypeOverride = row?.store === 'prototype' && active;
 
