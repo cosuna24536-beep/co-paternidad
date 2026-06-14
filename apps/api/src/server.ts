@@ -637,12 +637,33 @@ app.post('/families/:familyId/ai/chat', { preHandler: requireAuth }, async (requ
     };
   };
 
-  const assistantMessage = normalizeAssistantContent(
+  const rawAssistantMessage = normalizeAssistantContent(
     upstreamBody.choices?.[0]?.message?.content
   );
 
-  if (!assistantMessage) {
+  if (!rawAssistantMessage) {
     throw app.httpErrors.badGateway('ai_empty_response');
+  }
+
+  // Extraer propuesta de evento si el AI incluyó el bloque [EVENTO:...]
+  let eventProposal: { title: string; date: string; time: string | null; location: string | null } | null = null;
+  let assistantMessage = rawAssistantMessage;
+
+  const eventoMatch = rawAssistantMessage.match(/\[EVENTO:(\{[^\]]+\})]/);
+  if (eventoMatch) {
+    try {
+      const parsed = JSON.parse(eventoMatch[1]);
+      if (parsed.titulo && parsed.fecha) {
+        eventProposal = {
+          title: String(parsed.titulo),
+          date: String(parsed.fecha),
+          time: parsed.hora && parsed.hora !== 'null' ? String(parsed.hora) : null,
+          location: parsed.lugar && parsed.lugar !== 'null' ? String(parsed.lugar) : null
+        };
+      }
+    } catch (_) { /* ignorar si el JSON es invalido */ }
+    // Limpiar el bloque de la respuesta visible
+    assistantMessage = rawAssistantMessage.replace(/\n?\[EVENTO:\{[^\]]+\}]/g, '').trim();
   }
 
   await writeAudit(pool, familyId, user.id, 'ai.chat.used', 'families', familyId, {
@@ -653,6 +674,7 @@ app.post('/families/:familyId/ai/chat', { preHandler: requireAuth }, async (requ
 
   return {
     message: assistantMessage,
+    eventProposal,
     model: upstreamBody.model ?? env.NVIDIA_API_MODEL,
     usage: {
       completionTokens: upstreamBody.usage?.completion_tokens ?? null,
@@ -1369,13 +1391,14 @@ function buildAgreementAiSystemPrompt(input: {
     'Tu funcion es ayudar a redactar mensajes neutrales, claros y accionables para coordinacion de crianza compartida.',
     'Responde siempre en espanol claro para Mexico.',
     'No des asesoria legal, no diagnostiques salud mental o dinamicas familiares, y no suplantes a un abogado, medico o terapeuta.',
-    'No ordenes acciones automaticas ni afirmes que un cambio ya se aplico en calendario, gastos o documentos.',
-    'Si el usuario pide algo riesgoso o fuera de alcance, ofrece una alternativa prudente y sugiere confirmacion humana.',
     'Prioriza comunicacion no confrontativa, hechos verificables, propuestas concretas, y opciones de acuerdo.',
     input.familyName ? `Contexto de familia: ${input.familyName}.` : null,
-    input.childName ? `Perfil infantil activo: ${input.childName}.` : null,
+    input.childName ? `Hijo/a activo/a: ${input.childName}.` : null,
     input.memberName ? `Persona que consulta: ${input.memberName}.` : null,
-    'Cuando ayude, puede proponer borradores de mensaje, puntos de acuerdo o pasos siguientes.'
+    'REGLA ESPECIAL - AGENDAR EVENTOS: Cuando el usuario exprese claramente la intencion de agendar una actividad o evento en el calendario (con fecha, hora y descripcion) y confirme que quiere proceder, al final de tu respuesta incluye EXACTAMENTE este bloque JSON (sin markdown, sin backticks), en una nueva linea:',
+    '[EVENTO:{"titulo":"Nombre del evento","fecha":"YYYY-MM-DD","hora":"HH:MM","lugar":"Lugar opcional o null"}]',
+    'Solo incluye el bloque [EVENTO] cuando el usuario haya confirmado explicitamente que quiere agendar (ejemplo: "si agenda", "ok agenda", "confirmo", "si procede"). Si solo pregunta o propone, NO incluyas el bloque.',
+    'El campo hora debe ser en formato HH:MM de 24 horas. El campo lugar puede ser null si no se menciono.'
   ].filter(Boolean).join(' ');
 }
 
