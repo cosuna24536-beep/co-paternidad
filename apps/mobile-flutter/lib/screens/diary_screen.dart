@@ -1,7 +1,97 @@
 import 'package:flutter/material.dart';
+import '../services/family_service.dart';
+import '../services/auth_service.dart';
 
-class DiaryScreen extends StatelessWidget {
+class DiaryScreen extends StatefulWidget {
   const DiaryScreen({super.key});
+
+  @override
+  State<DiaryScreen> createState() => _DiaryScreenState();
+}
+
+class _DiaryScreenState extends State<DiaryScreen> {
+  bool _isLoading = true;
+  List<dynamic> _posts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPosts();
+  }
+
+  Future<void> _loadPosts() async {
+    setState(() => _isLoading = true);
+    final posts = await familyService.fetchDiary();
+    setState(() {
+      _posts = posts;
+      _isLoading = false;
+    });
+  }
+
+  void _showAddPostDialog() {
+    final contentController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        bool isSubmitting = false;
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: const Text('Escribir en el Diario'),
+              content: TextField(
+                controller: contentController,
+                decoration: const InputDecoration(hintText: '¿Qué quieres recordar hoy?'),
+                maxLines: 4,
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting ? null : () => Navigator.pop(context),
+                  child: const Text('Cancelar'),
+                ),
+                ElevatedButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          final content = contentController.text.trim();
+                          if (content.isEmpty) return;
+
+                          setStateDialog(() => isSubmitting = true);
+                          final user = authService.currentUser;
+                          final authorName = user?.displayName ?? 'Usuario';
+                          
+                          // Default avatar if none
+                          final avatarUrl = 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(authorName)}&background=random';
+
+                          final success = await familyService.createDiaryPost(
+                            content: content,
+                            authorName: authorName,
+                            avatarUrl: avatarUrl,
+                          );
+                          setStateDialog(() => isSubmitting = false);
+
+                          if (success) {
+                            if (context.mounted) Navigator.pop(context);
+                            _loadPosts();
+                          } else {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Error al crear la entrada')),
+                              );
+                            }
+                          }
+                        },
+                  child: isSubmitting
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Guardar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -10,39 +100,46 @@ class DiaryScreen extends StatelessWidget {
         title: const Text('Diario de Vida', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_photo_alternate_outlined),
-            onPressed: () {},
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadPosts,
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16.0),
-        children: [
-          _buildDiaryPost(
-            context,
-            author: 'Ana',
-            date: 'Hoy, 2:15 PM',
-            text: '¡Mateo se sacó un 10 en su examen de matemáticas! 🎉',
-            imageUrl: 'https://images.unsplash.com/photo-1503454537195-1dc534b36f41?auto=format&fit=crop&w=600&q=80',
-            avatarUrl: 'https://i.pravatar.cc/150?img=5',
-          ),
-          const SizedBox(height: 16),
-          _buildDiaryPost(
-            context,
-            author: 'Tú',
-            date: 'Ayer, 5:30 PM',
-            text: 'Tarde de parque con los niños. Estaban muy felices de probar las nuevas bicicletas.',
-            imageUrl: 'https://images.unsplash.com/photo-1475510617637-252f9c3eb06f?auto=format&fit=crop&w=600&q=80',
-            avatarUrl: 'https://i.pravatar.cc/150?img=11',
-          ),
-        ],
-      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _posts.isEmpty
+              ? const Center(child: Text('No hay entradas en el diario aún.', style: TextStyle(color: Colors.grey)))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16.0),
+                  itemCount: _posts.length,
+                  itemBuilder: (context, index) {
+                    final post = _posts[index];
+                    return _buildDiaryPost(
+                      context,
+                      author: post['authorName'] ?? 'Usuario',
+                      date: _formatDate(post['createdAt']),
+                      text: post['content'] ?? '',
+                      imageUrl: post['imageUrl'],
+                      avatarUrl: post['avatarUrl'] ?? 'https://i.pravatar.cc/150',
+                    );
+                  },
+                ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: _showAddPostDialog,
         backgroundColor: Colors.purple,
         child: const Icon(Icons.edit, color: Colors.white),
       ),
     );
+  }
+
+  String _formatDate(dynamic dateString) {
+    if (dateString == null) return 'Reciente';
+    try {
+      final date = DateTime.parse(dateString.toString()).toLocal();
+      return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
+    } catch (_) {
+      return 'Reciente';
+    }
   }
 
   Widget _buildDiaryPost(
@@ -57,6 +154,7 @@ class DiaryScreen extends StatelessWidget {
 
     return Card(
       elevation: 0,
+      margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.2)),
@@ -72,6 +170,7 @@ class DiaryScreen extends StatelessWidget {
                 CircleAvatar(
                   backgroundImage: NetworkImage(avatarUrl),
                   radius: 20,
+                  backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -97,7 +196,7 @@ class DiaryScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           // Imagen (Si hay)
-          if (imageUrl != null)
+          if (imageUrl != null && imageUrl.isNotEmpty)
             ClipRRect(
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
               child: Image.network(
@@ -105,10 +204,11 @@ class DiaryScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 200,
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => const SizedBox(),
               ),
             ),
           // Si no hay imagen, un padding inferior extra
-          if (imageUrl == null) const SizedBox(height: 16),
+          if (imageUrl == null || imageUrl.isEmpty) const SizedBox(height: 16),
         ],
       ),
     );

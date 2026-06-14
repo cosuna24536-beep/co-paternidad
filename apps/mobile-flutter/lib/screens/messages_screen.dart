@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ai_chat_screen.dart';
 
 class MessagesScreen extends StatelessWidget {
   const MessagesScreen({super.key});
@@ -9,48 +10,35 @@ class MessagesScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Chat IA', style: TextStyle(fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () {},
-          ),
-        ],
+        title: const Text('Mensajes', style: TextStyle(fontWeight: FontWeight.bold)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          _buildChatItem(
-            context,
-            name: 'María (Ex-pareja)',
-            lastMessage: 'Sí, paso por Mateo a las 3 PM.',
-            time: '12:30 PM',
-            unread: 0,
-            avatarUrl: 'https://i.pravatar.cc/150?img=5',
-          ),
+          // Solo el Mediador IA está disponible como chat funcional
           _buildChatItem(
             context,
             name: 'Mediador IA',
-            lastMessage: 'Sugerencia: "Me parece bien, te espero".',
-            time: '12:31 PM',
-            unread: 1,
-            isAI: true,
-            avatarUrl: '',
-          ),
-          _buildChatItem(
-            context,
-            name: 'Dra. López (Pediatra)',
-            lastMessage: 'Los resultados de los análisis están listos.',
-            time: 'Ayer',
+            lastMessage: 'Tu asistente de co-parentalidad. Puede agendar eventos cuando lleguen a un acuerdo.',
+            time: '',
             unread: 0,
-            avatarUrl: 'https://i.pravatar.cc/150?img=32',
+            isAI: true,
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Column(
+              children: [
+                Icon(Icons.lock_outline, color: Colors.grey.shade300, size: 48),
+                const SizedBox(height: 8),
+                Text(
+                  'Los chats entre co-padres\nestarán disponibles próximamente.',
+                  style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        backgroundColor: theme.colorScheme.primary,
-        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
@@ -61,7 +49,6 @@ class MessagesScreen extends StatelessWidget {
     required String lastMessage,
     required String time,
     required int unread,
-    required String avatarUrl,
     bool isAI = false,
   }) {
     final theme = Theme.of(context);
@@ -74,69 +61,40 @@ class MessagesScreen extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 26,
-              backgroundColor: isAI ? theme.colorScheme.primary.withValues(alpha: 0.1) : Colors.grey.shade200,
-              backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
-              child: isAI ? Icon(Icons.smart_toy, color: theme.colorScheme.primary) : null,
+              backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
+              child: Icon(Icons.smart_toy, color: theme.colorScheme.primary),
             ),
-            if (isAI)
-              Positioned(
-                bottom: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.bolt, size: 12, color: theme.colorScheme.primary),
-                ),
-              )
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                child: Icon(Icons.bolt, size: 12, color: theme.colorScheme.primary),
+              ),
+            ),
           ],
         ),
-        title: Text(
-          name,
-          style: TextStyle(fontWeight: unread > 0 ? FontWeight.bold : FontWeight.w600),
-        ),
+        title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4.0),
           child: Text(
             lastMessage,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: unread > 0 ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
-              fontWeight: unread > 0 ? FontWeight.w500 : FontWeight.normal,
-            ),
+            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
           ),
         ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              time,
-              style: TextStyle(
-                fontSize: 12,
-                color: unread > 0 ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-                fontWeight: unread > 0 ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-            if (unread > 0)
-              Container(
-                margin: const EdgeInsets.only(top: 4),
+        trailing: unread > 0
+            ? Container(
                 padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  unread.toString(),
-                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                ),
-              ),
-          ],
-        ),
-        onTap: () {},
+                decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
+                child: Text(unread.toString(), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+              )
+            : null,
+        onTap: () {
+          Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
+        },
       ),
     );
   }

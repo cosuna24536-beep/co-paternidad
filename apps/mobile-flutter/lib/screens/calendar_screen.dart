@@ -1,97 +1,166 @@
 import 'package:flutter/material.dart';
+import '../services/family_service.dart';
 
-class CalendarScreen extends StatelessWidget {
+class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
 
   @override
+  State<CalendarScreen> createState() => _CalendarScreenState();
+}
+
+class _CalendarScreenState extends State<CalendarScreen> {
+  bool _isLoading = true;
+  List<dynamic> _events = [];
+  DateTime _selectedDate = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    setState(() => _isLoading = true);
+    final events = await familyService.fetchEvents();
+    setState(() {
+      _events = events;
+      _isLoading = false;
+    });
+  }
+
+  List<dynamic> get _upcomingEvents {
+    final today = DateTime.now();
+    return _events.where((e) {
+      try {
+        final date = DateTime.parse(e['eventDate'] ?? e['date'] ?? '');
+        return !date.isBefore(DateTime(today.year, today.month, today.day));
+      } catch (_) {
+        return true;
+      }
+    }).toList();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final now = DateTime.now();
+
+    // Días de la semana actual
+    final weekDays = List.generate(7, (i) {
+      final day = now.subtract(Duration(days: now.weekday - 1 - i));
+      return day;
+    });
+
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
         title: const Text('Calendario', style: TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadEvents,
+          ),
+        ],
       ),
       body: Column(
         children: [
+          // Navegador de días de la semana
           Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildDay('Lun', '10', false),
-                _buildDay('Mar', '11', false),
-                _buildDay('Mié', '12', true), // Today
-                _buildDay('Jue', '13', false),
-                _buildDay('Vie', '14', false),
-                _buildDay('Sáb', '15', false),
-                _buildDay('Dom', '16', false),
-              ],
+              children: weekDays.map((day) {
+                final isToday = day.day == now.day && day.month == now.month;
+                final isSelected = day.day == _selectedDate.day && day.month == _selectedDate.month;
+                final dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+                return GestureDetector(
+                  onTap: () => setState(() => _selectedDate = day),
+                  child: Column(
+                    children: [
+                      Text(
+                        dayNames[day.weekday - 1],
+                        style: TextStyle(
+                          color: isSelected ? theme.colorScheme.primary : Colors.grey,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: isSelected ? theme.colorScheme.primary : Colors.transparent,
+                          shape: BoxShape.circle,
+                          border: isToday && !isSelected ? Border.all(color: theme.colorScheme.primary) : null,
+                        ),
+                        child: Text(
+                          '${day.day}',
+                          style: TextStyle(
+                            color: isSelected ? Colors.white : (isToday ? theme.colorScheme.primary : Colors.black87),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
             ),
           ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
-              children: [
-                Container(width: 12, height: 12, decoration: const BoxDecoration(color: Color(0xFF4A90E2), shape: BoxShape.circle)),
-                const SizedBox(width: 8),
-                const Text('Tu turno'),
-                const SizedBox(width: 16),
-                Container(width: 12, height: 12, decoration: const BoxDecoration(color: Color(0xFFF5A623), shape: BoxShape.circle)),
-                const SizedBox(width: 8),
-                const Text('Turno de Ana'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          // Lista de eventos
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const Text('Hoy, Miércoles 12', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87)),
-                const SizedBox(height: 12),
-                _buildEventCard('Clase de Natación', '4:00 PM - 5:00 PM', 'Centro Deportivo', const Color(0xFF4A90E2)),
-                _buildEventCard('Cita con Dentista', '6:30 PM', 'Consultorio Dr. Pérez', Colors.redAccent),
-                const SizedBox(height: 24),
-                const Text('Viernes 14', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.black87)),
-                const SizedBox(height: 12),
-                _buildEventCard('Intercambio de custodia', '6:00 PM', 'Casa de Ana', const Color(0xFFF5A623)),
-              ],
-            ),
-          )
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _upcomingEvents.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.event_available, size: 64, color: Colors.grey.shade300),
+                            const SizedBox(height: 16),
+                            Text(
+                              'No hay eventos próximos',
+                              style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'El Mediador IA puede agendar eventos\ncuando lleguen a un acuerdo en el chat.',
+                              style: TextStyle(color: Colors.grey.shade400, fontSize: 13),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: _upcomingEvents.length,
+                        itemBuilder: (context, index) {
+                          final event = _upcomingEvents[index];
+                          return _buildEventCard(event, theme);
+                        },
+                      ),
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        backgroundColor: const Color(0xFF4A90E2),
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
     );
   }
 
-  Widget _buildDay(String day, String date, bool isToday) {
-    return Column(
-      children: [
-        Text(day, style: TextStyle(color: isToday ? const Color(0xFF4A90E2) : Colors.grey, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: isToday ? const Color(0xFF4A90E2) : Colors.transparent,
-            shape: BoxShape.circle,
-          ),
-          child: Text(date, style: TextStyle(color: isToday ? Colors.white : Colors.black87, fontWeight: FontWeight.bold)),
-        ),
-        const SizedBox(height: 4),
-        // Indicador de custodia
-        Container(width: 6, height: 6, decoration: BoxDecoration(color: int.parse(date) % 2 == 0 ? const Color(0xFF4A90E2) : const Color(0xFFF5A623), shape: BoxShape.circle)),
-      ],
-    );
-  }
+  Widget _buildEventCard(Map<String, dynamic> event, ThemeData theme) {
+    final title = event['title'] as String? ?? 'Evento';
+    final dateStr = event['eventDate'] ?? event['date'] ?? '';
+    final time = event['eventTime'] ?? event['time'] ?? '';
+    final location = event['location'] as String?;
 
-  Widget _buildEventCard(String title, String time, String location, Color color) {
+    String formattedDate = dateStr;
+    try {
+      final d = DateTime.parse(dateStr);
+      formattedDate = '${d.day}/${d.month}/${d.year}';
+    } catch (_) {}
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -99,17 +168,34 @@ class CalendarScreen extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border(left: BorderSide(color: color, width: 6)),
+          border: Border(left: BorderSide(color: theme.colorScheme.primary, width: 4)),
         ),
         child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 4),
-              Row(children: [const Icon(Icons.access_time, size: 14, color: Colors.grey), const SizedBox(width: 4), Text(time)]),
-              const SizedBox(height: 2),
-              Row(children: [const Icon(Icons.location_on, size: 14, color: Colors.grey), const SizedBox(width: 4), Text(location)]),
+              Row(children: [
+                const Icon(Icons.calendar_today, size: 13, color: Colors.grey),
+                const SizedBox(width: 4),
+                Text(formattedDate, style: const TextStyle(fontSize: 13)),
+                if (time.isNotEmpty) ...[
+                  const SizedBox(width: 12),
+                  const Icon(Icons.access_time, size: 13, color: Colors.grey),
+                  const SizedBox(width: 4),
+                  Text(time, style: const TextStyle(fontSize: 13)),
+                ],
+              ]),
+              if (location != null && location.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Row(children: [
+                  const Icon(Icons.location_on, size: 13, color: Colors.grey),
+                  const SizedBox(width: 4),
+                  Text(location, style: const TextStyle(fontSize: 13)),
+                ]),
+              ],
             ],
           ),
           isThreeLine: true,

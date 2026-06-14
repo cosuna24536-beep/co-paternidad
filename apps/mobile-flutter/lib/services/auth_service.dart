@@ -19,7 +19,10 @@ class User {
 
 class AuthService {
   User? _currentUser;
+  String? _activeFamilyId;
+
   User? get currentUser => _currentUser;
+  String? get activeFamilyId => _activeFamilyId;
 
   Future<User> registerWithEmail(
     String displayName,
@@ -117,13 +120,24 @@ class AuthService {
       final response = await ApiClient.request('/me');
       if (response != null && response['user'] != null) {
         _currentUser = User.fromJson(response['user']);
+        _activeFamilyId = response['activeFamilyId'];
         return _currentUser;
       }
     } catch (e) {
       await ApiClient.setToken(null);
       _currentUser = null;
+      _activeFamilyId = null;
     }
     return null;
+  }
+
+  Future<void> refreshActiveFamilyId() async {
+    try {
+      final response = await ApiClient.request('/me');
+      if (response != null) {
+        _activeFamilyId = response['activeFamilyId'];
+      }
+    } catch (_) {}
   }
 
   Future<void> _applyAuthResult(dynamic response) async {
@@ -132,6 +146,8 @@ class AuthService {
         response['user'] != null) {
       await ApiClient.setToken(response['token']);
       _currentUser = User.fromJson(response['user']);
+      // Obtener el family ID inmediatamente después de iniciar sesión
+      await refreshActiveFamilyId();
     } else {
       throw Exception('Respuesta inválida del servidor');
     }

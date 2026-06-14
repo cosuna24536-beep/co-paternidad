@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import '../services/family_service.dart';
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final _codeController = TextEditingController();
+
+  void _generateInvite() async {
+    final code = await familyService.generateInviteCode();
+    if (mounted) {
+      if (code != null) {
+        showDialog(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: const Text('Código de Invitación'),
+            content: Text('Comparte este código con tu co-padre/madre para unirse a la familia:\n\n$code',
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cerrar'))],
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error al generar código (¿Ya tienes una familia?)')));
+      }
+    }
+  }
+
+  void _joinFamily() async {
+    final code = _codeController.text.trim();
+    if (code.length != 8) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('El código debe ser de 8 caracteres.')));
+      return;
+    }
+    
+    final success = await familyService.joinFamily(code);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(success ? '¡Te has unido a la familia!' : 'Error al unirse. Verifica el código.')),
+      );
+      if (success) {
+        _codeController.clear();
+      }
+    }
+  }
+
+  void _createFamily() async {
+    final nameCtrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Crear Nueva Familia'),
+        content: TextField(
+          controller: nameCtrl,
+          decoration: const InputDecoration(labelText: 'Nombre de la familia (ej. Los López)'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          ElevatedButton(
+            onPressed: () async {
+              if (nameCtrl.text.isEmpty) return;
+              final success = await familyService.createFamily(nameCtrl.text.trim());
+              if (c.mounted) {
+                Navigator.pop(c);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(success ? 'Familia creada exitosamente' : 'Error al crear la familia')),
+                );
+              }
+            },
+            child: const Text('Crear'),
+          )
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Ajustes de Familia', style: TextStyle(fontWeight: FontWeight.bold)),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16.0),
+        children: [
+          const Text('Administración de Familia', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.add_home, color: Colors.green),
+              title: const Text('Crear una Familia'),
+              subtitle: const Text('Comienza un nuevo espacio familiar compartido'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _createFamily,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.person_add, color: Colors.blue),
+              title: const Text('Invitar a la familia'),
+              subtitle: const Text('Generar un código para un co-padre o tutor'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _generateInvite,
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Text('Unirse a una Familia', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text('Si tienes un código de invitación, ingrésalo aquí:'),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _codeController,
+                    decoration: const InputDecoration(
+                      labelText: 'Código de 8 caracteres',
+                      border: OutlineInputBorder(),
+                    ),
+                    maxLength: 8,
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: _joinFamily,
+                    child: const Text('Unirse'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
