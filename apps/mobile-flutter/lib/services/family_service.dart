@@ -3,6 +3,12 @@ import 'auth_service.dart';
 
 class FamilyService {
   String? get _familyId => authService.activeFamilyId;
+  String? get familyId => _familyId;
+
+  // Initialize service
+  Future<void> init() async {
+    await authService.refreshActiveFamilyId();
+  }
 
   // Crear Familia
   Future<bool> createFamily(String familyName) async {
@@ -308,6 +314,8 @@ class FamilyService {
       print('Error deleting medical entry: $e');
       return false;
     }
+  }
+
   // Módulo Escolar
   Future<List<dynamic>> fetchSchool(String childId) async {
     if (_familyId == null) return [];
