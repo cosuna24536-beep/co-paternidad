@@ -517,5 +517,6 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       ),
     );
   }
-  }
 }
+
+
