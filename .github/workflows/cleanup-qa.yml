@@ -1,0 +1,32 @@
+name: Cleanup QA Test Data
+
+# Borrado manual de datos de prueba (cuentas qa.*@example.com) creados durante QA.
+# Solo se dispara a mano (workflow_dispatch). Nunca corre en push.
+on:
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete QA data on VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          password: ${{ secrets.PASSWORD }}
+          script: |
+            cd /opt/coparenting/deploy/hostinger
+            set -a; source .env; set +a
+            echo "Usuarios QA antes:"
+            docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -t -c \
+              "select count(*) from users where email like 'qa.%@example.com';"
+            # 1) Borrar familias creadas por usuarios QA (cascada elimina hijos, gastos, eventos, medico, escuela, legal, chat, diario, etc.)
+            docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
+              "delete from families where created_by_user_id in (select id from users where email like 'qa.%@example.com');"
+            # 2) Borrar usuarios QA restantes (incluye los que nunca crearon familia)
+            docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
+              "delete from users where email like 'qa.%@example.com';"
+            echo "Usuarios QA despues:"
+            docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -t -c \
+              "select count(*) from users where email like 'qa.%@example.com';"
