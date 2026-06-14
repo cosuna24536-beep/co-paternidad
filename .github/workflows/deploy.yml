@@ -1,0 +1,41 @@
+name: Deploy API to Hostinger VPS
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/api/**'
+      - 'deploy/hostinger/**'
+      - '.github/workflows/deploy.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy files to VPS via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "apps/api,deploy/hostinger"
+          target: "/opt/coparenting"
+          overwrite: true
+
+      - name: Execute Docker Compose on VPS via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /opt/coparenting/deploy/hostinger
+            docker compose build --no-cache api
+            docker compose up -d api
+            
+            # Limpiar imágenes colgadas de Docker para ahorrar espacio
+            docker image prune -f
