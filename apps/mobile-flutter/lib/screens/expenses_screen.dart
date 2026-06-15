@@ -2,8 +2,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
+import '../services/api_client.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -301,7 +303,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             '\$${amount.toStringAsFixed(2)}',
                             Icons.receipt,
                             isMine ? theme.colorScheme.primary : theme.colorScheme.secondary,
-                            hasReceipt: expense['evidenceFileId'] != null || expense['evidence_file_id'] != null,
+                            evidenceFileId: expense['evidenceFileId'] ?? expense['evidence_file_id'],
                           );
                         }),
                       ],
@@ -351,7 +353,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
-  Widget _buildExpenseItem(BuildContext context, String title, String subtitle, String amount, IconData icon, Color color, {bool hasReceipt = false}) {
+  Widget _buildExpenseItem(BuildContext context, String title, String subtitle, String amount, IconData icon, Color color, {String? evidenceFileId}) {
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 12),
@@ -362,6 +364,20 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       child: Padding(
         padding: const EdgeInsets.all(4.0),
         child: ListTile(
+          onTap: evidenceFileId == null ? null : () async {
+            final familyId = familyService.familyId;
+            if (familyId == null) return;
+            final token = await ApiClient.getToken();
+            final url = '${ApiClient.baseUrl}/families/$familyId/files/$evidenceFileId/download?token=$token';
+            final uri = Uri.parse(url);
+            if (await canLaunchUrl(uri)) {
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+            } else {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo abrir el comprobante')));
+              }
+            }
+          },
           leading: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -374,7 +390,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           subtitle: Row(
             children: [
               Text(subtitle),
-              if (hasReceipt) ...[
+              if (evidenceFileId != null) ...[
                 const SizedBox(width: 8),
                 Icon(Icons.attach_file, size: 14, color: Theme.of(context).colorScheme.primary),
                 Text(' Comprobante', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.primary)),

@@ -1229,7 +1229,11 @@ function signToken(user: AuthUser) {
 
 async function requireAuth(request: FastifyRequest) {
   const header = request.headers.authorization;
-  const token = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : null;
+  let token = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : null;
+
+  if (!token && request.query && typeof request.query === 'object' && 'token' in request.query) {
+    token = (request.query as any).token as string;
+  }
 
   if (!token) {
     throw app.httpErrors.unauthorized('auth_required');
