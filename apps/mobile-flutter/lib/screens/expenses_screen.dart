@@ -1,4 +1,7 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 
@@ -37,6 +40,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   void _showAddExpenseDialog() {
     final descriptionController = TextEditingController();
     final amountController = TextEditingController();
+    
+    String? selectedFileName;
+    Uint8List? selectedFileBytes;
 
     showDialog(
       context: context,
@@ -44,22 +50,107 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         bool isSubmitting = false;
         return StatefulBuilder(
           builder: (context, setStateDialog) {
+            
+            Future<void> pickImage(ImageSource source) async {
+              final picker = ImagePicker();
+              final pickedFile = await picker.pickImage(source: source);
+              if (pickedFile != null) {
+                final bytes = await pickedFile.readAsBytes();
+                setStateDialog(() {
+                  selectedFileName = pickedFile.name;
+                  selectedFileBytes = bytes;
+                });
+              }
+            }
+
+            Future<void> pickFile() async {
+              FilePickerResult? result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png']);
+              if (result != null && result.files.single.bytes != null) {
+                setStateDialog(() {
+                  selectedFileName = result.files.single.name;
+                  selectedFileBytes = result.files.single.bytes;
+                });
+              } else if (result != null && result.files.single.path != null) {
+                 // For mobile platforms if bytes are null
+                 final bytes = await XFile(result.files.single.path!).readAsBytes();
+                 setStateDialog(() {
+                  selectedFileName = result.files.single.name;
+                  selectedFileBytes = bytes;
+                });
+              }
+            }
+
             return AlertDialog(
               title: const Text('Registrar Gasto'),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    controller: descriptionController,
-                    decoration: const InputDecoration(labelText: 'Descripción'),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: amountController,
-                    decoration: const InputDecoration(labelText: 'Monto (\$)'),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  ),
-                ],
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: descriptionController,
+                      decoration: const InputDecoration(labelText: 'Descripción'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      controller: amountController,
+                      decoration: const InputDecoration(labelText: 'Monto (\$)'),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    ),
+                    const SizedBox(height: 24),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text('Evidencia (Opcional)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
+                    ),
+                    const SizedBox(height: 8),
+                    if (selectedFileName != null)
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8)
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.attach_file, size: 16),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(selectedFileName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12))),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 16),
+                              onPressed: () {
+                                setStateDialog(() {
+                                  selectedFileName = null;
+                                  selectedFileBytes = null;
+                                });
+                              },
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            )
+                          ],
+                        )
+                      )
+                    else
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.camera_alt, color: Colors.blueGrey),
+                            onPressed: () => pickImage(ImageSource.camera),
+                            tooltip: 'Cámara',
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.photo_library, color: Colors.blueGrey),
+                            onPressed: () => pickImage(ImageSource.gallery),
+                            tooltip: 'Galería',
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.picture_as_pdf, color: Colors.blueGrey),
+                            onPressed: pickFile,
+                            tooltip: 'Archivo',
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
               actions: [
                 TextButton(
@@ -77,10 +168,22 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           if (description.isEmpty || amount == null) return;
 
                           setStateDialog(() => isSubmitting = true);
+                          
+                          String? uploadedFileId;
+                          if (selectedFileBytes != null && selectedFileName != null) {
+                            uploadedFileId = await familyService.uploadFamilyFile('receipts', selectedFileBytes!, selectedFileName!);
+                            if (uploadedFileId == null) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error al subir la evidencia.')));
+                              }
+                            }
+                          }
+
                           final success = await familyService.createExpense(
                             childId: '00000000-0000-0000-0000-000000000000', // Placeholder
                             description: description,
                             amountMXN: amount,
+                            evidenceFileId: uploadedFileId,
                           );
                           setStateDialog(() => isSubmitting = false);
 
@@ -198,7 +301,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             '\$${amount.toStringAsFixed(2)}',
                             Icons.receipt,
                             isMine ? theme.colorScheme.primary : theme.colorScheme.secondary,
-                            hasReceipt: false,
+                            hasReceipt: expense['evidenceFileId'] != null || expense['evidence_file_id'] != null,
                           );
                         }),
                       ],

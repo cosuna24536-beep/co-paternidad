@@ -81,4 +81,35 @@ class ApiClient {
       throw Exception(errorMessage);
     }
   }
+
+  static Future<dynamic> uploadFile(
+    String path, {
+    required String folder,
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final token = await getToken();
+    final request = http.MultipartRequest('POST', uri);
+    
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    
+    request.fields['folder'] = folder;
+    request.files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    
+    try {
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+      
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return jsonDecode(response.body);
+      } else {
+        throw Exception('Error subiendo archivo: ${response.statusCode} - ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error de conexión al subir archivo: $e');
+    }
+  }
 }

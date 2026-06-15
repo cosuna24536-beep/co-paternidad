@@ -474,10 +474,10 @@ app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (req
   await requireActiveChild(familyId, input.childId);
 
   const result = await pool.query<{ id: string }>(
-    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id)
-     values ($1, $2, $3, $4, $5)
+    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id, evidence_file_id)
+     values ($1, $2, $3, $4, $5, $6)
      returning id`,
-    [familyId, input.childId, input.description, input.amountMXN, user.id]
+    [familyId, input.childId, input.description, input.amountMXN, user.id, input.evidenceFileId ?? null]
   );
   await writeAudit(pool, familyId, user.id, 'expense.created', 'expenses', result.rows[0].id);
 
@@ -1473,6 +1473,7 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       description: row.description,
       id: row.id,
       paidByUserId: row.paid_by_user_id,
+      evidenceFileId: row.evidence_file_id ?? null,
       status: row.status
     };
   }
@@ -1662,7 +1663,8 @@ const createEventSchema = z.object({
 const createExpenseSchema = z.object({
   amountMXN: z.number().nonnegative().max(1000000),
   childId: uuidSchema,
-  description: z.string().trim().min(1).max(240)
+  description: z.string().trim().min(1).max(240),
+  evidenceFileId: uuidSchema.optional()
 });
 const createAgreementSchema = z.object({
   assignedToUserId: uuidSchema,

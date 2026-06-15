@@ -84,6 +84,7 @@ class FamilyService {
     required String childId,
     required String description,
     required double amountMXN,
+    String? evidenceFileId,
   }) async {
     if (_familyId == null) return false;
     try {
@@ -94,12 +95,32 @@ class FamilyService {
           'childId': childId,
           'description': description,
           'amountMXN': amountMXN,
+          if (evidenceFileId != null) 'evidenceFileId': evidenceFileId,
         },
       );
       return response != null && response['expenseId'] != null;
     } catch (e) {
       print('Error creating expense: $e');
       return false;
+    }
+  }
+
+  Future<String?> uploadFamilyFile(String folder, List<int> bytes, String filename) async {
+    if (_familyId == null) return null;
+    try {
+      final response = await ApiClient.uploadFile(
+        '/families/$_familyId/files',
+        folder: folder,
+        bytes: bytes,
+        filename: filename,
+      );
+      if (response != null && response['file'] != null) {
+        return response['file']['id'];
+      }
+      return null;
+    } catch (e) {
+      print('Error uploading file: $e');
+      return null;
     }
   }
 
