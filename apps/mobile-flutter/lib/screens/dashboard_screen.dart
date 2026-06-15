@@ -3,6 +3,9 @@ import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import 'login_screen.dart';
 import 'settings_screen.dart';
+import 'ai_chat_screen.dart';
+import 'expenses_screen.dart';
+import 'calendar_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -140,9 +143,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildQuickAction(Icons.receipt_long, 'Nuevo\nGasto', Colors.orange),
-                _buildQuickAction(Icons.smart_toy, 'Mediador\nIA', theme.colorScheme.primary),
-                _buildQuickAction(Icons.event, 'Nuevo\nEvento', Colors.purple),
+                _buildQuickAction(Icons.receipt_long, 'Nuevo\nGasto', Colors.orange, () {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpensesScreen()));
+                }),
+                _buildQuickAction(Icons.smart_toy, 'Mediador\nIA', theme.colorScheme.primary, () {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen()));
+                }),
+                _buildQuickAction(Icons.event, 'Nuevo\nEvento', Colors.purple, () {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarScreen()));
+                }),
               ],
             ),
           ],
@@ -246,17 +255,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildQuickAction(IconData icon, String label, Color color) {
-    return Column(
-      children: [
-        CircleAvatar(
-          radius: 30,
-          backgroundColor: color.withValues(alpha: 0.1),
-          child: Icon(icon, color: color, size: 28),
+  Widget _buildQuickAction(IconData icon, String label, Color color, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: color.withValues(alpha: 0.1),
+              child: Icon(icon, color: color, size: 28),
+            ),
+            const SizedBox(height: 8),
+            Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Colors.black87, fontWeight: FontWeight.w500)),
+          ],
         ),
-        const SizedBox(height: 8),
-        Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13, color: Colors.black87, fontWeight: FontWeight.w500)),
-      ],
+      ),
     );
   }
 }

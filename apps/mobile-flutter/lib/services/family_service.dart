@@ -1,5 +1,6 @@
 import 'api_client.dart';
 import 'auth_service.dart';
+import '../models/subscription.dart';
 
 class FamilyService {
   String? get _familyId => authService.activeFamilyId;
@@ -29,6 +30,22 @@ class FamilyService {
       print('Error creating family: $e');
       return false;
     }
+  }
+
+  // Suscripción (estado de prueba / pago). Verdad del servidor.
+  Future<Subscription?> fetchSubscription() async {
+    if (_familyId == null) return null;
+    try {
+      final response = await ApiClient.request('/families/$_familyId');
+      if (response != null && response['subscription'] != null) {
+        return Subscription.fromJson(
+          Map<String, dynamic>.from(response['subscription']),
+        );
+      }
+    } catch (e) {
+      print('Error fetching subscription: $e');
+    }
+    return null;
   }
 
   // Gastos

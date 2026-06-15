@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'onboarding_screen.dart';
 import '../services/auth_service.dart';
+import '../services/family_service.dart';
 import 'main_screen.dart';
+import 'paywall_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -46,12 +48,21 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     // Aseguramos que la animación se muestre al menos 5 segundos
     await Future.delayed(const Duration(seconds: 5));
     
+    // Si hay sesión, revisar estado de suscripción (verdad del servidor).
+    Widget destination = const MainScreen();
+    if (user != null) {
+      final sub = await familyService.fetchSubscription();
+      if (sub != null && sub.needsPayment) {
+        destination = PaywallScreen(subscription: sub);
+      }
+    }
+
     if (mounted) {
       if (user != null) {
-        // Ya está logueado, vamos directo a la app
+        // Ya está logueado: app o muro de pago según suscripción.
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => const MainScreen(),
+            pageBuilder: (context, animation, secondaryAnimation) => destination,
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
             },
