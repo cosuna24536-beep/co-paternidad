@@ -16,7 +16,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   bool _noChild = false;
 
   String? _selectedChildId;
-  String? _selectedChildName;
+
   List<Map<String, dynamic>> _children = [];
 
   List<dynamic> _allergies = [];
@@ -68,7 +68,6 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     setState(() {
       _children = children;
       _selectedChildId = children[0]['id'] as String;
-      _selectedChildName = children[0]['displayName'] as String? ?? 'Hijo/a';
     });
     await _loadMedical();
   }
@@ -397,7 +396,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         icon: Icons.child_care,
         title: 'Sin hijos registrados',
         body:
-            'Primero agrega a tu hijo/a en la familia para poder registrar su expediente médico.',
+            'Agrega a tu hijo/a para poder registrar su expediente médico.',
+        actionLabel: 'Agregar hijo/a',
+        onAction: _promptAddChild,
       );
     }
 
@@ -435,11 +436,6 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 onChanged: (id) async {
                   setState(() {
                     _selectedChildId = id;
-                    _selectedChildName =
-                        _children.firstWhere(
-                              (c) => c['id'] == id,
-                            )['displayName']
-                            as String?;
                   });
                   await _loadMedical();
                 },
@@ -724,6 +720,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     required IconData icon,
     required String title,
     required String body,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     return Scaffold(
       appBar: AppBar(
@@ -753,10 +751,70 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 style: TextStyle(color: Colors.grey.shade500),
                 textAlign: TextAlign.center,
               ),
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: onAction,
+                  icon: const Icon(Icons.add),
+                  label: Text(actionLabel),
+                ),
+              ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _promptAddChild() async {
+    final nameCtrl = TextEditingController();
+    final birthCtrl = TextEditingController();
+    final added = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Agregar hijo/a'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: 'Nombre'),
+            ),
+            TextField(
+              controller: birthCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Fecha de nacimiento (AAAA-MM-DD, opcional)',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (nameCtrl.text.trim().isEmpty) return;
+              final id = await familyService.createChild(
+                nameCtrl.text.trim(),
+                birthDate: birthCtrl.text.trim().isEmpty
+                    ? null
+                    : birthCtrl.text.trim(),
+              );
+              if (ctx.mounted) Navigator.pop(ctx, id != null);
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+    if (added == true) {
+      setState(() {
+        _noChild = false;
+        _isLoading = true;
+      });
+      await _init();
+    }
   }
 }

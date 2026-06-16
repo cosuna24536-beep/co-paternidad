@@ -153,7 +153,10 @@ class FamilyService {
       final response = await ApiClient.request(
         '/families/join',
         method: 'POST',
-        body: {'code': code},
+        body: {
+          'inviteCode': code,
+          'displayName': authService.currentUser?.displayName ?? '',
+        },
       );
       if (response != null && response['familyId'] != null) {
         await authService.refreshActiveFamilyId();
@@ -236,6 +239,25 @@ class FamilyService {
       debugPrint('Error fetching children: $e');
     }
     return [];
+  }
+
+  Future<String?> createChild(String displayName, {String? birthDate}) async {
+    if (_familyId == null) return null;
+    try {
+      final body = <String, dynamic>{'displayName': displayName.trim()};
+      if (birthDate != null && birthDate.isNotEmpty) {
+        body['birthDate'] = birthDate;
+      }
+      final response = await ApiClient.request(
+        '/families/$_familyId/children',
+        method: 'POST',
+        body: body,
+      );
+      return response?['childId'];
+    } catch (e) {
+      debugPrint('Error creating child: $e');
+      return null;
+    }
   }
 
   // Diario de Vida

@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join, normalize } from 'node:path';
@@ -1548,10 +1548,7 @@ function safeUploadPath(storagePath: string) {
 }
 
 function randomUuid() {
-  return randomBytes(16).toString('hex').replace(
-    /^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
-    '$1-$2-$3-$4-$5'
-  );
+  return randomUUID();
 }
 
 function normalizePlanId(productId: string | null | undefined) {
