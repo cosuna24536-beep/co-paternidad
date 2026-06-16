@@ -106,8 +106,8 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Logotipo / Imagen Superior
-                Image.network(
-                  'https://lh3.googleusercontent.com/aida/AP1WRLs-vtRvCh8kSblHh0-9Q4gUunAeMEggD9Wd_3MLfb9qPIJY_JRKycH1nwl-IEkeBH7jGbVZjBqvJDvwxA_kKXmve1H_WIKcD74G5mRBVHw-82Ejv-oT5qy40Uf7yDUv2L6VaCUo4suMCF8IcvlOXlh4e7vRulTuz_lL7TpaDIgGfkBt6P7a4E9Ohl0_r_HSsYmF1gb5rIULtPvjAlHT3_fuKzKFGAuzKn_RAYABO4WUXXMFlPA4RwVE-c0',
+                Image.asset(
+                  'assets/images/logo.png',
                   height: 120,
                   fit: BoxFit.contain,
                 ),
