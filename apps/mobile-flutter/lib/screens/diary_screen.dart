@@ -780,6 +780,9 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),
             maxLines: 4,
+            textCapitalization: TextCapitalization.none,
+            keyboardType: TextInputType.multiline,
+            enableSuggestions: true,
           ),
           const SizedBox(height: 16),
           if (_selectedMedia != null) ...[
