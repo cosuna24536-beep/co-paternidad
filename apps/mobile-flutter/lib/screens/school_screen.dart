@@ -220,10 +220,12 @@ class _SchoolScreenState extends State<SchoolScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_noFamily)
+    if (_noFamily) {
       return _buildEmptyScaffold('Sin familia', Icons.family_restroom);
-    if (_noChild)
+    }
+    if (_noChild) {
       return _buildEmptyScaffold('Sin hijos registrados', Icons.child_care);
+    }
 
     return Scaffold(
       appBar: AppBar(

@@ -493,10 +493,11 @@ app.get('/families/:familyId/diary', { preHandler: requireAuth }, async (request
   await requireActiveMember(familyId, user.id);
 
   const result = await pool.query(
-    `select id, author_name, content, image_url, avatar_url, created_at 
-     from diary_posts 
-     where family_id = $1 
-     order by created_at desc limit 50`,
+    `select d.id, d.author_name, d.content, d.image_url, d.avatar_url, d.created_at, d.media_file_id, f.content_type 
+     from diary_posts d
+     left join family_files f on d.media_file_id = f.id
+     where d.family_id = $1 
+     order by d.created_at desc limit 50`,
     [familyId]
   );
 
@@ -507,7 +508,9 @@ app.get('/families/:familyId/diary', { preHandler: requireAuth }, async (request
       content: r.content,
       imageUrl: r.image_url,
       avatarUrl: r.avatar_url,
-      createdAt: r.created_at
+      createdAt: r.created_at,
+      mediaFileId: r.media_file_id,
+      contentType: r.content_type,
     }))
   };
 });
@@ -518,16 +521,17 @@ app.post('/families/:familyId/diary', { preHandler: requireAuth }, async (reques
   const input = z.object({
     content: z.string().min(1),
     authorName: z.string().default('Usuario'),
-    avatarUrl: z.string().optional()
+    avatarUrl: z.string().optional(),
+    mediaFileId: uuidSchema.optional()
   }).parse(request.body);
 
   await requireActiveMember(familyId, user.id);
 
   const result = await pool.query<{ id: string }>(
-    `insert into diary_posts (family_id, created_by_user_id, author_name, content, avatar_url)
-     values ($1, $2, $3, $4, $5)
+    `insert into diary_posts (family_id, created_by_user_id, author_name, content, avatar_url, media_file_id)
+     values ($1, $2, $3, $4, $5, $6)
      returning id`,
-    [familyId, user.id, input.authorName, input.content, input.avatarUrl ?? null]
+    [familyId, user.id, input.authorName, input.content, input.avatarUrl ?? null, input.mediaFileId ?? null]
   );
   
   return { postId: result.rows[0].id };
@@ -1034,11 +1038,7 @@ app.get('/families/:familyId/files', { preHandler: requireAuth }, async (request
 app.post('/families/:familyId/files', { preHandler: requireAuth }, async (request) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
-  const role = await requireUsableEssentialAccess(familyId, user.id);
-
-  if (!managerRoles.includes(role)) {
-    throw app.httpErrors.forbidden('manager_role_required');
-  }
+  await requireUsableEssentialAccess(familyId, user.id);
 
   const data = await request.file();
 

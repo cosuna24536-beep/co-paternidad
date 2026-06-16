@@ -66,7 +66,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             }
 
             Future<void> pickFile() async {
-              FilePickerResult? result = await FilePicker.platform.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png']);
+              FilePickerResult? result = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png']);
               if (result != null && result.files.single.bytes != null) {
                 setStateDialog(() {
                   selectedFileName = result.files.single.name;

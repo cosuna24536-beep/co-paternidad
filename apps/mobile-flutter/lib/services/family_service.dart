@@ -95,7 +95,7 @@ class FamilyService {
           'childId': childId,
           'description': description,
           'amountMXN': amountMXN,
-          if (evidenceFileId != null) 'evidenceFileId': evidenceFileId,
+          'evidenceFileId': ?evidenceFileId,
         },
       );
       return response != null && response['expenseId'] != null;
@@ -105,7 +105,11 @@ class FamilyService {
     }
   }
 
-  Future<String?> uploadFamilyFile(String folder, List<int> bytes, String filename) async {
+  Future<String?> uploadFamilyFile(
+    String folder,
+    List<int> bytes,
+    String filename,
+  ) async {
     if (_familyId == null) return null;
     try {
       final response = await ApiClient.uploadFile(
@@ -246,6 +250,7 @@ class FamilyService {
     required String content,
     required String authorName,
     String? avatarUrl,
+    String? mediaFileId,
   }) async {
     if (_familyId == null) return false;
     try {
@@ -255,7 +260,8 @@ class FamilyService {
         body: {
           'content': content,
           'authorName': authorName,
-          'avatarUrl': ?avatarUrl,
+          if (avatarUrl != null) 'avatarUrl': avatarUrl,
+          if (mediaFileId != null) 'mediaFileId': mediaFileId,
         },
       );
       return response != null && response['postId'] != null;
