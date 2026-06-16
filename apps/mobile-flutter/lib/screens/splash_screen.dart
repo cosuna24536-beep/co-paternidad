@@ -15,13 +15,11 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
-  late AnimationController _controller; // entrada escalonada (una sola pasada)
-  late AnimationController _pulseController; // latido continuo del logo
+  late AnimationController _controller;
+  late AnimationController _pulseController;
 
   late Animation<double> _logoFade;
   late Animation<double> _logoScale;
-  late Animation<double> _textFade;
-  late Animation<Offset> _textSlide;
   late Animation<double> _pulse;
 
   @override
@@ -31,33 +29,18 @@ class _SplashScreenState extends State<SplashScreen>
     // ── Entrada escalonada: logo primero, texto después ──
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: const Duration(milliseconds: 1500),
     );
 
-    // Logo: aparece y escala con rebote en el primer tramo (0.0 - 0.6).
+    // Logo: fade in rápido + zoom-out suave (grande → normal).
     _logoFade = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+      curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
     );
-    _logoScale = Tween<double>(begin: 0.7, end: 1.0).animate(
+    _logoScale = Tween<double>(begin: 1.4, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack),
-      ),
-    );
-
-    // Texto: fade + deslizamiento hacia arriba en el segundo tramo (0.45 - 1.0).
-    _textFade = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.45, 1.0, curve: Curves.easeOut),
-    );
-    _textSlide = Tween<Offset>(
-      begin: const Offset(0, 0.35),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.45, 1.0, curve: Curves.easeOutCubic),
+        curve: const Interval(0.0, 1.0, curve: Curves.easeOutCubic),
       ),
     );
 
@@ -154,26 +137,9 @@ class _SplashScreenState extends State<SplashScreen>
                   scale: _pulse,
                   child: Image.asset(
                     'assets/images/logo.png',
-                    width: 180,
-                    height: 180,
+                    width: 280,
+                    height: 280,
                     fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Texto: fade + deslizamiento hacia arriba (escalonado).
-            FadeTransition(
-              opacity: _textFade,
-              child: SlideTransition(
-                position: _textSlide,
-                child: const Text(
-                  'Claridad sin conflicto',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF5B8DE0),
-                    letterSpacing: 0.5,
                   ),
                 ),
               ),
