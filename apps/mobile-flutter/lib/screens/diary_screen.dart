@@ -651,6 +651,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
   final _contentController = TextEditingController();
   bool _isSubmitting = false;
   XFile? _selectedMedia;
+  bool _selectedIsVideo = false;
   final ImagePicker _picker = ImagePicker();
 
   Future<void> _pickMedia(ImageSource source, {bool isVideo = false}) async {
@@ -663,8 +664,27 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
     if (file != null) {
       setState(() {
         _selectedMedia = file;
+        _selectedIsVideo = isVideo;
       });
     }
+  }
+
+  /// Resuelve el content-type del archivo elegido.
+  /// En Android `XFile.mimeType` suele ser null y el nombre es un UUID sin
+  /// extensión, lo que hace que el upload caiga a application/octet-stream y
+  /// el backend lo rechace. Usamos un fallback según el tipo de selección.
+  String _resolveContentType(XFile file) {
+    final mime = file.mimeType;
+    if (mime != null && mime.isNotEmpty) return mime;
+    final name = file.name.toLowerCase();
+    if (name.endsWith('.png')) return 'image/png';
+    if (name.endsWith('.gif')) return 'image/gif';
+    if (name.endsWith('.webp')) return 'image/webp';
+    if (name.endsWith('.heic')) return 'image/heic';
+    if (name.endsWith('.jpg') || name.endsWith('.jpeg')) return 'image/jpeg';
+    if (name.endsWith('.mp4')) return 'video/mp4';
+    if (name.endsWith('.mov')) return 'video/quicktime';
+    return _selectedIsVideo ? 'video/mp4' : 'image/jpeg';
   }
 
   void _submitPost() async {
@@ -680,7 +700,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
         'diary',
         bytes,
         _selectedMedia!.name,
-        contentType: _selectedMedia!.mimeType,
+        contentType: _resolveContentType(_selectedMedia!),
       );
       if (mediaFileId == null) {
         if (mounted) {
