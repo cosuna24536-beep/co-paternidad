@@ -103,8 +103,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         // Logotipo superior (solo en las pantallas 2, 3 y 4)
                         if (index != 0) ...[
-                          Image.network(
-                            'https://lh3.googleusercontent.com/aida/AP1WRLs-vtRvCh8kSblHh0-9Q4gUunAeMEggD9Wd_3MLfb9qPIJY_JRKycH1nwl-IEkeBH7jGbVZjBqvJDvwxA_kKXmve1H_WIKcD74G5mRBVHw-82Ejv-oT5qy40Uf7yDUv2L6VaCUo4suMCF8IcvlOXlh4e7vRulTuz_lL7TpaDIgGfkBt6P7a4E9Ohl0_r_HSsYmF1gb5rIULtPvjAlHT3_fuKzKFGAuzKn_RAYABO4WUXXMFlPA4RwVE-c0',
+                          Image.asset(
+                            'assets/images/logo.png',
                             height: 60,
                           ),
                           const SizedBox(height: 32),
@@ -120,8 +120,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           child: Center(
                             child: index == 0
-                                ? Image.network(
-                                    'https://lh3.googleusercontent.com/aida/AP1WRLs-vtRvCh8kSblHh0-9Q4gUunAeMEggD9Wd_3MLfb9qPIJY_JRKycH1nwl-IEkeBH7jGbVZjBqvJDvwxA_kKXmve1H_WIKcD74G5mRBVHw-82Ejv-oT5qy40Uf7yDUv2L6VaCUo4suMCF8IcvlOXlh4e7vRulTuz_lL7TpaDIgGfkBt6P7a4E9Ohl0_r_HSsYmF1gb5rIULtPvjAlHT3_fuKzKFGAuzKn_RAYABO4WUXXMFlPA4RwVE-c0',
+                                ? Image.asset(
+                                    'assets/images/logo.png',
                                     height: 150,
                                     fit: BoxFit.contain,
                                   )

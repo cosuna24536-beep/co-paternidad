@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
+
 import 'onboarding_screen.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
@@ -13,7 +13,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
@@ -28,13 +29,15 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       duration: const Duration(seconds: 2),
     );
 
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
 
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
+    _scaleAnimation = Tween<double>(
+      begin: 0.8,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
     // Iniciar animación
     _controller.forward();
@@ -43,11 +46,18 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   Future<void> _checkAuthAndNavigate() async {
     // Hidratar la sesión en paralelo con la animación
-    final user = await authService.hydrateCurrentUser();
-    
+    User? user;
+    try {
+      user = await authService.hydrateCurrentUser();
+    } catch (e) {
+      // Si ocurre un error al hidratar, lo registramos y continuamos como si no hubiera usuario
+      debugPrint('Error al hidratar usuario: $e');
+      user = null;
+    }
+
     // Aseguramos que la animación se muestre al menos 5 segundos
     await Future.delayed(const Duration(seconds: 5));
-    
+
     // Si hay sesión, revisar estado de suscripción (verdad del servidor).
     Widget destination = const MainScreen();
     if (user != null) {
@@ -62,10 +72,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         // Ya está logueado: app o muro de pago según suscripción.
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => destination,
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                destination,
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
             transitionDuration: const Duration(milliseconds: 800),
           ),
         );
@@ -73,10 +85,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
         // No está logueado, vamos al onboarding
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) => const OnboardingScreen(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-              return FadeTransition(opacity: animation, child: child);
-            },
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                const OnboardingScreen(),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  return FadeTransition(opacity: animation, child: child);
+                },
             transitionDuration: const Duration(milliseconds: 800),
           ),
         );
@@ -92,10 +106,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
-      backgroundColor: theme.colorScheme.primary,
+      backgroundColor: Colors.white,
       body: Center(
         child: AnimatedBuilder(
           animation: _controller,
@@ -107,14 +119,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: Image.network(
-                        'https://lh3.googleusercontent.com/aida/AP1WRLsJUZKPcW1Mw0imrlbTQDqst9s3OSts592O-AM041YO8xOqOanljuIZKFvWIMQGcBpPKdo_O6h16GHqj0y--aoT6xq62ELyStLo_6Ao6Ojdnsg1MLNaCAlCGtD6TZgF-3pLFqvIBEILhzV6Uorajge62CoK4wPlDij9a9mkpfNJkbZy8LHnWk1tanPPUJmBOzTkHxumkJqckOojgmSDrSZnP1BZ2m6thuYmKnxOOMoTzhofXmWIOqaaPVMcaMLcz11HndzBX93o',
-                        width: 150,
-                        height: 150,
-                        fit: BoxFit.cover,
-                      ),
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 180,
+                      height: 180,
+                      fit: BoxFit.contain,
                     ),
                     const SizedBox(height: 24),
                     const Text(
@@ -122,7 +131,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       style: TextStyle(
                         fontSize: 36,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: Color(0xFF0058BE),
                         letterSpacing: 1.2,
                       ),
                     ),
@@ -131,7 +140,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       'Claridad sin conflicto',
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.white.withValues(alpha: 0.8),
+                        color: Color(0xFF0058BE),
                         letterSpacing: 0.5,
                       ),
                     ),

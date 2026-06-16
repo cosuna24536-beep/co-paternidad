@@ -1,4 +1,5 @@
 import 'api_client.dart';
+import 'purchases_service.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class User {
@@ -121,6 +122,8 @@ class AuthService {
       if (response != null && response['user'] != null) {
         _currentUser = User.fromJson(response['user']);
         _activeFamilyId = response['activeFamilyId'];
+        // Inicializar RevenueCat con el userId del usuario autenticado
+        await purchasesService.init(_currentUser!.id);
         return _currentUser;
       }
     } catch (e) {
@@ -148,6 +151,8 @@ class AuthService {
       _currentUser = User.fromJson(response['user']);
       // Obtener el family ID inmediatamente después de iniciar sesión
       await refreshActiveFamilyId();
+      // Inicializar RevenueCat con el userId del usuario autenticado
+      await purchasesService.init(_currentUser!.id);
     } else {
       throw Exception('Respuesta inválida del servidor');
     }

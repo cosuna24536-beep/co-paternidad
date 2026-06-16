@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import '../models/subscription.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import '../services/purchases_service.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
 /// Muro de pago. Se muestra cuando la prueba de 14 días venció o la
 /// suscripción no está activa. Bloquea el acceso a la app.
-///
-/// TODO(pagos): integrar RevenueCat (`purchases_flutter`) con el producto
-/// `essential_monthly` una vez creado en Play Console. El botón de compra
-/// invocará `Purchases.purchaseStoreProduct(...)` y al éxito el webhook
-/// del backend marcará la suscripción como `active`.
 class PaywallScreen extends StatefulWidget {
   final Subscription? subscription;
   const PaywallScreen({super.key, this.subscription});
@@ -22,6 +18,8 @@ class PaywallScreen extends StatefulWidget {
 
 class _PaywallScreenState extends State<PaywallScreen> {
   bool _checking = false;
+  bool _purchasing = false;
+  bool _restoring = false;
 
   Future<void> _recheck() async {
     setState(() => _checking = true);
@@ -35,6 +33,59 @@ class _PaywallScreenState extends State<PaywallScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Aún no se detecta una suscripción activa.')),
+      );
+    }
+  }
+
+  Future<void> _subscribe() async {
+    setState(() => _purchasing = true);
+    try {
+      final package = await purchasesService.getEssentialPackage();
+      if (!mounted) return;
+
+      if (package == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No se encontró la oferta. Intenta de nuevo más tarde.'),
+          ),
+        );
+        setState(() => _purchasing = false);
+        return;
+      }
+
+      final success = await purchasesService.purchasePackage(package);
+      if (!mounted) return;
+
+      if (success) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const MainScreen()),
+        );
+      } else {
+        // El usuario canceló — no mostramos error
+        setState(() => _purchasing = false);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error al procesar el pago: $e')),
+      );
+      setState(() => _purchasing = false);
+    }
+  }
+
+  Future<void> _restore() async {
+    setState(() => _restoring = true);
+    final success = await purchasesService.restorePurchases();
+    if (!mounted) return;
+    setState(() => _restoring = false);
+
+    if (success) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const MainScreen()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se encontraron compras anteriores.')),
       );
     }
   }
@@ -120,33 +171,19 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed: () {
-                    // TODO(pagos): disparar compra vía RevenueCat.
-                    showDialog(
-                      context: context,
-                      builder: (_) => AlertDialog(
-                        title: const Text('Próximamente'),
-                        content: const Text(
-                          'Los pagos dentro de la app estarán disponibles muy pronto. '
-                          'Gracias por tu paciencia.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context),
-                            child: const Text('Entendido'),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+                  onPressed: (_purchasing || _restoring) ? null : _subscribe,
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: const Text('Suscribirme'),
+                  child: _purchasing
+                      ? const SizedBox(
+                          height: 20, width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : const Text('Suscribirme'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
-                  onPressed: _checking ? null : _recheck,
+                  onPressed: (_checking || _purchasing || _restoring) ? null : _recheck,
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
@@ -155,6 +192,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           height: 20, width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2))
                       : const Text('Ya pagué / Actualizar estado'),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: (_purchasing || _restoring) ? null : _restore,
+                  child: _restoring
+                      ? const SizedBox(
+                          height: 16, width: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Restaurar compras', style: TextStyle(color: Colors.grey)),
                 ),
                 const Spacer(),
                 TextButton(
