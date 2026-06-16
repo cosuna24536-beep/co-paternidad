@@ -179,15 +179,24 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.smart_toy, color: Colors.white),
-            SizedBox(width: 8),
-            Text('Mediador IA', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+            Row(children: [
+              Image.asset('assets/images/logo.png', width: 24, height: 24),
+              const SizedBox(width: 8),
+              const Text('CoParenting',
+                style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 17)),
+            ]),
+            const Text('Mediación IA Activa',
+              style: TextStyle(fontSize: 11, color: Color(0xFF16A34A), fontWeight: FontWeight.w600)),
           ],
         ),
-        backgroundColor: theme.colorScheme.primary,
-        iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          const IconButton(icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)), onPressed: null),
+        ],
       ),
       body: Column(
         children: [
@@ -330,7 +339,6 @@ class _AiChatScreenState extends State<AiChatScreen> {
   }
 
   Widget _buildChatBubble(String text, String time, bool isUser) {
-    final theme = Theme.of(context);
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
@@ -338,34 +346,24 @@ class _AiChatScreenState extends State<AiChatScreen> {
         constraints: const BoxConstraints(maxWidth: 270),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isUser ? theme.colorScheme.primary : Colors.grey.shade200,
+          color: isUser ? const Color(0xFF0058BE) : Colors.white,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isUser ? 16 : 0),
             bottomRight: Radius.circular(isUser ? 0 : 16),
           ),
+          boxShadow: isUser ? [] : [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4, offset: const Offset(0, 2)),
+          ],
         ),
         child: Column(
           crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              text,
-              style: TextStyle(
-                color: isUser ? Colors.white : Colors.black87,
-                fontSize: 15,
-                height: 1.3,
-              ),
-            ),
+            Text(text, style: TextStyle(color: isUser ? Colors.white : const Color(0xFF0B1C30), fontSize: 15, height: 1.3)),
             const SizedBox(height: 4),
-            Text(
-              time,
-              style: TextStyle(
-                color: isUser ? Colors.white70 : Colors.grey.shade600,
-                fontSize: 10,
-              ),
-            ),
+            Text(time, style: TextStyle(color: isUser ? Colors.white70 : const Color(0xFF9AA0AE), fontSize: 10)),
           ],
         ),
       ),

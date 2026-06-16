@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
 import 'expenses_screen.dart';
-import 'messages_screen.dart';
-import 'vault_screen.dart';
+import 'diary_screen.dart';
+import 'ai_chat_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -19,8 +19,8 @@ class _MainScreenState extends State<MainScreen> {
     DashboardScreen(),
     CalendarScreen(),
     ExpensesScreen(),
-    MessagesScreen(),
-    VaultScreen(),
+    DiaryScreen(),
+    AiChatScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -51,21 +51,23 @@ class _MainScreenState extends State<MainScreen> {
             label: 'Gastos',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline),
-            activeIcon: Icon(Icons.chat_bubble),
-            label: 'Chat IA',
+            icon: Icon(Icons.book_outlined),
+            activeIcon: Icon(Icons.book),
+            label: 'Diario',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.folder_shared_outlined),
-            activeIcon: Icon(Icons.folder_shared),
-            label: 'Documentos',
+            icon: Icon(Icons.smart_toy_outlined),
+            activeIcon: Icon(Icons.smart_toy),
+            label: 'Chat',
           ),
         ],
         currentIndex: _selectedIndex,
-        selectedItemColor: const Color(0xFF4A90E2),
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: const Color(0xFF0058BE),
+        unselectedItemColor: const Color(0xFF9AA0AE),
+        backgroundColor: Colors.white,
+        elevation: 8,
         onTap: _onItemTapped,
-        type: BottomNavigationBarType.fixed, // Mantiene los colores y tamaños consistentes
+        type: BottomNavigationBarType.fixed,
       ),
     );
   }

@@ -14,7 +14,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
   bool _noChild = false;
 
   String? _selectedChildId;
-  String? _selectedChildName;
+
   List<Map<String, dynamic>> _children = [];
 
   List<dynamic> _items = [];
@@ -51,7 +51,6 @@ class _SchoolScreenState extends State<SchoolScreen> {
     setState(() {
       _children = children;
       _selectedChildId = children[0]['id'] as String;
-      _selectedChildName = children[0]['displayName'] as String? ?? 'Hijo/a';
     });
     await _loadItems();
   }
@@ -229,37 +228,15 @@ class _SchoolScreenState extends State<SchoolScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Escuela',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        title: Row(children: [
+          Image.asset('assets/images/logo.png', width: 26, height: 26),
+          const SizedBox(width: 8),
+          const Text('CoParenting', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 17)),
+        ]),
         actions: [
-          if (_children.length > 1)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: DropdownButton<String>(
-                value: _selectedChildId,
-                underline: const SizedBox.shrink(),
-                icon: const Icon(Icons.arrow_drop_down),
-                items: _children.map((c) {
-                  return DropdownMenuItem<String>(
-                    value: c['id'] as String,
-                    child: Text(c['displayName'] as String? ?? 'Hijo/a'),
-                  );
-                }).toList(),
-                onChanged: (id) async {
-                  setState(() {
-                    _selectedChildId = id;
-                    _selectedChildName =
-                        _children.firstWhere(
-                              (c) => c['id'] == id,
-                            )['displayName']
-                            as String?;
-                  });
-                  await _loadItems();
-                },
-              ),
-            ),
+          const IconButton(icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)), onPressed: null),
         ],
       ),
       body: _isLoading
