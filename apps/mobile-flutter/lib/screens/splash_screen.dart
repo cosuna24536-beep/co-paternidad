@@ -14,33 +14,65 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _scaleAnimation;
+    with TickerProviderStateMixin {
+  late AnimationController _controller; // entrada escalonada (una sola pasada)
+  late AnimationController _pulseController; // latido continuo del logo
+
+  late Animation<double> _logoFade;
+  late Animation<double> _logoScale;
+  late Animation<double> _textFade;
+  late Animation<Offset> _textSlide;
+  late Animation<double> _pulse;
 
   @override
   void initState() {
     super.initState();
 
-    // Configuración de la animación
+    // ── Entrada escalonada: logo primero, texto después ──
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
+      duration: const Duration(milliseconds: 1800),
     );
 
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
+    // Logo: aparece y escala con rebote en el primer tramo (0.0 - 0.6).
+    _logoFade = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+    );
+    _logoScale = Tween<double>(begin: 0.7, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.6, curve: Curves.easeOutBack),
+      ),
+    );
 
-    _scaleAnimation = Tween<double>(
-      begin: 0.8,
-      end: 1.0,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    // Texto: fade + deslizamiento hacia arriba en el segundo tramo (0.45 - 1.0).
+    _textFade = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.45, 1.0, curve: Curves.easeOut),
+    );
+    _textSlide = Tween<Offset>(
+      begin: const Offset(0, 0.35),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.45, 1.0, curve: Curves.easeOutCubic),
+      ),
+    );
 
-    // Iniciar animación
-    _controller.forward();
+    // ── Latido sutil del logo (continuo tras la entrada) ──
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+    _pulse = Tween<double>(begin: 1.0, end: 1.05).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+
+    _controller.forward().whenComplete(() {
+      if (mounted) _pulseController.repeat(reverse: true);
+    });
     _checkAuthAndNavigate();
   }
 
@@ -101,54 +133,52 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void dispose() {
     _controller.dispose();
+    _pulseController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFEAF4F1), // menta del diseño (fondo del logo)
       body: Center(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return FadeTransition(
-              opacity: _fadeAnimation,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Logo: entrada con escala/fade y luego latido continuo.
+            FadeTransition(
+              opacity: _logoFade,
               child: ScaleTransition(
-                scale: _scaleAnimation,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      'assets/images/logo.png',
-                      width: 180,
-                      height: 180,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(height: 24),
-                    const Text(
-                      'CoParenting MX',
-                      style: TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF0058BE),
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Claridad sin conflicto',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Color(0xFF0058BE),
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
+                scale: _logoScale,
+                child: ScaleTransition(
+                  scale: _pulse,
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    width: 180,
+                    height: 180,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
-            );
-          },
+            ),
+            const SizedBox(height: 24),
+            // Texto: fade + deslizamiento hacia arriba (escalonado).
+            FadeTransition(
+              opacity: _textFade,
+              child: SlideTransition(
+                position: _textSlide,
+                child: const Text(
+                  'Claridad sin conflicto',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF5B8DE0),
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
