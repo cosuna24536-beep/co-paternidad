@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
+import 'calendar_screen.dart';
+import 'legal_documents_screen.dart';
 
 class MedicalRecordScreen extends StatefulWidget {
   const MedicalRecordScreen({super.key});
@@ -395,8 +397,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildEmptyState(
         icon: Icons.child_care,
         title: 'Sin hijos registrados',
-        body:
-            'Agrega a tu hijo/a para poder registrar su expediente médico.',
+        body: 'Agrega a tu hijo/a para poder registrar su expediente médico.',
         actionLabel: 'Agregar hijo/a',
         onAction: _promptAddChild,
       );
@@ -406,13 +407,25 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(children: [
-          Image.asset('assets/images/logo.png', width: 26, height: 26),
-          const SizedBox(width: 8),
-          const Text('CoParenting', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 17)),
-        ]),
+        title: Row(
+          children: [
+            Image.asset('assets/images/logo.png', width: 26, height: 26),
+            const SizedBox(width: 8),
+            const Text(
+              'CoParenting',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1C30),
+                fontSize: 17,
+              ),
+            ),
+          ],
+        ),
         bottom: TabBar(
           controller: _tabController,
+          labelColor: const Color(0xFF0058BE),
+          unselectedLabelColor: const Color(0xFF9AA0AE),
+          indicatorColor: const Color(0xFF0058BE),
           tabs: const [
             Tab(
               icon: Icon(Icons.warning_amber_rounded, size: 18),
@@ -423,7 +436,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           ],
         ),
         actions: [
-          const IconButton(icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)), onPressed: null),
+          const IconButton(
+            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
+            onPressed: null,
+          ),
           if (_children.length > 1)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -447,14 +463,22 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
         ],
       ),
+      backgroundColor: const Color(0xFFF8F9FF),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : TabBarView(
-              controller: _tabController,
+          : Column(
               children: [
-                _buildAllergyTab(theme),
-                _buildVaccineTab(theme),
-                _buildRecordsTab(theme),
+                _buildStitchHeader(theme),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildAllergyTab(theme),
+                      _buildVaccineTab(theme),
+                      _buildRecordsTab(theme),
+                    ],
+                  ),
+                ),
               ],
             ),
       floatingActionButton: FloatingActionButton(
@@ -470,6 +494,263 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         },
         backgroundColor: theme.colorScheme.primary,
         child: const Icon(Icons.add, color: Colors.white),
+      ),
+    );
+  }
+
+  Widget _buildStitchHeader(ThemeData theme) {
+    final child = _children.cast<Map<String, dynamic>>().where(
+      (c) => c['id'] == _selectedChildId,
+    );
+    final childName = child.isEmpty
+        ? 'Hijo/a'
+        : child.first['displayName'] as String? ?? 'Hijo/a';
+    final severeAllergies = _allergies.where((a) {
+      final item = a as Map<String, dynamic>;
+      return (item['severity'] as String?) == 'grave';
+    }).length;
+    final nextVaccines = _vaccines.where((v) {
+      final item = v as Map<String, dynamic>;
+      return (item['next_dose_date'] as String?)?.isNotEmpty == true;
+    }).length;
+
+    return Container(
+      color: const Color(0xFFF8F9FF),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Expediente Médico',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF0B1C30),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Centraliza vacunas, alergias, contactos y documentos de salud.',
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: const Color(0xFFE8EBF4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.medical_information_outlined,
+                        color: theme.colorScheme.primary,
+                        size: 18,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Información Vital',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                            ),
+                          ),
+                          Text(
+                            childName,
+                            style: const TextStyle(
+                              color: Color(0xFF424754),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_children.length > 1)
+                      DropdownButton<String>(
+                        value: _selectedChildId,
+                        underline: const SizedBox.shrink(),
+                        items: _children.map((c) {
+                          return DropdownMenuItem<String>(
+                            value: c['id'] as String,
+                            child: Text(
+                              c['displayName'] as String? ?? 'Hijo/a',
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (id) async {
+                          setState(() => _selectedChildId = id);
+                          await _loadMedical();
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildMetricChip(
+                        label: 'Alergias graves',
+                        value: severeAllergies.toString(),
+                        color: const Color(0xFFBA1A1A),
+                        bg: const Color(0xFFFFE9E9),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _buildMetricChip(
+                        label: 'Próximas dosis',
+                        value: nextVaccines.toString(),
+                        color: const Color(0xFF825100),
+                        bg: const Color(0xFFFFF1D6),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _buildQuickTile(
+                  Icons.contacts_outlined,
+                  'Contactos',
+                  'Registros',
+                  const Color(0xFF0058BE),
+                  () => _tabController.animateTo(2),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildQuickTile(
+                  Icons.description_outlined,
+                  'Documentos',
+                  'Archivos',
+                  const Color(0xFF006C49),
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const LegalDocumentsScreen(),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildQuickTile(
+                  Icons.event_available_outlined,
+                  'Calendario',
+                  'Citas',
+                  const Color(0xFF825100),
+                  () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetricChip({
+    required String label,
+    required String value,
+    required Color color,
+    required Color bg,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w600,
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickTile(
+    IconData icon,
+    String title,
+    String subtitle,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE8EBF4)),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: color, size: 20),
+              const SizedBox(height: 6),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF0B1C30),
+                ),
+              ),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10, color: Color(0xFF727785)),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -490,6 +771,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         final (label, color) = _severityLabels[sev] ?? ('Leve', Colors.green);
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
+          color: Colors.white,
+          elevation: 1,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: color.withValues(alpha: 0.1),
@@ -552,6 +836,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         final next = _formatDate(v['next_dose_date'] as String?);
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
+          color: Colors.white,
+          elevation: 1,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
@@ -631,6 +918,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         final date = _formatDate(r['record_date'] as String?);
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
+          color: Colors.white,
+          elevation: 1,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: color.withValues(alpha: 0.1),
@@ -731,11 +1021,20 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(children: [
-          Image.asset('assets/images/logo.png', width: 26, height: 26),
-          const SizedBox(width: 8),
-          const Text('CoParenting', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 17)),
-        ]),
+        title: Row(
+          children: [
+            Image.asset('assets/images/logo.png', width: 26, height: 26),
+            const SizedBox(width: 8),
+            const Text(
+              'CoParenting',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1C30),
+                fontSize: 17,
+              ),
+            ),
+          ],
+        ),
       ),
       body: Center(
         child: Padding(
