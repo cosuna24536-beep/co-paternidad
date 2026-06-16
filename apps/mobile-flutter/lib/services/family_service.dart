@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import '../models/subscription.dart';
@@ -27,7 +28,7 @@ class FamilyService {
       }
       return false;
     } catch (e) {
-      print('Error creating family: $e');
+      debugPrint('Error creating family: $e');
       return false;
     }
   }
@@ -43,7 +44,7 @@ class FamilyService {
         );
       }
     } catch (e) {
-      print('Error fetching subscription: $e');
+      debugPrint('Error fetching subscription: $e');
     }
     return null;
   }
@@ -59,7 +60,7 @@ class FamilyService {
         return response['items'] as List<dynamic>;
       }
     } catch (e) {
-      print('Error fetching expenses: $e');
+      debugPrint('Error fetching expenses: $e');
     }
     return [];
   }
@@ -75,7 +76,7 @@ class FamilyService {
         return response['items'] as List<dynamic>;
       }
     } catch (e) {
-      print('Error fetching events: $e');
+      debugPrint('Error fetching events: $e');
     }
     return [];
   }
@@ -88,19 +89,20 @@ class FamilyService {
   }) async {
     if (_familyId == null) return false;
     try {
+      final body = <String, dynamic>{
+        'childId': childId,
+        'description': description,
+        'amountMXN': amountMXN,
+      };
+      if (evidenceFileId != null) body['evidenceFileId'] = evidenceFileId;
       final response = await ApiClient.request(
         '/families/$_familyId/expenses',
         method: 'POST',
-        body: {
-          'childId': childId,
-          'description': description,
-          'amountMXN': amountMXN,
-          'evidenceFileId': ?evidenceFileId,
-        },
+        body: body,
       );
       return response != null && response['expenseId'] != null;
     } catch (e) {
-      print('Error creating expense: $e');
+      debugPrint('Error creating expense: $e');
       return false;
     }
   }
@@ -108,8 +110,9 @@ class FamilyService {
   Future<String?> uploadFamilyFile(
     String folder,
     List<int> bytes,
-    String filename,
-  ) async {
+    String filename, {
+    String? contentType,
+  }) async {
     if (_familyId == null) return null;
     try {
       final response = await ApiClient.uploadFile(
@@ -117,13 +120,14 @@ class FamilyService {
         folder: folder,
         bytes: bytes,
         filename: filename,
+        contentType: contentType,
       );
       if (response != null && response['file'] != null) {
         return response['file']['id'];
       }
       return null;
     } catch (e) {
-      print('Error uploading file: $e');
+      debugPrint('Error uploading file: $e');
       return null;
     }
   }
@@ -135,12 +139,11 @@ class FamilyService {
       final response = await ApiClient.request(
         '/families/$_familyId/invites',
         method: 'POST',
-        body:
-            {}, // Podría requerir role u origin, enviar vacío por defecto si el backend lo permite
+        body: {},
       );
       return response?['code'];
     } catch (e) {
-      print('Error generating invite: $e');
+      debugPrint('Error generating invite: $e');
       return null;
     }
   }
@@ -158,7 +161,7 @@ class FamilyService {
       }
       return false;
     } catch (e) {
-      print('Error joining family: $e');
+      debugPrint('Error joining family: $e');
       return false;
     }
   }
@@ -170,10 +173,12 @@ class FamilyService {
   }) async {
     if (_familyId == null) return {'message': null, 'eventProposal': null};
     try {
+      final body = <String, dynamic>{'messages': messages};
+      if (childId != null) body['childId'] = childId;
       final response = await ApiClient.request(
         '/families/$_familyId/ai/chat',
         method: 'POST',
-        body: {'childId': ?childId, 'messages': messages},
+        body: body,
       );
       return {
         'message':
@@ -181,7 +186,7 @@ class FamilyService {
         'eventProposal': response?['eventProposal'],
       };
     } catch (e) {
-      print('Error en chat IA: $e');
+      debugPrint('Error en chat IA: $e');
       return {'message': null, 'eventProposal': null};
     }
   }
@@ -196,20 +201,21 @@ class FamilyService {
   }) async {
     if (_familyId == null) return false;
     try {
+      final body = <String, dynamic>{
+        'childId': childId,
+        'title': title,
+        'date': date,
+      };
+      if (time != null) body['time'] = time;
+      if (location != null) body['location'] = location;
       final response = await ApiClient.request(
         '/families/$_familyId/events',
         method: 'POST',
-        body: {
-          'childId': childId,
-          'title': title,
-          'date': date,
-          'time': ?time,
-          'location': ?location,
-        },
+        body: body,
       );
       return response != null && response['eventId'] != null;
     } catch (e) {
-      print('Error creating event: $e');
+      debugPrint('Error creating event: $e');
       return false;
     }
   }
@@ -227,7 +233,7 @@ class FamilyService {
         );
       }
     } catch (e) {
-      print('Error fetching children: $e');
+      debugPrint('Error fetching children: $e');
     }
     return [];
   }
@@ -241,7 +247,7 @@ class FamilyService {
         return response['items'] as List<dynamic>;
       }
     } catch (e) {
-      print('Error fetching diary: $e');
+      debugPrint('Error fetching diary: $e');
     }
     return [];
   }
@@ -254,19 +260,20 @@ class FamilyService {
   }) async {
     if (_familyId == null) return false;
     try {
+      final body = <String, dynamic>{
+        'content': content,
+        'authorName': authorName,
+      };
+      if (avatarUrl != null) body['avatarUrl'] = avatarUrl;
+      if (mediaFileId != null) body['mediaFileId'] = mediaFileId;
       final response = await ApiClient.request(
         '/families/$_familyId/diary',
         method: 'POST',
-        body: {
-          'content': content,
-          'authorName': authorName,
-          if (avatarUrl != null) 'avatarUrl': avatarUrl,
-          if (mediaFileId != null) 'mediaFileId': mediaFileId,
-        },
+        body: body,
       );
       return response != null && response['postId'] != null;
     } catch (e) {
-      print('Error creating diary post: $e');
+      debugPrint('Error creating diary post: $e');
       return false;
     }
   }
@@ -279,7 +286,7 @@ class FamilyService {
         '/families/$_familyId/children/$childId/medical',
       );
     } catch (e) {
-      print('Error fetching medical: $e');
+      debugPrint('Error fetching medical: $e');
       return null;
     }
   }
@@ -292,14 +299,16 @@ class FamilyService {
   }) async {
     if (_familyId == null) return false;
     try {
+      final body = <String, dynamic>{'name': name, 'severity': severity};
+      if (notes != null) body['notes'] = notes;
       final response = await ApiClient.request(
         '/families/$_familyId/children/$childId/medical/allergies',
         method: 'POST',
-        body: {'name': name, 'notes': ?notes, 'severity': severity},
+        body: body,
       );
       return response != null && response['allergyId'] != null;
     } catch (e) {
-      print('Error adding allergy: $e');
+      debugPrint('Error adding allergy: $e');
       return false;
     }
   }
@@ -313,19 +322,18 @@ class FamilyService {
   }) async {
     if (_familyId == null) return false;
     try {
+      final body = <String, dynamic>{'vaccineName': vaccineName};
+      if (appliedDate != null) body['appliedDate'] = appliedDate;
+      if (nextDoseDate != null) body['nextDoseDate'] = nextDoseDate;
+      if (notes != null) body['notes'] = notes;
       final response = await ApiClient.request(
         '/families/$_familyId/children/$childId/medical/vaccines',
         method: 'POST',
-        body: {
-          'vaccineName': vaccineName,
-          'appliedDate': ?appliedDate,
-          'nextDoseDate': ?nextDoseDate,
-          'notes': ?notes,
-        },
+        body: body,
       );
       return response != null && response['vaccineId'] != null;
     } catch (e) {
-      print('Error adding vaccine: $e');
+      debugPrint('Error adding vaccine: $e');
       return false;
     }
   }
@@ -340,20 +348,21 @@ class FamilyService {
   }) async {
     if (_familyId == null) return false;
     try {
+      final body = <String, dynamic>{
+        'title': title,
+        'recordDate': recordDate,
+        'recordType': recordType,
+      };
+      if (description != null) body['description'] = description;
+      if (doctorName != null) body['doctorName'] = doctorName;
       final response = await ApiClient.request(
         '/families/$_familyId/children/$childId/medical/records',
         method: 'POST',
-        body: {
-          'title': title,
-          'recordDate': recordDate,
-          'recordType': recordType,
-          'description': ?description,
-          'doctorName': ?doctorName,
-        },
+        body: body,
       );
       return response != null && response['recordId'] != null;
     } catch (e) {
-      print('Error adding medical record: $e');
+      debugPrint('Error adding medical record: $e');
       return false;
     }
   }
@@ -371,7 +380,7 @@ class FamilyService {
       );
       return true;
     } catch (e) {
-      print('Error deleting medical entry: $e');
+      debugPrint('Error deleting medical entry: $e');
       return false;
     }
   }
@@ -387,7 +396,7 @@ class FamilyService {
         return response['items'] as List<dynamic>;
       }
     } catch (e) {
-      print('Error fetching school data: $e');
+      debugPrint('Error fetching school data: $e');
     }
     return [];
   }
@@ -402,20 +411,18 @@ class FamilyService {
   }) async {
     if (_familyId == null) return false;
     try {
+      final body = <String, dynamic>{'title': title, 'category': category};
+      if (description != null) body['description'] = description;
+      if (eventDate != null) body['eventDate'] = eventDate;
+      if (amountMxn != null) body['amountMxn'] = amountMxn;
       final response = await ApiClient.request(
         '/families/$_familyId/children/$childId/school',
         method: 'POST',
-        body: {
-          'title': title,
-          'category': category,
-          'description': ?description,
-          'eventDate': ?eventDate,
-          'amountMxn': ?amountMxn,
-        },
+        body: body,
       );
       return response != null && response['itemId'] != null;
     } catch (e) {
-      print('Error adding school announcement: $e');
+      debugPrint('Error adding school announcement: $e');
       return false;
     }
   }
@@ -429,7 +436,7 @@ class FamilyService {
       );
       return true;
     } catch (e) {
-      print('Error deleting school announcement: $e');
+      debugPrint('Error deleting school announcement: $e');
       return false;
     }
   }
@@ -443,7 +450,7 @@ class FamilyService {
         return response['items'] as List<dynamic>;
       }
     } catch (e) {
-      print('Error fetching legal documents: $e');
+      debugPrint('Error fetching legal documents: $e');
     }
     return [];
   }
@@ -457,20 +464,18 @@ class FamilyService {
   }) async {
     if (_familyId == null) return false;
     try {
+      final body = <String, dynamic>{'title': title, 'docType': docType};
+      if (description != null) body['description'] = description;
+      if (expiryDate != null) body['expiryDate'] = expiryDate;
+      if (childId != null) body['childId'] = childId;
       final response = await ApiClient.request(
         '/families/$_familyId/legal',
         method: 'POST',
-        body: {
-          'title': title,
-          'docType': docType,
-          'description': ?description,
-          'expiryDate': ?expiryDate,
-          'childId': ?childId,
-        },
+        body: body,
       );
       return response != null && response['docId'] != null;
     } catch (e) {
-      print('Error adding legal document: $e');
+      debugPrint('Error adding legal document: $e');
       return false;
     }
   }
@@ -484,7 +489,7 @@ class FamilyService {
       );
       return true;
     } catch (e) {
-      print('Error deleting legal document: $e');
+      debugPrint('Error deleting legal document: $e');
       return false;
     }
   }
@@ -497,7 +502,7 @@ class FamilyService {
         '/families/$_familyId/core/expenses/balance',
       );
     } catch (e) {
-      print('Error fetching expenses balance: $e');
+      debugPrint('Error fetching expenses balance: $e');
       return null;
     }
   }
@@ -511,7 +516,7 @@ class FamilyService {
         return response['messages'] as List<dynamic>;
       }
     } catch (e) {
-      print('Error fetching chat messages: $e');
+      debugPrint('Error fetching chat messages: $e');
     }
     return [];
   }
@@ -526,7 +531,7 @@ class FamilyService {
       );
       return response != null && response['messageId'] != null;
     } catch (e) {
-      print('Error sending chat message: $e');
+      debugPrint('Error sending chat message: $e');
       return false;
     }
   }

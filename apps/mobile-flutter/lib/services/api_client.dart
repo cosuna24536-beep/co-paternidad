@@ -1,25 +1,33 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http_parser/http_parser.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
   static const String baseUrl = 'https://coparenting-api.caalisolutions.com';
-  static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(
-      encryptedSharedPreferences: true,
-    ),
-  );
   static const String _tokenKey = 'coparentingmx.api.authToken';
 
   static Future<String?> getToken() async {
-    return await _storage.read(key: _tokenKey);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString(_tokenKey);
+    } catch (e) {
+      debugPrint('Shared prefs read error: $e');
+      return null;
+    }
   }
 
   static Future<void> setToken(String? token) async {
-    if (token == null) {
-      await _storage.delete(key: _tokenKey);
-    } else {
-      await _storage.write(key: _tokenKey, value: token);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (token == null) {
+        await prefs.remove(_tokenKey);
+      } else {
+        await prefs.setString(_tokenKey, token);
+      }
+    } catch (e) {
+      debugPrint('Shared prefs write error: $e');
     }
   }
 
@@ -91,6 +99,7 @@ class ApiClient {
     required String folder,
     required List<int> bytes,
     required String filename,
+    String? contentType,
   }) async {
     final uri = Uri.parse('$baseUrl$path');
     final token = await getToken();
@@ -101,7 +110,14 @@ class ApiClient {
     }
     
     request.fields['folder'] = folder;
-    request.files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+    request.files.add(http.MultipartFile.fromBytes(
+      'file',
+      bytes,
+      filename: filename,
+      contentType: (contentType != null && contentType.isNotEmpty)
+          ? MediaType.parse(contentType)
+          : null,
+    ));
     
     try {
       final streamedResponse = await request.send();

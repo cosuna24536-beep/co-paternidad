@@ -1513,7 +1513,11 @@ function tableForCoreCollection(collection: 'events' | 'expenses' | 'agreement_r
 }
 
 function isAllowedContentType(contentType: string) {
-  return contentType.startsWith('image/') || contentType === 'application/pdf';
+  return (
+    contentType.startsWith('image/') ||
+    contentType.startsWith('video/') ||
+    contentType === 'application/pdf'
+  );
 }
 
 function sanitizeDisplayName(value: string) {
