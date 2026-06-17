@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../services/auth_service.dart';
+import '../services/family_service.dart';
 import 'main_screen.dart';
+import 'paywall_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -16,9 +19,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  void _navigateToMain() {
+  Future<void> _navigateAfterRegister() async {
+    final sub = await familyService.fetchSubscription();
+    if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const MainScreen()),
+      MaterialPageRoute(
+        builder: (context) => sub != null && sub.needsPayment
+            ? PaywallScreen(subscription: sub)
+            : const MainScreen(),
+      ),
       (route) => false,
     );
   }
@@ -43,7 +52,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       await authService.registerWithEmail(name, email, password);
       if (mounted) {
-        _navigateToMain();
+        await _navigateAfterRegister();
       }
     } catch (e) {
       setState(() {
@@ -73,7 +82,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+        iconTheme: IconThemeData(
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
       ),
       body: SafeArea(
         child: Center(
@@ -82,14 +93,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Logotipo / Imagen Superior
                 Image.asset(
                   'assets/images/logo.png',
                   height: 100,
                   fit: BoxFit.contain,
                 ),
                 const SizedBox(height: 24),
-
                 Text(
                   'Crear Cuenta',
                   style: TextStyle(
@@ -104,7 +113,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(fontSize: 16, color: Colors.grey),
                 ),
                 const SizedBox(height: 32),
-
                 if (_errorMessage != null)
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -120,8 +128,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textAlign: TextAlign.center,
                     ),
                   ),
-
-                // Campo de Nombre
                 TextField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
@@ -137,8 +143,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
-                // Campo de Correo
                 TextField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -154,8 +158,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
-                // Campo de Contraseña
                 TextField(
                   controller: _passwordController,
                   obscureText: true,
@@ -171,21 +173,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-
-                // Botón de Registro
                 SizedBox(
                   width: double.infinity,
                   height: 55,
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _handleRegister,
-                    style: ElevatedButton.styleFrom(
-                      elevation: 2,
-                    ),
+                    style: ElevatedButton.styleFrom(elevation: 2),
                     child: _isLoading
                         ? const SizedBox(
                             height: 24,
                             width: 24,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Text(
                             'Registrarse',
@@ -197,8 +198,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-
-                // Inicio de Sesión
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

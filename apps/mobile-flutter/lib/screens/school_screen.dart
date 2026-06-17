@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
+import '../widgets/app_feedback.dart';
 
 class SchoolScreen extends StatefulWidget {
   const SchoolScreen({super.key});
@@ -265,9 +266,12 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 },
               ),
             ),
-          const IconButton(
-            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
-            onPressed: null,
+          IconButton(
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: Color(0xFF424754),
+            ),
+            onPressed: () => showFeatureSnackBar(context),
           ),
         ],
       ),

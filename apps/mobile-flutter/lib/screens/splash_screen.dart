@@ -71,7 +71,7 @@ class _SplashScreenState extends State<SplashScreen>
     }
 
     // Aseguramos que la animación se muestre al menos 5 segundos
-    await Future.delayed(const Duration(seconds: 5));
+    await Future.delayed(const Duration(milliseconds: 2200));
 
     // Si hay sesión, revisar estado de suscripción (verdad del servidor).
     Widget destination = const MainScreen();
@@ -123,7 +123,9 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEAF4F1), // menta del diseño (fondo del logo)
+      backgroundColor: const Color(
+        0xFFEAF4F1,
+      ), // menta del diseño (fondo del logo)
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

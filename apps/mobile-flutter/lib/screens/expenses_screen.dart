@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/family_file_opener.dart';
+import '../widgets/app_feedback.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -233,6 +234,15 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           if (description.isEmpty ||
                               amount == null ||
                               selectedChildId == null) {
+                            if (selectedChildId == null && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Primero agrega un hijo o hija en la familia para registrar gastos.',
+                                  ),
+                                ),
+                              );
+                            }
                             return;
                           }
 
@@ -378,9 +388,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               });
             },
           ),
-          const IconButton(
-            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
-            onPressed: null,
+          IconButton(
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: Color(0xFF424754),
+            ),
+            onPressed: () => showFeatureSnackBar(context),
           ),
         ],
       ),

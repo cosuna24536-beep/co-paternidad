@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/family_service.dart';
 import 'ai_chat_screen.dart';
 import 'p2p_chat_screen.dart';
+import '../widgets/app_feedback.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
@@ -59,10 +60,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
             ),
           ],
         ),
-        actions: const [
+        actions: [
           IconButton(
-            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
-            onPressed: null,
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: Color(0xFF424754),
+            ),
+            onPressed: () => showFeatureSnackBar(context),
           ),
         ],
       ),

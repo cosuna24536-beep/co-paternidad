@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/subscription.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
@@ -6,8 +7,6 @@ import '../services/purchases_service.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
-/// Muro de pago. Se muestra cuando la prueba de 14 días venció o la
-/// suscripción no está activa. Bloquea el acceso a la app.
 class PaywallScreen extends StatefulWidget {
   final Subscription? subscription;
   const PaywallScreen({super.key, this.subscription});
@@ -21,22 +20,45 @@ class _PaywallScreenState extends State<PaywallScreen> {
   bool _purchasing = false;
   bool _restoring = false;
 
-  Future<void> _recheck() async {
+  Future<bool> _recheck({
+    bool showFailure = true,
+    bool allowSyncWindow = false,
+  }) async {
     setState(() => _checking = true);
-    final sub = await familyService.fetchSubscription();
-    if (!mounted) return;
+    Subscription? sub = await familyService.fetchSubscription();
+
+    if ((sub == null || !sub.hasAccess) && allowSyncWindow) {
+      for (var i = 0; i < 5; i++) {
+        await Future.delayed(const Duration(seconds: 3));
+        sub = await familyService.fetchSubscription();
+        if (sub != null && sub.hasAccess) {
+          break;
+        }
+      }
+    }
+
+    if (!mounted) return false;
     setState(() => _checking = false);
+
     if (sub != null && sub.hasAccess) {
       Navigator.of(
         context,
       ).pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
-    } else {
+      return true;
+    }
+
+    if (showFailure) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Aún no se detecta una suscripción activa.'),
+        SnackBar(
+          content: Text(
+            allowSyncWindow
+                ? 'La compra se registró, pero el backend aún está sincronizando el acceso. Intenta actualizar estado en unos segundos.'
+                : 'Aún no se detecta una suscripción activa.',
+          ),
         ),
       );
     }
+    return false;
   }
 
   Future<void> _subscribe() async {
@@ -59,13 +81,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
       final success = await purchasesService.purchasePackage(package);
       if (!mounted) return;
+      setState(() => _purchasing = false);
 
       if (success) {
-        setState(() => _purchasing = false);
-        await _recheck();
-      } else {
-        // El usuario canceló — no mostramos error
-        setState(() => _purchasing = false);
+        await _recheck(allowSyncWindow: true);
       }
     } catch (e) {
       if (!mounted) return;
@@ -83,7 +102,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     setState(() => _restoring = false);
 
     if (success) {
-      await _recheck();
+      await _recheck(allowSyncWindow: true);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No se encontraron compras anteriores.')),
@@ -106,7 +125,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final expired = widget.subscription?.status == 'trialing';
 
     return PopScope(
-      canPop: false, // bloquea volver atrás a la app
+      canPop: false,
       child: Scaffold(
         body: SafeArea(
           child: Padding(
@@ -210,7 +229,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 OutlinedButton(
                   onPressed: (_checking || _purchasing || _restoring)
                       ? null
-                      : _recheck,
+                      : () => _recheck(),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),

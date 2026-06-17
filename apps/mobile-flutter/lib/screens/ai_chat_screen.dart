@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
+import '../widgets/app_feedback.dart';
 
 class AiChatScreen extends StatefulWidget {
   const AiChatScreen({super.key});
@@ -231,9 +232,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
           ],
         ),
         actions: [
-          const IconButton(
-            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
-            onPressed: null,
+          IconButton(
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: Color(0xFF424754),
+            ),
+            onPressed: () => showFeatureSnackBar(context),
           ),
         ],
       ),

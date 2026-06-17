@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
 import 'api_client.dart';
 import 'purchases_service.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 class User {
   final String id;
@@ -19,11 +21,30 @@ class User {
 }
 
 class AuthService {
+  static const String _webClientId =
+      '711044721382-b7sfr639p6cfklv5cf8grmdckkp7130q.apps.googleusercontent.com';
+  static const String _iosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+  );
+
   User? _currentUser;
   String? _activeFamilyId;
+  bool _isGoogleInitialized = false;
 
   User? get currentUser => _currentUser;
   String? get activeFamilyId => _activeFamilyId;
+
+  bool get isGoogleSignInSupported {
+    if (kIsWeb) return true;
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return true;
+      case TargetPlatform.iOS:
+        return _iosClientId.isNotEmpty;
+      default:
+        return false;
+    }
+  }
 
   Future<User> registerWithEmail(
     String displayName,
@@ -57,18 +78,9 @@ class AuthService {
     return _currentUser!;
   }
 
-  bool _isGoogleInitialized = false;
-
   Future<User> signInWithGoogle() async {
-    if (!_isGoogleInitialized) {
-      await GoogleSignIn.instance.initialize(
-        serverClientId:
-            '711044721382-b7sfr639p6cfklv5cf8grmdckkp7130q.apps.googleusercontent.com',
-      );
-      _isGoogleInitialized = true;
-    }
-
     try {
+      await _ensureGoogleInitialized();
       final GoogleSignInAccount account = await GoogleSignIn.instance
           .authenticate(scopeHint: ['email', 'profile']);
 
@@ -88,12 +100,40 @@ class AuthService {
 
       await _applyAuthResult(response);
       return _currentUser!;
+    } on GoogleSignInException catch (e) {
+      throw Exception(_mapGoogleSignInError(e.toString()));
     } catch (e) {
-      if (e.toString().contains('Canceled')) {
-        throw Exception('El inicio de sesión fue cancelado.');
-      }
-      rethrow;
+      throw Exception(_mapGoogleSignInError(e.toString()));
     }
+  }
+
+  Future<void> _ensureGoogleInitialized() async {
+    if (_isGoogleInitialized) return;
+
+    await GoogleSignIn.instance.initialize(
+      serverClientId: _webClientId,
+      clientId: _iosClientId.isEmpty ? null : _iosClientId,
+    );
+    _isGoogleInitialized = true;
+  }
+
+  String _mapGoogleSignInError(String rawError) {
+    final normalized = rawError.toLowerCase();
+
+    if (normalized.contains('account reauth failed') ||
+        normalized.contains('[16]')) {
+      return 'Google necesita volver a autorizar esta cuenta en el dispositivo. Si sigue igual, revisa configuración Android, SHA-1 y cliente OAuth.';
+    }
+
+    if (normalized.contains('canceled')) {
+      return 'El inicio de sesión fue cancelado.';
+    }
+
+    if (normalized.contains('googlesigninexception')) {
+      return 'No se pudo completar el inicio con Google. Revisa la configuración OAuth de Android e inténtalo de nuevo.';
+    }
+
+    return 'No se pudo iniciar sesión con Google. Intenta de nuevo.';
   }
 
   Future<void> sendPasswordReset(String email) async {
@@ -107,7 +147,9 @@ class AuthService {
 
   Future<void> signOut() async {
     await ApiClient.setToken(null);
+    await purchasesService.signOut();
     _currentUser = null;
+    _activeFamilyId = null;
   }
 
   Future<User?> hydrateCurrentUser() async {
@@ -119,11 +161,10 @@ class AuthService {
       if (response != null && response['user'] != null) {
         _currentUser = User.fromJson(response['user']);
         _activeFamilyId = response['activeFamilyId'];
-        // Inicializar RevenueCat con el userId del usuario autenticado
         await purchasesService.init(_currentUser!.id);
         return _currentUser;
       }
-    } catch (e) {
+    } catch (_) {
       await ApiClient.setToken(null);
       _currentUser = null;
       _activeFamilyId = null;
@@ -146,9 +187,7 @@ class AuthService {
         response['user'] != null) {
       await ApiClient.setToken(response['token']);
       _currentUser = User.fromJson(response['user']);
-      // Obtener el family ID inmediatamente después de iniciar sesión
       await refreshActiveFamilyId();
-      // Inicializar RevenueCat con el userId del usuario autenticado
       await purchasesService.init(_currentUser!.id);
     } else {
       throw Exception('Respuesta inválida del servidor');
@@ -156,5 +195,4 @@ class AuthService {
   }
 }
 
-// Instancia global singleton-like
 final authService = AuthService();

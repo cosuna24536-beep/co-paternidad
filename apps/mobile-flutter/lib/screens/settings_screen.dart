@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
+import '../widgets/app_feedback.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -19,13 +20,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
           context: context,
           builder: (c) => AlertDialog(
             title: const Text('Código de Invitación'),
-            content: Text('Comparte este código con tu co-padre/madre para unirse a la familia:\n\n$code',
-                textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cerrar'))],
+            content: Text(
+              'Comparte este código con tu co-padre/madre para unirse a la familia:\n\n$code',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('Cerrar'),
+              ),
+            ],
           ),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Error al generar código (¿Ya tienes una familia?)')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Error al generar código (¿Ya tienes una familia?)'),
+          ),
+        );
       }
     }
   }
@@ -33,14 +46,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _joinFamily() async {
     final code = _codeController.text.trim();
     if (code.length != 8) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('El código debe ser de 8 caracteres.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('El código debe ser de 8 caracteres.')),
+      );
       return;
     }
-    
+
     final success = await familyService.joinFamily(code);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(success ? '¡Te has unido a la familia!' : 'Error al unirse. Verifica el código.')),
+        SnackBar(
+          content: Text(
+            success
+                ? '¡Te has unido a la familia!'
+                : 'Error al unirse. Verifica el código.',
+          ),
+        ),
       );
       if (success) {
         _codeController.clear();
@@ -56,24 +77,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const Text('Crear Nueva Familia'),
         content: TextField(
           controller: nameCtrl,
-          decoration: const InputDecoration(labelText: 'Nombre de la familia (ej. Los López)'),
+          decoration: const InputDecoration(
+            labelText: 'Nombre de la familia (ej. Los López)',
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('Cancelar'),
+          ),
           ElevatedButton(
             onPressed: () async {
               if (nameCtrl.text.isEmpty) return;
               final messenger = ScaffoldMessenger.of(context);
-              final success = await familyService.createFamily(nameCtrl.text.trim());
+              final success = await familyService.createFamily(
+                nameCtrl.text.trim(),
+              );
               if (c.mounted) {
                 Navigator.pop(c);
                 messenger.showSnackBar(
-                  SnackBar(content: Text(success ? 'Familia creada exitosamente' : 'Error al crear la familia')),
+                  SnackBar(
+                    content: Text(
+                      success
+                          ? 'Familia creada exitosamente'
+                          : 'Error al crear la familia',
+                    ),
+                  ),
                 );
               }
             },
             child: const Text('Crear'),
-          )
+          ),
         ],
       ),
     );
@@ -85,25 +119,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(children: [
-          Image.asset('assets/images/logo.png', width: 26, height: 26),
-          const SizedBox(width: 8),
-          const Text('CoParenting', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 17)),
-        ]),
+        title: Row(
+          children: [
+            Image.asset('assets/images/logo.png', width: 26, height: 26),
+            const SizedBox(width: 8),
+            const Text(
+              'CoParenting',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1C30),
+                fontSize: 17,
+              ),
+            ),
+          ],
+        ),
         actions: [
-          const IconButton(icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)), onPressed: null),
+          IconButton(
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: Color(0xFF424754),
+            ),
+            onPressed: () => showFeatureSnackBar(context),
+          ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          const Text('Administración de Familia', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text(
+            'Administración de Familia',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 16),
           Card(
             child: ListTile(
               leading: const Icon(Icons.add_home, color: Colors.green),
               title: const Text('Crear una Familia'),
-              subtitle: const Text('Comienza un nuevo espacio familiar compartido'),
+              subtitle: const Text(
+                'Comienza un nuevo espacio familiar compartido',
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: _createFamily,
             ),
@@ -113,13 +167,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: const Icon(Icons.person_add, color: Colors.blue),
               title: const Text('Invitar a la familia'),
-              subtitle: const Text('Generar un código para un co-padre o tutor'),
+              subtitle: const Text(
+                'Generar un código para un co-padre o tutor',
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: _generateInvite,
             ),
           ),
           const SizedBox(height: 24),
-          const Text('Unirse a una Familia', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text(
+            'Unirse a una Familia',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 16),
           Card(
             child: Padding(
@@ -127,7 +186,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('Si tienes un código de invitación, ingrésalo aquí:'),
+                  const Text(
+                    'Si tienes un código de invitación, ingrésalo aquí:',
+                  ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _codeController,

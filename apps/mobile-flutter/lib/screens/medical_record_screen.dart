@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
+import '../widgets/app_feedback.dart';
 import 'calendar_screen.dart';
 import 'legal_documents_screen.dart';
 
@@ -436,9 +437,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           ],
         ),
         actions: [
-          const IconButton(
-            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
-            onPressed: null,
+          IconButton(
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: Color(0xFF424754),
+            ),
+            onPressed: () => showFeatureSnackBar(context),
           ),
           if (_children.length > 1)
             Padding(
@@ -773,7 +777,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           margin: const EdgeInsets.only(bottom: 12),
           color: Colors.white,
           elevation: 1,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: color.withValues(alpha: 0.1),
@@ -838,7 +844,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           margin: const EdgeInsets.only(bottom: 12),
           color: Colors.white,
           elevation: 1,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
@@ -920,7 +928,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           margin: const EdgeInsets.only(bottom: 12),
           color: Colors.white,
           elevation: 1,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: ListTile(
             leading: CircleAvatar(
               backgroundColor: color.withValues(alpha: 0.1),
