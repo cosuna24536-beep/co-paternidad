@@ -2,10 +2,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
-import '../services/api_client.dart';
+import '../services/family_file_opener.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -18,6 +17,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   bool _isBalanceVisible = true;
   bool _isLoading = true;
   List<dynamic> _expenses = [];
+  List<Map<String, dynamic>> _children = [];
   Map<String, dynamic>? _balance;
 
   @override
@@ -33,10 +33,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final results = await Future.wait([
       familyService.fetchExpensesBalance(),
       familyService.fetchExpenses(),
+      familyService.fetchChildren(),
     ]);
     setState(() {
       _balance = results[0] as Map<String, dynamic>?;
       _expenses = results[1] as List<dynamic>? ?? [];
+      _children = results[2] as List<Map<String, dynamic>>? ?? [];
       _isLoading = false;
     });
   }
@@ -47,6 +49,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     String? selectedFileName;
     Uint8List? selectedFileBytes;
+    String? selectedChildId = _children.isNotEmpty
+        ? _children.first['id'] as String?
+        : null;
 
     showDialog(
       context: context,
@@ -99,6 +104,27 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Descripción',
                       ),
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedChildId,
+                      decoration: const InputDecoration(
+                        labelText: 'Hijo/a',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: _children.map((child) {
+                        return DropdownMenuItem<String>(
+                          value: child['id'] as String,
+                          child: Text(
+                            child['displayName'] as String? ?? 'Hijo/a',
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setStateDialog(() {
+                          selectedChildId = value;
+                        });
+                      },
                     ),
                     const SizedBox(height: 16),
                     TextField(
@@ -204,7 +230,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           final amountText = amountController.text.trim();
                           final amount = double.tryParse(amountText);
 
-                          if (description.isEmpty || amount == null) return;
+                          if (description.isEmpty ||
+                              amount == null ||
+                              selectedChildId == null) {
+                            return;
+                          }
 
                           setStateDialog(() => isSubmitting = true);
 
@@ -231,8 +261,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           }
 
                           final success = await familyService.createExpense(
-                            childId:
-                                '00000000-0000-0000-0000-000000000000', // Placeholder
+                            childId: selectedChildId!,
                             description: description,
                             amountMXN: amount,
                             evidenceFileId: uploadedFileId,
@@ -270,6 +299,46 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
   }
 
+  void _showReportsDialog(BuildContext context) {
+    final total = _expenses.fold<double>(0, (sum, expense) {
+      final amount =
+          double.tryParse(
+            (expense['amountMXN'] ?? expense['amount_mxn'] ?? '0').toString(),
+          ) ??
+          0;
+      return sum + amount;
+    });
+
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reporte de gastos'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Registros: ${_expenses.length}'),
+            const SizedBox(height: 8),
+            Text('Total registrado: \$${total.toStringAsFixed(2)} MXN'),
+            const SizedBox(height: 8),
+            Text(
+              'Te deben: \$${(_balance?['theyOwe'] as num? ?? 0).toStringAsFixed(2)} MXN',
+            ),
+            Text(
+              'Tú debes: \$${(_balance?['iOwe'] as num? ?? 0).toStringAsFixed(2)} MXN',
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -283,17 +352,36 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(children: [
-          Image.asset('assets/images/logo.png', width: 28, height: 28),
-          const SizedBox(width: 8),
-          const Text('CoParenting', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 18)),
-        ]),
+        title: Row(
+          children: [
+            Image.asset('assets/images/logo.png', width: 28, height: 28),
+            const SizedBox(width: 8),
+            const Text(
+              'CoParenting',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1C30),
+                fontSize: 18,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: Icon(_isBalanceVisible ? Icons.visibility : Icons.visibility_off, color: const Color(0xFF424754)),
-            onPressed: () { setState(() { _isBalanceVisible = !_isBalanceVisible; }); },
+            icon: Icon(
+              _isBalanceVisible ? Icons.visibility : Icons.visibility_off,
+              color: const Color(0xFF424754),
+            ),
+            onPressed: () {
+              setState(() {
+                _isBalanceVisible = !_isBalanceVisible;
+              });
+            },
           ),
-          const IconButton(icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)), onPressed: null),
+          const IconButton(
+            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
+            onPressed: null,
+          ),
         ],
       ),
       body: _isLoading
@@ -337,7 +425,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 context,
                                 'Te deben',
                                 _isBalanceVisible
-                                    ? '${theyOwe.toStringAsFixed(2)}'
+                                    ? theyOwe.toStringAsFixed(2)
                                     : '***',
                                 const Color(0xFF6CF8BB),
                                 Icons.arrow_downward,
@@ -349,7 +437,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 context,
                                 'Tú debes',
                                 _isBalanceVisible
-                                    ? '${iOwe.toStringAsFixed(2)}'
+                                    ? iOwe.toStringAsFixed(2)
                                     : '***',
                                 const Color(0xFFFF8A80),
                                 Icons.arrow_upward,
@@ -362,14 +450,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           children: [
                             Expanded(
                               child: OutlinedButton(
-                                onPressed: () {},
+                                onPressed: _loadExpenses,
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: Color(0xFF8EABC8)),
+                                  side: const BorderSide(
+                                    color: Color(0xFF8EABC8),
+                                  ),
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
                                 ),
                                 child: const Text(
                                   'Consultar Balance',
@@ -380,14 +472,16 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: ElevatedButton(
-                                onPressed: () {},
+                                onPressed: () => _showReportsDialog(context),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF6CF8BB),
                                   foregroundColor: const Color(0xFF0B1C30),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
                                   elevation: 0,
                                 ),
                                 child: const Text(
@@ -450,6 +544,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             isMine
                                 ? theme.colorScheme.primary
                                 : theme.colorScheme.secondary,
+                            evidenceFileName:
+                                expense['evidenceFileName'] ??
+                                expense['evidence_file_name'] ??
+                                expense['description'] ??
+                                'comprobante',
                             evidenceFileId:
                                 expense['evidenceFileId'] ??
                                 expense['evidence_file_id'],
@@ -474,57 +573,178 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   Widget _buildBalanceCard(
-    BuildContext context, String title, String amount, Color amountColor, IconData trendIcon,
+    BuildContext context,
+    String title,
+    String amount,
+    Color amountColor,
+    IconData trendIcon,
   ) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(10)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Icon(trendIcon, size: 14, color: amountColor), const SizedBox(width: 4),
-          Text(title, style: TextStyle(color: amountColor.withValues(alpha: 0.85), fontWeight: FontWeight.w600, fontSize: 12))]),
-        const SizedBox(height: 8),
-        Text(amount, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: amountColor)),
-      ]),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(trendIcon, size: 14, color: amountColor),
+              const SizedBox(width: 4),
+              Text(
+                title,
+                style: TextStyle(
+                  color: amountColor.withValues(alpha: 0.85),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            amount,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: amountColor,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildExpenseItem(BuildContext context, String title, String subtitle, String amount, IconData icon, Color color, {String? evidenceFileId}) {
+  Widget _buildExpenseItem(
+    BuildContext context,
+    String title,
+    String subtitle,
+    String amount,
+    IconData icon,
+    Color color, {
+    String? evidenceFileId,
+    String? evidenceFileName,
+  }) {
     final bool isMine = subtitle.startsWith('Tú');
     final String statusLabel = isMine ? 'Pagado' : 'Pendiente';
-    final Color statusColor = isMine ? const Color(0xFF16A34A) : const Color(0xFFEA580C);
-    final Color statusBg = isMine ? const Color(0xFFDCFCE7) : const Color(0xFFFFF7ED);
-    return Card(elevation: 0, margin: const EdgeInsets.only(bottom: 10), color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFE8EBF4))),
-      child: InkWell(borderRadius: BorderRadius.circular(12),
-        onTap: evidenceFileId == null ? null : () async {
-          final familyId = familyService.familyId; if (familyId == null) return;
-          final token = await ApiClient.getToken();
-          final url = '${ApiClient.baseUrl}/families/$familyId/files/$evidenceFileId/download?token=$token';
-          final uri = Uri.parse(url);
-          if (await canLaunchUrl(uri)) { await launchUrl(uri, mode: LaunchMode.externalApplication);
-          } else if (context.mounted) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo abrir el comprobante'))); }
-        },
-        child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(children: [
-            Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Color(0xFF0B1C30))),
-              const SizedBox(height: 4),
-              Row(children: [Text(subtitle, style: const TextStyle(fontSize: 12, color: Color(0xFF424754))),
-                if (evidenceFileId != null) ...[const SizedBox(width: 6), const Icon(Icons.attach_file, size: 12, color: Color(0xFF0058BE))],
-              ]),
-            ])),
-            const SizedBox(width: 12),
-            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(_isBalanceVisible ? amount : '***',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0B1C30))),
-              const SizedBox(height: 4),
-              Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(20)),
-                child: Text(statusLabel, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: statusColor))),
-            ]),
-          ]),
+    final Color statusColor = isMine
+        ? const Color(0xFF16A34A)
+        : const Color(0xFFEA580C);
+    final Color statusBg = isMine
+        ? const Color(0xFFDCFCE7)
+        : const Color(0xFFFFF7ED);
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 10),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Color(0xFFE8EBF4)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: evidenceFileId == null
+            ? null
+            : () async {
+                final familyId = familyService.familyId;
+                if (familyId == null) return;
+                final result = await openFamilyFileSecurely(
+                  familyId: familyId,
+                  fileId: evidenceFileId,
+                  filename: evidenceFileName ?? 'comprobante',
+                );
+                if (!result.success && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        result.errorMessage ??
+                            'No se pudo abrir el comprobante',
+                      ),
+                    ),
+                  );
+                }
+              },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        color: Color(0xFF0B1C30),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Text(
+                          subtitle,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF424754),
+                          ),
+                        ),
+                        if (evidenceFileId != null) ...[
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.attach_file,
+                            size: 12,
+                            color: Color(0xFF0058BE),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    _isBalanceVisible ? amount : '***',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: Color(0xFF0B1C30),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusBg,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: statusColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

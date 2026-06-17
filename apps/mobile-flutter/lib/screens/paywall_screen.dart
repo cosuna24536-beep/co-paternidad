@@ -27,12 +27,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
     if (!mounted) return;
     setState(() => _checking = false);
     if (sub != null && sub.hasAccess) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainScreen()),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Aún no se detecta una suscripción activa.')),
+        const SnackBar(
+          content: Text('Aún no se detecta una suscripción activa.'),
+        ),
       );
     }
   }
@@ -46,7 +48,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
       if (package == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('No se encontró la oferta. Intenta de nuevo más tarde.'),
+            content: Text(
+              'No se encontró la oferta. Intenta de nuevo más tarde.',
+            ),
           ),
         );
         setState(() => _purchasing = false);
@@ -57,18 +61,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
       if (!mounted) return;
 
       if (success) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const MainScreen()),
-        );
+        setState(() => _purchasing = false);
+        await _recheck();
       } else {
         // El usuario canceló — no mostramos error
         setState(() => _purchasing = false);
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error al procesar el pago: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error al procesar el pago: $e')));
       setState(() => _purchasing = false);
     }
   }
@@ -80,9 +83,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     setState(() => _restoring = false);
 
     if (success) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainScreen()),
-      );
+      await _recheck();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No se encontraron compras anteriores.')),
@@ -114,13 +115,19 @@ class _PaywallScreenState extends State<PaywallScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Spacer(),
-                Icon(Icons.workspace_premium,
-                    size: 72, color: theme.colorScheme.primary),
+                Icon(
+                  Icons.workspace_premium,
+                  size: 72,
+                  color: theme.colorScheme.primary,
+                ),
                 const SizedBox(height: 24),
                 Text(
                   expired ? 'Tu prueba terminó' : 'Activa tu suscripción',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -134,14 +141,22 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: theme.colorScheme.primary, width: 2),
+                    side: BorderSide(
+                      color: theme.colorScheme.primary,
+                      width: 2,
+                    ),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        const Text('Familiar Esencial',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                        const Text(
+                          'Familiar Esencial',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         RichText(
                           text: TextSpan(
@@ -157,14 +172,19 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               ),
                               const TextSpan(
                                 text: ' / mes',
-                                style: TextStyle(fontSize: 16, color: Colors.grey),
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Colors.grey,
+                                ),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Text('Incluye todas las funciones',
-                            style: TextStyle(color: Colors.grey)),
+                        const Text(
+                          'Incluye todas las funciones',
+                          style: TextStyle(color: Colors.grey),
+                        ),
                       ],
                     ),
                   ),
@@ -177,20 +197,29 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   ),
                   child: _purchasing
                       ? const SizedBox(
-                          height: 20, width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Text('Suscribirme'),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
-                  onPressed: (_checking || _purchasing || _restoring) ? null : _recheck,
+                  onPressed: (_checking || _purchasing || _restoring)
+                      ? null
+                      : _recheck,
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   child: _checking
                       ? const SizedBox(
-                          height: 20, width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2))
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Text('Ya pagué / Actualizar estado'),
                 ),
                 const SizedBox(height: 8),
@@ -198,9 +227,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   onPressed: (_purchasing || _restoring) ? null : _restore,
                   child: _restoring
                       ? const SizedBox(
-                          height: 16, width: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text('Restaurar compras', style: TextStyle(color: Colors.grey)),
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text(
+                          'Restaurar compras',
+                          style: TextStyle(color: Colors.grey),
+                        ),
                 ),
                 const Spacer(),
                 TextButton(

@@ -1,53 +1,107 @@
 import 'package:flutter/material.dart';
+import '../services/family_service.dart';
 import 'ai_chat_screen.dart';
 import 'p2p_chat_screen.dart';
 
-class MessagesScreen extends StatelessWidget {
+class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<MessagesScreen> createState() => _MessagesScreenState();
+}
 
+class _MessagesScreenState extends State<MessagesScreen> {
+  bool _isLoading = true;
+  List<dynamic> _familyMessages = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMessages();
+  }
+
+  Future<void> _loadMessages() async {
+    final messages = await familyService.fetchChatMessages();
+    if (!mounted) return;
+    setState(() {
+      _familyMessages = messages;
+      _isLoading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lastFamilyMessage = _familyMessages.isEmpty
+        ? 'Sin mensajes todavia.'
+        : (_familyMessages.last['content'] as String? ?? 'Mensaje familiar');
+    final lastFamilyTime = _familyMessages.isEmpty
+        ? ''
+        : (_familyMessages.last['createdAt'] ??
+                  _familyMessages.last['created_at'] ??
+                  '')
+              .toString();
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(children: [
-          Image.asset('assets/images/logo.png', width: 26, height: 26),
-          const SizedBox(width: 8),
-          const Text('CoParenting', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 17)),
-        ]),
-        actions: [
-          const IconButton(icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)), onPressed: null),
+        title: Row(
+          children: [
+            Image.asset('assets/images/logo.png', width: 26, height: 26),
+            const SizedBox(width: 8),
+            const Text(
+              'CoParenting',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1C30),
+                fontSize: 17,
+              ),
+            ),
+          ],
+        ),
+        actions: const [
+          IconButton(
+            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
+            onPressed: null,
+          ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16.0),
-        children: [
-          _buildChatItem(
-            context,
-            name: 'Mediador IA',
-            lastMessage: 'Tu asistente de co-parentalidad. Puede agendar eventos cuando lleguen a un acuerdo.',
-            time: '',
-            unread: 0,
-            isAI: true,
-            onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
-            },
-          ),
-          _buildChatItem(
-            context,
-            name: 'Chat Familiar',
-            lastMessage: 'Conversación directa con el co-padre/madre.',
-            time: '',
-            unread: 0,
-            isAI: false,
-            onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const P2pChatScreen()));
-            },
-          ),
-        ],
+      body: RefreshIndicator(
+        onRefresh: _loadMessages,
+        child: ListView(
+          padding: const EdgeInsets.all(16.0),
+          children: [
+            _buildChatItem(
+              context,
+              name: 'Mediador IA',
+              lastMessage:
+                  'Asistente para coordinar acuerdos y proponer eventos.',
+              time: '',
+              unread: 0,
+              isAI: true,
+              onTap: () {
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
+              },
+            ),
+            _buildChatItem(
+              context,
+              name: 'Chat Familiar',
+              lastMessage: _isLoading
+                  ? 'Cargando conversacion...'
+                  : lastFamilyMessage,
+              time: lastFamilyTime,
+              unread: 0,
+              isAI: false,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const P2pChatScreen()),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -71,8 +125,13 @@ class MessagesScreen extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 26,
-              backgroundColor: isAI ? theme.colorScheme.primary.withValues(alpha: 0.1) : Colors.green.withValues(alpha: 0.1),
-              child: Icon(isAI ? Icons.smart_toy : Icons.family_restroom, color: isAI ? theme.colorScheme.primary : Colors.green),
+              backgroundColor: isAI
+                  ? theme.colorScheme.primary.withValues(alpha: 0.1)
+                  : Colors.green.withValues(alpha: 0.1),
+              child: Icon(
+                isAI ? Icons.smart_toy : Icons.family_restroom,
+                color: isAI ? theme.colorScheme.primary : Colors.green,
+              ),
             ),
             if (isAI)
               Positioned(
@@ -80,8 +139,15 @@ class MessagesScreen extends StatelessWidget {
                 right: 0,
                 child: Container(
                   padding: const EdgeInsets.all(2),
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Icon(Icons.bolt, size: 12, color: theme.colorScheme.primary),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.bolt,
+                    size: 12,
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               ),
           ],
@@ -93,16 +159,43 @@ class MessagesScreen extends StatelessWidget {
             lastMessage,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontSize: 12),
+            style: TextStyle(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontSize: 12,
+            ),
           ),
         ),
         trailing: unread > 0
             ? Container(
                 padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: theme.colorScheme.primary, shape: BoxShape.circle),
-                child: Text(unread.toString(), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  unread.toString(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               )
-            : const Icon(Icons.chevron_right),
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (time.isNotEmpty)
+                    Text(
+                      time,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFF727785),
+                      ),
+                    ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
         onTap: onTap,
       ),
     );

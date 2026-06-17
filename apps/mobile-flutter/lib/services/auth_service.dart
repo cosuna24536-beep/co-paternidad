@@ -68,9 +68,6 @@ class AuthService {
       _isGoogleInitialized = true;
     }
 
-    // Forzamos el cierre de sesión local para asegurar que se muestre el diálogo
-    await GoogleSignIn.instance.signOut();
-
     try {
       final GoogleSignInAccount account = await GoogleSignIn.instance
           .authenticate(scopeHint: ['email', 'profile']);

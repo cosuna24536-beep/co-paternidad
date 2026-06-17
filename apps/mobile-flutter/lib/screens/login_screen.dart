@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'main_screen.dart'; // Importamos la pantalla principal
 
 import '../services/auth_service.dart';
+import '../services/family_service.dart';
+import 'paywall_screen.dart';
 import 'register_screen.dart'; // Asegúrate de tener esta pantalla o quítala si no existe aún
 
 class LoginScreen extends StatefulWidget {
@@ -17,16 +19,23 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  void _navigateToMain(BuildContext context) {
+  Future<void> _navigateAfterAuth(BuildContext context) async {
+    final sub = await familyService.fetchSubscription();
+    if (!context.mounted) return;
+
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => const MainScreen()),
+      MaterialPageRoute(
+        builder: (context) => sub != null && sub.needsPayment
+            ? PaywallScreen(subscription: sub)
+            : const MainScreen(),
+      ),
     );
   }
 
   void _navigateToRegister() {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => const RegisterScreen()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const RegisterScreen()));
   }
 
   Future<void> _handleLogin() async {
@@ -48,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await authService.signInWithEmail(email, password);
       if (mounted) {
-        _navigateToMain(context);
+        await _navigateAfterAuth(context);
       }
     } catch (e) {
       setState(() {
@@ -72,12 +81,50 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await authService.signInWithGoogle();
       if (mounted) {
-        _navigateToMain(context);
+        await _navigateAfterAuth(context);
       }
     } catch (e) {
       setState(() {
         _errorMessage = e.toString().replaceAll('Exception: ', '');
       });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _handlePasswordReset() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      setState(() {
+        _errorMessage = 'Ingresa tu correo para recuperar tu contraseña.';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await authService.sendPasswordReset(email);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Te enviamos instrucciones de recuperación.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = e.toString().replaceAll('Exception: ', '');
+        });
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -183,7 +230,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () {},
+                    onPressed: _isLoading ? null : _handlePasswordReset,
                     child: Text(
                       '¿Olvidaste tu contraseña?',
                       style: TextStyle(
@@ -200,14 +247,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   height: 55,
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _handleLogin,
-                    style: ElevatedButton.styleFrom(
-                      elevation: 2,
-                    ),
+                    style: ElevatedButton.styleFrom(elevation: 2),
                     child: _isLoading
                         ? const SizedBox(
                             height: 24,
                             width: 24,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
                           )
                         : const Text(
                             'Iniciar Sesión',
@@ -301,4 +349,3 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-

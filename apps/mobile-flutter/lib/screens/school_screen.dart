@@ -230,13 +230,45 @@ class _SchoolScreenState extends State<SchoolScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        title: Row(children: [
-          Image.asset('assets/images/logo.png', width: 26, height: 26),
-          const SizedBox(width: 8),
-          const Text('CoParenting', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 17)),
-        ]),
+        title: Row(
+          children: [
+            Image.asset('assets/images/logo.png', width: 26, height: 26),
+            const SizedBox(width: 8),
+            const Text(
+              'CoParenting',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0B1C30),
+                fontSize: 17,
+              ),
+            ),
+          ],
+        ),
         actions: [
-          const IconButton(icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)), onPressed: null),
+          if (_children.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: DropdownButton<String>(
+                value: _selectedChildId,
+                underline: const SizedBox.shrink(),
+                items: _children.map((child) {
+                  return DropdownMenuItem<String>(
+                    value: child['id'] as String,
+                    child: Text(child['displayName'] as String? ?? 'Hijo/a'),
+                  );
+                }).toList(),
+                onChanged: (id) async {
+                  setState(() {
+                    _selectedChildId = id;
+                  });
+                  await _loadItems();
+                },
+              ),
+            ),
+          const IconButton(
+            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
+            onPressed: null,
+          ),
         ],
       ),
       body: _isLoading

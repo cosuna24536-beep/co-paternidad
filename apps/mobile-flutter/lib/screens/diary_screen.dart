@@ -16,6 +16,8 @@ class DiaryScreen extends StatefulWidget {
 class _DiaryScreenState extends State<DiaryScreen> {
   bool _isLoading = true;
   List<dynamic> _posts = [];
+  List<Map<String, dynamic>> _children = [];
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -25,9 +27,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
   Future<void> _loadPosts() async {
     setState(() => _isLoading = true);
-    final posts = await familyService.fetchDiary();
+    final results = await Future.wait([
+      familyService.fetchDiary(),
+      familyService.fetchChildren(),
+    ]);
     setState(() {
-      _posts = posts;
+      _posts = results[0];
+      _children = results[1] as List<Map<String, dynamic>>;
       _isLoading = false;
     });
   }
@@ -44,12 +50,61 @@ class _DiaryScreenState extends State<DiaryScreen> {
     );
   }
 
+  void _showSearchDialog() {
+    final controller = TextEditingController(text: _searchQuery);
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Buscar recuerdos'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Texto a buscar',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              setState(() => _searchQuery = '');
+              Navigator.pop(context);
+            },
+            child: const Text('Limpiar'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              setState(() => _searchQuery = controller.text.trim());
+              Navigator.pop(context);
+            },
+            child: const Text('Buscar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final childName = 'tu hijo';
+    final childName = _children.isEmpty
+        ? 'tu hijo'
+        : _children.first['displayName'] as String? ?? 'tu hijo';
     final currentUserName = authService.currentUser?.displayName ?? 'U';
-    final userInitial = currentUserName.isNotEmpty ? currentUserName[0].toUpperCase() : 'U';
+    final userInitial = currentUserName.isNotEmpty
+        ? currentUserName[0].toUpperCase()
+        : 'U';
+    final visiblePosts = _searchQuery.isEmpty
+        ? _posts
+        : _posts.where((post) {
+            final item = post as Map<String, dynamic>;
+            final text = [
+              item['content'],
+              item['authorName'],
+              item['author_name'],
+            ].whereType<String>().join(' ').toLowerCase();
+            return text.contains(_searchQuery.toLowerCase());
+          }).toList();
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -79,7 +134,11 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     ),
                     title: Row(
                       children: [
-                        const Icon(Icons.face, color: Colors.blue), // Placeholder for logo
+                        Image.asset(
+                          'assets/images/logo.png',
+                          width: 24,
+                          height: 24,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Diario de $childName',
@@ -92,8 +151,11 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     ),
                     actions: [
                       IconButton(
-                        icon: Icon(Icons.search, color: theme.colorScheme.onSurfaceVariant),
-                        onPressed: () {},
+                        icon: Icon(
+                          Icons.search,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        onPressed: _showSearchDialog,
                       ),
                       Padding(
                         padding: const EdgeInsets.only(right: 16.0),
@@ -123,12 +185,18 @@ class _DiaryScreenState extends State<DiaryScreen> {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  theme.colorScheme.primaryContainer.withAlpha(50),
-                                  theme.colorScheme.secondaryContainer.withAlpha(50),
+                                  theme.colorScheme.primaryContainer.withAlpha(
+                                    50,
+                                  ),
+                                  theme.colorScheme.secondaryContainer
+                                      .withAlpha(50),
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: Colors.white.withAlpha(128), width: 2),
+                              border: Border.all(
+                                color: Colors.white.withAlpha(128),
+                                width: 2,
+                              ),
                             ),
                             padding: const EdgeInsets.all(24),
                             child: Column(
@@ -140,10 +208,18 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                     color: Colors.white,
                                     shape: BoxShape.circle,
                                     boxShadow: [
-                                      BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2))
+                                      BoxShadow(
+                                        color: Colors.black12,
+                                        blurRadius: 8,
+                                        offset: Offset(0, 2),
+                                      ),
                                     ],
                                   ),
-                                  child: Icon(Icons.face_6, size: 36, color: theme.colorScheme.primary),
+                                  child: Icon(
+                                    Icons.face_6,
+                                    size: 36,
+                                    color: theme.colorScheme.primary,
+                                  ),
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
@@ -156,7 +232,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 ),
                                 const SizedBox(height: 8),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: theme.colorScheme.secondaryContainer,
                                     borderRadius: BorderRadius.circular(16),
@@ -166,7 +245,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: theme.colorScheme.onSecondaryContainer,
+                                      color: theme
+                                          .colorScheme
+                                          .onSecondaryContainer,
                                     ),
                                   ),
                                 ),
@@ -187,7 +268,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
                             decoration: BoxDecoration(
                               color: Colors.white.withAlpha(204),
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: theme.colorScheme.outlineVariant.withAlpha(128)),
+                              border: Border.all(
+                                color: theme.colorScheme.outlineVariant
+                                    .withAlpha(128),
+                              ),
                             ),
                             padding: const EdgeInsets.all(24),
                             child: Column(
@@ -211,16 +295,30 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 const SizedBox(height: 16),
                                 ElevatedButton.icon(
                                   onPressed: _showAddPostBottomSheet,
-                                  icon: const Icon(Icons.add_a_photo, color: Colors.white),
-                                  label: const Text('Nuevo Recuerdo', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                  icon: const Icon(
+                                    Icons.add_a_photo,
+                                    color: Colors.white,
+                                  ),
+                                  label: const Text(
+                                    'Nuevo Recuerdo',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: theme.colorScheme.primary,
-                                    padding: const EdgeInsets.symmetric(vertical: 16),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(30),
                                     ),
                                     elevation: 4,
-                                    minimumSize: const Size(double.infinity, 50),
+                                    minimumSize: const Size(
+                                      double.infinity,
+                                      50,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -231,7 +329,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                       ),
                     ),
                   ),
-                  _posts.isEmpty
+                  visiblePosts.isEmpty
                       ? SliverToBoxAdapter(
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 48.0),
@@ -244,31 +342,39 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                     color: theme.colorScheme.surfaceContainer,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(Icons.history, color: theme.colorScheme.outline, size: 32),
+                                  child: Icon(
+                                    Icons.history,
+                                    color: theme.colorScheme.outline,
+                                    size: 32,
+                                  ),
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
                                   'No hay recuerdos aún.',
-                                  style: TextStyle(color: theme.colorScheme.outline),
+                                  style: TextStyle(
+                                    color: theme.colorScheme.outline,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         )
                       : SliverList(
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final post = _posts[index];
-                              return _DiaryTimelineItem(
-                                post: post,
-                                isFirst: index == 0,
-                                isLast: index == _posts.length - 1,
-                              );
-                            },
-                            childCount: _posts.length,
-                          ),
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            final post = visiblePosts[index];
+                            return _DiaryTimelineItem(
+                              post: post,
+                              isFirst: index == 0,
+                              isLast: index == visiblePosts.length - 1,
+                            );
+                          }, childCount: visiblePosts.length),
                         ),
-                  const SliverToBoxAdapter(child: SizedBox(height: 80)), // Bottom padding
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: 80),
+                  ), // Bottom padding
                 ],
               ),
       ),
@@ -330,7 +436,9 @@ class _DiaryTimelineItem extends StatelessWidget {
                   bottom: isLast ? null : 0,
                   height: isLast ? 8 : null,
                   width: 2,
-                  child: Container(color: theme.colorScheme.outlineVariant.withAlpha(128)),
+                  child: Container(
+                    color: theme.colorScheme.outlineVariant.withAlpha(128),
+                  ),
                 ),
                 // The dot
                 Positioned(
@@ -341,7 +449,10 @@ class _DiaryTimelineItem extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: dotColor,
                       shape: BoxShape.circle,
-                      border: Border.all(color: theme.colorScheme.surface, width: 3),
+                      border: Border.all(
+                        color: theme.colorScheme.surface,
+                        width: 3,
+                      ),
                     ),
                   ),
                 ),
@@ -368,9 +479,15 @@ class _DiaryTimelineItem extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white.withAlpha(204),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: theme.colorScheme.outlineVariant.withAlpha(128)),
+                      border: Border.all(
+                        color: theme.colorScheme.outlineVariant.withAlpha(128),
+                      ),
                       boxShadow: const [
-                        BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
+                        ),
                       ],
                     ),
                     child: _DiaryPostCardContent(post: post),
@@ -411,18 +528,24 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
 
     final mediaFileId = widget.post['mediaFileId'];
     final contentType = widget.post['contentType'] as String?;
-    if (mediaFileId != null && contentType != null && contentType.startsWith('video/')) {
+    if (mediaFileId != null &&
+        contentType != null &&
+        contentType.startsWith('video/')) {
       final familyId = familyService.familyId;
-      final url = '${ApiClient.baseUrl}/families/$familyId/files/$mediaFileId/download?token=$_token';
-      _videoController = VideoPlayerController.networkUrl(
-        Uri.parse(url),
-      )..initialize().then((_) {
-          if (mounted) {
-            setState(() {
-              _isVideoInitialized = true;
+      final url =
+          '${ApiClient.baseUrl}/families/$familyId/files/$mediaFileId/download';
+      _videoController =
+          VideoPlayerController.networkUrl(
+              Uri.parse(url),
+              httpHeaders: {'Authorization': 'Bearer $_token'},
+            )
+            ..initialize().then((_) {
+              if (mounted) {
+                setState(() {
+                  _isVideoInitialized = true;
+                });
+              }
             });
-          }
-        });
     }
   }
 
@@ -446,8 +569,12 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
 
     Widget mediaWidget = const SizedBox();
 
-    if (mediaFileId != null && contentType != null && familyId != null && _token != null) {
-      final url = '${ApiClient.baseUrl}/families/$familyId/files/$mediaFileId/download?token=$_token';
+    if (mediaFileId != null &&
+        contentType != null &&
+        familyId != null &&
+        _token != null) {
+      final url =
+          '${ApiClient.baseUrl}/families/$familyId/files/$mediaFileId/download';
       final isVideo = contentType.startsWith('video/');
 
       if (isVideo) {
@@ -462,13 +589,17 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                 Center(
                   child: IconButton(
                     icon: Icon(
-                      _videoController!.value.isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled,
+                      _videoController!.value.isPlaying
+                          ? Icons.pause_circle_filled
+                          : Icons.play_circle_filled,
                       color: Colors.white.withAlpha(204),
                       size: 50,
                     ),
                     onPressed: () {
                       setState(() {
-                        _videoController!.value.isPlaying ? _videoController!.pause() : _videoController!.play();
+                        _videoController!.value.isPlaying
+                            ? _videoController!.pause()
+                            : _videoController!.play();
                       });
                     },
                   ),
@@ -486,6 +617,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
         // Image
         mediaWidget = Image.network(
           url,
+          headers: {'Authorization': 'Bearer $_token'},
           width: double.infinity,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => const SizedBox(),
@@ -501,7 +633,11 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
           Positioned(
             top: 16,
             right: 16,
-            child: Icon(Icons.format_quote, size: 64, color: theme.colorScheme.secondary.withAlpha(30)),
+            child: Icon(
+              Icons.format_quote,
+              size: 64,
+              color: theme.colorScheme.secondary.withAlpha(30),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(20.0),
@@ -514,7 +650,10 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     color: theme.colorScheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.auto_awesome, color: theme.colorScheme.onSecondaryContainer),
+                  child: Icon(
+                    Icons.auto_awesome,
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -523,19 +662,36 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     children: [
                       Text(
                         'Un momento especial',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: theme.colorScheme.onSurface),
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: theme.colorScheme.onSurface,
+                        ),
                       ),
                       const SizedBox(height: 8),
-                      Text(text, style: TextStyle(fontSize: 15, height: 1.5, color: theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        text,
+                        style: TextStyle(
+                          fontSize: 15,
+                          height: 1.5,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                       const SizedBox(height: 16),
-                      Divider(color: theme.colorScheme.outlineVariant.withAlpha(100)),
+                      Divider(
+                        color: theme.colorScheme.outlineVariant.withAlpha(100),
+                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
-                              color: theme.colorScheme.secondaryContainer.withAlpha(100),
+                              color: theme.colorScheme.secondaryContainer
+                                  .withAlpha(100),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -549,9 +705,17 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           ),
                           Row(
                             children: [
-                              Icon(Icons.favorite_border, size: 20, color: theme.colorScheme.outline),
+                              Icon(
+                                Icons.favorite_border,
+                                size: 20,
+                                color: theme.colorScheme.outline,
+                              ),
                               const SizedBox(width: 16),
-                              Icon(Icons.share, size: 20, color: theme.colorScheme.outline),
+                              Icon(
+                                Icons.share,
+                                size: 20,
+                                color: theme.colorScheme.outline,
+                              ),
                             ],
                           ),
                         ],
@@ -573,7 +737,11 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: theme.colorScheme.tertiaryContainer.withAlpha(50),
-              border: Border(bottom: BorderSide(color: theme.colorScheme.outlineVariant.withAlpha(128))),
+              border: Border(
+                bottom: BorderSide(
+                  color: theme.colorScheme.outlineVariant.withAlpha(128),
+                ),
+              ),
             ),
             child: Row(
               children: [
@@ -582,18 +750,29 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Recuerdo Capturado', style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.tertiary)),
-                    Text(contentType?.startsWith('video/') == true ? 'Video' : 'Fotografía', style: TextStyle(fontSize: 12, color: theme.colorScheme.tertiary)),
+                    Text(
+                      'Recuerdo Capturado',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.tertiary,
+                      ),
+                    ),
+                    Text(
+                      contentType?.startsWith('video/') == true
+                          ? 'Video'
+                          : 'Fotografía',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.tertiary,
+                      ),
+                    ),
                   ],
                 ),
               ],
             ),
           ),
           if (mediaWidget is! SizedBox)
-            ClipRRect(
-              borderRadius: BorderRadius.zero,
-              child: mediaWidget,
-            ),
+            ClipRRect(borderRadius: BorderRadius.zero, child: mediaWidget),
           if (text.isNotEmpty)
             Padding(
               padding: const EdgeInsets.all(16.0),
@@ -616,17 +795,38 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     CircleAvatar(
                       radius: 12,
                       backgroundColor: theme.colorScheme.primary,
-                      child: Text(initial, style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        initial,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 8),
-                    Text(authorName, style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant)),
+                    Text(
+                      authorName,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
                 Row(
                   children: [
-                    Icon(Icons.favorite_border, size: 20, color: theme.colorScheme.outline),
+                    Icon(
+                      Icons.favorite_border,
+                      size: 20,
+                      color: theme.colorScheme.outline,
+                    ),
                     const SizedBox(width: 16),
-                    Icon(Icons.share, size: 20, color: theme.colorScheme.outline),
+                    Icon(
+                      Icons.share,
+                      size: 20,
+                      color: theme.colorScheme.outline,
+                    ),
                   ],
                 ),
               ],
@@ -708,7 +908,9 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
             context: context,
             builder: (ctx) => AlertDialog(
               title: const Text('Aviso'),
-              content: const Text('El archivo no pudo guardarse. Es posible que el servidor no esté actualizado.'),
+              content: const Text(
+                'El archivo no pudo guardarse. Es posible que el servidor no esté actualizado.',
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
@@ -725,7 +927,8 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
 
     final user = authService.currentUser;
     final authorName = user?.displayName ?? 'Usuario';
-    final avatarUrl = 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(authorName)}&background=random';
+    final avatarUrl =
+        'https://ui-avatars.com/api/?name=${Uri.encodeComponent(authorName)}&background=random';
 
     final success = await familyService.createDiaryPost(
       content: content.isNotEmpty ? content : 'Un nuevo recuerdo',
@@ -745,7 +948,9 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
           context: context,
           builder: (ctx) => AlertDialog(
             title: const Text('Aviso'),
-            content: const Text('Error al publicar. Es posible que el servidor no esté actualizado.'),
+            content: const Text(
+              'Error al publicar. Es posible que el servidor no esté actualizado.',
+            ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
@@ -765,19 +970,27 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
         left: 16,
         right: 16,
         top: 24,
-        bottom: MediaQuery.of(context).viewInsets.bottom + MediaQuery.of(context).padding.bottom + 24,
+        bottom:
+            MediaQuery.of(context).viewInsets.bottom +
+            MediaQuery.of(context).padding.bottom +
+            24,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Nuevo Recuerdo', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+          const Text(
+            'Nuevo Recuerdo',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 16),
           TextField(
             controller: _contentController,
             decoration: InputDecoration(
               hintText: '¿Qué quieres recordar hoy?',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             maxLines: 4,
             keyboardType: TextInputType.multiline,
@@ -795,7 +1008,13 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
                 children: [
                   const Icon(Icons.attach_file),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(_selectedMedia!.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  Expanded(
+                    child: Text(
+                      _selectedMedia!.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () => setState(() => _selectedMedia = null),
@@ -810,22 +1029,30 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
             children: [
               IconButton(
                 icon: const Icon(Icons.camera_alt, color: Colors.purple),
-                onPressed: _isSubmitting ? null : () => _pickMedia(ImageSource.camera, isVideo: false),
+                onPressed: _isSubmitting
+                    ? null
+                    : () => _pickMedia(ImageSource.camera, isVideo: false),
                 tooltip: 'Tomar Foto',
               ),
               IconButton(
                 icon: const Icon(Icons.videocam, color: Colors.purple),
-                onPressed: _isSubmitting ? null : () => _pickMedia(ImageSource.camera, isVideo: true),
+                onPressed: _isSubmitting
+                    ? null
+                    : () => _pickMedia(ImageSource.camera, isVideo: true),
                 tooltip: 'Grabar Video',
               ),
               IconButton(
                 icon: const Icon(Icons.photo_library, color: Colors.purple),
-                onPressed: _isSubmitting ? null : () => _pickMedia(ImageSource.gallery, isVideo: false),
+                onPressed: _isSubmitting
+                    ? null
+                    : () => _pickMedia(ImageSource.gallery, isVideo: false),
                 tooltip: 'Subir Foto de Galería',
               ),
               IconButton(
                 icon: const Icon(Icons.video_library, color: Colors.purple),
-                onPressed: _isSubmitting ? null : () => _pickMedia(ImageSource.gallery, isVideo: true),
+                onPressed: _isSubmitting
+                    ? null
+                    : () => _pickMedia(ImageSource.gallery, isVideo: true),
                 tooltip: 'Subir Video de Galería',
               ),
             ],
@@ -835,12 +1062,28 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: Colors.purple,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: _isSubmitting ? null : _submitPost,
             child: _isSubmitting
-                ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                : const Text('Publicar', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : const Text(
+                    'Publicar',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
           ),
         ],
       ),

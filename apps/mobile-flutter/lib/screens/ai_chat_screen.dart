@@ -17,10 +17,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
   final List<Map<String, dynamic>> _messages = [
     {
       'role': 'assistant',
-      'content': 'Hola, soy el Mediador IA de su familia. Estoy aquí para ayudarles a comunicarse mejor y coordinar actividades. ¿En qué puedo ayudarles hoy?\n\n💡 Tip: Puedo agendar eventos directamente en el calendario cuando ambas partes lleguen a un acuerdo.',
+      'content':
+          'Hola, soy el Mediador IA de su familia. Estoy aquí para ayudarles a comunicarse mejor y coordinar actividades. ¿En qué puedo ayudarles hoy?\n\n💡 Tip: Puedo agendar eventos directamente en el calendario cuando ambas partes lleguen a un acuerdo.',
       'time': _nowString(),
       'eventProposal': null,
-    }
+    },
   ];
 
   static String _nowString() {
@@ -33,6 +34,18 @@ class _AiChatScreenState extends State<AiChatScreen> {
   void _sendMessage() async {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
+    if (familyService.familyId == null) {
+      setState(() {
+        _messages.add({
+          'role': 'assistant',
+          'content':
+              'Primero crea o únete a una familia para usar el Mediador IA.',
+          'time': _nowString(),
+          'eventProposal': null,
+        });
+      });
+      return;
+    }
 
     setState(() {
       _messages.add({
@@ -49,7 +62,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
     // sendAiChatMessage ahora devuelve Map con message y eventProposal
     final messagesForApi = _messages
         .where((m) => m['role'] == 'user' || m['role'] == 'assistant')
-        .map((m) => {'role': m['role'] as String, 'content': m['content'] as String})
+        .map(
+          (m) => {
+            'role': m['role'] as String,
+            'content': m['content'] as String,
+          },
+        )
         .toList();
 
     final result = await familyService.sendAiChatMessage(messagesForApi);
@@ -69,7 +87,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
       } else {
         _messages.add({
           'role': 'assistant',
-          'content': 'Lo siento, tuve un problema conectando con el servidor. ¿Podrías intentar de nuevo?',
+          'content':
+              'Lo siento, tuve un problema conectando con el servidor. ¿Podrías intentar de nuevo?',
           'time': _nowString(),
           'eventProposal': null,
         });
@@ -99,7 +118,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
     if (children.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Primero debes añadir a un hijo en la familia para agendar eventos.'),
+          content: Text(
+            'Primero debes añadir a un hijo en la familia para agendar eventos.',
+          ),
           backgroundColor: Colors.orange,
         ),
       );
@@ -147,7 +168,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
         }
         _messages.add({
           'role': 'assistant',
-          'content': '✅ ¡Listo! El evento **${proposal['title']}** ha sido agendado en el calendario familiar para el ${_formatDate(proposal['date'] as String)} a las ${proposal['time'] ?? ''}. Ambas partes podrán verlo en la sección de Calendario.',
+          'content':
+              '✅ ¡Listo! El evento **${proposal['title']}** ha sido agendado en el calendario familiar para el ${_formatDate(proposal['date'] as String)} a las ${proposal['time'] ?? ''}. Ambas partes podrán verlo en la sección de Calendario.',
           'time': _nowString(),
           'eventProposal': null,
         });
@@ -184,18 +206,35 @@ class _AiChatScreenState extends State<AiChatScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Image.asset('assets/images/logo.png', width: 24, height: 24),
-              const SizedBox(width: 8),
-              const Text('CoParenting',
-                style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B1C30), fontSize: 17)),
-            ]),
-            const Text('Mediación IA Activa',
-              style: TextStyle(fontSize: 11, color: Color(0xFF16A34A), fontWeight: FontWeight.w600)),
+            Row(
+              children: [
+                Image.asset('assets/images/logo.png', width: 24, height: 24),
+                const SizedBox(width: 8),
+                const Text(
+                  'CoParenting',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0B1C30),
+                    fontSize: 17,
+                  ),
+                ),
+              ],
+            ),
+            const Text(
+              'Mediación IA Activa',
+              style: TextStyle(
+                fontSize: 11,
+                color: Color(0xFF16A34A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ],
         ),
         actions: [
-          const IconButton(icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)), onPressed: null),
+          const IconButton(
+            icon: Icon(Icons.notifications_outlined, color: Color(0xFF424754)),
+            onPressed: null,
+          ),
         ],
       ),
       body: Column(
@@ -208,12 +247,20 @@ class _AiChatScreenState extends State<AiChatScreen> {
               itemBuilder: (context, index) {
                 final msg = _messages[index];
                 final isUser = msg['role'] == 'user';
-                final eventProposal = msg['eventProposal'] as Map<String, dynamic>?;
+                final eventProposal =
+                    msg['eventProposal'] as Map<String, dynamic>?;
                 return Column(
-                  crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  crossAxisAlignment: isUser
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.start,
                   children: [
-                    _buildChatBubble(msg['content'] as String, msg['time'] as String, isUser),
-                    if (eventProposal != null) _buildEventProposalCard(eventProposal),
+                    _buildChatBubble(
+                      msg['content'] as String,
+                      msg['time'] as String,
+                      isUser,
+                    ),
+                    if (eventProposal != null)
+                      _buildEventProposalCard(eventProposal),
                   ],
                 );
               },
@@ -221,12 +268,22 @@ class _AiChatScreenState extends State<AiChatScreen> {
           ),
           if (_isTyping)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 8.0,
+              ),
               child: Row(
                 children: [
-                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                   const SizedBox(width: 8),
-                  Text('Escribiendo...', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                  Text(
+                    'Escribiendo...',
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -235,7 +292,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0, -2))
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, -2),
+                ),
               ],
             ),
             child: SafeArea(
@@ -252,7 +313,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         ),
                         filled: true,
                         fillColor: Colors.grey.shade100,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
                       ),
                       textCapitalization: TextCapitalization.sentences,
                       onSubmitted: (_) => _sendMessage(),
@@ -265,7 +329,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       icon: const Icon(Icons.send, color: Colors.white),
                       onPressed: _sendMessage,
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -289,7 +353,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.event_available, color: Colors.green.shade700, size: 18),
+              Icon(
+                Icons.event_available,
+                color: Colors.green.shade700,
+                size: 18,
+              ),
               const SizedBox(width: 6),
               Text(
                 'Propuesta de Evento',
@@ -303,9 +371,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
           ),
           const SizedBox(height: 8),
           _proposalRow(Icons.title, proposal['title'] as String? ?? ''),
-          _proposalRow(Icons.calendar_today, _formatDate(proposal['date'] as String? ?? '')),
-          if (proposal['time'] != null) _proposalRow(Icons.access_time, proposal['time'] as String),
-          if (proposal['location'] != null) _proposalRow(Icons.location_on, proposal['location'] as String),
+          _proposalRow(
+            Icons.calendar_today,
+            _formatDate(proposal['date'] as String? ?? ''),
+          ),
+          if (proposal['time'] != null)
+            _proposalRow(Icons.access_time, proposal['time'] as String),
+          if (proposal['location'] != null)
+            _proposalRow(Icons.location_on, proposal['location'] as String),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
@@ -315,7 +388,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.green.shade600,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
               onPressed: () => _confirmEvent(proposal),
             ),
@@ -353,17 +428,38 @@ class _AiChatScreenState extends State<AiChatScreen> {
             bottomLeft: Radius.circular(isUser ? 16 : 0),
             bottomRight: Radius.circular(isUser ? 0 : 16),
           ),
-          boxShadow: isUser ? [] : [
-            BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 4, offset: const Offset(0, 2)),
-          ],
+          boxShadow: isUser
+              ? []
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Column(
-          crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isUser
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(text, style: TextStyle(color: isUser ? Colors.white : const Color(0xFF0B1C30), fontSize: 15, height: 1.3)),
+            Text(
+              text,
+              style: TextStyle(
+                color: isUser ? Colors.white : const Color(0xFF0B1C30),
+                fontSize: 15,
+                height: 1.3,
+              ),
+            ),
             const SizedBox(height: 4),
-            Text(time, style: TextStyle(color: isUser ? Colors.white70 : const Color(0xFF9AA0AE), fontSize: 10)),
+            Text(
+              time,
+              style: TextStyle(
+                color: isUser ? Colors.white70 : const Color(0xFF9AA0AE),
+                fontSize: 10,
+              ),
+            ),
           ],
         ),
       ),

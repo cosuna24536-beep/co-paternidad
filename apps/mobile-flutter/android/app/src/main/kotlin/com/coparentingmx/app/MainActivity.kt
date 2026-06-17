@@ -1,5 +1,6 @@
-package com.coparenting.mx.coparenting_flutter
+package com.coparentingmx.app
 
 import io.flutter.embedding.android.FlutterActivity
 
 class MainActivity : FlutterActivity()
+

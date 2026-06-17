@@ -3,6 +3,7 @@ import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
 import 'expenses_screen.dart';
 import 'diary_screen.dart';
+import 'medical_record_screen.dart';
 import 'ai_chat_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -20,6 +21,7 @@ class _MainScreenState extends State<MainScreen> {
     CalendarScreen(),
     ExpensesScreen(),
     DiaryScreen(),
+    MedicalRecordScreen(),
     AiChatScreen(),
   ];
 
@@ -56,9 +58,14 @@ class _MainScreenState extends State<MainScreen> {
             label: 'Diario',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.medical_services_outlined),
+            activeIcon: Icon(Icons.medical_services),
+            label: 'Médico',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.smart_toy_outlined),
             activeIcon: Icon(Icons.smart_toy),
-            label: 'Chat',
+            label: 'Mediador IA',
           ),
         ],
         currentIndex: _selectedIndex,
