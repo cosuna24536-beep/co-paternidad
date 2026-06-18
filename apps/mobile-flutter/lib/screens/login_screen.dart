@@ -233,7 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
                         child: Image.asset(
-                          'assets/images/brand_mark.png',
+                          'assets/images/logo.png',
                           fit: BoxFit.contain,
                         ),
                       ),

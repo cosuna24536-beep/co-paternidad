@@ -239,7 +239,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          child: Image.asset('assets/images/brand_mark.png'),
+          child: Image.asset('assets/images/logo.png'),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -322,7 +322,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: Colors.white.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Image.asset('assets/images/brand_mark.png'),
+                child: Image.asset('assets/images/logo.png'),
               ),
               const SizedBox(width: 12),
               Expanded(
