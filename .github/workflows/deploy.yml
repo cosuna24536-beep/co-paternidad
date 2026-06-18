@@ -8,6 +8,7 @@ on:
     paths:
       - 'apps/api/**'
       - 'deploy/hostinger/**'
+      - 'public/**'
       - '.github/workflows/deploy.yml'
 
 jobs:
@@ -23,7 +24,7 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           password: ${{ secrets.PASSWORD }}
-          source: "apps/api,deploy/hostinger"
+          source: "apps/api,deploy/hostinger,public"
           target: "/opt/coparenting"
           overwrite: true
 
@@ -37,9 +38,17 @@ jobs:
             cd /opt/coparenting/deploy/hostinger
             docker compose build --no-cache api
             docker compose up -d api
-            
+
             # Ejecutar migraciones automáticamente en el contenedor (usando Node y el JS compilado)
             docker compose exec -T api node dist/migrate.js
-            
+
+            # Copiar archivos estáticos públicos
+            mkdir -p /var/www/coparenting
+            cp -r /opt/coparenting/public/* /var/www/coparenting/
+
+            # Recargar nginx para aplicar nueva config
+            docker compose exec -T api true || true
+            nginx -t && systemctl reload nginx || true
+
             # Limpiar imágenes colgadas de Docker para ahorrar espacio
             docker image prune -f

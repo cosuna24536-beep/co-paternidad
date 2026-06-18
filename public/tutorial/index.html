@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tutorial - CoParenting MX</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      :root {
+        --blue: #1565C0;
+        --blue-dark: #0D47A1;
+        --blue-light: #E3F2FD;
+        --green: #388E3C;
+        --green-light: #E8F5E9;
+        --orange: #F57C00;
+        --orange-light: #FFF3E0;
+        --text: #1A2340;
+        --text-muted: #607090;
+        --bg: #F5F7FA;
+        --white: #FFFFFF;
+        --border: #DCE4EF;
+        --radius: 12px;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 100%);
+        color: white;
+        padding: 60px 24px 48px;
+        text-align: center;
+      }
+      .hero-badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 20px;
+        padding: 4px 16px;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        margin-bottom: 20px;
+      }
+      .hero h1 { font-size: clamp(28px, 6vw, 48px); font-weight: 800; margin-bottom: 12px; letter-spacing: -0.5px; }
+      .hero p { font-size: 17px; opacity: 0.85; max-width: 480px; margin: 0 auto; }
+
+      .container { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+      .section { padding: 48px 0 24px; }
+      .section-label { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+      .section-label .num {
+        width: 32px; height: 32px;
+        background: var(--blue); color: white;
+        border-radius: 50%; font-size: 14px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      }
+      .section-label h2 { font-size: 22px; font-weight: 700; }
+      .section-desc { color: var(--text-muted); font-size: 15px; margin-bottom: 20px; margin-top: -16px; padding-left: 42px; }
+
+      .steps { display: flex; flex-direction: column; gap: 12px; }
+      .step {
+        background: var(--white); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 16px 20px;
+        display: flex; gap: 16px; align-items: flex-start;
+      }
+      .step-num {
+        width: 28px; height: 28px;
+        background: var(--blue-light); color: var(--blue);
+        border-radius: 50%; font-size: 13px; font-weight: 700;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+      }
+      .step-content strong { display: block; font-size: 15px; margin-bottom: 2px; }
+      .step-content span { font-size: 14px; color: var(--text-muted); }
+
+      .modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+      .module-card {
+        background: var(--white); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 20px;
+        transition: box-shadow 0.2s;
+      }
+      .module-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+      .module-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+      .module-icon {
+        width: 44px; height: 44px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 22px; flex-shrink: 0;
+      }
+      .module-card h3 { font-size: 17px; font-weight: 700; }
+      .module-card p { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
+      .module-tips { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+      .module-tips li { font-size: 13px; color: var(--text-muted); padding-left: 18px; position: relative; }
+      .module-tips li::before { content: '->'; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
+
+      .tip-box {
+        border-radius: var(--radius); padding: 16px 20px; margin: 20px 0;
+        display: flex; gap: 12px; align-items: flex-start;
+      }
+      .tip-box.blue { background: var(--blue-light); border-left: 4px solid var(--blue); }
+      .tip-box.green { background: var(--green-light); border-left: 4px solid var(--green); }
+      .tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+      .tip-box strong { display: block; font-size: 14px; margin-bottom: 2px; }
+      .tip-box p { font-size: 14px; color: var(--text-muted); margin: 0; }
+
+      .faq { display: flex; flex-direction: column; gap: 12px; }
+      .faq-item { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+      .faq-item summary {
+        padding: 16px 20px; font-size: 15px; font-weight: 600; cursor: pointer;
+        list-style: none; display: flex; justify-content: space-between; align-items: center;
+      }
+      .faq-item summary::-webkit-details-marker { display: none; }
+      .faq-item summary::after { content: '+'; font-size: 20px; color: var(--blue); font-weight: 300; transition: transform 0.2s; }
+      .faq-item[open] summary::after { transform: rotate(45deg); }
+      .faq-body { padding: 14px 20px 16px; font-size: 14px; color: var(--text-muted); border-top: 1px solid var(--border); }
+
+      .footer {
+        background: var(--white); border-top: 1px solid var(--border);
+        padding: 40px 24px; text-align: center; margin-top: 48px;
+      }
+      .footer p { font-size: 14px; color: var(--text-muted); margin-bottom: 6px; }
+      .footer a { color: var(--blue); text-decoration: none; font-weight: 500; }
+      .footer a:hover { text-decoration: underline; }
+
+      hr { border: none; border-top: 1px solid var(--border); margin: 8px 0 0; }
+
+      @media (max-width: 500px) {
+        .modules { grid-template-columns: 1fr; }
+        .hero { padding: 48px 20px 40px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="hero">
+      <div class="hero-badge">Guia de uso</div>
+      <h1>CoParenting MX</h1>
+      <p>Todo lo que necesitas para coordinar la crianza compartida en un solo lugar.</p>
+    </div>
+
+    <div class="container">
+
+      <!-- 1. PRIMEROS PASOS -->
+      <div class="section">
+        <div class="section-label">
+          <div class="num">1</div>
+          <h2>Primeros pasos</h2>
+        </div>
+        <p class="section-desc">Configura tu cuenta y vincula al otro padre en minutos.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <strong>Crea tu cuenta</strong>
+              <span>Abre la app, toca <em>Registrarse</em> e ingresa nombre, correo Gmail y contrasena. O entra directamente con Google.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <strong>Registra a tu hijo/a</strong>
+              <span>En la pantalla de inicio toca <em>+ Nuevo hijo</em>. Agrega nombre y fecha de nacimiento. Puedes registrar mas de uno.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <strong>Invita al otro padre/madre</strong>
+              <span>Ve a <em>Perfil &rarr; Co-padre vinculado</em> y toca <em>Invitar</em>. Se envia un correo de acceso. Al aceptar, ambos comparten el mismo espacio familiar.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <strong>Selecciona el hijo activo</strong>
+              <span>Desde la pantalla de inicio cambia entre hijos con las fichas superiores. Cada modulo muestra la informacion del hijo seleccionado.</span>
+            </div>
+          </div>
+        </div>
+        <div class="tip-box blue" style="margin-top:20px">
+          <div class="tip-icon">&#128161;</div>
+          <div>
+            <strong>Tip</strong>
+            <p>Ambos padres pueden registrar gastos, eventos y documentos de forma independiente. Todo queda visible para los dos en tiempo real.</p>
+          </div>
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- 2. MODULOS -->
+      <div class="section">
+        <div class="section-label">
+          <div class="num">2</div>
+          <h2>Modulos de la app</h2>
+        </div>
+        <p class="section-desc">Accede desde la pantalla de inicio o el menu inferior.</p>
+        <div class="modules">
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon" style="background:#E3F2FD">&#128176;</div>
+              <h3>Gastos</h3>
+            </div>
+            <p>Registra y divide los gastos de tus hijos: educacion, salud, ropa, actividades y mas.</p>
+            <ul class="module-tips">
+              <li>Agrega un gasto con el boton <strong>+</strong> (abajo a la derecha)</li>
+              <li>Selecciona categoria, monto, quien pago y si esta liquidado</li>
+              <li>Consulta el <strong>Balance del Mes</strong> para ver quien debe que</li>
+              <li>Toca <em>Ver Reportes</em> para un resumen por periodo</li>
+            </ul>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon" style="background:#E8F5E9">&#128197;</div>
+              <h3>Calendario</h3>
+            </div>
+            <p>Coordina citas, actividades escolares, visitas y vacaciones de forma compartida.</p>
+            <ul class="module-tips">
+              <li>Toca cualquier dia del calendario para agregar un evento</li>
+              <li>Los puntos de color indican eventos de distintas categorias</li>
+              <li>Ambos padres ven el mismo calendario en tiempo real</li>
+              <li>Recibes notificacion cuando el otro padre agrega un evento</li>
+            </ul>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon" style="background:#FCE4EC">&#127973;</div>
+              <h3>Expediente Medico</h3>
+            </div>
+            <p>Centraliza la informacion de salud: tipo de sangre, alergias, medicos y vacunas.</p>
+            <ul class="module-tips">
+              <li>Edita la <strong>Informacion Vital</strong> desde el icono de lapiz</li>
+              <li>Agrega contactos medicos con nombre, especialidad y telefono</li>
+              <li>Registra vacunas con fecha y estado (completada / pendiente)</li>
+              <li>Cambia entre hijos con las pestanas superiores</li>
+            </ul>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon" style="background:#F3E5F5">&#128194;</div>
+              <h3>Documentos</h3>
+            </div>
+            <p>Guarda copias de actas, CURP, pasaportes, recibos y cualquier documento importante.</p>
+            <ul class="module-tips">
+              <li>Toca <strong>+</strong> para subir un PDF o imagen desde tu celular</li>
+              <li>Organiza por categoria: identidad, escolar, medico, legal</li>
+              <li>Ambos padres pueden descargar los documentos en cualquier momento</li>
+            </ul>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon" style="background:#FFF3E0">&#9989;</div>
+              <h3>Tareas</h3>
+            </div>
+            <p>Crea recordatorios y pendientes compartidos para no olvidar nada importante.</p>
+            <ul class="module-tips">
+              <li>Asigna la tarea a ti mismo o al otro padre</li>
+              <li>Establece fecha limite para recibir un recordatorio</li>
+              <li>Marca como completada cuando este lista</li>
+            </ul>
+          </div>
+
+          <div class="module-card">
+            <div class="module-header">
+              <div class="module-icon" style="background:#E3F2FD">&#129302;</div>
+              <h3>Mediador IA</h3>
+            </div>
+            <p>Resuelve desacuerdos con ayuda de inteligencia artificial de manera neutral.</p>
+            <ul class="module-tips">
+              <li>Describe el tema a resolver en el chat</li>
+              <li>La IA propone alternativas basadas en el calendario y acuerdos previos</li>
+              <li>Confirma el acuerdo desde el chat &mdash; el calendario se actualiza solo</li>
+              <li>El historial queda guardado para referencia futura</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- 3. SUSCRIPCION -->
+      <div class="section">
+        <div class="section-label">
+          <div class="num">3</div>
+          <h2>Plan y suscripcion</h2>
+        </div>
+        <p class="section-desc">Empieza gratis, sin tarjeta.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">&#10003;</div>
+            <div class="step-content">
+              <strong>Periodo de prueba gratuito</strong>
+              <span>Los primeros dias puedes usar todos los modulos sin costo. No se requiere tarjeta para comenzar.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">&#10003;</div>
+            <div class="step-content">
+              <strong>Plan Esencial &mdash; $99 MXN/mes</strong>
+              <span>Incluye todos los modulos. El cobro se realiza a traves de Google Play Store.</span>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">&#10003;</div>
+            <div class="step-content">
+              <strong>Una suscripcion, dos padres</strong>
+              <span>Con un solo plan, ambos padres del mismo espacio familiar tienen acceso completo.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- 4. FAQ -->
+      <div class="section">
+        <div class="section-label">
+          <div class="num">4</div>
+          <h2>Preguntas frecuentes</h2>
+        </div>
+        <div class="faq">
+
+          <details class="faq-item">
+            <summary>El otro padre tiene que descargar la app?</summary>
+            <div class="faq-body">Si. Ambos padres necesitan la app instalada y una cuenta propia. Una vez que acepten la invitacion quedan vinculados al mismo espacio familiar y comparten toda la informacion.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Mis datos son privados?</summary>
+            <div class="faq-body">Si. La informacion solo es visible para los adultos autorizados dentro del mismo espacio familiar. No compartimos datos con terceros ni los vendemos. Consulta la <a href="/legal/privacy.html">Politica de Privacidad</a> para mas detalles.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Que pasa si no tenemos una buena relacion?</summary>
+            <div class="faq-body">La app esta disenada precisamente para ese caso. No hay chat libre entre padres &mdash; toda la comunicacion pasa por el Mediador IA, que mantiene un tono neutral y enfocado en el bienestar del hijo.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Puedo usar la app con mas de un hijo?</summary>
+            <div class="faq-body">Si. Puedes registrar multiples hijos en el mismo espacio familiar. Cambia entre ellos con el selector en la pantalla de inicio.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Como cancelo la suscripcion?</summary>
+            <div class="faq-body">Ve a Google Play &rarr; tu perfil &rarr; Pagos y suscripciones &rarr; CoParenting MX &rarr; Cancelar. Tambien puedes solicitarlo desde Perfil &rarr; Privacidad y Soporte dentro de la app.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Como elimino mi cuenta?</summary>
+            <div class="faq-body">Ve a Perfil &rarr; Eliminar Cuenta dentro de la app. Esto elimina permanentemente todos tus datos personales del sistema.</div>
+          </details>
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      <p>Tienes dudas o encontraste algo que no funciona?</p>
+      <p>Escribe a <a href="mailto:contacto@caalisolutions.com">contacto@caalisolutions.com</a></p>
+      <p style="margin-top:20px; font-size:13px; opacity:0.6;">CoParenting MX &mdash; C&amp;A Solutions &mdash; 2025</p>
+    </div>
+
+  </body>
+</html>
