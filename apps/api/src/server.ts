@@ -65,6 +65,47 @@ app.get('/health', async () => {
   };
 });
 
+app.get('/delete-account', async (_request, reply) => {
+  reply.type('text/html; charset=utf-8');
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Eliminar cuenta — CoParenting MX</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f9ff;color:#0b1c30;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{background:#fff;border-radius:16px;padding:36px 32px;max-width:520px;width:100%;box-shadow:0 2px 16px rgba(0,0,0,.08)}
+    .logo{font-size:22px;font-weight:800;color:#0058be;margin-bottom:24px}
+    h1{font-size:20px;font-weight:700;margin-bottom:12px}
+    p{font-size:15px;line-height:1.6;color:#424754;margin-bottom:16px}
+    ol{padding-left:20px;color:#424754;font-size:15px;line-height:2}
+    .warn{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px 16px;font-size:13px;color:#856404;margin-top:20px}
+    a{color:#0058be}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">CoParenting MX</div>
+    <h1>Solicitar eliminación de cuenta</h1>
+    <p>Puedes eliminar tu cuenta y todos tus datos desde la propia aplicación en tres pasos:</p>
+    <ol>
+      <li>Abre CoParenting MX e inicia sesión.</li>
+      <li>Ve a <strong>Ajustes</strong> (ícono de engrane).</li>
+      <li>Toca <strong>Eliminar cuenta</strong> y confirma.</li>
+    </ol>
+    <p style="margin-top:20px">Si no tienes acceso a la app o necesitas ayuda, escríbenos a:<br/>
+      <a href="mailto:soporte@coparentingmx.com">soporte@coparentingmx.com</a>
+    </p>
+    <div class="warn">
+      ⚠️ La eliminación es permanente. Se borrarán tu perfil, historial familiar, archivos y datos asociados. Los datos de tu familia compartida se mantendrán para los demás miembros activos.
+    </div>
+  </div>
+</body>
+</html>`;
+});
+
 app.post('/auth/register', async (request) => {
   const input = registerSchema.parse(request.body);
   const passwordHash = await bcrypt.hash(input.password, 12);

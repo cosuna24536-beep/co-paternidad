@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/api_client.dart';
+import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
 
@@ -65,6 +67,57 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
       if (success) {
         _codeController.clear();
+      }
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Eliminar cuenta'),
+        content: const Text(
+          'Esta acción es permanente. Se eliminarán tu perfil y todos tus datos personales.\n\n¿Confirmas que deseas eliminar tu cuenta?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Eliminar cuenta'),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+
+    try {
+      await ApiClient.request(
+        '/privacy/account-deletion',
+        method: 'POST',
+        body: {'activeFamilyId': familyService.familyId},
+      );
+      await authService.signOut();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Solicitud recibida. Tu cuenta será eliminada en 24–48 horas.',
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error al enviar solicitud. Intenta de nuevo.')),
+        );
       }
     }
   }
@@ -205,6 +258,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 32),
+          const Divider(),
+          const SizedBox(height: 8),
+          const Text(
+            'Cuenta',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.delete_forever, color: Colors.red),
+              title: const Text(
+                'Eliminar cuenta',
+                style: TextStyle(color: Colors.red),
+              ),
+              subtitle: const Text(
+                'Elimina permanentemente tu cuenta y todos tus datos',
+              ),
+              trailing: const Icon(Icons.chevron_right, color: Colors.red),
+              onTap: _deleteAccount,
             ),
           ),
         ],
