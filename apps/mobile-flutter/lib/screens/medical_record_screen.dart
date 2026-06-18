@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/family_attachment_picker.dart';
+import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
 import 'calendar_screen.dart';
@@ -261,6 +263,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     final doctorCtrl = TextEditingController();
     final descCtrl = TextEditingController();
     String recordType = 'cita';
+    FamilyAttachment? attachment;
 
     await showDialog(
       context: context,
@@ -313,6 +316,21 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     border: OutlineInputBorder(),
                   ),
                 ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final picked = await pickFamilyAttachment();
+                    if (picked != null) {
+                      setS(() => attachment = picked);
+                    }
+                  },
+                  icon: const Icon(Icons.attach_file),
+                  label: Text(
+                    attachment == null
+                        ? 'Adjuntar archivo'
+                        : attachment!.filename,
+                  ),
+                ),
               ],
             ),
           ),
@@ -324,6 +342,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ElevatedButton(
               onPressed: () async {
                 if (titleCtrl.text.trim().isEmpty) return;
+                String? attachmentFileId;
+                if (attachment != null) {
+                  attachmentFileId = await familyService.uploadFamilyFile(
+                    'docs',
+                    attachment!.bytes,
+                    attachment!.filename,
+                    contentType: attachment!.contentType,
+                  );
+                  if (attachmentFileId == null) return;
+                }
                 final ok = await familyService.addMedicalRecord(
                   _selectedChildId!,
                   title: titleCtrl.text.trim(),
@@ -335,6 +363,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   description: descCtrl.text.trim().isEmpty
                       ? null
                       : descCtrl.text.trim(),
+                  attachmentFileId: attachmentFileId,
                 );
                 if (c.mounted) Navigator.pop(c);
                 if (ok) await _loadMedical();
@@ -442,7 +471,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               Icons.notifications_outlined,
               color: Color(0xFF424754),
             ),
-            onPressed: () => showFeatureSnackBar(context),
+            onPressed: () => openActivityCenter(context),
           ),
           if (_children.length > 1)
             Padding(
@@ -525,7 +554,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Expediente Médico',
+            'Expediente medico',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -534,7 +563,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           ),
           const SizedBox(height: 4),
           Text(
-            'Centraliza vacunas, alergias, contactos y documentos de salud.',
+            'Centraliza vacunas, alergias, contactos y registros de salud.',
             style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
           const SizedBox(height: 14),
@@ -644,8 +673,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               Expanded(
                 child: _buildQuickTile(
                   Icons.description_outlined,
-                  'Documentos',
-                  'Archivos',
+                  'Legales',
+                  'Registros',
                   const Color(0xFF006C49),
                   () => Navigator.push(
                     context,
@@ -977,6 +1006,34 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                if ((r['attachment_file_name'] ?? r['attachmentFileName']) !=
+                    null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.attach_file,
+                          size: 13,
+                          color: Color(0xFF0058BE),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            (r['attachment_file_name'] ??
+                                    r['attachmentFileName'])
+                                .toString(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF0058BE),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
             isThreeLine: true,
@@ -984,6 +1041,30 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               icon: const Icon(Icons.delete_outline, color: Colors.grey),
               onPressed: () => _deleteEntry('records', r['id'] as String),
             ),
+            onTap: () async {
+              final fileId = r['attachment_file_id'] ?? r['attachmentFileId'];
+              if (fileId == null || familyService.familyId == null) return;
+              final messenger = ScaffoldMessenger.of(context);
+              final result = await openFamilyFileSecurely(
+                familyId: familyService.familyId!,
+                fileId: fileId as String,
+                filename:
+                    (r['attachment_file_name'] ??
+                            r['attachmentFileName'] ??
+                            r['title'] ??
+                            'adjunto')
+                        .toString(),
+              );
+              if (!result.success) {
+                messenger.showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      result.errorMessage ?? 'No se pudo abrir el adjunto.',
+                    ),
+                  ),
+                );
+              }
+            },
           ),
         );
       },

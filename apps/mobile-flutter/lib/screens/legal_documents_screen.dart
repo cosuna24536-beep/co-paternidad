@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../services/family_attachment_picker.dart';
+import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 
 class LegalDocumentsScreen extends StatefulWidget {
@@ -65,12 +68,13 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
     final dateCtrl = TextEditingController();
     String docType = 'acta_nacimiento';
     String? selectedChildId;
+    FamilyAttachment? attachment;
 
     await showDialog(
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, setS) => AlertDialog(
-          title: const Text('Añadir Documento'),
+          title: const Text('Añadir registro legal'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -78,7 +82,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                 DropdownButtonFormField<String>(
                   initialValue: docType,
                   decoration: const InputDecoration(
-                    labelText: 'Tipo de Documento',
+                    labelText: 'Tipo de registro',
                     border: OutlineInputBorder(),
                   ),
                   items: const [
@@ -100,7 +104,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                     ),
                     DropdownMenuItem(
                       value: 'otro',
-                      child: Text('Otro Documento'),
+                      child: Text('Otro registro'),
                     ),
                   ],
                   onChanged: (v) => setS(() => docType = v!),
@@ -155,6 +159,21 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                     border: OutlineInputBorder(),
                   ),
                 ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final picked = await pickFamilyAttachment();
+                    if (picked != null) {
+                      setS(() => attachment = picked);
+                    }
+                  },
+                  icon: const Icon(Icons.attach_file),
+                  label: Text(
+                    attachment == null
+                        ? 'Adjuntar archivo'
+                        : attachment!.filename,
+                  ),
+                ),
               ],
             ),
           ),
@@ -166,6 +185,16 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
             ElevatedButton(
               onPressed: () async {
                 if (titleCtrl.text.trim().isEmpty) return;
+                String? attachmentFileId;
+                if (attachment != null) {
+                  attachmentFileId = await familyService.uploadFamilyFile(
+                    'docs',
+                    attachment!.bytes,
+                    attachment!.filename,
+                    contentType: attachment!.contentType,
+                  );
+                  if (attachmentFileId == null) return;
+                }
                 final ok = await familyService.addLegalDocument(
                   title: titleCtrl.text.trim(),
                   docType: docType,
@@ -176,6 +205,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                       ? null
                       : dateCtrl.text.trim(),
                   childId: selectedChildId,
+                  attachmentFileId: attachmentFileId,
                 );
                 if (c.mounted) Navigator.pop(c);
                 if (ok) await _loadDocs();
@@ -220,7 +250,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
   Widget build(BuildContext context) {
     if (_noFamily) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Documentos Legales')),
+        appBar: AppBar(title: const Text('Registros legales')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(32.0),
@@ -252,7 +282,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Documentos Legales',
+          'Registros legales',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -272,7 +302,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'Bóveda Vacía',
+                      'Sin registros legales',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -280,7 +310,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Registra aquí los metadatos y fechas de vencimiento de documentos importantes.',
+                      'Registra aquí referencias, notas y fechas de vencimiento de documentos importantes.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey.shade500),
                     ),
@@ -359,6 +389,34 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                             ],
                           ),
                         ],
+                        if ((doc['attachment_file_name'] ??
+                                doc['attachmentFileName']) !=
+                            null) ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.attach_file,
+                                size: 13,
+                                color: Color(0xFF0058BE),
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  (doc['attachment_file_name'] ??
+                                          doc['attachmentFileName'])
+                                      .toString(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF0058BE),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                     isThreeLine: true,
@@ -369,6 +427,33 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                       ),
                       onPressed: () => _delete(doc['id'] as String),
                     ),
+                    onTap: () async {
+                      final fileId =
+                          doc['attachment_file_id'] ?? doc['attachmentFileId'];
+                      if (fileId == null || familyService.familyId == null) {
+                        return;
+                      }
+                      final result = await openFamilyFileSecurely(
+                        familyId: familyService.familyId!,
+                        fileId: fileId as String,
+                        filename:
+                            (doc['attachment_file_name'] ??
+                                    doc['attachmentFileName'] ??
+                                    doc['title'] ??
+                                    'adjunto')
+                                .toString(),
+                      );
+                      if (!result.success && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              result.errorMessage ??
+                                  'No se pudo abrir el adjunto.',
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   ),
                 );
               },

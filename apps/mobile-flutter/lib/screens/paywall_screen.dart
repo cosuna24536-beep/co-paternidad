@@ -62,6 +62,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   Future<void> _subscribe() async {
+    if (!purchasesService.isConfigured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Compras no configuradas en esta build. Instala una versión con RevenueCat activo.',
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() => _purchasing = true);
     try {
       final package = await purchasesService.getEssentialPackage();
@@ -96,6 +107,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   Future<void> _restore() async {
+    if (!purchasesService.isConfigured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Restauración no disponible en esta build. Falta configuración de RevenueCat.',
+          ),
+        ),
+      );
+      return;
+    }
+
     setState(() => _restoring = true);
     final success = await purchasesService.restorePurchases();
     if (!mounted) return;
@@ -209,6 +231,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
+                if (!purchasesService.isConfigured) ...[
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.orange.shade50,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: Colors.orange.shade200),
+                    ),
+                    child: const Text(
+                      'Esta build no incluye la llave de RevenueCat. Puedes revisar tu estado, pero suscribirte o restaurar compras requiere una compilación configurada para pagos.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 FilledButton(
                   onPressed: (_purchasing || _restoring) ? null : _subscribe,
                   style: FilledButton.styleFrom(

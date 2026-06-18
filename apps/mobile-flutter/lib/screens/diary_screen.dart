@@ -87,9 +87,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final childName = _children.isEmpty
-        ? 'tu hijo'
-        : _children.first['displayName'] as String? ?? 'tu hijo';
+    final childCount = _children.length;
+    final diaryLabel = childCount <= 1
+        ? 'Diario familiar'
+        : 'Recuerdos de la familia';
+    final heroTitle = childCount <= 1
+        ? 'Recuerdos compartidos'
+        : 'Memorias de toda la familia';
+    final heroBody = childCount <= 1
+        ? 'Guarda aquí recuerdos importantes y momentos especiales.'
+        : 'Guarda aquí recuerdos compartidos sin atribuirlos a un solo hijo.';
     final currentUserName = authService.currentUser?.displayName ?? 'U';
     final userInitial = currentUserName.isNotEmpty
         ? currentUserName[0].toUpperCase()
@@ -141,7 +148,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'Diario de $childName',
+                          diaryLabel,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: theme.colorScheme.primary,
@@ -223,7 +230,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
-                                  'Hola! Me llamo $childName',
+                                  heroTitle,
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.bold,
@@ -241,7 +248,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: Text(
-                                    'MI DIARIO',
+                                    'DIARIO FAMILIAR',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -253,7 +260,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
-                                  'Guarda aquí mis recuerdos',
+                                  heroBody,
                                   style: TextStyle(
                                     fontSize: 16,
                                     color: theme.colorScheme.onSurfaceVariant,

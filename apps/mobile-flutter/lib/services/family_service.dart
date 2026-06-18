@@ -367,6 +367,7 @@ class FamilyService {
     String recordType = 'otro',
     String? description,
     String? doctorName,
+    String? attachmentFileId,
   }) async {
     if (_familyId == null) return false;
     try {
@@ -377,6 +378,7 @@ class FamilyService {
       };
       if (description != null) body['description'] = description;
       if (doctorName != null) body['doctorName'] = doctorName;
+      if (attachmentFileId != null) body['attachmentFileId'] = attachmentFileId;
       final response = await ApiClient.request(
         '/families/$_familyId/children/$childId/medical/records',
         method: 'POST',
@@ -430,6 +432,7 @@ class FamilyService {
     String? description,
     String? eventDate,
     double? amountMxn,
+    String? attachmentFileId,
   }) async {
     if (_familyId == null) return false;
     try {
@@ -437,6 +440,7 @@ class FamilyService {
       if (description != null) body['description'] = description;
       if (eventDate != null) body['eventDate'] = eventDate;
       if (amountMxn != null) body['amountMxn'] = amountMxn;
+      if (attachmentFileId != null) body['attachmentFileId'] = attachmentFileId;
       final response = await ApiClient.request(
         '/families/$_familyId/children/$childId/school',
         method: 'POST',
@@ -483,6 +487,7 @@ class FamilyService {
     String? description,
     String? expiryDate,
     String? childId,
+    String? attachmentFileId,
   }) async {
     if (_familyId == null) return false;
     try {
@@ -490,6 +495,7 @@ class FamilyService {
       if (description != null) body['description'] = description;
       if (expiryDate != null) body['expiryDate'] = expiryDate;
       if (childId != null) body['childId'] = childId;
+      if (attachmentFileId != null) body['attachmentFileId'] = attachmentFileId;
       final response = await ApiClient.request(
         '/families/$_familyId/legal',
         method: 'POST',
@@ -556,6 +562,23 @@ class FamilyService {
       debugPrint('Error sending chat message: $e');
       return false;
     }
+  }
+
+  Future<List<Map<String, dynamic>>> fetchActivity() async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId/activity');
+      if (response != null && response['items'] != null) {
+        return List<Map<String, dynamic>>.from(
+          (response['items'] as List).map(
+            (item) => Map<String, dynamic>.from(item),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error fetching activity: $e');
+    }
+    return [];
   }
 }
 

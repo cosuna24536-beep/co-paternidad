@@ -237,7 +237,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
               Icons.notifications_outlined,
               color: Color(0xFF424754),
             ),
-            onPressed: () => showFeatureSnackBar(context),
+            onPressed: () => openActivityCenter(context),
           ),
         ],
       ),

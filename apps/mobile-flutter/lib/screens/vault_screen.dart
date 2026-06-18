@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'diary_screen.dart';
+import 'legal_documents_screen.dart';
 import 'medical_record_screen.dart';
 import 'school_screen.dart';
-import 'legal_documents_screen.dart';
 
 class VaultScreen extends StatelessWidget {
   const VaultScreen({super.key});
@@ -13,7 +14,10 @@ class VaultScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Documentos', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Centro familiar',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: GridView.count(
         crossAxisCount: 2,
@@ -21,34 +25,84 @@ class VaultScreen extends StatelessWidget {
         crossAxisSpacing: 16.0,
         mainAxisSpacing: 16.0,
         children: [
-          _buildVaultCard(context, Icons.medical_services, 'Expediente Médico', 'Vacunas, recetas, alergias', theme.colorScheme.primary, () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const MedicalRecordScreen()));
-          }),
-          _buildVaultCard(context, Icons.school, 'Escuela', 'Boletas, circulares, pagos', theme.colorScheme.secondary, () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const SchoolScreen()));
-          }),
-          _buildVaultCard(context, Icons.insert_drive_file, 'Legales', 'Actas, pasaportes, seguros', theme.colorScheme.tertiary, () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => const LegalDocumentsScreen()));
-          }),
-          _buildVaultCard(context, Icons.photo_library, 'Diario de Vida', 'Fotos compartidas, memorias', Colors.purple, () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const DiaryScreen()),
-            );
-          }),
+          _buildVaultCard(
+            context,
+            Icons.medical_services,
+            'Registros medicos',
+            'Vacunas, recetas y seguimiento clinico',
+            theme.colorScheme.primary,
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MedicalRecordScreen(),
+                ),
+              );
+            },
+          ),
+          _buildVaultCard(
+            context,
+            Icons.school,
+            'Control escolar',
+            'Avisos, pagos y seguimiento academico',
+            theme.colorScheme.secondary,
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SchoolScreen()),
+              );
+            },
+          ),
+          _buildVaultCard(
+            context,
+            Icons.insert_drive_file,
+            'Documentos legales',
+            'Fechas, referencias y control documental',
+            theme.colorScheme.tertiary,
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const LegalDocumentsScreen(),
+                ),
+              );
+            },
+          ),
+          _buildVaultCard(
+            context,
+            Icons.photo_library,
+            'Diario familiar',
+            'Fotos, videos y recuerdos compartidos',
+            Colors.purple,
+            () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const DiaryScreen()),
+              );
+            },
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildVaultCard(BuildContext context, IconData icon, String title, String subtitle, Color color, VoidCallback? onTap) {
+  Widget _buildVaultCard(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String subtitle,
+    Color color,
+    VoidCallback? onTap,
+  ) {
     final theme = Theme.of(context);
 
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.2)),
+        side: BorderSide(
+          color: theme.colorScheme.outline.withValues(alpha: 0.2),
+        ),
       ),
       child: InkWell(
         onTap: onTap ?? () {},
@@ -69,7 +123,10 @@ class VaultScreen extends StatelessWidget {
               const Spacer(),
               Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
               const SizedBox(height: 4),
               Text(

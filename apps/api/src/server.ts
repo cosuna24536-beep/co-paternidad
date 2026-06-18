@@ -560,7 +560,10 @@ app.get('/families/:familyId/children/:childId/medical', { preHandler: requireAu
       [familyId, childId]
     ),
     pool.query(
-      `select id, record_type, title, description, doctor_name, record_date, created_at from medical_records
+      `select mr.id, mr.record_type, mr.title, mr.description, mr.doctor_name, mr.record_date, mr.created_at,
+              mr.attachment_file_id, ff.display_name as attachment_file_name
+       from medical_records mr
+       left join family_files ff on ff.id = mr.attachment_file_id
        where family_id = $1 and child_id = $2 order by record_date desc`,
       [familyId, childId]
     )
@@ -592,6 +595,10 @@ app.post('/families/:familyId/children/:childId/medical/allergies', { preHandler
      values ($1, $2, $3, $4, $5, $6) returning id`,
     [familyId, childId, input.name, input.notes ?? null, input.severity, user.id]
   );
+  await writeAudit(pool, familyId, user.id, 'medical.allergy.created', 'medical_allergies', result.rows[0].id, {
+    childId,
+    name: input.name
+  });
   return { allergyId: result.rows[0].id };
 });
 
@@ -615,6 +622,10 @@ app.post('/families/:familyId/children/:childId/medical/vaccines', { preHandler:
      values ($1, $2, $3, $4, $5, $6, $7) returning id`,
     [familyId, childId, input.vaccineName, input.appliedDate ?? null, input.nextDoseDate ?? null, input.notes ?? null, user.id]
   );
+  await writeAudit(pool, familyId, user.id, 'medical.vaccine.created', 'medical_vaccines', result.rows[0].id, {
+    childId,
+    vaccineName: input.vaccineName
+  });
   return { vaccineId: result.rows[0].id };
 });
 
@@ -628,17 +639,23 @@ app.post('/families/:familyId/children/:childId/medical/records', { preHandler: 
     title: z.string().trim().min(1).max(160),
     description: z.string().trim().max(500).optional(),
     doctorName: z.string().trim().max(120).optional(),
-    recordDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+    recordDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    attachmentFileId: uuidSchema.optional()
   }).parse(request.body);
 
   await requireActiveMember(familyId, user.id);
   await requireActiveChild(familyId, childId);
 
   const result = await pool.query<{ id: string }>(
-    `insert into medical_records (family_id, child_id, record_type, title, description, doctor_name, record_date, created_by_user_id)
-     values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
-    [familyId, childId, input.recordType, input.title, input.description ?? null, input.doctorName ?? null, input.recordDate, user.id]
+    `insert into medical_records (family_id, child_id, record_type, title, description, doctor_name, record_date, attachment_file_id, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
+    [familyId, childId, input.recordType, input.title, input.description ?? null, input.doctorName ?? null, input.recordDate, input.attachmentFileId ?? null, user.id]
   );
+  await writeAudit(pool, familyId, user.id, 'medical.record.created', 'medical_records', result.rows[0].id, {
+    childId,
+    title: input.title,
+    hasAttachment: Boolean(input.attachmentFileId)
+  });
   return { recordId: result.rows[0].id };
 });
 
@@ -654,6 +671,9 @@ app.delete('/families/:familyId/children/:childId/medical/:section/:entryId', { 
   const table = tableMap[params.section];
 
   await pool.query(`delete from ${table} where id = $1 and family_id = $2`, [params.entryId, familyId]);
+  await writeAudit(pool, familyId, user.id, `medical.${params.section}.deleted`, table, params.entryId, {
+    childId: params.childId
+  });
   return reply.code(204).send();
 });
 
@@ -668,8 +688,10 @@ app.get('/families/:familyId/children/:childId/school', { preHandler: requireAut
   await requireActiveChild(familyId, childId);
 
   const result = await pool.query(
-    `select id, category, title, description, event_date, amount_mxn, status, created_at
-     from school_announcements
+    `select sa.id, sa.category, sa.title, sa.description, sa.event_date, sa.amount_mxn, sa.status, sa.created_at,
+            sa.attachment_file_id, ff.display_name as attachment_file_name
+     from school_announcements sa
+     left join family_files ff on ff.id = sa.attachment_file_id
      where family_id = $1 and child_id = $2 order by created_at desc`,
     [familyId, childId]
   );
@@ -687,16 +709,22 @@ app.post('/families/:familyId/children/:childId/school', { preHandler: requireAu
     eventDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     amountMxn: z.number().positive().optional(),
     status: z.enum(['pendiente', 'pagado', 'visto']).default('pendiente'),
+    attachmentFileId: uuidSchema.optional(),
   }).parse(request.body);
 
   await requireActiveMember(familyId, user.id);
   await requireActiveChild(familyId, childId);
 
   const result = await pool.query<{ id: string }>(
-    `insert into school_announcements (family_id, child_id, category, title, description, event_date, amount_mxn, status, created_by_user_id)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
-    [familyId, childId, input.category, input.title, input.description ?? null, input.eventDate ?? null, input.amountMxn ?? null, input.status, user.id]
+    `insert into school_announcements (family_id, child_id, category, title, description, event_date, amount_mxn, status, attachment_file_id, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
+    [familyId, childId, input.category, input.title, input.description ?? null, input.eventDate ?? null, input.amountMxn ?? null, input.status, input.attachmentFileId ?? null, user.id]
   );
+  await writeAudit(pool, familyId, user.id, 'school.item.created', 'school_announcements', result.rows[0].id, {
+    childId,
+    title: input.title,
+    hasAttachment: Boolean(input.attachmentFileId)
+  });
   return { itemId: result.rows[0].id };
 });
 
@@ -708,6 +736,10 @@ app.patch('/families/:familyId/children/:childId/school/:itemId/status', { preHa
 
   await requireActiveMember(familyId, user.id);
   await pool.query(`update school_announcements set status = $1 where id = $2 and family_id = $3`, [status, params.itemId, familyId]);
+  await writeAudit(pool, familyId, user.id, 'school.item.status_updated', 'school_announcements', params.itemId, {
+    childId: params.childId,
+    status
+  });
   return { ok: true };
 });
 
@@ -718,6 +750,9 @@ app.delete('/families/:familyId/children/:childId/school/:itemId', { preHandler:
 
   await requireActiveMember(familyId, user.id);
   await pool.query(`delete from school_announcements where id = $1 and family_id = $2`, [params.itemId, familyId]);
+  await writeAudit(pool, familyId, user.id, 'school.item.deleted', 'school_announcements', params.itemId, {
+    childId: params.childId
+  });
   return reply.code(204).send();
 });
 
@@ -731,8 +766,9 @@ app.get('/families/:familyId/legal', { preHandler: requireAuth }, async (request
 
   const result = await pool.query(
     `select ld.id, ld.doc_type, ld.title, ld.description, ld.expiry_date, ld.file_url, ld.created_at,
-            c.display_name as child_name
+            ld.attachment_file_id, ff.display_name as attachment_file_name, c.display_name as child_name
      from legal_documents ld
+     left join family_files ff on ff.id = ld.attachment_file_id
      left join children c on c.id = ld.child_id
      where ld.family_id = $1 order by ld.created_at desc`,
     [familyId]
@@ -749,15 +785,21 @@ app.post('/families/:familyId/legal', { preHandler: requireAuth }, async (reques
     description: z.string().trim().max(500).optional(),
     expiryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     childId: uuidSchema.optional(),
+    attachmentFileId: uuidSchema.optional(),
   }).parse(request.body);
 
   await requireActiveMember(familyId, user.id);
 
   const result = await pool.query<{ id: string }>(
-    `insert into legal_documents (family_id, child_id, doc_type, title, description, expiry_date, created_by_user_id)
-     values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-    [familyId, input.childId ?? null, input.docType, input.title, input.description ?? null, input.expiryDate ?? null, user.id]
+    `insert into legal_documents (family_id, child_id, doc_type, title, description, expiry_date, attachment_file_id, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+    [familyId, input.childId ?? null, input.docType, input.title, input.description ?? null, input.expiryDate ?? null, input.attachmentFileId ?? null, user.id]
   );
+  await writeAudit(pool, familyId, user.id, 'legal.document.created', 'legal_documents', result.rows[0].id, {
+    childId: input.childId ?? null,
+    title: input.title,
+    hasAttachment: Boolean(input.attachmentFileId)
+  });
   return { docId: result.rows[0].id };
 });
 
@@ -768,6 +810,7 @@ app.delete('/families/:familyId/legal/:docId', { preHandler: requireAuth }, asyn
 
   await requireActiveMember(familyId, user.id);
   await pool.query(`delete from legal_documents where id = $1 and family_id = $2`, [docId, familyId]);
+  await writeAudit(pool, familyId, user.id, 'legal.document.deleted', 'legal_documents', docId);
   return reply.code(204).send();
 });
 
@@ -1111,6 +1154,36 @@ app.get('/families/:familyId/files/:fileId/download', { preHandler: requireAuth 
     .type(row.content_type)
     .header('content-disposition', `attachment; filename="${basename(row.display_name)}"`)
     .send(createReadStream(safeUploadPath(row.storage_path)));
+});
+
+app.get('/families/:familyId/activity', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query(
+    `select ae.id, ae.action, ae.resource_type, ae.resource_id, ae.metadata, ae.created_at,
+            u.display_name as actor_name
+     from audit_entries ae
+     join users u on u.id = ae.actor_user_id
+     where ae.family_id = $1
+     order by ae.created_at desc
+     limit 50`,
+    [familyId]
+  );
+
+  return {
+    items: result.rows.map((row) => ({
+      id: String(row.id),
+      action: String(row.action),
+      resourceType: String(row.resource_type),
+      resourceId: String(row.resource_id),
+      metadata: row.metadata ?? {},
+      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : null,
+      actorName: String(row.actor_name ?? 'Miembro')
+    }))
+  };
 });
 
 app.post('/privacy/account-deletion', { preHandler: requireAuth }, async (request) => {

@@ -10,6 +10,8 @@ class PurchasesService {
   bool _initialized = false;
   String? _activeUserId;
 
+  bool get isConfigured => _androidApiKey.isNotEmpty;
+
   Future<void> init(String userId) async {
     if (_androidApiKey.isEmpty) {
       debugPrint(

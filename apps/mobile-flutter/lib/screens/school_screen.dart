@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../services/family_attachment_picker.dart';
+import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
 
@@ -82,6 +85,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
     final dateCtrl = TextEditingController();
     final amountCtrl = TextEditingController();
     String category = 'circular';
+    FamilyAttachment? attachment;
 
     await showDialog(
       context: context,
@@ -151,6 +155,21 @@ class _SchoolScreenState extends State<SchoolScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final picked = await pickFamilyAttachment();
+                    if (picked != null) {
+                      setS(() => attachment = picked);
+                    }
+                  },
+                  icon: const Icon(Icons.attach_file),
+                  label: Text(
+                    attachment == null
+                        ? 'Adjuntar archivo'
+                        : attachment!.filename,
+                  ),
+                ),
               ],
             ),
           ),
@@ -167,6 +186,16 @@ class _SchoolScreenState extends State<SchoolScreen> {
                   amount = double.tryParse(amountCtrl.text.trim());
                   if (amount == null) return;
                 }
+                String? attachmentFileId;
+                if (attachment != null) {
+                  attachmentFileId = await familyService.uploadFamilyFile(
+                    'docs',
+                    attachment!.bytes,
+                    attachment!.filename,
+                    contentType: attachment!.contentType,
+                  );
+                  if (attachmentFileId == null) return;
+                }
                 final ok = await familyService.addSchoolAnnouncement(
                   _selectedChildId!,
                   title: titleCtrl.text.trim(),
@@ -178,6 +207,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                       ? null
                       : dateCtrl.text.trim(),
                   amountMxn: amount,
+                  attachmentFileId: attachmentFileId,
                 );
                 if (c.mounted) Navigator.pop(c);
                 if (ok) await _loadItems();
@@ -218,13 +248,81 @@ class _SchoolScreenState extends State<SchoolScreen> {
     }
   }
 
+  Future<void> _createChildFromSchool() async {
+    final nameCtrl = TextEditingController();
+    final birthDateCtrl = TextEditingController();
+    await showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Registrar hijo/a'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Nombre *',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: birthDateCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Fecha de nacimiento (AAAA-MM-DD)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              if (nameCtrl.text.trim().isEmpty) return;
+              final childId = await familyService.createChild(
+                nameCtrl.text.trim(),
+                birthDate: birthDateCtrl.text.trim().isEmpty
+                    ? null
+                    : birthDateCtrl.text.trim(),
+              );
+              if (!c.mounted) return;
+              Navigator.pop(c);
+              if (childId != null) {
+                await _init();
+              } else if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('No se pudo registrar el hijo/a.'),
+                  ),
+                );
+              }
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_noFamily) {
       return _buildEmptyScaffold('Sin familia', Icons.family_restroom);
     }
     if (_noChild) {
-      return _buildEmptyScaffold('Sin hijos registrados', Icons.child_care);
+      return _buildEmptyScaffold(
+        'Sin hijos registrados',
+        Icons.child_care,
+        body: 'Registra al menos un hijo para usar escuela, pagos y avisos.',
+        actionLabel: 'Registrar hijo/a',
+        onAction: _createChildFromSchool,
+      );
     }
 
     return Scaffold(
@@ -271,7 +369,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
               Icons.notifications_outlined,
               color: Color(0xFF424754),
             ),
-            onPressed: () => showFeatureSnackBar(context),
+            onPressed: () => openActivityCenter(context),
           ),
         ],
       ),
@@ -359,6 +457,34 @@ class _SchoolScreenState extends State<SchoolScreen> {
                             ],
                           ],
                         ),
+                        if ((item['attachment_file_name'] ??
+                                item['attachmentFileName']) !=
+                            null) ...[
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.attach_file,
+                                size: 13,
+                                color: Color(0xFF0058BE),
+                              ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  (item['attachment_file_name'] ??
+                                          item['attachmentFileName'])
+                                      .toString(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Color(0xFF0058BE),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                     isThreeLine: true,
@@ -369,6 +495,34 @@ class _SchoolScreenState extends State<SchoolScreen> {
                       ),
                       onPressed: () => _delete(item['id'] as String),
                     ),
+                    onTap: () async {
+                      final fileId =
+                          item['attachment_file_id'] ??
+                          item['attachmentFileId'];
+                      if (fileId == null || familyService.familyId == null) {
+                        return;
+                      }
+                      final result = await openFamilyFileSecurely(
+                        familyId: familyService.familyId!,
+                        fileId: fileId as String,
+                        filename:
+                            (item['attachment_file_name'] ??
+                                    item['attachmentFileName'] ??
+                                    item['title'] ??
+                                    'adjunto')
+                                .toString(),
+                      );
+                      if (!result.success && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              result.errorMessage ??
+                                  'No se pudo abrir el adjunto.',
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   ),
                 );
               },
@@ -405,10 +559,48 @@ class _SchoolScreenState extends State<SchoolScreen> {
     );
   }
 
-  Scaffold _buildEmptyScaffold(String title, IconData icon) {
+  Scaffold _buildEmptyScaffold(
+    String title,
+    IconData icon, {
+    String body = 'Configura tu familia primero.',
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
     return Scaffold(
       appBar: AppBar(title: const Text('Escuela')),
-      body: _buildEmptyState(title, 'Configura tu familia primero.'),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 60, color: Colors.grey.shade300),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                body,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+              ),
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  onPressed: onAction,
+                  icon: const Icon(Icons.person_add),
+                  label: Text(actionLabel),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
