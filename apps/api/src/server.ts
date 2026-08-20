@@ -605,7 +605,7 @@ app.get('/families/:familyId/children/:childId/medical', { preHandler: requireAu
               mr.attachment_file_id, ff.display_name as attachment_file_name
        from medical_records mr
        left join family_files ff on ff.id = mr.attachment_file_id
-       where family_id = $1 and child_id = $2 order by record_date desc`,
+       where mr.family_id = $1 and mr.child_id = $2 order by record_date desc`,
       [familyId, childId]
     )
   ]);
