@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CoParenting MX necesita acceso a tus fotos para adjuntar comprobantes de gastos, recetas médicas y recuerdos en la bitácora familiar.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>CoParenting MX necesita acceso a tu cámara para capturar fotos de recibos, documentos escolares y fotos de perfil.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>CoParenting MX necesita acceso al micrófono si decides grabar videos adjuntos en la bitácora familiar.</string>
 </dict>
 </plist>

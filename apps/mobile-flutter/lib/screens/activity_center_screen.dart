@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../services/family_service.dart';
@@ -12,11 +13,39 @@ class ActivityCenterScreen extends StatefulWidget {
 class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
   bool _isLoading = true;
   List<Map<String, dynamic>> _items = [];
+  String _selectedCategory = 'Todos';
+  Timer? _autoRefreshTimer;
+
+  static const List<String> _categories = [
+    'Todos',
+    'Finanzas',
+    'Agenda',
+    'Diario',
+    'Salud',
+    'Escolar',
+  ];
 
   @override
   void initState() {
     super.initState();
     _load();
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+      if (mounted) _silentLoad();
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _silentLoad() async {
+    try {
+      final items = await familyService.fetchActivity();
+      if (!mounted) return;
+      setState(() => _items = items);
+    } catch (_) {}
   }
 
   Future<void> _load() async {
@@ -41,7 +70,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
     }
   }
 
-  ({IconData icon, Color color, String title, String body}) _describe(
+  ({IconData icon, Color color, String title, String body, String category}) _describe(
     Map<String, dynamic> item,
   ) {
     final action = item['action'] as String? ?? '';
@@ -53,203 +82,370 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         return (
           icon: Icons.receipt_long,
           color: const Color(0xFF0E5CC9),
-          title: 'Nuevo gasto',
-          body: '$actor registró un gasto familiar.',
+          title: 'Nuevo gasto registrado',
+          body: '$actor registró un gasto para Mateo.',
+          category: 'Finanzas',
+        );
+      case 'expense.settled':
+      case 'expenses.settled_all':
+        return (
+          icon: Icons.verified,
+          color: const Color(0xFF16A34A),
+          title: 'Gastos liquidados',
+          body: '$actor registró la liquidación de cuentas compartidas.',
+          category: 'Finanzas',
         );
       case 'event.created':
         return (
           icon: Icons.event_available,
           color: const Color(0xFF825100),
-          title: 'Nuevo evento',
-          body: '$actor agendó una actividad en el calendario.',
+          title: 'Evento en agenda',
+          body: '$actor agendó una actividad en el calendario familiar.',
+          category: 'Agenda',
+        );
+      case 'diary.post.created':
+      case 'diary.created':
+        return (
+          icon: Icons.auto_stories,
+          color: const Color(0xFFC2185B),
+          title: 'Nuevo recuerdo en el diario',
+          body: '$actor compartió un recuerdo especial.',
+          category: 'Diario',
+        );
+      case 'chat.message.created':
+      case 'message.created':
+        return (
+          icon: Icons.chat_bubble_outline,
+          color: const Color(0xFF0E5CC9),
+          title: 'Mensaje familiar',
+          body: '$actor envió un nuevo mensaje en el chat.',
+          category: 'Todos',
         );
       case 'invite.created':
         return (
           icon: Icons.person_add_alt_1,
           color: const Color(0xFF006C49),
           title: 'Invitación creada',
-          body: '$actor generó un código para unir a otro adulto.',
+          body: '$actor generó un código para vincular a otro adulto.',
+          category: 'Todos',
         );
       case 'invite.accepted':
         return (
           icon: Icons.handshake,
           color: const Color(0xFF006C49),
           title: 'Invitación aceptada',
-          body: '$actor se unió a la familia.',
+          body: '$actor se unió al equipo familiar.',
+          category: 'Todos',
         );
       case 'child.created':
         return (
           icon: Icons.child_care,
           color: const Color(0xFF7C3AED),
-          title: 'Perfil infantil agregado',
-          body: '$actor añadió un nuevo hijo/a.',
+          title: 'Perfil infantil registrado',
+          body: '$actor vinculó el perfil del hijo/a.',
+          category: 'Todos',
         );
       case 'medical.record.created':
         return (
           icon: Icons.medical_information,
           color: const Color(0xFFB3261E),
-          title: 'Registro médico',
-          body: '${metadata['title'] ?? 'Nuevo registro'} guardado por $actor.',
+          title: 'Expediente médico',
+          body: '${metadata['title'] ?? 'Registro de salud'} guardado por $actor.',
+          category: 'Salud',
         );
       case 'medical.vaccine.created':
         return (
           icon: Icons.vaccines,
           color: const Color(0xFFB3261E),
-          title: 'Vacuna registrada',
-          body: '${metadata['vaccineName'] ?? 'Vacuna'} añadida por $actor.',
+          title: 'Vacuna aplicada',
+          body: '${metadata['vaccineName'] ?? 'Vacuna'} registrada por $actor.',
+          category: 'Salud',
         );
       case 'medical.allergy.created':
         return (
           icon: Icons.warning_amber_rounded,
           color: const Color(0xFFB3261E),
           title: 'Alergia registrada',
-          body: '${metadata['name'] ?? 'Alergia'} añadida por $actor.',
+          body: '${metadata['name'] ?? 'Alergia'} registrada por $actor.',
+          category: 'Salud',
         );
       case 'school.item.created':
         return (
           icon: Icons.school,
           color: const Color(0xFF0E5CC9),
           title: 'Aviso escolar',
-          body: '${metadata['title'] ?? 'Nuevo aviso'} registrado por $actor.',
+          body: '${metadata['title'] ?? 'Aviso escolar'} registrado por $actor.',
+          category: 'Escolar',
         );
       case 'school.item.status_updated':
         return (
           icon: Icons.task_alt,
           color: const Color(0xFF0E5CC9),
-          title: 'Estado escolar actualizado',
-          body:
-              '$actor cambió el estado a ${metadata['status'] ?? 'actualizado'}.',
+          title: 'Estado escolar',
+          body: '$actor actualizó la tarea escolar a ${metadata['status'] ?? 'al día'}.',
+          category: 'Escolar',
         );
       case 'legal.document.created':
         return (
           icon: Icons.gavel,
           color: const Color(0xFF7C3AED),
-          title: 'Registro legal',
+          title: 'Convenio o documento legal',
           body: '${metadata['title'] ?? 'Documento'} registrado por $actor.',
+          category: 'Todos',
         );
       case 'file.uploaded':
         return (
           icon: Icons.attach_file,
           color: const Color(0xFF0058BE),
-          title: 'Archivo cargado',
-          body: '$actor subió un archivo familiar.',
+          title: 'Archivo adjunto',
+          body: '$actor subió un archivo al expediente familiar.',
+          category: 'Todos',
         );
       default:
         return (
           icon: Icons.notifications,
           color: const Color(0xFF546274),
-          title: 'Actividad familiar',
-          body: '$actor realizó una acción en la familia.',
+          title: 'Novedad familiar',
+          body: '$actor realizó una actualización familiar.',
+          category: 'Todos',
         );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final filteredItems = _selectedCategory == 'Todos'
+        ? _items
+        : _items.where((it) {
+            final desc = _describe(it);
+            return desc.category == _selectedCategory;
+          }).toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Actividad familiar',
+          'Actividad Familiar',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Actualizar',
+            onPressed: _load,
+          ),
+        ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _items.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.notifications_none,
-                      size: 60,
-                      color: Colors.grey.shade300,
+      body: Column(
+        children: [
+          // ── Selector Horizontal de Categorías ──
+          Container(
+            height: 48,
+            margin: const EdgeInsets.only(top: 8, bottom: 4),
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _categories.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              itemBuilder: (context, idx) {
+                final cat = _categories[idx];
+                final isSelected = cat == _selectedCategory;
+                return ChoiceChip(
+                  label: Text(
+                    cat,
+                    style: TextStyle(
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      color: isSelected ? Colors.white : const Color(0xFF475569),
+                      fontSize: 13,
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Sin actividad todavía',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  ),
+                  selected: isSelected,
+                  selectedColor: const Color(0xFF0E5CC9),
+                  backgroundColor: const Color(0xFFF1F5F9),
+                  showCheckmark: false,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                    side: BorderSide(
+                      color: isSelected ? const Color(0xFF0E5CC9) : const Color(0xFFE2E8F0),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Cuando alguien cree gastos, eventos, registros o invitaciones, aparecerán aquí.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade600),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : RefreshIndicator(
-              onRefresh: _load,
-              child: ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: _items.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final item = _items[index];
-                  final desc = _describe(item);
-                  return Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFE8EBF4)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: desc.color.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(desc.icon, color: desc.color, size: 20),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
+                  ),
+                  onSelected: (val) {
+                    if (val) setState(() => _selectedCategory = cat);
+                  },
+                );
+              },
+            ),
+          ),
+          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+
+          // ── Lista de Actividades ──
+          Expanded(
+            child: _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : filteredItems.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(32),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text(
-                                desc.title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0B1C30),
-                                ),
+                              Icon(
+                                Icons.notifications_none,
+                                size: 60,
+                                color: Colors.grey.shade300,
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 16),
                               Text(
-                                desc.body,
+                                _selectedCategory == 'Todos'
+                                    ? 'Sin actividad todavía'
+                                    : 'Sin actividad en $_selectedCategory',
                                 style: const TextStyle(
-                                  color: Color(0xFF546274),
-                                  fontSize: 13,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                _formatDate(item['createdAt'] as String?),
-                                style: const TextStyle(
-                                  color: Color(0xFF8A96A8),
-                                  fontSize: 12,
-                                ),
+                                'Cuando alguien registre eventos, gastos o recuerdos en la familia, aparecerán aquí.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.grey.shade600),
                               ),
                             ],
                           ),
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _load,
+                        child: ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: filteredItems.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final item = filteredItems[index];
+                            final desc = _describe(item);
+                            final actor = item['actorName'] as String? ?? 'Miembro';
+                            final isMother = actor.toLowerCase().contains('maria');
+                            final isFather = actor.toLowerCase().contains('carlos');
+                            final roleBadge = isMother
+                                ? 'Mamá'
+                                : (isFather ? 'Papá' : null);
+
+                            return Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: const Color(0xFFE8EBF4)),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black12,
+                                    blurRadius: 2,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    width: 44,
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: desc.color.withAlpha(28),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Icon(desc.icon, color: desc.color, size: 22),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                desc.title,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 14,
+                                                  color: Color(0xFF0B1C30),
+                                                ),
+                                              ),
+                                            ),
+                                            if (roleBadge != null)
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                  horizontal: 8,
+                                                  vertical: 2,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: isMother
+                                                      ? const Color(0xFFFCE4EC)
+                                                      : const Color(0xFFE3F2FD),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  roleBadge,
+                                                  style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: isMother
+                                                        ? const Color(0xFFC2185B)
+                                                        : const Color(0xFF1565C0),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          desc.body,
+                                          style: const TextStyle(
+                                            color: Color(0xFF546274),
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              _formatDate(
+                                                item['createdAt'] as String?,
+                                              ),
+                                              style: const TextStyle(
+                                                color: Color(0xFF8A96A8),
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            Text(
+                                              actor,
+                                              style: const TextStyle(
+                                                color: Color(0xFF64748B),
+                                                fontSize: 11,
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+          ),
+        ],
+      ),
     );
   }
 }

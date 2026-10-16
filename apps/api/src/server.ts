@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join, normalize } from 'node:path';
@@ -89,17 +89,17 @@ app.get('/delete-account', async (_request, reply) => {
   <div class="card">
     <div class="logo">CoParenting MX</div>
     <h1>Solicitar eliminación de cuenta</h1>
-    <p>Puedes eliminar tu cuenta y todos tus datos desde la propia aplicación en tres pasos:</p>
+    <p>Desde la app puedes enviar una solicitud para eliminar tu cuenta. El equipo debe revisar los datos compartidos de la familia antes de completar el proceso:</p>
     <ol>
       <li>Abre CoParenting MX e inicia sesión.</li>
       <li>Ve a <strong>Ajustes</strong> (ícono de engrane).</li>
       <li>Toca <strong>Eliminar cuenta</strong> y confirma.</li>
     </ol>
     <p style="margin-top:20px">Si no tienes acceso a la app o necesitas ayuda, escríbenos a:<br/>
-      <a href="mailto:soporte@coparentingmx.com">soporte@coparentingmx.com</a>
+      <a href="mailto:soporte@coparentingmx.com?subject=Solicitud%20de%20eliminaci%C3%B3n%20de%20cuenta">soporte@coparentingmx.com</a>
     </p>
     <div class="warn">
-      ⚠️ La eliminación es permanente. Se borrarán tu perfil, historial familiar, archivos y datos asociados. Los datos de tu familia compartida se mantendrán para los demás miembros activos.
+      ⚠️ La solicitud no borra los datos de inmediato ni cancela tu suscripción de Google Play. Para pedirla por correo, escribe desde el email asociado a tu cuenta. No envíes tu contraseña. Los datos compartidos que necesitan conservar otros miembros serán revisados antes de su eliminación.
     </div>
   </div>
 </body>
@@ -280,7 +280,7 @@ app.post('/families', { preHandler: requireAuth }, async (request) => {
     );
     await client.query(
       `insert into subscriptions (family_id, payer_user_id, plan_id, status, store, entitlements, current_period_ends_at)
-       values ($1, $2, 'essential_monthly', 'trialing', 'prototype', array['essential_access'], now() + interval '14 days')`,
+       values ($1, $2, 'essential_monthly', 'trialing', 'prototype', array['essential_access'], now() + interval '15 days')`,
       [familyId, user.id]
     );
     await client.query(
@@ -527,6 +527,64 @@ app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (req
   };
 });
 
+app.post('/families/:familyId/expenses/:expenseId/settle', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, expenseId } = z.object({ familyId: uuidSchema, expenseId: uuidSchema }).parse(request.params);
+  const input = settleExpenseSchema.parse(request.body ?? {});
+
+  await requireActiveMember(familyId, user.id);
+
+  const existing = await pool.query(
+    `select id, amount_mxn, paid_by_user_id, status from expenses where id = $1 and family_id = $2`,
+    [expenseId, familyId]
+  );
+  if (existing.rowCount === 0) {
+    return reply.code(404).send({ error: 'Gasto no encontrado' });
+  }
+
+  const result = await pool.query(
+    `update expenses
+     set status = 'settled',
+         settled_by_user_id = $1,
+         settled_at = now(),
+         settlement_evidence_file_id = $2,
+         settlement_notes = $3,
+         updated_at = now()
+     where id = $4 and family_id = $5
+     returning id, status`,
+    [user.id, input.settlementEvidenceFileId ?? null, input.settlementNotes ?? null, expenseId, familyId]
+  );
+
+  await writeAudit(pool, familyId, user.id, 'expense.settled', 'expenses', expenseId);
+
+  return { success: true, expenseId: result.rows[0].id, status: result.rows[0].status };
+});
+
+app.post('/families/:familyId/expenses/settle-all', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = settleExpenseSchema.parse(request.body ?? {});
+
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query(
+    `update expenses
+     set status = 'settled',
+         settled_by_user_id = $1,
+         settled_at = now(),
+         settlement_evidence_file_id = $2,
+         settlement_notes = $3,
+         updated_at = now()
+     where family_id = $4 and status != 'settled'
+     returning id`,
+    [user.id, input.settlementEvidenceFileId ?? null, input.settlementNotes ?? null, familyId]
+  );
+
+  await writeAudit(pool, familyId, user.id, 'expenses.settled_all', 'expenses', familyId);
+
+  return { success: true, settledCount: result.rowCount };
+});
+
 app.get('/families/:familyId/diary', { preHandler: requireAuth }, async (request) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
@@ -730,10 +788,12 @@ app.get('/families/:familyId/children/:childId/school', { preHandler: requireAut
 
   const result = await pool.query(
     `select sa.id, sa.category, sa.title, sa.description, sa.event_date, sa.amount_mxn, sa.status, sa.created_at,
+            sa.created_by_user_id, u.display_name as creator_name,
             sa.attachment_file_id, ff.display_name as attachment_file_name
      from school_announcements sa
+     left join users u on u.id = sa.created_by_user_id
      left join family_files ff on ff.id = sa.attachment_file_id
-     where family_id = $1 and child_id = $2 order by created_at desc`,
+     where sa.family_id = $1 and sa.child_id = $2 order by sa.created_at desc`,
     [familyId, childId]
   );
   return { items: result.rows };
@@ -865,8 +925,11 @@ app.get('/families/:familyId/core/expenses/balance', { preHandler: requireAuth }
 
   const result = await pool.query(
     `select
-       coalesce(sum(amount_mxn) filter (where paid_by_user_id = $2), 0) as i_paid,
-       coalesce(sum(amount_mxn) filter (where paid_by_user_id != $2), 0) as other_paid,
+       coalesce(sum(amount_mxn) filter (where paid_by_user_id = $2 and status != 'settled'), 0) as i_paid,
+       coalesce(sum(amount_mxn) filter (where paid_by_user_id != $2 and status != 'settled'), 0) as other_paid,
+       coalesce(sum(amount_mxn) filter (where status = 'settled'), 0) as total_settled,
+       count(*) filter (where status != 'settled') as pending_count,
+       count(*) filter (where status = 'settled') as settled_count,
        count(*) as total_count
      from expenses
      where family_id = $1`,
@@ -884,6 +947,102 @@ app.get('/families/:familyId/core/expenses/balance', { preHandler: requireAuth }
     iOwe: Math.max(0, myShare - iPaid),
     theyOwe: Math.max(0, iPaid - myShare),
     totalCount: parseInt(row.total_count),
+    pendingCount: parseInt(row.pending_count),
+    settledCount: parseInt(row.settled_count),
+    totalSettled: parseFloat(row.total_settled),
+  };
+});
+
+// ─── Reporte Formal / Legal de Gastos ────────────────────────────────────────
+
+app.get('/families/:familyId/reports/expenses', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const [familyRes, expensesRes, membersRes] = await Promise.all([
+    pool.query(`select id, name, created_at from families where id = $1`, [familyId]),
+    pool.query(
+      `select e.id, e.description, e.amount_mxn, e.status, e.created_at,
+              e.settled_at, e.settlement_notes,
+              u.display_name as paid_by_name,
+              su.display_name as settled_by_name,
+              c.display_name as child_name,
+              ff.display_name as evidence_file_name
+       from expenses e
+       join users u on u.id = e.paid_by_user_id
+       left join users su on su.id = e.settled_by_user_id
+       left join children c on c.id = e.child_id
+       left join family_files ff on ff.id = e.evidence_file_id
+       where e.family_id = $1
+       order by e.created_at desc`,
+      [familyId]
+    ),
+    pool.query(
+      `select u.id, u.display_name, fm.role
+       from family_members fm
+       join users u on u.id = fm.user_id
+       where fm.family_id = $1 and fm.is_active = true`,
+      [familyId]
+    )
+  ]);
+
+  const family = familyRes.rows[0];
+  const expenses = expensesRes.rows;
+  const members = membersRes.rows;
+
+  let totalExpenses = 0;
+  let totalSettled = 0;
+  let totalPending = 0;
+
+  for (const exp of expenses) {
+    const amt = parseFloat(exp.amount_mxn);
+    totalExpenses += amt;
+    if (exp.status === 'settled') {
+      totalSettled += amt;
+    } else {
+      totalPending += amt;
+    }
+  }
+
+  const generatedAt = new Date().toISOString();
+  const reportFolio = `CP-EXP-${familyId.slice(0, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+
+  return {
+    reportFolio,
+    generatedAt,
+    generatedBy: user.displayName,
+    family: {
+      id: family?.id,
+      name: family?.name || 'Espacio Familiar',
+    },
+    members: members.map((m: any) => ({
+      name: m.display_name,
+      role: m.role
+    })),
+    summary: {
+      totalExpenses,
+      totalSettled,
+      totalPending,
+      expenseCount: expenses.length,
+      settledCount: expenses.filter((e: any) => e.status === 'settled').length,
+      pendingCount: expenses.filter((e: any) => e.status !== 'settled').length,
+    },
+    expenses: expenses.map((e: any) => ({
+      id: e.id,
+      description: e.description,
+      amountMXN: parseFloat(e.amount_mxn),
+      childName: e.child_name || 'General',
+      paidByName: e.paid_by_name,
+      status: e.status,
+      createdAt: e.created_at.toISOString(),
+      settledAt: e.settled_at ? e.settled_at.toISOString() : null,
+      settledByName: e.settled_by_name || null,
+      settlementNotes: e.settlement_notes || null,
+      evidenceFileName: e.evidence_file_name || null,
+    })),
+    legalNotice: 'Documento generado automáticamente por CoParenting MX para fines de transparencia y rendición de cuentas entre progenitores. Contiene registro fidedigno de los gastos y acuerdos reportados en la plataforma conforme al principio de copaternidad responsable.'
   };
 });
 
@@ -951,71 +1110,66 @@ app.post('/families/:familyId/agreements', { preHandler: requireAuth }, async (r
   };
 });
 
-app.post('/families/:familyId/ai/chat', { preHandler: requireAuth }, async (request) => {
+app.post('/families/:familyId/ai/chat', {
+  config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+  preHandler: requireAuth
+}, async (request) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
   const input = aiChatSchema.parse(request.body);
 
-  await requireUsableAiAccess(familyId, user.id);
-
-  if (!env.NVIDIA_API_KEY) {
-    throw app.httpErrors.serviceUnavailable('nvidia_not_configured');
+  if (!env.AI_FEATURE_ENABLED) {
+    throw app.httpErrors.serviceUnavailable('ai_feature_disabled');
   }
 
-  const familySnapshot = await pool.query<{
-    child_name: string;
-    family_name: string;
-    member_name: string;
-  }>(
-    `select
-        f.name as family_name,
-        c.display_name as child_name,
-        fm.display_name as member_name
-     from families f
-     left join children c on c.family_id = f.id and c.id = $2
-     left join family_members fm on fm.family_id = f.id and fm.user_id = $3 and fm.is_active = true
-     where f.id = $1`,
-    [familyId, input.childId ?? null, user.id]
-  );
+  const aiAccess = await requireUsableAiAccess(familyId, user.id);
 
-  const snapshot = familySnapshot.rows[0];
-  const systemMessage = buildAgreementAiSystemPrompt({
-    childName: snapshot?.child_name ?? null,
-    familyName: snapshot?.family_name ?? null,
-    memberName: snapshot?.member_name ?? user.displayName
-  });
+  if (!env.ALIBABA_CLOUD_API_KEY) {
+    throw app.httpErrors.serviceUnavailable('alibaba_model_studio_not_configured');
+  }
 
-  const upstreamResponse = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.NVIDIA_API_KEY}`,
-      'Content-Type': 'application/json',
-      Accept: 'application/json'
-    },
-    body: JSON.stringify({
-      model: env.NVIDIA_API_MODEL,
-      messages: [
-        { role: 'system', content: systemMessage },
-        ...input.messages.map((message) => ({
-          role: message.role,
-          content: message.content
-        }))
-      ],
-      temperature: 0.5,
-      max_tokens: 500
-    })
-  });
+  let upstreamResponse: Response;
+  try {
+    upstreamResponse = await fetch(
+      `${env.ALIBABA_BASE_URL.replace(/\/+$/, '')}/chat/completions`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.ALIBABA_CLOUD_API_KEY}`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          model: env.ALIBABA_MODEL,
+          messages: [
+            { role: 'system', content: buildAgreementAiSystemPrompt() },
+            ...input.messages.map((message) => ({
+              role: message.role,
+              content: message.content
+            }))
+          ],
+          temperature: 0.5,
+          max_tokens: 500
+        }),
+        signal: AbortSignal.timeout(env.ALIBABA_REQUEST_TIMEOUT_MS)
+      }
+    );
+  } catch (error) {
+    request.log.warn(
+      { errorName: error instanceof Error ? error.name : 'UnknownError' },
+      'Alibaba Model Studio request unavailable or timed out'
+    );
+    throw app.httpErrors.gatewayTimeout('alibaba_ai_timeout');
+  }
 
   if (!upstreamResponse.ok) {
-    const upstreamText = await upstreamResponse.text();
     request.log.error(
       {
-        body: upstreamText,
         statusCode: upstreamResponse.status
       },
-      'NVIDIA request failed'
+      'Alibaba Model Studio request failed'
     );
-    throw app.httpErrors.badGateway('nvidia_ai_error');
+    throw app.httpErrors.badGateway('alibaba_ai_error');
   }
 
   const upstreamBody = (await upstreamResponse.json()) as {
@@ -1064,18 +1218,61 @@ app.post('/families/:familyId/ai/chat', { preHandler: requireAuth }, async (requ
   await writeAudit(pool, familyId, user.id, 'ai.chat.used', 'families', familyId, {
     childId: input.childId ?? null,
     messageCount: input.messages.length,
-    model: upstreamBody.model ?? env.NVIDIA_API_MODEL
+    model: upstreamBody.model ?? env.ALIBABA_MODEL
   });
+
+  if (!aiAccess.isUnlimited) {
+    await pool.query(
+      'update subscriptions set ai_trial_usage = coalesce(ai_trial_usage, 0) + 1 where family_id = $1',
+      [familyId]
+    );
+  }
+
+  const newRemaining = aiAccess.isUnlimited
+    ? null
+    : Math.max(0, (aiAccess.remainingTrialCalls ?? 1) - 1);
 
   return {
     message: assistantMessage,
     eventProposal,
-    model: upstreamBody.model ?? env.NVIDIA_API_MODEL,
+    aiTrial: {
+      isUnlimited: aiAccess.isUnlimited,
+      remaining: newRemaining
+    },
+    model: upstreamBody.model ?? env.ALIBABA_MODEL,
     usage: {
       completionTokens: upstreamBody.usage?.completion_tokens ?? null,
       promptTokens: upstreamBody.usage?.prompt_tokens ?? null,
       totalTokens: upstreamBody.usage?.total_tokens ?? null
     }
+  };
+});
+
+app.get('/families/:familyId/ai/status', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await requireActiveMember(familyId, user.id);
+
+  const subscription = await pool.query<{
+    status: string;
+    entitlements: string[];
+    ai_trial_usage: number | null;
+  }>(
+    'select status, entitlements, ai_trial_usage from subscriptions where family_id = $1',
+    [familyId]
+  );
+  const row = subscription.rows[0];
+  const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
+  const isPaidPlus = row?.status === 'active' && entitlements.includes('ai_access');
+  const usage = Number(row?.ai_trial_usage ?? 0);
+  const remaining = isPaidPlus ? null : Math.max(0, MAX_AI_TRIAL_CALLS - usage);
+
+  return {
+    isUnlimited: isPaidPlus,
+    usage,
+    maxTrialCalls: MAX_AI_TRIAL_CALLS,
+    remaining,
+    hasAccess: isPaidPlus || (remaining !== null && remaining > 0)
   };
 });
 
@@ -1254,7 +1451,15 @@ app.get('/privacy/requests', { preHandler: requireAuth }, async (request) => {
 });
 
 app.post('/webhooks/revenuecat', async (request, reply) => {
-  if (request.headers.authorization !== env.REVENUECAT_WEBHOOK_AUTH_HEADER) {
+  const authHeader = request.headers.authorization;
+  const expectedSecret = env.REVENUECAT_WEBHOOK_AUTH_HEADER;
+  const isAuthorized = Boolean(
+    authHeader &&
+    Buffer.from(authHeader, 'utf8').length === Buffer.from(expectedSecret, 'utf8').length &&
+    timingSafeEqual(Buffer.from(authHeader, 'utf8'), Buffer.from(expectedSecret, 'utf8'))
+  );
+
+  if (!isAuthorized) {
     return reply.code(401).send({ error: 'unauthorized' });
   }
 
@@ -1346,7 +1551,10 @@ async function requireAuth(request: FastifyRequest) {
   let token = header?.startsWith('Bearer ') ? header.slice('Bearer '.length) : null;
 
   if (!token && request.query && typeof request.query === 'object' && 'token' in request.query) {
-    token = (request.query as any).token as string;
+    // Permitir token por query param exclusivamente para descarga de archivos autenticados
+    if (request.url.includes('/files/') && request.url.includes('/download')) {
+      token = (request.query as any).token as string;
+    }
   }
 
   if (!token) {
@@ -1424,29 +1632,43 @@ async function requireUsableEssentialAccess(familyId: string, userId: string) {
   return role;
 }
 
-async function requireUsableAiAccess(familyId: string, userId: string) {
+const MAX_AI_TRIAL_CALLS = 10;
+
+async function requireUsableAiAccess(familyId: string, userId: string): Promise<{
+  role: string;
+  isUnlimited: boolean;
+  remainingTrialCalls: number | null;
+}> {
   const role = await requireUsableEssentialAccess(familyId, userId);
-  const subscription = await pool.query(
-    `select status, store, entitlements, current_period_ends_at
+  const subscription = await pool.query<{
+    status: string;
+    store: string | null;
+    entitlements: string[];
+    current_period_ends_at: Date | null;
+    ai_trial_usage: number | null;
+  }>(
+    `select status, store, entitlements, current_period_ends_at, ai_trial_usage
      from subscriptions where family_id = $1`,
     [familyId]
   );
   const row = subscription.rows[0];
   const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
-  const hasAccess = entitlements.includes('ai_access');
-  const periodValid = (row?.current_period_ends_at?.getTime?.() ?? 0) > Date.now();
-  const active =
-    row?.status === 'active' ||
-    (row?.status === 'trialing' && periodValid) ||
-    (row?.status === 'canceled' && periodValid);
+  const hasPaidAi = row?.status === 'active' && entitlements.includes('ai_access');
 
-  const prototypeOverride = row?.store === 'prototype' && active;
-
-  if ((!hasAccess || !active) && !prototypeOverride) {
-    throw app.httpErrors.paymentRequired('ai_access_required');
+  if (hasPaidAi) {
+    return { role, isUnlimited: true, remainingTrialCalls: null };
   }
 
-  return role;
+  const usage = Number(row?.ai_trial_usage ?? 0);
+  if (usage >= MAX_AI_TRIAL_CALLS) {
+    throw app.httpErrors.paymentRequired('ai_trial_limit_reached');
+  }
+
+  return {
+    role,
+    isUnlimited: false,
+    remainingTrialCalls: Math.max(0, MAX_AI_TRIAL_CALLS - usage)
+  };
 }
 
 async function requireActiveChild(familyId: string, childId: string) {
@@ -1592,7 +1814,11 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       id: row.id,
       paidByUserId: row.paid_by_user_id,
       evidenceFileId: row.evidence_file_id ?? null,
-      status: row.status
+      status: row.status,
+      settledByUserId: row.settled_by_user_id ?? null,
+      settledAt: row.settled_at instanceof Date ? row.settled_at.toISOString() : (row.settled_at ? String(row.settled_at) : null),
+      settlementEvidenceFileId: row.settlement_evidence_file_id ?? null,
+      settlementNotes: row.settlement_notes ?? null
     };
   }
 
@@ -1670,11 +1896,15 @@ function normalizePlanId(productId: string | null | undefined) {
     return null;
   }
 
-  if (productId.includes('plus_ia_monthly')) {
+  if (productId.includes('plus_ia_yearly') || productId.includes('plus_yearly') || productId.includes('plus_annual')) {
+    return 'plus_ia_yearly';
+  }
+
+  if (productId.includes('plus_ia_monthly') || productId.includes('plus')) {
     return 'plus_ia_monthly';
   }
 
-  if (productId.includes('essential_monthly')) {
+  if (productId.includes('essential_monthly') || productId.includes('essential')) {
     return 'essential_monthly';
   }
 
@@ -1785,6 +2015,10 @@ const createExpenseSchema = z.object({
   description: z.string().trim().min(1).max(240),
   evidenceFileId: uuidSchema.optional()
 });
+const settleExpenseSchema = z.object({
+  settlementEvidenceFileId: uuidSchema.optional(),
+  settlementNotes: z.string().trim().max(500).optional()
+});
 const createAgreementSchema = z.object({
   assignedToUserId: uuidSchema,
   childId: uuidSchema,
@@ -1798,6 +2032,15 @@ const aiChatSchema = z.object({
     content: z.string().trim().min(1).max(2000),
     role: z.enum(['user', 'assistant'])
   })).min(1).max(12)
+}).superRefine((input, context) => {
+  const totalCharacters = input.messages.reduce((total, message) => total + message.content.length, 0);
+  if (totalCharacters > 12000) {
+    context.addIssue({
+      code: 'custom',
+      message: 'AI conversation exceeds the 12000 character limit',
+      path: ['messages']
+    });
+  }
 });
 const revenueCatWebhookSchema = z.object({
   event: z.object({
@@ -1811,20 +2054,13 @@ const revenueCatWebhookSchema = z.object({
   })
 });
 
-function buildAgreementAiSystemPrompt(input: {
-  childName: string | null;
-  familyName: string | null;
-  memberName: string | null;
-}) {
+function buildAgreementAiSystemPrompt() {
   return [
     'Eres el asistente IA de CoParenting MX.',
     'Tu funcion es ayudar a redactar mensajes neutrales, claros y accionables para coordinacion de crianza compartida.',
     'Responde siempre en espanol claro para Mexico.',
     'No des asesoria legal, no diagnostiques salud mental o dinamicas familiares, y no suplantes a un abogado, medico o terapeuta.',
     'Prioriza comunicacion no confrontativa, hechos verificables, propuestas concretas, y opciones de acuerdo.',
-    input.familyName ? `Contexto de familia: ${input.familyName}.` : null,
-    input.childName ? `Hijo/a activo/a: ${input.childName}.` : null,
-    input.memberName ? `Persona que consulta: ${input.memberName}.` : null,
     'REGLA ESPECIAL - AGENDAR EVENTOS: Cuando el usuario exprese claramente la intencion de agendar una actividad o evento en el calendario (con fecha, hora y descripcion) y confirme que quiere proceder, al final de tu respuesta incluye EXACTAMENTE este bloque JSON (sin markdown, sin backticks), en una nueva linea:',
     '[EVENTO:{"titulo":"Nombre del evento","fecha":"YYYY-MM-DD","hora":"HH:MM","lugar":"Lugar opcional o null"}]',
     'Solo incluye el bloque [EVENTO] cuando el usuario haya confirmado explicitamente que quiere agendar (ejemplo: "si agenda", "ok agenda", "confirmo", "si procede"). Si solo pregunta o propone, NO incluyas el bloque.',

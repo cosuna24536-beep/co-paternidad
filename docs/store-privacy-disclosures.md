@@ -104,6 +104,7 @@ inside Play Console against the final build.
 | Firebase Functions | Backend validation and sensitive writes. | Same categories as the data processed. |
 | RevenueCat | Subscription state and purchase entitlement events. | Purchase history/subscription state. |
 | Apple App Store / Google Play | Native in-app purchases. | Purchase history/subscription state. |
+| Alibaba Cloud Model Studio (Singapore) | User-entered chat text is sent only when the AI feature is enabled. Family, member and child names are not added by the backend; users could still type identifiers into the text themselves. Alibaba states prompts and responses may be retained for up to 30 days by default. | Treat this as external processing and review Google Play Data Safety classification against the account and service terms. Disclose the provider, data, and retention in store declarations and the privacy policy before enabling AI in a release. |
 
 ## Review Triggers
 

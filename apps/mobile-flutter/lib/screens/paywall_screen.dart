@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../models/subscription.dart';
 import '../services/auth_service.dart';
@@ -6,6 +7,12 @@ import '../services/family_service.dart';
 import '../services/purchases_service.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
+
+enum SelectedPlan {
+  essential,
+  plusMonthly,
+  plusYearly,
+}
 
 class PaywallScreen extends StatefulWidget {
   final Subscription? subscription;
@@ -19,6 +26,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   bool _checking = false;
   bool _purchasing = false;
   bool _restoring = false;
+  SelectedPlan _selectedPlan = SelectedPlan.plusMonthly;
 
   Future<bool> _recheck({
     bool showFailure = true,
@@ -66,7 +74,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Compras no configuradas en esta build. Instala una versión con RevenueCat activo.',
+            'Compras no configuradas en esta compilación de prueba. Configura tu suscripción en Google Play o consulta soporte.',
           ),
         ),
       );
@@ -75,14 +83,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
     setState(() => _purchasing = true);
     try {
-      final package = await purchasesService.getEssentialPackage();
+      String planKey = 'essential';
+      if (_selectedPlan == SelectedPlan.plusMonthly) {
+        planKey = 'plus_monthly';
+      } else if (_selectedPlan == SelectedPlan.plusYearly) {
+        planKey = 'plus_yearly';
+      }
+
+      final package = await purchasesService.getPackageForPlan(planKey: planKey);
       if (!mounted) return;
 
       if (package == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'No se encontró la oferta. Intenta de nuevo más tarde.',
+              'No se encontró la oferta en Google Play. Intenta de nuevo más tarde.',
             ),
           ),
         );
@@ -111,7 +126,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Restauración no disponible en esta build. Falta configuración de RevenueCat.',
+            'Restauración no disponible en esta versión sin clave de tienda.',
           ),
         ),
       );
@@ -143,163 +158,374 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final expired = widget.subscription?.status == 'trialing';
+    final isTrialExpired = widget.subscription?.status == 'trialing';
 
     return PopScope(
       canPop: false,
       child: Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B)),
+            onPressed: _logout,
+            tooltip: 'Volver',
+          ),
+          actions: [
+            TextButton(
+              onPressed: (_purchasing || _restoring) ? null : _restore,
+              child: Text(
+                'Restaurar',
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                  color: const Color(0xFF0058BE),
+                ),
+              ),
+            ),
+          ],
+        ),
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Spacer(),
-                Icon(
-                  Icons.workspace_premium,
-                  size: 72,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  expired ? 'Tu prueba terminó' : 'Activa tu suscripción',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Continúa usando todas las funciones de CoParenting MX '
-                  'con el plan Familiar Esencial.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15, color: Colors.grey[700]),
-                ),
-                const SizedBox(height: 32),
-                Card(
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(
-                      color: theme.colorScheme.primary,
-                      width: 2,
+                // Header badge
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE6F0FA),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'Familiar Esencial',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
+                        const Icon(Icons.verified, size: 16, color: Color(0xFF0058BE)),
+                        const SizedBox(width: 6),
+                        Text(
+                          '15 DÍAS DE PRUEBA GRATIS',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF0058BE),
+                            letterSpacing: 0.5,
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        RichText(
-                          text: TextSpan(
-                            style: DefaultTextStyle.of(context).style,
-                            children: [
-                              TextSpan(
-                                text: '\$99 MXN',
-                                style: TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  color: theme.colorScheme.primary,
-                                ),
-                              ),
-                              const TextSpan(
-                                text: ' / mes',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Incluye todas las funciones',
-                          style: TextStyle(color: Colors.grey),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
-                if (!purchasesService.isConfigured) ...[
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.shade50,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.orange.shade200),
-                    ),
-                    child: const Text(
-                      'Esta build no incluye la llave de RevenueCat. Puedes revisar tu estado, pero suscribirte o restaurar compras requiere una compilación configurada para pagos.',
-                      textAlign: TextAlign.center,
-                    ),
+                const SizedBox(height: 16),
+                Text(
+                  isTrialExpired ? 'Renueva tu suscripción familiar' : 'Elige el plan ideal para tu familia',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF0F172A),
+                    height: 1.2,
                   ),
-                  const SizedBox(height: 16),
-                ],
-                FilledButton(
-                  onPressed: (_purchasing || _restoring) ? null : _subscribe,
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: _purchasing
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Suscribirme'),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: (_checking || _purchasing || _restoring)
-                      ? null
-                      : () => _recheck(),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: _checking
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Ya pagué / Actualizar estado'),
                 ),
                 const SizedBox(height: 8),
+                Text(
+                  'Un solo pago cubre a ambos padres y tutores. Registra tu suscripción hoy con \$0.00 MXN.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Card Plan 1: Plus IA (Recomendado)
+                _buildPlanCard(
+                  plan: SelectedPlan.plusMonthly,
+                  title: 'Familiar Plus IA',
+                  badgeText: 'MÁS POPULAR',
+                  price: '\$139 MXN',
+                  period: '/ mes',
+                  trialInfo: '15 días gratis · Cancela cuando quieras',
+                  features: const [
+                    'Todo lo del Plan Esencial incluido',
+                    'Asistente de Mediación IA (Gemini)',
+                    'Reescritura de mensajes conflictivos a tono neutro',
+                    'Detector de hostilidad y acuerdos automáticos',
+                    'Almacenamiento ilimitado de comprobantes',
+                  ],
+                  isRecommended: true,
+                ),
+                const SizedBox(height: 12),
+
+                // Card Plan 1 Anual: Plus IA Anual
+                _buildPlanCard(
+                  plan: SelectedPlan.plusYearly,
+                  title: 'Familiar Plus IA Anual',
+                  badgeText: 'AHORRA 40%',
+                  price: '\$999 MXN',
+                  period: '/ año (\$83/mes)',
+                  trialInfo: '15 días gratis · Facturación anual',
+                  features: const [
+                    'Todas las funciones Plus IA todo el año',
+                    'Prioridad en mediación y respaldo legal',
+                    'Ahorro de \$669 MXN al año',
+                  ],
+                  isRecommended: false,
+                ),
+                const SizedBox(height: 12),
+
+                // Card Plan 2: Esencial
+                _buildPlanCard(
+                  plan: SelectedPlan.essential,
+                  title: 'Familiar Esencial',
+                  badgeText: null,
+                  price: '\$69 MXN',
+                  period: '/ mes',
+                  trialInfo: '15 días gratis · Cancela cuando quieras',
+                  features: const [
+                    'Calendario compartido de custodia y visitas',
+                    'Finanzas y liquidación 50/50 o proporcional',
+                    'Reportes certificados PDF con folio oficial CPMX',
+                    'Bitácora médica, alergias y vacunas del menor',
+                    'Acceso para ambos copadres (sin IA)',
+                  ],
+                  isRecommended: false,
+                ),
+
+                const SizedBox(height: 20),
+
+                // Condiciones Google Play
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.shield_outlined, size: 20, color: Color(0xFF475569)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Pagas \$0.00 MXN hoy. Google Play te solicitará confirmar tu método de pago seguro. Si cancelas antes del día 15, no se aplicará ningún cobro. A partir del día 16, se renovará automáticamente al precio del plan elegido.',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: const Color(0xFF475569),
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Botón principal
+                SizedBox(
+                  height: 54,
+                  child: ElevatedButton(
+                    onPressed: (_purchasing || _restoring) ? null : _subscribe,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0058BE),
+                      foregroundColor: Colors.white,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: _purchasing
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            'Comenzar prueba gratis de 15 días',
+                            style: GoogleFonts.inter(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // Botón ya pagué
                 TextButton(
-                  onPressed: (_purchasing || _restoring) ? null : _restore,
-                  child: _restoring
+                  onPressed: (_checking || _purchasing || _restoring) ? null : () => _recheck(),
+                  child: _checking
                       ? const SizedBox(
-                          height: 16,
-                          width: 16,
+                          height: 18,
+                          width: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text(
-                          'Restaurar compras',
-                          style: TextStyle(color: Colors.grey),
+                      : Text(
+                          'Ya me suscribí / Actualizar estado',
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF475569),
+                          ),
                         ),
                 ),
-                const Spacer(),
-                TextButton(
-                  onPressed: _logout,
-                  child: const Text('Cerrar sesión'),
-                ),
+                const SizedBox(height: 16),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPlanCard({
+    required SelectedPlan plan,
+    required String title,
+    required String? badgeText,
+    required String price,
+    required String period,
+    required String trialInfo,
+    required List<String> features,
+    required bool isRecommended,
+  }) {
+    final isSelected = _selectedPlan == plan;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedPlan = plan;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFF0F7FF) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF0058BE) : const Color(0xFFE2E8F0),
+            width: isSelected ? 2 : 1,
+          ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF0058BE).withValues(alpha: 0.08),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Text(
+                        title,
+                        style: GoogleFonts.inter(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: const Color(0xFF0F172A),
+                        ),
+                      ),
+                      if (badgeText != null) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: isRecommended ? const Color(0xFF0058BE) : const Color(0xFF10B981),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            badgeText,
+                            style: GoogleFonts.inter(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Icon(
+                  isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+                  color: isSelected ? const Color(0xFF0058BE) : const Color(0xFF94A3B8),
+                  size: 22,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  price,
+                  style: GoogleFonts.inter(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    color: const Color(0xFF0058BE),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  period,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              trialInfo,
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xFF059669),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Divider(color: Color(0xFFE2E8F0), height: 1),
+            const SizedBox(height: 10),
+            ...features.map(
+              (f) => Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.check_circle_outline, size: 16, color: Color(0xFF0058BE)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        f,
+                        style: GoogleFonts.inter(
+                          fontSize: 12.5,
+                          color: const Color(0xFF334155),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

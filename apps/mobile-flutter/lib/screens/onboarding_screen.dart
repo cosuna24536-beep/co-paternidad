@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_features.dart';
 import 'login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -22,25 +23,29 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     },
     {
       'title': 'Organización\nTotal',
-      'description': 'Sincroniza eventos, clases y citas médicas de tus hijos en un solo lugar. Ambos estarán siempre informados.',
+      'description':
+          'Sincroniza eventos, clases y citas médicas de tus hijos en un solo lugar. Ambos estarán siempre informados.',
       'icon': Icons.calendar_month_rounded,
       'color': const Color(0xFFE8F5E9),
       'iconColor': const Color(0xFF2E7D32),
     },
     {
       'title': 'Gastos\nTransparentes',
-      'description': 'Registra gastos y consulta el balance de forma discreta. Sin sorpresas, solo cuentas claras por el bienestar de tus hijos.',
+      'description':
+          'Registra gastos y consulta el balance de forma discreta. Sin sorpresas, solo cuentas claras por el bienestar de tus hijos.',
       'icon': Icons.account_balance_wallet_rounded,
       'color': const Color(0xFFFFF3E0),
       'iconColor': const Color(0xFFE65100),
     },
-    {
-      'title': 'Mediación\nInteligente',
-      'description': 'Nuestro asistente IA te ayuda a negociar cambios de horario con empatía, automatizando los ajustes en el calendario.',
-      'icon': Icons.smart_toy_rounded,
-      'color': const Color(0xFFF3E5F5),
-      'iconColor': const Color(0xFF6A1B9A),
-    },
+    if (aiFeatureEnabled)
+      {
+        'title': 'Mediación\nInteligente',
+        'description':
+            'Nuestro asistente IA te ayuda a negociar cambios de horario con empatía, automatizando los ajustes en el calendario.',
+        'icon': Icons.smart_toy_rounded,
+        'color': const Color(0xFFF3E5F5),
+        'iconColor': const Color(0xFF6A1B9A),
+      },
   ];
 
   void _nextPage() {
@@ -58,6 +63,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (context) => const LoginScreen()),
     );
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
   }
 
   @override
@@ -83,7 +94,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
             ),
-            
+
             // PageView
             Expanded(
               child: PageView.builder(
@@ -103,13 +114,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         // Logotipo superior (solo en las pantallas 2, 3 y 4)
                         if (index != 0) ...[
-                          Image.asset(
-                            'assets/images/logo.png',
-                            height: 60,
-                          ),
+                          Image.asset('assets/images/logo.png', height: 60),
                           const SizedBox(height: 32),
                         ],
-                        
+
                         // Imagen / Icono ilustrativo
                         Container(
                           height: 250,
@@ -133,7 +141,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ),
                         const SizedBox(height: 48),
-                        
+
                         // Título
                         Text(
                           data['title'] as String,
@@ -146,7 +154,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        
+
                         // Descripción
                         Text(
                           data['description'] as String,
@@ -163,7 +171,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 },
               ),
             ),
-            
+
             // Indicadores y Botón
             Padding(
               padding: const EdgeInsets.all(32.0),
@@ -182,14 +190,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         decoration: BoxDecoration(
                           color: _currentPage == index
                               ? theme.colorScheme.primary
-                              : theme.colorScheme.primary.withValues(alpha: 0.2),
+                              : theme.colorScheme.primary.withValues(
+                                  alpha: 0.2,
+                                ),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 32),
-                  
+
                   // Botón Siguiente / Comenzar
                   SizedBox(
                     width: double.infinity,

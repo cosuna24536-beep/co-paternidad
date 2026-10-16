@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import 'family_setup_screen.dart';
 import 'main_screen.dart';
 import 'paywall_screen.dart';
 
@@ -19,9 +21,49 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isLoading = false;
   String? _errorMessage;
 
+  bool get _showGoogleButton => authService.isGoogleSignInSupported;
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await authService.signInWithGoogle();
+      if (mounted) {
+        await _navigateAfterRegister();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = e.toString().replaceAll('Exception: ', '').trim();
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   Future<void> _navigateAfterRegister() async {
     final sub = await familyService.fetchSubscription();
+    final familyId = authService.activeFamilyId;
     if (!mounted) return;
+
+    if (familyId == null) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const FamilySetupScreen(isDismissible: false),
+        ),
+        (route) => false,
+      );
+      return;
+    }
+
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
         builder: (context) => sub != null && sub.needsPayment
@@ -55,9 +97,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         await _navigateAfterRegister();
       }
     } catch (e) {
-      setState(() {
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = e.toString().replaceAll('Exception: ', '');
+        });
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -110,7 +154,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
                 const Text(
                   'Únete a CoParenting MX',
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  style: TextStyle(fontSize: 16, color: Color(0xFF667085)),
                 ),
                 const SizedBox(height: 32),
                 if (_errorMessage != null)
@@ -197,13 +241,92 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                   ),
                 ),
+                if (_showGoogleButton) ...[
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Divider(color: Color(0xFFE1E7F0)),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
+                        child: Text(
+                          'o continúa con',
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF667085),
+                          ),
+                        ),
+                      ),
+                      const Expanded(
+                        child: Divider(color: Color(0xFFE1E7F0)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  SizedBox(
+                    height: 54,
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: _isLoading
+                          ? null
+                          : _handleGoogleSignIn,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFFF8FAFD),
+                        side: const BorderSide(
+                          color: Color(0xFFE1E7F0),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(13),
+                              border: Border.all(
+                                color: const Color(0xFFE1E7F0),
+                              ),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              'G',
+                              style: GoogleFonts.inter(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF0E5CC9),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            'Continuar con Google',
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF1E293B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
                       '¿Ya tienes cuenta?',
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: Color(0xFF667085)),
                     ),
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(),

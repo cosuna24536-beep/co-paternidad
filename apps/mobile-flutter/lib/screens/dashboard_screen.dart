@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../app_features.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import 'activity_center_screen.dart';
 import 'ai_chat_screen.dart';
 import 'calendar_screen.dart';
+import 'diary_screen.dart';
 import 'expenses_screen.dart';
+import 'family_setup_screen.dart';
 import 'login_screen.dart';
+import 'medical_record_screen.dart';
 import 'messages_screen.dart';
+import 'school_screen.dart';
 import 'settings_screen.dart';
 import 'vault_screen.dart';
+import '../widgets/app_input_dialog.dart';
+import '../widgets/touchable_scale.dart';
+import '../services/theme_service.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -96,6 +106,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 4),
             Text(user?.email ?? '', style: const TextStyle(color: Colors.grey)),
             const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  themeService.isDarkMode ? Icons.dark_mode : Icons.light_mode,
+                  size: 16,
+                  color: themeService.isDarkMode ? Colors.amber : const Color(0xFF0058BE),
+                ),
+                const SizedBox(width: 8),
+                const Text(
+                  'Tema de la app:',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  icon: Icon(Icons.wb_sunny_outlined, size: 16),
+                  label: Text('Claro', style: TextStyle(fontSize: 11)),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  icon: Icon(Icons.nightlight_round, size: 16),
+                  label: Text('Oscuro', style: TextStyle(fontSize: 11)),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  icon: Icon(Icons.brightness_auto, size: 16),
+                  label: Text('Auto', style: TextStyle(fontSize: 11)),
+                ),
+              ],
+              selected: {themeService.themeMode},
+              onSelectionChanged: (newSelection) {
+                HapticFeedback.lightImpact();
+                themeService.setThemeMode(newSelection.first);
+                (context as Element).markNeedsBuild();
+              },
+            ),
+            const SizedBox(height: 16),
             ElevatedButton.icon(
               icon: const Icon(Icons.settings),
               label: const Text('Ajustes de Familia'),
@@ -142,9 +196,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final initial = firstName.isNotEmpty ? firstName[0].toUpperCase() : 'U';
     final theyOwe = (_balance?['theyOwe'] as num?)?.toDouble() ?? 0;
     final iOwe = (_balance?['iOwe'] as num?)?.toDouble() ?? 0;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FB),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadData,
@@ -164,7 +220,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: GoogleFonts.inter(
                           fontSize: 30,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0D1B2A),
+                          color: theme.colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -175,7 +231,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         style: GoogleFonts.inter(
                           fontSize: 14,
                           height: 1.45,
-                          color: const Color(0xFF6D7A8C),
+                          color: isDark
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF667085),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -222,6 +280,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildTopBar(BuildContext context, String initial) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Row(
       children: [
         Container(
@@ -229,11 +290,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           height: 42,
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDark ? const Color(0xFF1E293B) : Colors.white,
             borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+            ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0B1C30).withValues(alpha: 0.06),
+                color: isDark
+                    ? Colors.black.withValues(alpha: 0.3)
+                    : const Color(0xFF0B1C30).withValues(alpha: 0.06),
                 blurRadius: 18,
                 offset: const Offset(0, 10),
               ),
@@ -251,34 +317,82 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 style: GoogleFonts.inter(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0D1B2A),
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
-              Text(
-                'Centro familiar',
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF7B8797),
-                ),
+              const SizedBox(height: 1),
+              Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF10B981),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    'Familia sincronizada',
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
         ),
         IconButton(
-          onPressed: _loadData,
-          icon: const Icon(Icons.refresh_rounded, color: Color(0xFF5A6678)),
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            themeService.toggleTheme(context);
+          },
+          icon: Icon(
+            isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
+            color: isDark ? Colors.amber : const Color(0xFF5A6678),
+          ),
+          tooltip: 'Cambiar tema claro/oscuro',
         ),
-        GestureDetector(
+        IconButton(
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ActivityCenterScreen()),
+            );
+          },
+          icon: Icon(
+            Icons.notifications_outlined,
+            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678),
+          ),
+          tooltip: 'Actividad familiar',
+        ),
+        IconButton(
+          onPressed: () {
+            HapticFeedback.lightImpact();
+            _loadData();
+          },
+          icon: Icon(
+            Icons.refresh_rounded,
+            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678),
+          ),
+          tooltip: 'Actualizar datos',
+        ),
+        const SizedBox(width: 4),
+        TouchableScale(
           onTap: () => _showProfileDialog(context),
           child: CircleAvatar(
-            radius: 20,
+            radius: 19,
             backgroundColor: const Color(0xFF0E5CC9),
             child: Text(
               initial,
               style: GoogleFonts.inter(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
+                fontSize: 14,
               ),
             ),
           ),
@@ -290,7 +404,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildHeroCard(BuildContext context, double theyOwe, double iOwe) {
     final accent = _hasFamily
         ? const Color(0xFF0E5CC9)
-        : const Color(0xFF68758A);
+        : Colors.white;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -342,7 +456,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 2),
                     Text(
                       _hasFamily
-                          ? '${_children.length} perfiles de hijos disponibles'
+                          ? (_children.isEmpty
+                              ? 'Sin hijos registrados aún'
+                              : _children.length == 1
+                                  ? '1 hijo registrado'
+                                  : '${_children.length} hijos registrados')
                           : 'Aún falta crear o unirse a una familia',
                       style: GoogleFonts.inter(
                         fontSize: 13,
@@ -382,6 +500,93 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
+          if (_hasFamily && theyOwe == 0 && iOwe == 0) ...[
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFF75F0C4).withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.verified_user_rounded, color: Color(0xFF75F0C4), size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Paz financiera: Cuentas claras y sin saldos pendientes.',
+                      style: GoogleFonts.inter(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else if (_hasFamily && iOwe > 0) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFFC097),
+                  foregroundColor: const Color(0xFF7C2D12),
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 11),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                icon: const Icon(Icons.check_circle_outline, size: 18),
+                label: Text(
+                  'Saldar deuda pendiente (\$${iOwe.toStringAsFixed(2)})',
+                  style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+                  );
+                },
+              ),
+            ),
+          ],
+          if (!_hasFamily) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF0E5CC9),
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                icon: const Icon(Icons.add_home_outlined, size: 20),
+                label: Text(
+                  'Configurar familia ahora',
+                  style: GoogleFonts.inter(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const FamilySetupScreen(isDismissible: true),
+                    ),
+                  );
+                  _loadData();
+                },
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -403,7 +608,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Colors.white.withValues(alpha: 0.7),
+              color: Colors.white.withValues(alpha: 0.9),
             ),
           ),
           const SizedBox(height: 8),
@@ -420,6 +625,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Future<void> _promptAddChild() async {
+    final name = await showTextInputDialog(
+      context: context,
+      title: 'Agregar hijo/a',
+      labelText: 'Nombre del hijo/a (ej. Mateo)',
+      textCapitalization: TextCapitalization.words,
+    );
+
+    if (name == null || name.isEmpty || !mounted) return;
+
+    final id = await familyService.createChild(name);
+    if (!mounted) return;
+    if (id != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Hijo/a registrado exitosamente')),
+      );
+      _loadData();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error al registrar hijo/a')),
+      );
+    }
+  }
+
+  String _formatChildSubtitle(Map<String, dynamic> child) {
+    final birthDateRaw = child['birthDate'] ?? child['birth_date'];
+    if (birthDateRaw == null || birthDateRaw.toString().isEmpty) {
+      return 'Sin fecha';
+    }
+    try {
+      final birthDate = DateTime.parse(birthDateRaw.toString());
+      final now = DateTime.now();
+      int years = now.year - birthDate.year;
+      if (now.month < birthDate.month ||
+          (now.month == birthDate.month && now.day < birthDate.day)) {
+        years--;
+      }
+      if (years <= 0) {
+        final months = (now.year - birthDate.year) * 12 + now.month - birthDate.month;
+        return months <= 1 ? '1 mes' : '$months meses';
+      }
+      return '$years años';
+    } catch (_) {
+      return 'Perfil activo';
+    }
+  }
+
   Widget _buildChildrenRow() {
     if (!_hasFamily) {
       return const SizedBox.shrink();
@@ -429,22 +681,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
       height: 78,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: _children.isEmpty ? 1 : _children.length.clamp(0, 6),
+        itemCount: _children.isEmpty ? 1 : _children.length + 1,
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, index) {
           if (_children.isEmpty) {
             return _buildChildPill(
               label: 'Sin perfiles',
-              subtitle: 'Añade hijos',
+              subtitle: 'Toca para añadir',
               accent: const Color(0xFFE7EDF7),
+              icon: Icons.add,
+              onTap: _promptAddChild,
+            );
+          }
+
+          if (index == _children.length) {
+            return _buildChildPill(
+              label: 'Agregar',
+              subtitle: 'Nuevo perfil',
+              accent: const Color(0xFFEAF0FF),
+              icon: Icons.add,
+              onTap: _promptAddChild,
             );
           }
 
           final child = _children[index];
           final name = child['displayName'] as String? ?? 'Hijo/a';
-          final subtitle = child['birthDate'] != null
-              ? 'Perfil activo'
-              : 'Sin fecha';
+          final subtitle = _formatChildSubtitle(child);
           final accentColors = [
             const Color(0xFFE7F0FF),
             const Color(0xFFFFEEF0),
@@ -456,9 +718,140 @@ class _DashboardScreenState extends State<DashboardScreen> {
             label: name,
             subtitle: subtitle,
             accent: accentColors[index % accentColors.length],
+            onTap: () => _showChildDetailsSheet(child),
           );
         },
       ),
+    );
+  }
+
+  void _showChildDetailsSheet(Map<String, dynamic> child) {
+    HapticFeedback.lightImpact();
+    final name = child['displayName'] as String? ?? 'Hijo/a';
+    final birthDate = child['birthDate'] as String? ?? 'No registrada';
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: const Color(0xFFE7F0FF),
+                      child: Text(
+                        name.isNotEmpty ? name[0].toUpperCase() : 'H',
+                        style: GoogleFonts.inter(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: const Color(0xFF0E5CC9),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            style: GoogleFonts.inter(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF0D1B2A),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Fecha de nacimiento: $birthDate',
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFEAF7F0),
+                    child: Icon(Icons.receipt_long, color: Color(0xFF027A48)),
+                  ),
+                  title: const Text('Registrar gasto asociado', style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text('Crear gasto para $name'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+                    );
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFFFF6E6),
+                    child: Icon(Icons.medical_services_outlined, color: Color(0xFFB54708)),
+                  ),
+                  title: const Text('Ficha Médica', style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text('Alergias, vacunas y seguro de $name'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const MedicalRecordScreen()),
+                    );
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFE7EDF7),
+                    child: Icon(Icons.event_outlined, color: Color(0xFF0E5CC9)),
+                  ),
+                  title: const Text('Agenda y traslados', style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text('Ver eventos de $name en el calendario'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -466,64 +859,96 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required String label,
     required String subtitle,
     required Color accent,
+    IconData? icon,
+    VoidCallback? onTap,
   }) {
-    final initial = label.isNotEmpty ? label[0].toUpperCase() : 'N';
-    return Container(
-      width: 122,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE3E9F3)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-            alignment: Alignment.center,
-            child: Text(
-              initial,
-              style: GoogleFonts.inter(
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF0D1B2A),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final initial = label.isNotEmpty ? label[0].toUpperCase() : 'H';
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 165,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: theme.cardTheme.color ?? theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isDark
+                ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+                : const Color(0xFFE3E9F3),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.25)
+                  : const Color(0xFF0B1C30).withValues(alpha: 0.04),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: isDark ? accent.withValues(alpha: 0.25) : accent,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: icon != null
+                  ? Icon(icon, color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0E5CC9), size: 20)
+                  : Text(
+                      initial,
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 11,
+                      color: isDark
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF667085),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0D1B2A),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    color: const Color(0xFF7A8798),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildSectionHeader(String title, String subtitle) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -532,7 +957,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: GoogleFonts.inter(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0D1B2A),
+            color: theme.colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 4),
@@ -540,7 +965,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           subtitle,
           style: GoogleFonts.inter(
             fontSize: 13,
-            color: const Color(0xFF7A8798),
+            color: isDark
+                ? const Color(0xFF94A3B8)
+                : const Color(0xFF667085),
           ),
         ),
       ],
@@ -550,7 +977,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildActionGrid(BuildContext context) {
     return GridView.count(
       crossAxisCount: 2,
-      childAspectRatio: 1.18,
+      childAspectRatio: 1.04,
       shrinkWrap: true,
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
@@ -583,6 +1010,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         ),
         _buildActionCard(
+          icon: Icons.school_outlined,
+          title: 'Escuela',
+          subtitle: 'Circulares, notas y pagos escolares.',
+          accent: const Color(0xFFE0F2FE),
+          iconColor: const Color(0xFF0369A1),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SchoolScreen()),
+            );
+          },
+        ),
+        _buildActionCard(
           icon: Icons.chat_bubble_outline_rounded,
           title: 'Mensajes',
           subtitle: 'Revisa acuerdos y conversaciones recientes.',
@@ -595,29 +1035,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
             );
           },
         ),
-        _buildActionCard(
-          icon: Icons.smart_toy_outlined,
-          title: 'Mediador IA',
-          subtitle: 'Aterriza acuerdos sin fricción.',
-          accent: const Color(0xFFF3EEFF),
-          iconColor: const Color(0xFF7653D6),
-          onTap: () {
-            if (!_hasFamily) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Crea o únete a una familia antes de usar el Mediador IA.',
+        if (aiFeatureEnabled)
+          _buildActionCard(
+            icon: Icons.smart_toy_outlined,
+            title: 'Asistente de redacción',
+            subtitle: 'Prepara propuestas de comunicación neutral.',
+            accent: const Color(0xFFF3EEFF),
+            iconColor: const Color(0xFF7653D6),
+            onTap: () {
+              if (!_hasFamily) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Crea o únete a una familia antes de usar el asistente.',
+                    ),
                   ),
-                ),
+                );
+                return;
+              }
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AiChatScreen()),
               );
-              return;
-            }
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const AiChatScreen()),
-            );
-          },
-        ),
+            },
+          )
+        else
+          _buildActionCard(
+            icon: Icons.auto_stories_outlined,
+            title: 'Diario familiar',
+            subtitle: 'Hitos, recuerdos y momentos especiales.',
+            accent: const Color(0xFFF3EEFF),
+            iconColor: const Color(0xFF7653D6),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const DiaryScreen()),
+              );
+            },
+          ),
         _buildActionCard(
           icon: Icons.folder_open_rounded,
           title: 'Baúl familiar',
@@ -656,56 +1111,143 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required Color iconColor,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return TouchableScale(
+      onTap: onTap,
+      scaleDown: 0.96,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: theme.cardTheme.color ?? theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: isDark
+                ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+                : const Color(0xFFE3E9F3),
+            width: 1.1,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.25)
+                  : const Color(0xFF0B1C30).withValues(alpha: 0.04),
+              blurRadius: 16,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: isDark ? accent.withValues(alpha: 0.2) : accent,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, color: iconColor, size: 22),
+            ),
+            const Spacer(),
+            Text(
+              title,
+              style: GoogleFonts.inter(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              subtitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(
+                fontSize: 12.5,
+                height: 1.35,
+                color: isDark
+                    ? const Color(0xFF94A3B8)
+                    : const Color(0xFF667085),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNoFamilyCard() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Ink(
-          padding: const EdgeInsets.all(16),
+        borderRadius: BorderRadius.circular(24),
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const SettingsScreen()),
+          );
+          _loadData();
+        },
+        child: Container(
+          padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFE3E9F3)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0B1C30).withValues(alpha: 0.04),
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            color: theme.cardTheme.color ?? theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isDark
+                  ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+                  : const Color(0xFFE3E9F3),
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  color: accent,
-                  borderRadius: BorderRadius.circular(14),
+                  color: isDark
+                      ? const Color(0xFFEF7B2D).withValues(alpha: 0.2)
+                      : const Color(0xFFFFF2E8),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: Icon(icon, color: iconColor, size: 22),
-              ),
-              const Spacer(),
-              Text(
-                title,
-                style: GoogleFonts.inter(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0D1B2A),
+                child: const Icon(
+                  Icons.info_outline_rounded,
+                  color: Color(0xFFEF7B2D),
                 ),
               ),
-              const SizedBox(height: 6),
-              Text(
-                subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.inter(
-                  fontSize: 12.5,
-                  height: 1.35,
-                  color: const Color(0xFF7A8798),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Aún no tienes una familia',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Toca aquí para crear una o unirte con un código.',
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        color: isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF667085),
+                      ),
+                    ),
+                  ],
                 ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? const Color(0xFF64748B) : const Color(0xFF98A2B3),
               ),
             ],
           ),
@@ -714,63 +1256,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildNoFamilyCard() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE3E9F3)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF2E8),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(
-              Icons.info_outline_rounded,
-              color: Color(0xFFEF7B2D),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Aún no tienes una familia',
-                  style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0D1B2A),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Ve a Familia para crear una o unirte con un código.',
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    color: const Color(0xFF7A8798),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildEmptyEventCard() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE3E9F3)),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+              : const Color(0xFFE3E9F3),
+        ),
       ),
       child: Row(
         children: [
@@ -778,12 +1277,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFFEAF0FF),
+              color: isDark
+                  ? const Color(0xFF315FD6).withValues(alpha: 0.2)
+                  : const Color(0xFFEAF0FF),
               borderRadius: BorderRadius.circular(18),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.event_available_rounded,
-              color: Color(0xFF315FD6),
+              color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF315FD6),
             ),
           ),
           const SizedBox(width: 14),
@@ -796,16 +1297,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   style: GoogleFonts.inter(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0D1B2A),
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tu agenda está despejada. Puedes crear un evento nuevo o acordarlo desde Mediador IA.',
+                  'Tu agenda está despejada. Puedes crear un evento nuevo desde aquí.',
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     height: 1.4,
-                    color: const Color(0xFF7A8798),
+                    color: isDark
+                        ? const Color(0xFF94A3B8)
+                        : const Color(0xFF667085),
                   ),
                 ),
               ],
@@ -817,6 +1320,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildNextEventCard(Map<String, dynamic> event) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final title = event['title'] as String? ?? 'Evento';
     final dateStr = event['eventDate'] ?? event['date'] ?? '';
     final time = event['eventTime'] ?? event['time'] ?? '';
@@ -840,9 +1345,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE3E9F3)),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+              : const Color(0xFFE3E9F3),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -853,12 +1362,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0FF),
+                  color: isDark
+                      ? const Color(0xFF315FD6).withValues(alpha: 0.2)
+                      : const Color(0xFFEAF0FF),
                   borderRadius: BorderRadius.circular(18),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.event_rounded,
-                  color: Color(0xFF315FD6),
+                  color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF315FD6),
                 ),
               ),
               const SizedBox(width: 14),
@@ -871,7 +1382,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0D1B2A),
+                        color: theme.colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -879,7 +1390,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       '$formattedDate${time.toString().isNotEmpty ? ' • $time' : ''}',
                       style: GoogleFonts.inter(
                         fontSize: 13,
-                        color: const Color(0xFF6D7A8C),
+                        color: isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF667085),
                       ),
                     ),
                   ],
@@ -892,15 +1405,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF7F9FC),
+                color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF7F9FC),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.place_outlined,
                     size: 18,
-                    color: Color(0xFF6D7A8C),
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -908,7 +1421,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       location,
                       style: GoogleFonts.inter(
                         fontSize: 13,
-                        color: const Color(0xFF6D7A8C),
+                        color: isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF667085),
                       ),
                     ),
                   ),
@@ -959,12 +1474,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required IconData icon,
     required Color iconColor,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE3E9F3)),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+              : const Color(0xFFE3E9F3),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -973,7 +1495,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: accent,
+              color: isDark ? accent.withValues(alpha: 0.2) : accent,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(icon, color: iconColor, size: 20),
@@ -984,7 +1506,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF7A8798),
+              color: isDark
+                  ? const Color(0xFF94A3B8)
+                  : const Color(0xFF667085),
             ),
           ),
           const SizedBox(height: 6),
@@ -993,7 +1517,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF0D1B2A),
+              color: theme.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 6),
@@ -1002,7 +1526,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 12,
               height: 1.35,
-              color: const Color(0xFF7A8798),
+              color: isDark
+                  ? const Color(0xFF94A3B8)
+                  : const Color(0xFF667085),
             ),
           ),
         ],

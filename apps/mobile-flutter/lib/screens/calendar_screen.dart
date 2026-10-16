@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/family_service.dart';
+import '../widgets/app_input_dialog.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -13,6 +16,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   List<dynamic> _events = [];
   DateTime _focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime? _selectedDay;
+  Timer? _autoRefreshTimer;
 
   static const _weekDayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   static const _monthNames = [
@@ -25,11 +29,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.initState();
     _selectedDay = DateTime.now();
     _loadEvents();
+    // Auto-refresh en segundo plano cada 10 segundos
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) _silentReloadEvents();
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _silentReloadEvents() async {
+    try {
+      final events = await familyService.fetchEvents();
+      if (!mounted) return;
+      setState(() => _events = events);
+    } catch (_) {}
   }
 
   Future<void> _loadEvents() async {
     setState(() => _isLoading = true);
     final events = await familyService.fetchEvents();
+    if (!mounted) return;
     setState(() {
       _events = events;
       _isLoading = false;
@@ -187,6 +210,375 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  Future<void> _showAddEventDialog() async {
+    final titleController = TextEditingController();
+    final locationController = TextEditingController();
+    DateTime eventDate = _selectedDay ?? DateTime.now();
+    TimeOfDay? eventTime;
+    List<Map<String, dynamic>> children = await familyService.fetchChildren();
+    String? selectedChildId = children.isNotEmpty ? children.first['id'] as String? : null;
+
+    if (!mounted) return;
+
+    await showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        bool isSubmitting = false;
+        return StatefulBuilder(
+          builder: (dialogCtx, setDialogState) {
+            final dateStr =
+                '${eventDate.year}-${eventDate.month.toString().padLeft(2, '0')}-${eventDate.day.toString().padLeft(2, '0')}';
+            final timeStr = eventTime != null
+                ? '${eventTime!.hour.toString().padLeft(2, '0')}:${eventTime!.minute.toString().padLeft(2, '0')}'
+                : 'Sin hora fija';
+
+            return AlertDialog(
+              scrollable: true,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              title: const Text('Nuevo Evento Familiar'),
+              content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'Título del evento',
+                        hintText: 'Ej. Consulta con el pediatra',
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (children.isEmpty)
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.person_add_outlined),
+                        label: const Text('Agregar hijo/a para asociar'),
+                        onPressed: () async {
+                          final name = await showTextInputDialog(
+                            context: dialogCtx,
+                            title: 'Agregar hijo/a',
+                            labelText: 'Nombre del hijo/a',
+                            textCapitalization: TextCapitalization.words,
+                          );
+                          if (name != null && name.isNotEmpty) {
+                            final id = await familyService.createChild(name);
+                            if (id != null) {
+                              final refreshed = await familyService.fetchChildren();
+                              setDialogState(() {
+                                children = refreshed;
+                                selectedChildId = id;
+                              });
+                            }
+                          }
+                        },
+                      )
+                    else
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedChildId,
+                        decoration: const InputDecoration(
+                          labelText: 'Asociado a',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: children.map((c) {
+                          return DropdownMenuItem<String>(
+                            value: c['id'] as String,
+                            child: Text(c['displayName'] as String? ?? 'Hijo/a'),
+                          );
+                        }).toList(),
+                        onChanged: (val) => setDialogState(() => selectedChildId = val),
+                      ),
+                    const SizedBox(height: 16),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.calendar_today, color: Colors.blueAccent),
+                      title: const Text('Fecha', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      subtitle: Text(dateStr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      trailing: TextButton(
+                        onPressed: () async {
+                          final picked = await showDatePicker(
+                            context: dialogCtx,
+                            initialDate: eventDate,
+                            firstDate: DateTime(2020),
+                            lastDate: DateTime(2035),
+                          );
+                          if (picked != null) {
+                            setDialogState(() => eventDate = picked);
+                          }
+                        },
+                        child: const Text('Cambiar'),
+                      ),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.access_time, color: Colors.orangeAccent),
+                      title: const Text('Hora (opcional)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      subtitle: Text(timeStr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      trailing: TextButton(
+                        onPressed: () async {
+                          final picked = await showTimePicker(
+                            context: dialogCtx,
+                            initialTime: eventTime ?? TimeOfDay.now(),
+                          );
+                          if (picked != null) {
+                            setDialogState(() => eventTime = picked);
+                          }
+                        },
+                        child: const Text('Elegir'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: locationController,
+                      decoration: const InputDecoration(
+                        labelText: 'Ubicación (opcional)',
+                        hintText: 'Ej. Hospital Ángeles',
+                      ),
+                    ),
+                  ],
+                ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting ? null : () => Navigator.pop(dialogCtx),
+                  child: const Text('Cancelar'),
+                ),
+                ElevatedButton(
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          final title = titleController.text.trim();
+                          if (title.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Ingresa un título para el evento.')),
+                            );
+                            return;
+                          }
+                          if (selectedChildId == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Asocia el evento a un hijo/a.')),
+                            );
+                            return;
+                          }
+
+                          setDialogState(() => isSubmitting = true);
+                          final timeFormatted = eventTime != null
+                              ? '${eventTime!.hour.toString().padLeft(2, '0')}:${eventTime!.minute.toString().padLeft(2, '0')}'
+                              : null;
+
+                          final success = await familyService.createEvent(
+                            childId: selectedChildId!,
+                            title: title,
+                            date: dateStr,
+                            time: timeFormatted,
+                            location: locationController.text.trim().isNotEmpty
+                                ? locationController.text.trim()
+                                : null,
+                          );
+
+                          setDialogState(() => isSubmitting = false);
+
+                          if (success) {
+                            HapticFeedback.mediumImpact();
+                            if (dialogCtx.mounted) Navigator.pop(dialogCtx);
+                            _loadEvents();
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Evento agregado al calendario.')),
+                              );
+                            }
+                          } else {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Error al crear el evento.')),
+                              );
+                            }
+                          }
+                        },
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Guardar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String _getCustodyTurnForDay(DateTime day) {
+    // Régimen acordado: semanas pares con Mamá, semanas impares con Papá
+    final weekNumber = ((day.difference(DateTime(day.year, 1, 1)).inDays) / 7).floor();
+    return weekNumber % 2 == 0 ? 'Mamá' : 'Papá';
+  }
+
+  Future<void> _showCustodyChangeDialog() async {
+    DateTime changeDate = _selectedDay ?? DateTime.now();
+    DateTime? proposedAlternativeDate;
+    final reasonCtrl = TextEditingController(text: 'Compromiso laboral imprevisto');
+    final children = await familyService.fetchChildren();
+    final childId = children.isNotEmpty ? children.first['id'] as String? : null;
+
+    if (!mounted) return;
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final dateStr =
+              '${changeDate.day.toString().padLeft(2, '0')}/${changeDate.month.toString().padLeft(2, '0')}/${changeDate.year}';
+          final altDateStr = proposedAlternativeDate != null
+              ? '${proposedAlternativeDate!.day.toString().padLeft(2, '0')}/${proposedAlternativeDate!.month.toString().padLeft(2, '0')}/${proposedAlternativeDate!.year}'
+              : 'Por acordar';
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            title: Row(
+              children: const [
+                Icon(Icons.auto_awesome, color: Color(0xFF7C3AED)),
+                SizedBox(width: 8),
+                Text('Solicitud de Turno con IA', style: TextStyle(fontSize: 16)),
+              ],
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Mediación BIFF: Redacción constructiva y neutral para proponer intercambio de días de custodia.',
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 12),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.event, color: Color(0xFF0058BE)),
+                    title: const Text('Día a intercambiar', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    subtitle: Text(dateStr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    trailing: TextButton(
+                      onPressed: () async {
+                        final picked = await showDatePicker(
+                          context: ctx,
+                          initialDate: changeDate,
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2035),
+                        );
+                        if (picked != null) {
+                          setDialogState(() => changeDate = picked);
+                        }
+                      },
+                      child: const Text('Cambiar'),
+                    ),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.swap_horiz, color: Colors.green),
+                    title: const Text('Fecha alterna sugerida (opcional)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    subtitle: Text(altDateStr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    trailing: TextButton(
+                      onPressed: () async {
+                        final picked = await showDatePicker(
+                          context: ctx,
+                          initialDate: changeDate.add(const Duration(days: 7)),
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2035),
+                        );
+                        if (picked != null) {
+                          setDialogState(() => proposedAlternativeDate = picked);
+                        }
+                      },
+                      child: const Text('Elegir'),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: reasonCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Motivo del cambio',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFAF5FF),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFE9D5FF)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.psychology, size: 14, color: Color(0xFF7C3AED)),
+                            SizedBox(width: 4),
+                            Text(
+                              'Propuesta mediada con tono BIFF:',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11, color: Color(0xFF6B21A8)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '“Hola, por motivos de ${reasonCtrl.text.trim()}, solicito amablemente intercambiar el turno del $dateStr ofreciendo a cambio el $altDateStr. Quedo atento(a) a tu confirmación para coordinar los traslados de Mateo.”',
+                          style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancelar'),
+              ),
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF7C3AED),
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () async {
+                  if (childId == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Registra al menos un hijo/a primero.')),
+                    );
+                    return;
+                  }
+                  final formattedEventDate =
+                      '${changeDate.year}-${changeDate.month.toString().padLeft(2, '0')}-${changeDate.day.toString().padLeft(2, '0')}';
+                  await familyService.createEvent(
+                    title: '🔄 Solicitud Custodia: ${reasonCtrl.text.trim()}',
+                    date: formattedEventDate,
+                    childId: childId,
+                    location: 'Alternativa propuesta: $altDateStr',
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  await _loadEvents();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        backgroundColor: Color(0xFF7C3AED),
+                        content: Text('✓ Solicitud de cambio de turno con IA BIFF registrada en el calendario.'),
+                        duration: Duration(seconds: 3),
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.send, size: 16),
+                label: const Text('Enviar Solicitud BIFF'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -195,10 +587,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final selectedEvents = _selectedDay != null ? _eventsForDay(_selectedDay!) : [];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Calendario', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.white,
+        title: Text(
+          'Calendario',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+        backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         actions: [
           IconButton(
@@ -217,6 +615,49 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
+                // ── Banner Régimen de Custodia Acordado ──
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    border: Border(bottom: BorderSide(color: Colors.blue.shade100)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.swap_horiz, size: 18, color: Color(0xFF0058BE)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Régimen Acordado: Semanas alternas (L-D)',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0B1C30)),
+                            ),
+                            Text(
+                              'Turno actual: Semana con ${_getCustodyTurnForDay(today)}',
+                              style: TextStyle(fontSize: 11, color: Colors.blue.shade800),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: _showCustodyChangeDialog,
+                        icon: const Icon(Icons.auto_awesome, size: 14, color: Color(0xFF7C3AED)),
+                        label: const Text(
+                          'Solicitar cambio',
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF7C3AED)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
                 // ── Cabecera mes/año con flechas ──
                 Container(
                   color: Colors.white,
@@ -301,7 +742,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       final isPast = day.isBefore(DateTime(today.year, today.month, today.day));
 
                       return GestureDetector(
-                        onTap: () => setState(() => _selectedDay = day),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedDay = day);
+                        },
                         child: Container(
                           margin: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
@@ -323,9 +767,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   color: isSelected
                                       ? Colors.white
                                       : isSunday
-                                          ? Colors.red.shade400
+                                          ? const Color(0xFFB42318)
                                           : isPast
-                                              ? Colors.grey.shade400
+                                              ? const Color(0xFF667085)
                                               : Colors.black87,
                                 ),
                               ),
@@ -364,13 +808,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   const SizedBox(height: 12),
                                   Text(
                                     'Sin eventos el ${_selectedDay!.day} de ${_monthNames[_selectedDay!.month - 1]}',
-                                    style: TextStyle(color: Colors.grey.shade500),
+                                    style: const TextStyle(color: Color(0xFF667085)),
                                     textAlign: TextAlign.center,
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     'El Mediador IA puede agendar eventos\ncuando lleguen a un acuerdo.',
-                                    style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
+                                    style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
                                     textAlign: TextAlign.center,
                                   ),
                                 ],
@@ -386,6 +830,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ],
             ),
+      floatingActionButton: FloatingActionButton.extended(
+        icon: const Icon(Icons.add),
+        label: const Text('Nuevo Evento'),
+        onPressed: _showAddEventDialog,
+      ),
     );
   }
 

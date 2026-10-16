@@ -122,15 +122,15 @@ class AuthService {
 
     if (normalized.contains('account reauth failed') ||
         normalized.contains('[16]')) {
-      return 'Google necesita volver a autorizar esta cuenta en el dispositivo. Si sigue igual, revisa configuración Android, SHA-1 y cliente OAuth.';
+      return 'No se pudo verificar tu cuenta con Google. Inténtalo de nuevo. Si el problema continúa, inicia sesión con tu correo o contacta a soporte.';
     }
 
     if (normalized.contains('canceled')) {
-      return 'El inicio de sesión fue cancelado.';
+      return 'El inicio de sesión se canceló. Puedes intentarlo de nuevo cuando quieras.';
     }
 
     if (normalized.contains('googlesigninexception')) {
-      return 'No se pudo completar el inicio con Google. Revisa la configuración OAuth de Android e inténtalo de nuevo.';
+      return 'No se pudo iniciar sesión con Google. Inténtalo de nuevo o usa tu correo y contraseña.';
     }
 
     return 'No se pudo iniciar sesión con Google. Intenta de nuevo.';

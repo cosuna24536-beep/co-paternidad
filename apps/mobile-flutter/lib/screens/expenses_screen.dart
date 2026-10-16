@@ -1,11 +1,15 @@
-import 'dart:typed_data';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import '../services/notification_service.dart';
+import '../services/pdf_report_service.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/family_file_opener.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_input_dialog.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -20,11 +24,36 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   List<dynamic> _expenses = [];
   List<Map<String, dynamic>> _children = [];
   Map<String, dynamic>? _balance;
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
     super.initState();
     _loadExpenses();
+    // Auto-refresh silencioso de gastos cada 10 segundos
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) _silentReloadExpenses();
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _silentReloadExpenses() async {
+    try {
+      final results = await Future.wait([
+        familyService.fetchExpensesBalance(),
+        familyService.fetchExpenses(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _balance = results[0] as Map<String, dynamic>?;
+        _expenses = results[1] as List<dynamic>? ?? [];
+      });
+    } catch (_) {}
   }
 
   Future<void> _loadExpenses() async {
@@ -36,6 +65,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       familyService.fetchExpenses(),
       familyService.fetchChildren(),
     ]);
+    if (!mounted) return;
     setState(() {
       _balance = results[0] as Map<String, dynamic>?;
       _expenses = results[1] as List<dynamic>? ?? [];
@@ -56,6 +86,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         bool isSubmitting = false;
         return StatefulBuilder(
@@ -107,26 +138,53 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      initialValue: selectedChildId,
-                      decoration: const InputDecoration(
-                        labelText: 'Hijo/a',
-                        border: OutlineInputBorder(),
+                    if (_children.isEmpty)
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.person_add_outlined),
+                        label: const Text('Agregar hijo/a para asociar gasto'),
+                        onPressed: () async {
+                          final name = await showTextInputDialog(
+                            context: context,
+                            title: 'Agregar hijo/a',
+                            labelText: 'Nombre del hijo/a (ej. Mateo)',
+                            textCapitalization: TextCapitalization.words,
+                          );
+                          if (name != null && name.isNotEmpty) {
+                            final id = await familyService.createChild(name);
+                            if (id != null) {
+                              final refreshed =
+                                  await familyService.fetchChildren();
+                              setState(() {
+                                _children = refreshed;
+                              });
+                              setStateDialog(() {
+                                selectedChildId = id;
+                              });
+                            }
+                          }
+                        },
+                      )
+                    else
+                      DropdownButtonFormField<String>(
+                        initialValue: selectedChildId,
+                        decoration: const InputDecoration(
+                          labelText: 'Hijo/a',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: _children.map((child) {
+                          return DropdownMenuItem<String>(
+                            value: child['id'] as String,
+                            child: Text(
+                              child['displayName'] as String? ?? 'Hijo/a',
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          setStateDialog(() {
+                            selectedChildId = value;
+                          });
+                        },
                       ),
-                      items: _children.map((child) {
-                        return DropdownMenuItem<String>(
-                          value: child['id'] as String,
-                          child: Text(
-                            child['displayName'] as String? ?? 'Hijo/a',
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        setStateDialog(() {
-                          selectedChildId = value;
-                        });
-                      },
-                    ),
                     const SizedBox(height: 16),
                     TextField(
                       controller: amountController,
@@ -279,8 +337,14 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           setStateDialog(() => isSubmitting = false);
 
                           if (success) {
+                            HapticFeedback.mediumImpact();
                             if (context.mounted) Navigator.pop(context);
                             _loadExpenses();
+                            notificationService.showExpenseNotification(
+                              paidBy: 'Tú',
+                              description: description,
+                              amount: amount,
+                            );
                           } else {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -310,42 +374,630 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   void _showReportsDialog(BuildContext context) {
-    final total = _expenses.fold<double>(0, (sum, expense) {
-      final amount =
-          double.tryParse(
-            (expense['amountMXN'] ?? expense['amount_mxn'] ?? '0').toString(),
-          ) ??
-          0;
-      return sum + amount;
-    });
-
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Reporte de gastos'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Registros: ${_expenses.length}'),
-            const SizedBox(height: 8),
-            Text('Total registrado: \$${total.toStringAsFixed(2)} MXN'),
-            const SizedBox(height: 8),
-            Text(
-              'Te deben: \$${(_balance?['theyOwe'] as num? ?? 0).toStringAsFixed(2)} MXN',
-            ),
-            Text(
-              'Tú debes: \$${(_balance?['iOwe'] as num? ?? 0).toStringAsFixed(2)} MXN',
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cerrar'),
-          ),
-        ],
-      ),
+      builder: (context) {
+        return FutureBuilder<Map<String, dynamic>?>(
+          future: familyService.fetchExpensesReport(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const AlertDialog(
+                content: SizedBox(
+                  height: 120,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(),
+                        SizedBox(height: 16),
+                        Text('Generando reporte formal...'),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            final report = snapshot.data;
+            if (report == null) {
+              return AlertDialog(
+                title: const Text('Error'),
+                content: const Text('No se pudo generar el reporte de gastos.'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cerrar'),
+                  ),
+                ],
+              );
+            }
+
+            final folio = report['reportFolio'] as String? ?? 'FOLIO-PENDIENTE';
+            final summary = report['summary'] as Map<String, dynamic>? ?? {};
+            final totalExpenses = (summary['totalExpenses'] as num? ?? 0).toDouble();
+            final totalSettled = (summary['totalSettled'] as num? ?? 0).toDouble();
+            final totalPending = (summary['totalPending'] as num? ?? 0).toDouble();
+            final expenses = report['expenses'] as List<dynamic>? ?? [];
+
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0E5CC9).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.description, color: Color(0xFF0E5CC9)),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Estado de Cuenta Legal',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        ),
+                        Text(
+                          'Auditoría y Rendición Familiar',
+                          style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.fingerprint, size: 18, color: Color(0xFF334155)),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Folio: $folio',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF1E293B),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF6FF),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Registrado', style: TextStyle(fontSize: 11, color: Color(0xFF1E40AF))),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '\$${totalExpenses.toStringAsFixed(2)}',
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1E3A8A)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFDCFCE7),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Liquidado', style: TextStyle(fontSize: 11, color: Color(0xFF166534))),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '\$${totalSettled.toStringAsFixed(2)}',
+                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF14532D)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: totalPending > 0 ? const Color(0xFFFFF7ED) : const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: totalPending > 0 ? const Color(0xFFFFEDD5) : const Color(0xFFE2E8F0),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              totalPending > 0 ? 'Saldo pendiente total:' : 'Saldos al día:',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: totalPending > 0 ? const Color(0xFFC2410C) : const Color(0xFF475569),
+                              ),
+                            ),
+                            Text(
+                              '\$${totalPending.toStringAsFixed(2)} MXN',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: totalPending > 0 ? const Color(0xFF9A3412) : const Color(0xFF16A34A),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Partidas de gasto registradas:',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      ...expenses.map((e) {
+                        final desc = e['description'] ?? 'Gasto';
+                        final amt = (e['amountMXN'] as num? ?? 0).toDouble();
+                        final status = e['status'] as String? ?? 'pending';
+                        final isSettled = status == 'settled';
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 6.0),
+                          child: Row(
+                            children: [
+                              Icon(
+                                isSettled ? Icons.check_circle : Icons.schedule,
+                                size: 14,
+                                color: isSettled ? const Color(0xFF16A34A) : const Color(0xFFEA580C),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  desc,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    decoration: isSettled ? TextDecoration.lineThrough : null,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                '\$${amt.toStringAsFixed(2)}',
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                      const SizedBox(height: 12),
+                      const Divider(),
+                      const SizedBox(height: 8),
+                      Text(
+                        report['legalNotice'] as String? ?? '',
+                        style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), fontStyle: FontStyle.italic),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                OutlinedButton.icon(
+                  onPressed: () {
+                    final clipboardText = '''
+==============================================
+ESTADO DE CUENTA COPARENTING MX
+Folio: $folio
+Generado por: ${report['generatedBy']}
+Fecha: ${DateTime.now().toLocal().toString().split('.')[0]}
+----------------------------------------------
+Total Registrado: \$${totalExpenses.toStringAsFixed(2)} MXN
+Total Liquidado:  \$${totalSettled.toStringAsFixed(2)} MXN
+Saldo Pendiente:  \$${totalPending.toStringAsFixed(2)} MXN
+----------------------------------------------
+Partidas:
+${expenses.map((e) => "- ${e['description']}: \$${(e['amountMXN'] as num? ?? 0).toStringAsFixed(2)} MXN [${e['status'] == 'settled' ? 'LIQUIDADO' : 'PENDIENTE'}]").join('\n')}
+==============================================
+${report['legalNotice']}
+''';
+                    Clipboard.setData(ClipboardData(text: clipboardText));
+                    HapticFeedback.lightImpact();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Reporte copiado al portapapeles.'),
+                        backgroundColor: Color(0xFF0E5CC9),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy, size: 16),
+                  label: const Text('Copiar'),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFF0E5CC9),
+                  ),
+                  onPressed: () => _exportLegalReportDocument(context, report),
+                  icon: const Icon(Icons.picture_as_pdf, size: 16),
+                  label: const Text('Exportar Certificado'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cerrar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _exportLegalReportDocument(BuildContext dialogCtx, Map<String, dynamic> report) async {
+    try {
+      final expensesList = (report['expenses'] as List<dynamic>? ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      final summary = report['summary'] as Map<String, dynamic>? ?? {};
+      final balanceMap = {
+        'theyOwe': summary['totalPending'] ?? 0.0,
+        'iOwe': 0.0,
+      };
+
+      HapticFeedback.mediumImpact();
+      if (mounted) {
+        Navigator.pop(dialogCtx);
+      }
+
+      await pdfReportService.generateAndShareExpensesReport(
+        familyName: 'Familia CoParenting',
+        expenses: expensesList,
+        balance: balanceMap,
+        childName: expensesList.isNotEmpty ? (expensesList.first['childName'] ?? '') : '',
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al exportar documento PDF: $e')),
+        );
+      }
+    }
+  }
+
+  void _showSettleDialog({String? expenseId, double? amount}) {
+    final notesController = TextEditingController(text: 'Transferencia SPEI');
+    String? selectedFileName;
+    Uint8List? selectedFileBytes;
+
+    final isSingle = expenseId != null;
+    final titleText = isSingle ? 'Liquidar Gasto' : 'Saldar Deuda Total';
+    final amountText = amount != null ? '\$${amount.toStringAsFixed(2)} MXN' : '';
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        bool isSubmitting = false;
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            Future<void> pickEvidenceImage(ImageSource source) async {
+              final picker = ImagePicker();
+              final picked = await picker.pickImage(source: source);
+              if (picked != null) {
+                final bytes = await picked.readAsBytes();
+                setStateDialog(() {
+                  selectedFileName = picked.name;
+                  selectedFileBytes = bytes;
+                });
+              }
+            }
+
+            Future<void> pickEvidenceFile() async {
+              final result = await FilePicker.pickFiles(
+                type: FileType.custom,
+                allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
+              );
+              if (result != null && result.files.isNotEmpty) {
+                final file = result.files.first;
+                Uint8List? bytes;
+                if (file.path != null) {
+                  bytes = await XFile(file.path!).readAsBytes();
+                }
+                if (bytes != null) {
+                  setStateDialog(() {
+                    selectedFileName = file.name;
+                    selectedFileBytes = bytes;
+                  });
+                }
+              }
+            }
+
+            return AlertDialog(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF16A34A).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.payments_outlined, color: Color(0xFF16A34A)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      titleText,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                    ),
+                  ),
+                ],
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (amountText.isNotEmpty) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Monto a saldar:',
+                              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              amountText,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF0F172A),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    TextField(
+                      controller: notesController,
+                      decoration: const InputDecoration(
+                        labelText: 'Concepto / Referencia',
+                        hintText: 'Ej. Transferencia SPEI BBVA #1234',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Comprobante de pago (Opcional):',
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                    ),
+                    const SizedBox(height: 8),
+                    if (selectedFileName != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDCFCE7),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check_circle, color: Color(0xFF16A34A), size: 18),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                selectedFileName!,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF166534),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 18, color: Color(0xFF166534)),
+                              onPressed: () {
+                                setStateDialog(() {
+                                  selectedFileName = null;
+                                  selectedFileBytes = null;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () => pickEvidenceImage(ImageSource.camera),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: const [
+                                    Icon(Icons.camera_alt_outlined, size: 20, color: Color(0xFF334155)),
+                                    SizedBox(height: 4),
+                                    Text('Cámara', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () => pickEvidenceImage(ImageSource.gallery),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: const [
+                                    Icon(Icons.photo_outlined, size: 20, color: Color(0xFF334155)),
+                                    SizedBox(height: 4),
+                                    Text('Galería', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: pickEvidenceFile,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  border: Border.all(color: const Color(0xFFCBD5E1)),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: const [
+                                    Icon(Icons.attach_file, size: 20, color: Color(0xFF334155)),
+                                    SizedBox(height: 4),
+                                    Text('Archivo', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isSubmitting ? null : () => Navigator.pop(context),
+                  child: const Text('Cancelar'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF16A34A),
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: isSubmitting
+                      ? null
+                      : () async {
+                          setStateDialog(() => isSubmitting = true);
+                          String? uploadedEvidenceId;
+                          if (selectedFileBytes != null && selectedFileName != null) {
+                            uploadedEvidenceId = await familyService.uploadFamilyFile(
+                              'receipts',
+                              selectedFileBytes!,
+                              selectedFileName!,
+                            );
+                          }
+
+                          final notes = notesController.text.trim();
+                          bool success = false;
+                          if (isSingle) {
+                            success = await familyService.settleExpense(
+                              expenseId,
+                              settlementEvidenceFileId: uploadedEvidenceId,
+                              settlementNotes: notes,
+                            );
+                          } else {
+                            success = await familyService.settleAllExpenses(
+                              settlementEvidenceFileId: uploadedEvidenceId,
+                              settlementNotes: notes,
+                            );
+                          }
+
+                          setStateDialog(() => isSubmitting = false);
+                          if (context.mounted) Navigator.pop(context);
+
+                          if (success) {
+                            HapticFeedback.mediumImpact();
+                            notificationService.showNotification(
+                              title: 'Liquidación registrada',
+                              body: 'Se ha registrado la liquidación de gastos exitosamente.',
+                              payload: 'expenses',
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('¡Liquidación registrada exitosamente!'),
+                                  backgroundColor: Color(0xFF16A34A),
+                                ),
+                              );
+                            }
+                            _loadExpenses();
+                          } else {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Error al registrar la liquidación.'),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                            }
+                          }
+                        },
+                  child: isSubmitting
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        )
+                      : const Text('Confirmar Pago'),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
@@ -357,26 +1009,33 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     final iOwe = _balance?['iOwe'] as num? ?? 0.0;
     final theyOwe = _balance?['theyOwe'] as num? ?? 0.0;
 
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FF),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         title: Row(
           children: [
             Image.asset('assets/images/logo.png', width: 28, height: 28),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'CoParenting',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF0B1C30),
+                color: theme.colorScheme.onSurface,
                 fontSize: 18,
               ),
             ),
           ],
         ),
         actions: [
+          IconButton(
+            icon: Icon(Icons.refresh, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754)),
+            tooltip: 'Actualizar',
+            onPressed: _loadExpenses,
+          ),
           IconButton(
             icon: Icon(
               _isBalanceVisible ? Icons.visibility : Icons.visibility_off,
@@ -399,8 +1058,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              child: Column(
+          : RefreshIndicator(
+              onRefresh: _loadExpenses,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
                 children: [
                   Container(
                     margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -459,6 +1121,33 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           ],
                         ),
                         const SizedBox(height: 16),
+                        if (iOwe > 0) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
+                              icon: const Icon(Icons.payments_outlined, color: Color(0xFF0B1C30), size: 18),
+                              label: Text(
+                                'Saldar Deuda Pendiente (\$${iOwe.toStringAsFixed(2)} MXN)',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF0B1C30),
+                                  fontSize: 13,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFFFB4AB),
+                                foregroundColor: const Color(0xFF0B1C30),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                         Row(
                           children: [
                             Expanded(
@@ -531,7 +1220,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             child: Center(
                               child: Text(
                                 'No hay gastos registrados aún',
-                                style: TextStyle(color: Colors.grey),
+                                style: TextStyle(color: Color(0xFF667085)),
                               ),
                             ),
                           ),
@@ -550,11 +1239,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               0.0;
                           return _buildExpenseItem(
                             context,
-                            expense['description'] ?? 'Gasto',
-                            isMine ? 'Tú pagaste' : 'Otro pagó',
-                            '\$${amount.toStringAsFixed(2)}',
-                            Icons.receipt,
-                            isMine
+                            expense: expense as Map<String, dynamic>,
+                            title: expense['description'] ?? 'Gasto',
+                            subtitle: isMine ? 'Tú pagaste' : 'Otro pagó',
+                            amount: '\$${amount.toStringAsFixed(2)}',
+                            icon: Icons.receipt,
+                            color: isMine
                                 ? theme.colorScheme.primary
                                 : theme.colorScheme.secondary,
                             evidenceFileName:
@@ -573,6 +1263,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 ],
               ),
             ),
+          ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddExpenseDialog,
         backgroundColor: theme.colorScheme.primary,
@@ -630,54 +1321,57 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   Widget _buildExpenseItem(
-    BuildContext context,
-    String title,
-    String subtitle,
-    String amount,
-    IconData icon,
-    Color color, {
+    BuildContext context, {
+    required Map<String, dynamic> expense,
+    required String title,
+    required String subtitle,
+    required String amount,
+    required IconData icon,
+    required Color color,
     String? evidenceFileId,
     String? evidenceFileName,
   }) {
     final bool isMine = subtitle.startsWith('Tú');
-    final String statusLabel = isMine ? 'Pagado' : 'Pendiente';
-    final Color statusColor = isMine
+    final String rawStatus = (expense['status'] as String? ?? 'pending').toLowerCase();
+    final bool isSettled = rawStatus == 'settled';
+
+    final String statusLabel = isSettled
+        ? 'Liquidado'
+        : (isMine ? 'Tú pagaste' : 'Pendiente');
+
+    final Color statusColor = isSettled
         ? const Color(0xFF16A34A)
-        : const Color(0xFFEA580C);
-    final Color statusBg = isMine
+        : (isMine ? const Color(0xFF0058BE) : const Color(0xFFEA580C));
+
+    final Color statusBg = isSettled
         ? const Color(0xFFDCFCE7)
-        : const Color(0xFFFFF7ED);
+        : (isMine ? const Color(0xFFEFF6FF) : const Color(0xFFFFF7ED));
+
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFFE8EBF4)),
+        side: BorderSide(
+          color: isSettled ? const Color(0xFFDCFCE7) : const Color(0xFFE8EBF4),
+        ),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: evidenceFileId == null
-            ? null
-            : () async {
-                final familyId = familyService.familyId;
-                if (familyId == null) return;
-                final result = await openFamilyFileSecurely(
-                  familyId: familyId,
-                  fileId: evidenceFileId,
-                  filename: evidenceFileName ?? 'comprobante',
-                );
-                if (!result.success && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        result.errorMessage ??
-                            'No se pudo abrir el comprobante',
-                      ),
-                    ),
-                  );
-                }
-              },
+        onTap: () => _showExpenseDetail(
+          expense: expense,
+          title: title,
+          subtitle: subtitle,
+          amount: amount,
+          statusLabel: statusLabel,
+          statusColor: statusColor,
+          statusBg: statusBg,
+          isSettled: isSettled,
+          isMine: isMine,
+          evidenceFileId: evidenceFileId,
+          evidenceFileName: evidenceFileName,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
@@ -685,7 +1379,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               Container(
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: isSettled ? const Color(0xFF16A34A) : color,
+                  shape: BoxShape.circle,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -694,10 +1391,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
-                        color: Color(0xFF0B1C30),
+                        color: const Color(0xFF0B1C30),
+                        decoration: isSettled ? TextDecoration.lineThrough : null,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -714,8 +1412,17 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           const SizedBox(width: 6),
                           const Icon(
                             Icons.attach_file,
-                            size: 12,
+                            size: 13,
                             color: Color(0xFF0058BE),
+                          ),
+                        ],
+                        if (expense['settlementEvidenceFileId'] != null ||
+                            expense['settlement_evidence_file_id'] != null) ...[
+                          const SizedBox(width: 6),
+                          const Icon(
+                            Icons.check_circle,
+                            size: 13,
+                            color: Color(0xFF16A34A),
                           ),
                         ],
                       ],
@@ -745,13 +1452,22 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       color: statusBg,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Text(
-                      statusLabel,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: statusColor,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (isSettled) ...[
+                          const Icon(Icons.check, size: 12, color: Color(0xFF16A34A)),
+                          const SizedBox(width: 2),
+                        ],
+                        Text(
+                          statusLabel,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: statusColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -762,4 +1478,272 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       ),
     );
   }
+
+  void _showExpenseDetail({
+    required Map<String, dynamic> expense,
+    required String title,
+    required String subtitle,
+    required String amount,
+    required String statusLabel,
+    required Color statusColor,
+    required Color statusBg,
+    required bool isSettled,
+    required bool isMine,
+    String? evidenceFileId,
+    String? evidenceFileName,
+  }) {
+    final expenseId = expense['id']?.toString();
+    final settlementNotes = expense['settlementNotes'] ?? expense['settlement_notes'];
+    final settlementEvidenceFileId =
+        expense['settlementEvidenceFileId'] ?? expense['settlement_evidence_file_id'];
+    final halfAmount = (double.tryParse(
+              (expense['amountMXN'] ?? expense['amount_mxn'] ?? '0').toString(),
+            ) ??
+            0.0) /
+        2;
+
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: (isSettled ? const Color(0xFF16A34A) : const Color(0xFF0058BE))
+                    .withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                isSettled ? Icons.check_circle : Icons.receipt_long,
+                color: isSettled ? const Color(0xFF16A34A) : const Color(0xFF0058BE),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Divider(),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Monto total:', style: TextStyle(color: Color(0xFF64748B))),
+                  Text(
+                    amount,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0B1C30),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Parte de cada uno (50%):',
+                      style: TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+                  Text(
+                    '\$${halfAmount.toStringAsFixed(2)} MXN',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Responsable:', style: TextStyle(color: Color(0xFF64748B))),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF0B1C30),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Estado:', style: TextStyle(color: Color(0xFF64748B))),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: statusBg,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (settlementNotes != null && settlementNotes.toString().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Detalle de Liquidación:',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        settlementNotes.toString(),
+                        style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 8),
+              if (evidenceFileId != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final familyId = familyService.familyId;
+                      if (familyId == null) return;
+                      final result = await openFamilyFileSecurely(
+                        familyId: familyId,
+                        fileId: evidenceFileId,
+                        filename: evidenceFileName ?? 'comprobante',
+                      );
+                      if (!result.success && mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              result.errorMessage ?? 'No se pudo abrir el comprobante',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.file_present),
+                    label: Text('Ver comprobante de gasto (${evidenceFileName ?? "archivo"})'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF0058BE),
+                      side: const BorderSide(color: Color(0xFF0058BE)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (settlementEvidenceFileId != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      final familyId = familyService.familyId;
+                      if (familyId == null) return;
+                      final result = await openFamilyFileSecurely(
+                        familyId: familyId,
+                        fileId: settlementEvidenceFileId.toString(),
+                        filename: 'comprobante_pago',
+                      );
+                      if (!result.success && mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              result.errorMessage ?? 'No se pudo abrir el comprobante de pago',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.verified, color: Color(0xFF16A34A)),
+                    label: const Text(
+                      'Ver comprobante de pago / transferencia',
+                      style: TextStyle(color: Color(0xFF16A34A)),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Color(0xFF16A34A)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (!isSettled && !isMine && expenseId != null) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(c);
+                      _showSettleDialog(
+                        expenseId: expenseId,
+                        amount: halfAmount,
+                      );
+                    },
+                    icon: const Icon(Icons.payments_outlined, color: Colors.white),
+                    label: Text('Liquidar mi parte (\$${halfAmount.toStringAsFixed(2)} MXN)'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF16A34A),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
+  }
 }
+

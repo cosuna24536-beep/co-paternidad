@@ -1,19 +1,47 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
-  static const String baseUrl = 'https://coparenting-api.caalisolutions.com';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://coparenting-api.caalisolutions.com',
+  );
+  static const Duration _requestTimeout = Duration(seconds: 20);
+  static const Duration _uploadTimeout = Duration(seconds: 60);
   static const String _tokenKey = 'coparentingmx.api.authToken';
+
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+  );
+
+  static final http.Client _sharedClient = http.Client();
 
   static Future<String?> getToken() async {
     try {
+      // 1. Intentar leer desde almacenamiento seguro
+      final secureToken = await _secureStorage.read(key: _tokenKey);
+      if (secureToken != null && secureToken.isNotEmpty) {
+        return secureToken;
+      }
+
+      // 2. Migración transparente desde SharedPreferences legacy si existía
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getString(_tokenKey);
+      final legacyToken = prefs.getString(_tokenKey);
+      if (legacyToken != null && legacyToken.isNotEmpty) {
+        await _secureStorage.write(key: _tokenKey, value: legacyToken);
+        await prefs.remove(_tokenKey);
+        return legacyToken;
+      }
+
+      return null;
     } catch (e) {
-      debugPrint('Shared prefs read error: $e');
+      debugPrint('Error leyendo token de autenticación: $e');
       return null;
     }
   }
@@ -21,13 +49,15 @@ class ApiClient {
   static Future<void> setToken(String? token) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (token == null) {
-        await prefs.remove(_tokenKey);
+      await prefs.remove(_tokenKey);
+
+      if (token == null || token.isEmpty) {
+        await _secureStorage.delete(key: _tokenKey);
       } else {
-        await prefs.setString(_tokenKey, token);
+        await _secureStorage.write(key: _tokenKey, value: token);
       }
     } catch (e) {
-      debugPrint('Shared prefs write error: $e');
+      debugPrint('Error guardando token de autenticación: $e');
     }
   }
 
@@ -38,9 +68,7 @@ class ApiClient {
     bool authenticated = true,
   }) async {
     final uri = Uri.parse('$baseUrl$path');
-    final headers = <String, String>{
-      'Content-Type': 'application/json',
-    };
+    final headers = <String, String>{'Content-Type': 'application/json'};
 
     if (authenticated) {
       final token = await getToken();
@@ -49,17 +77,18 @@ class ApiClient {
       }
     }
 
-    http.Response response;
+    late final http.Response response;
     try {
-      if (method == 'POST') {
-        response = await http.post(uri, headers: headers, body: body != null ? jsonEncode(body) : null);
-      } else if (method == 'PUT') {
-        response = await http.put(uri, headers: headers, body: body != null ? jsonEncode(body) : null);
-      } else if (method == 'DELETE') {
-        response = await http.delete(uri, headers: headers);
-      } else {
-        response = await http.get(uri, headers: headers);
-      }
+      final request = http.Request(method, uri)..headers.addAll(headers);
+      if (body != null) request.body = jsonEncode(body);
+      response = await (() async {
+        final streamedResponse = await _sharedClient.send(request);
+        return http.Response.fromStream(streamedResponse);
+      })().timeout(_requestTimeout);
+    } on TimeoutException {
+      throw Exception(
+        'El servidor tardó demasiado. Revisa tu conexión e inténtalo de nuevo.',
+      );
     } catch (e) {
       throw Exception('Error de conexión con el servidor: $e');
     }
@@ -74,19 +103,21 @@ class ApiClient {
       String errorMessage = 'Error en la petición: ${response.statusCode}';
       try {
         final errorBody = jsonDecode(response.body);
-        
+
         // Si el backend envía validaciones (Zod/issues)
         if (errorBody['issues'] != null && errorBody['issues'] is List) {
           final issues = errorBody['issues'] as List;
-          errorMessage = issues.map((e) => e['message']?.toString() ?? 'Error de validación').join('\\n');
-        } 
+          errorMessage = issues
+              .map((e) => e['message']?.toString() ?? 'Error de validación')
+              .join('\n');
+        }
         // Fallback al error principal
         else if (errorBody['error'] != null) {
           errorMessage = errorBody['error'];
           if (errorMessage == 'invalid_request') {
-             errorMessage = 'Petición inválida o faltan datos.';
+            errorMessage = 'Petición inválida o faltan datos.';
           } else if (errorMessage == 'invalid_credentials') {
-             errorMessage = 'Correo electrónico o contraseña incorrectos.';
+            errorMessage = 'Correo electrónico o contraseña incorrectos.';
           }
         }
       } catch (_) {}
@@ -104,30 +135,40 @@ class ApiClient {
     final uri = Uri.parse('$baseUrl$path');
     final token = await getToken();
     final request = http.MultipartRequest('POST', uri);
-    
+
     if (token != null) {
       request.headers['Authorization'] = 'Bearer $token';
     }
-    
+
     request.fields['folder'] = folder;
-    request.files.add(http.MultipartFile.fromBytes(
-      'file',
-      bytes,
-      filename: filename,
-      contentType: (contentType != null && contentType.isNotEmpty)
-          ? MediaType.parse(contentType)
-          : null,
-    ));
-    
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: filename,
+        contentType: (contentType != null && contentType.isNotEmpty)
+            ? MediaType.parse(contentType)
+            : null,
+      ),
+    );
+
     try {
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
-      
+      final response = await (() async {
+        final streamedResponse = await _sharedClient.send(request);
+        return http.Response.fromStream(streamedResponse);
+      })().timeout(_uploadTimeout);
+
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return jsonDecode(response.body);
       } else {
-        throw Exception('Error subiendo archivo: ${response.statusCode} - ${response.body}');
+        throw Exception(
+          'Error subiendo archivo: ${response.statusCode} - ${response.body}',
+        );
       }
+    } on TimeoutException {
+      throw Exception(
+        'La carga tardó demasiado. Revisa tu conexión e inténtalo de nuevo.',
+      );
     } catch (e) {
       throw Exception('Error de conexión al subir archivo: $e');
     }

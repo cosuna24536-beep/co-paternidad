@@ -11,7 +11,11 @@ Reemplaza el flujo viejo de Hostinger VPS (borrado, ya no existe). Corre en Dock
 ```bash
 cd D:/03_Proyectos/co-paternidad/deploy/selfhost
 cp .env.example .env
-# editar .env: POSTGRES_PASSWORD, JWT_SECRET, REVENUECAT_WEBHOOK_AUTH_HEADER reales
+cp .env.api.example .env.api
+# .env: configura POSTGRES_PASSWORD
+# .env.api: configura JWT_SECRET, REVENUECAT_WEBHOOK_AUTH_HEADER, ALIBABA_CLOUD_API_KEY
+# y ALIBABA_BASE_URL con el endpoint dedicado de tu espacio de trabajo en Model Studio.
+# Mantén AI_FEATURE_ENABLED=false hasta que decidas habilitar la función de IA.
 
 docker compose build
 docker compose up -d

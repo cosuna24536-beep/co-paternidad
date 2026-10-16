@@ -1,17 +1,14 @@
 # CoParenting MX - Store Subscriptions
 
-Estado actual: este repositorio contiene un prototipo web en React/Vite y una base movil Expo en `apps/mobile`. La compra real de suscripciones debe validarse en backend antes de usarse en produccion.
+Estado actual: Aplicación móvil en Flutter (`apps/mobile-flutter`) con backend API contenerizado en Docker (Node.js + PostgreSQL) y validación de compras vía RevenueCat SDK y Webhooks.
 
-## Planes
+## Planes y Suscripciones Oficiales
 
-| Plan | Store product id | Precio recomendado | Trial | Entitlements |
-| --- | --- | ---: | ---: | --- |
-| Familiar Esencial | `essential_monthly` | `$99 MXN/mes` | 14 dias | `essential_access` |
-| Familiar Plus IA | `plus_ia_monthly` | `$149 MXN/mes` | 14 dias | `essential_access`, `ai_access` |
-
-Local guard: `npm run store:check:billing-consistency` validates that these
-product ids, prices, plan names and entitlements stay aligned across mobile,
-web prototype, Firebase Functions and store-readiness docs.
+| Plan | Store product id | Precio en Play Store | Trial Google Play | Entitlements | Cupo IA en Trial |
+| :--- | :--- | ---: | ---: | :--- | :--- |
+| **Familiar Esencial** | `essential_monthly` | `$69.00 MXN/mes` | 15 días | `essential_access` | N/A (Sin IA) |
+| **Familiar Plus IA (Mensual)** | `plus_ia_monthly` | `$139.00 MXN/mes` | 15 días | `essential_access`, `ai_access` | 10 consultas gratuitas |
+| **Familiar Plus IA (Anual)** | `plus_ia_yearly` | `$999.00 MXN/año` | 15 días | `essential_access`, `ai_access` | 10 consultas gratuitas |
 
 ## Modelo Familiar
 

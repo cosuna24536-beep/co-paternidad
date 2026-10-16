@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../services/family_attachment_picker.dart';
@@ -22,6 +23,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
   List<Map<String, dynamic>> _children = [];
 
   List<dynamic> _items = [];
+  Timer? _autoRefreshTimer;
 
   static const _categoryIcons = {
     'circular': (Icons.campaign, Colors.blue),
@@ -34,6 +36,27 @@ class _SchoolScreenState extends State<SchoolScreen> {
   void initState() {
     super.initState();
     _init();
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 8), (_) {
+      if (mounted) _silentLoadItems();
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _silentLoadItems() async {
+    if (_selectedChildId == null) return;
+    try {
+      final items = await familyService.fetchSchool(_selectedChildId!);
+      if (mounted) {
+        setState(() {
+          _items = items;
+        });
+      }
+    } catch (_) {}
   }
 
   Future<void> _init() async {
@@ -67,6 +90,124 @@ class _SchoolScreenState extends State<SchoolScreen> {
       _items = items;
       _isLoading = false;
     });
+  }
+
+  Future<void> _markAcknowledged(Map<String, dynamic> item) async {
+    if (_selectedChildId == null) return;
+    final itemId = item['id'] as String;
+    final currentStatus = item['status'] as String? ?? 'pendiente';
+    final nextStatus = currentStatus == 'pendiente' ? 'visto' : 'pendiente';
+    final ok = await familyService.updateSchoolStatus(_selectedChildId!, itemId, nextStatus);
+    if (ok) {
+      await _loadItems();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              nextStatus == 'visto'
+                  ? '✓ Acuse registrado: Has marcado el aviso como enterado(a).'
+                  : 'Estado restablecido a pendiente.',
+            ),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _splitSchoolExpense(Map<String, dynamic> item) async {
+    if (_selectedChildId == null) return;
+    final title = item['title'] as String? ?? 'Gasto Escolar';
+    final rawAmount = item['amount_mxn'];
+    final amount = double.tryParse(rawAmount.toString()) ?? 0.0;
+    final half = amount / 2.0;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Row(
+          children: const [
+            Icon(Icons.call_split, color: Color(0xFF0058BE)),
+            SizedBox(width: 8),
+            Text('Dividir Gasto al 50%'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '¿Deseas enviar este pago escolar a la liquidación pericial de Gastos?',
+              style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Concepto: $title', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  const SizedBox(height: 4),
+                  Text('Monto total escolar: \$${amount.toStringAsFixed(2)} MXN', style: const TextStyle(fontSize: 13)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Corresponde a cada padre (50%): \$${half.toStringAsFixed(2)} MXN',
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0058BE),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Confirmar y Dividir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      final fileId = item['attachment_file_id'] ?? item['attachmentFileId'];
+      final ok = await familyService.createExpense(
+        childId: _selectedChildId!,
+        description: 'Pago escolar: $title (50% mutuo)',
+        amountMXN: amount,
+        evidenceFileId: fileId as String?,
+      );
+      if (ok) {
+        await familyService.updateSchoolStatus(_selectedChildId!, item['id'] as String, 'pagado');
+        await _loadItems();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.green.shade700,
+              content: const Text(
+                '✓ Gasto escolar dividido y registrado en Finanzas familiares.',
+              ),
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo registrar el gasto escolar.')),
+        );
+      }
+    }
   }
 
   String _formatDate(String? raw) {
@@ -139,10 +280,27 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: dateCtrl,
+                  readOnly: true,
                   decoration: const InputDecoration(
-                    labelText: 'Fecha del evento (AAAA-MM-DD)',
+                    labelText: 'Fecha del evento',
+                    hintText: 'Seleccionar fecha',
+                    suffixIcon: Icon(Icons.calendar_today, size: 20),
                     border: OutlineInputBorder(),
                   ),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: c,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2035),
+                    );
+                    if (picked != null) {
+                      setS(() {
+                        dateCtrl.text =
+                            '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                      });
+                    }
+                  },
                 ),
                 if (category == 'pago') ...[
                   const SizedBox(height: 12),
@@ -344,6 +502,21 @@ class _SchoolScreenState extends State<SchoolScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Color(0xFF424754)),
+            tooltip: 'Actualizar avisos',
+            onPressed: () async {
+              await _loadItems();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Avisos escolares actualizados.'),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
+              }
+            },
+          ),
           if (_children.length > 1)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -389,140 +562,304 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 final (icon, color) =
                     _categoryIcons[cat] ?? (Icons.folder, Colors.grey);
                 final isPago = cat == 'pago';
+                final status = item['status'] as String? ?? 'pendiente';
+                final isAcknowledged = status == 'visto' || status == 'pagado';
+                final isExpenseSplit = status == 'pagado';
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: color.withValues(alpha: 0.1),
-                      child: Icon(icon, color: color),
+                  elevation: 1,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(
+                      color: isAcknowledged
+                          ? Colors.green.shade200
+                          : Colors.grey.shade200,
                     ),
-                    title: Text(
-                      item['title'] as String? ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Column(
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 4),
-                        if ((item['description'] as String?)?.isNotEmpty ==
-                            true)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: color.withValues(alpha: 0.12),
+                              radius: 20,
+                              child: Icon(icon, color: color, size: 22),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item['title'] as String? ?? '',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                      color: Color(0xFF0B1C30),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    children: [
+                                      if (item['event_date'] != null) ...[
+                                        const Icon(
+                                          Icons.event,
+                                          size: 13,
+                                          color: Colors.grey,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          _formatDate(item['event_date']),
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.grey.shade600,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                      ],
+                                      if (item['creator_name'] != null)
+                                        Text(
+                                          'Por: ${item['creator_name']}',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: Colors.grey.shade500,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: Colors.grey,
+                                size: 20,
+                              ),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                              onPressed: () => _delete(item['id'] as String),
+                            ),
+                          ],
+                        ),
+                        if ((item['description'] as String?)?.isNotEmpty == true) ...[
+                          const SizedBox(height: 8),
                           Text(
                             item['description'] as String,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.grey.shade800,
+                              height: 1.3,
+                            ),
                           ),
-                        const SizedBox(height: 4),
-                        Row(
+                        ],
+                        if ((item['attachment_file_name'] ??
+                                item['attachmentFileName']) !=
+                            null) ...[
+                          const SizedBox(height: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(6),
+                            onTap: () async {
+                              final fileId =
+                                  item['attachment_file_id'] ??
+                                  item['attachmentFileId'];
+                              if (fileId == null ||
+                                  familyService.familyId == null) {
+                                return;
+                              }
+                              final result = await openFamilyFileSecurely(
+                                familyId: familyService.familyId!,
+                                fileId: fileId as String,
+                                filename: (item['attachment_file_name'] ??
+                                        item['attachmentFileName'] ??
+                                        'adjunto')
+                                    .toString(),
+                              );
+                              if (!result.success && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      result.errorMessage ??
+                                          'No se pudo abrir el adjunto.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.attach_file,
+                                    size: 14,
+                                    color: Color(0xFF0058BE),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      (item['attachment_file_name'] ??
+                                              item['attachmentFileName'])
+                                          .toString(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF0058BE),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 10),
+                        const Divider(height: 1, color: Color(0xFFECEFF1)),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            if (item['event_date'] != null) ...[
-                              const Icon(
-                                Icons.event,
-                                size: 14,
-                                color: Colors.grey,
+                            // Badge de Estado / Doble confirmación
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                _formatDate(item['event_date']),
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                              const SizedBox(width: 12),
-                            ],
-                            if (isPago && item['amount_mxn'] != null) ...[
-                              Text(
-                                '\$${item['amount_mxn']}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green,
+                              decoration: BoxDecoration(
+                                color: isExpenseSplit
+                                    ? Colors.blue.shade50
+                                    : isAcknowledged
+                                    ? Colors.green.shade50
+                                    : Colors.orange.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isExpenseSplit
+                                      ? Colors.blue.shade200
+                                      : isAcknowledged
+                                      ? Colors.green.shade300
+                                      : Colors.orange.shade300,
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              Container(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isExpenseSplit
+                                        ? Icons.check_circle
+                                        : isAcknowledged
+                                        ? Icons.done_all
+                                        : Icons.access_time,
+                                    size: 13,
+                                    color: isExpenseSplit
+                                        ? Colors.blue.shade700
+                                        : isAcknowledged
+                                        ? Colors.green.shade700
+                                        : Colors.orange.shade800,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    isExpenseSplit
+                                        ? 'Dividido al 50%'
+                                        : isAcknowledged
+                                        ? 'Enterado(a) ✓'
+                                        : 'Pendiente de acuse',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: isExpenseSplit
+                                          ? Colors.blue.shade800
+                                          : isAcknowledged
+                                          ? Colors.green.shade800
+                                          : Colors.orange.shade900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Botón para marcar enterado(a)
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
+                                  horizontal: 10,
+                                  vertical: 4,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: Colors.orange.shade100,
-                                  borderRadius: BorderRadius.circular(8),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              onPressed: () => _markAcknowledged(item),
+                              icon: Icon(
+                                isAcknowledged
+                                    ? Icons.undo
+                                    : Icons.check,
+                                size: 14,
+                                color: isAcknowledged
+                                    ? Colors.grey.shade600
+                                    : const Color(0xFF0058BE),
+                              ),
+                              label: Text(
+                                isAcknowledged
+                                    ? 'Desmarcar'
+                                    : 'Confirmar enterado(a)',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isAcknowledged
+                                      ? Colors.grey.shade600
+                                      : const Color(0xFF0058BE),
                                 ),
-                                child: Text(
-                                  item['status'] as String? ?? 'pendiente',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: Colors.orange.shade800,
+                              ),
+                            ),
+                            // Botón Dividir Gasto si es categoría pago
+                            if (isPago && item['amount_mxn'] != null) ...[
+                              ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isExpenseSplit
+                                      ? Colors.grey.shade300
+                                      : const Color(0xFF0058BE),
+                                  foregroundColor: isExpenseSplit
+                                      ? Colors.grey.shade700
+                                      : Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: isExpenseSplit
+                                    ? null
+                                    : () => _splitSchoolExpense(item),
+                                icon: const Icon(Icons.call_split, size: 14),
+                                label: Text(
+                                  'Dividir al 50% (\$${item['amount_mxn']} MXN)',
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
                             ],
                           ],
                         ),
-                        if ((item['attachment_file_name'] ??
-                                item['attachmentFileName']) !=
-                            null) ...[
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.attach_file,
-                                size: 13,
-                                color: Color(0xFF0058BE),
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  (item['attachment_file_name'] ??
-                                          item['attachmentFileName'])
-                                      .toString(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF0058BE),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
                       ],
                     ),
-                    isThreeLine: true,
-                    trailing: IconButton(
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        color: Colors.grey,
-                      ),
-                      onPressed: () => _delete(item['id'] as String),
-                    ),
-                    onTap: () async {
-                      final fileId =
-                          item['attachment_file_id'] ??
-                          item['attachmentFileId'];
-                      if (fileId == null || familyService.familyId == null) {
-                        return;
-                      }
-                      final result = await openFamilyFileSecurely(
-                        familyId: familyService.familyId!,
-                        fileId: fileId as String,
-                        filename:
-                            (item['attachment_file_name'] ??
-                                    item['attachmentFileName'] ??
-                                    item['title'] ??
-                                    'adjunto')
-                                .toString(),
-                      );
-                      if (!result.success && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              result.errorMessage ??
-                                  'No se pudo abrir el adjunto.',
-                            ),
-                          ),
-                        );
-                      }
-                    },
                   ),
                 );
               },

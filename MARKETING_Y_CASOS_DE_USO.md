@@ -397,61 +397,36 @@ Es terapia preventiva en forma de app."*
   - KR1: 15,000 usuarios totales
   - KR2: MRR de $50,000
   - KR3: Equipo de 10 personas
+## 💳 Modelo Comercial y Planes de Suscripción
+
+| Plan | Tarifa | Período de Prueba | Valor Entregado |
+| :--- | :--- | :--- | :--- |
+| **Familiar Esencial** | **$69.00 MXN** / mes | **15 días gratis** | Organización financiera 50/50, liquidación formal de deudas, calendario escolar/médico, diario compartido y reportes legales PDF certificados con sello de tiempo. |
+| **Familiar Plus IA (Mensual)** | **$139.00 MXN** / mes | **15 días gratis** | Todo lo Esencial + **Mediador IA con Google Gemini ilimitado**, redacción pacífica de acuerdos y filtro inteligente de hostilidad. |
+| **Familiar Plus IA (Anual)** | **$999.00 MXN** / año *(40% ahorro)* | **15 días gratis** | Todo lo incluido en Familiar Plus IA facturado anualmente (equivalente a $83.25 MXN al mes). |
 
 ---
 
 ## 🌟 Propuesta de Valor Única (UVP)
 
-**"CoParenting: La única app que permite a papás separados
-estar completamente coordinados SIN tener que hablarse."**
+**"CoParenting MX: Crianza coordinada sin conflictos. La única plataforma móvil que permite a padres separados coordinar la vida de sus hijos con total transparencia, validez legal y mediación inteligente con IA."**
 
-Diferenciadores:
-- ✅ No es mensajería (evita conflictos)
-- ✅ Cálculo automático de gastos
-- ✅ Enfoque 100% en hijos, no en padres
-- ✅ Interfaz intuitiva para separados
-- ✅ Legal y documentable
-- ✅ Mediado por IA (futuro)
+Diferenciadores Clave:
+- ✅ **Liquidación formal contable 50/50:** Saldado de cuentas transparente con historial inalterable.
+- ✅ **Mediación Inteligente con Google Gemini:** Propuestas justas de convivencia y filtro anti-agresiones.
+- ✅ **Reportes Certificados con Hash SHA-256:** Admisibles ante juzgados familiares y centros de mediación.
+- ✅ **Enfoque 100% en el bienestar del menor:** No en discusiones adultas.
+- ✅ **Diseño Nativo Flutter:** Experiencia rápida, fluida y con soporte para modo Claro y Oscuro.
 
 ---
 
-## 📱 Distribución
+## 📱 Distribución Oficial
 
-### Canales Online
-- Website: www.coparenting.app
-- App Store (iOS)
-- Google Play (Android)
-- Progressive Web App
-
-### Canales Offline
-- Consultorios de psicólogos
-- Despachos de abogados
-- Escuelas y colegios
-- Clínicas pediátricas
-- Ferias de familia
+- **Google Play Store:** `com.coparentingmx.app`
+- **Soporte y Atención:** `soporte@coparenting.mx`
 
 ---
 
-## 💡 Diferenciación Competitiva
+**CoParenting MX: Porque los niños merecen papás organizados, no papás conflictuados ❤️**
 
-vs. Google Calendar:
-✅ Cálculo de gastos
-✅ Balance automático
-✅ Enfoque en hijos
-
-vs. Venmo:
-✅ Contexto de gastos
-✅ Categorización
-✅ Múltiples hijos
-
-vs. Whatsapp:
-✅ Información centralizada
-✅ Sin mensajería incómoda
-✅ Transparencia automática
-
----
-
-**CoParenting: Porque los niños merecen papás organizados,
-no papás conflictuados ❤️**
-
-*Documento de Marketing v1.0*
+*Documento de Marketing y Casos de Uso v2.0*

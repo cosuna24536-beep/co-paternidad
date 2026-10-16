@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 import '../services/family_attachment_picker.dart';
 import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
 import 'calendar_screen.dart';
 import 'legal_documents_screen.dart';
+import 'settings_screen.dart';
 
 class MedicalRecordScreen extends StatefulWidget {
   const MedicalRecordScreen({super.key});
@@ -19,6 +22,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   bool _isLoading = true;
   bool _noFamily = false;
   bool _noChild = false;
+  Timer? _autoRefreshTimer;
 
   String? _selectedChildId;
 
@@ -46,12 +50,29 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _init();
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 8), (_) {
+      if (mounted) _silentReloadMedical();
+    });
   }
 
   @override
   void dispose() {
+    _autoRefreshTimer?.cancel();
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> _silentReloadMedical() async {
+    if (_selectedChildId == null) return;
+    try {
+      final data = await familyService.fetchMedical(_selectedChildId!);
+      if (!mounted) return;
+      setState(() {
+        _allergies = data?['allergies'] as List? ?? [];
+        _vaccines = data?['vaccines'] as List? ?? [];
+        _records = data?['records'] as List? ?? [];
+      });
+    } catch (_) {}
   }
 
   Future<void> _init() async {
@@ -410,6 +431,227 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     }
   }
 
+  void _showEmergencyMedicalCard() {
+    final selectedChild = _children.firstWhere(
+      (c) => c['id'] == _selectedChildId,
+      orElse: () => {'name': 'Mateo'},
+    );
+    final childName = selectedChild['name'] ?? 'Mateo';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.85,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFEE2E2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.emergency_rounded, color: Color(0xFFDC2626), size: 26),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ficha de Emergencia — $childName',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        const Text(
+                          'Resumen pediátrico para escuelas y médicos',
+                          style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFBEB),
+                          border: Border.all(color: const Color(0xFFFDE68A)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFD97706)),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Alergias Conocidas',
+                                  style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            if (_allergies.isEmpty)
+                              const Text('Sin alergias registradas actualmente.', style: TextStyle(fontSize: 13, color: Color(0xFF78350F)))
+                            else
+                              ..._allergies.map((a) => Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text('• ${a['name']} (${a['severity']?.toString().toUpperCase() ?? 'LEVE'}) ${a['notes'] != null ? "- ${a['notes']}" : ""}',
+                                  style: const TextStyle(fontSize: 13, color: Color(0xFF78350F), fontWeight: FontWeight.w600),
+                                ),
+                              )),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDF4),
+                          border: Border.all(color: const Color(0xFFBBF7D0)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(Icons.vaccines, size: 18, color: Color(0xFF16A34A)),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Historial de Vacunación',
+                                  style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF166534)),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            if (_vaccines.isEmpty)
+                              const Text('Sin vacunas registradas.', style: TextStyle(fontSize: 13, color: Color(0xFF166534)))
+                            else
+                              ..._vaccines.map((v) {
+                                final rawName = v['vaccine_name'] ?? v['name'];
+                                final vName = (rawName != null && rawName.toString() != 'null' && rawName.toString().trim().isNotEmpty)
+                                    ? rawName.toString().trim()
+                                    : 'Esquema Básico';
+                                final dateVal = _formatDate(v['applied_date'] ?? v['administeredDate']);
+                                final dateInfo = dateVal != '—' ? ' ($dateVal)' : '';
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text('✓ $vName$dateInfo',
+                                    style: const TextStyle(fontSize: 13, color: Color(0xFF166534)),
+                                  ),
+                                );
+                              }),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Contactos Familiares Registrados:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                            const SizedBox(height: 4),
+                            Text('Familia vinculada en CoParenting MX. Registros compartidos y verificados con validez pericial.',
+                              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.share, size: 18),
+                label: const Text('Compartir Ficha con Pediatra / Escuela'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0058BE),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () {
+                  final text = StringBuffer();
+                  text.writeln('📋 FICHA MÉDICA DE EMERGENCIA');
+                  text.writeln('Paciente: $childName');
+                  text.writeln('Fecha de reporte: ${_todayIso()}');
+                  text.writeln('\n🚨 ALERGIAS:');
+                  if (_allergies.isEmpty) {
+                    text.writeln('Ninguna registrada.');
+                  } else {
+                    for (final a in _allergies) {
+                      text.writeln('• ${a['name']} [${a['severity']?.toString().toUpperCase()}] ${a['notes'] ?? ""}');
+                    }
+                  }
+                  text.writeln('\n💉 VACUNAS RECIENTES:');
+                  if (_vaccines.isEmpty) {
+                    text.writeln('Ninguna registrada.');
+                  } else {
+                    for (final v in _vaccines) {
+                      final rawName = v['vaccine_name'] ?? v['name'];
+                      final vName = (rawName != null && rawName.toString() != 'null' && rawName.toString().trim().isNotEmpty)
+                          ? rawName.toString().trim()
+                          : 'Esquema Básico';
+                      final dateVal = _formatDate(v['applied_date'] ?? v['administeredDate']);
+                      final dateInfo = dateVal != '—' ? ' (Fecha: $dateVal)' : '';
+                      text.writeln('• $vName$dateInfo');
+                    }
+                  }
+                  text.writeln('\nGenerado de forma segura desde CoParenting MX.');
+                  // ignore: deprecated_member_use
+                  Share.share(text.toString(), subject: 'Ficha Médica de Emergencia - $childName');
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -420,6 +662,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         title: 'Sin familia registrada',
         body:
             'Crea o únete a una familia en Ajustes de Familia para usar este módulo.',
+        actionLabel: 'Ir a Ajustes de Familia',
+        onAction: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const SettingsScreen()),
+        ),
       );
     }
 
@@ -466,6 +712,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.medical_services_outlined, color: Color(0xFFDC2626)),
+            tooltip: 'Ficha de Emergencia',
+            onPressed: _showEmergencyMedicalCard,
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh, color: Color(0xFF424754)),
+            tooltip: 'Actualizar',
+            onPressed: _loadMedical,
+          ),
           IconButton(
             icon: const Icon(
               Icons.notifications_outlined,
@@ -795,63 +1051,67 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         'Registra alergias conocidas para mantener al co-padre/madre informado/a.',
       );
     }
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _allergies.length,
-      itemBuilder: (_, i) {
-        final a = _allergies[i] as Map<String, dynamic>;
-        final sev = a['severity'] as String? ?? 'leve';
-        final (label, color) = _severityLabels[sev] ?? ('Leve', Colors.green);
-        return Card(
-          margin: const EdgeInsets.only(bottom: 12),
-          color: Colors.white,
-          elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: color.withValues(alpha: 0.1),
-              child: Icon(Icons.warning_amber_rounded, color: color),
+    return RefreshIndicator(
+      onRefresh: _loadMedical,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: _allergies.length,
+        itemBuilder: (_, i) {
+          final a = _allergies[i] as Map<String, dynamic>;
+          final sev = a['severity'] as String? ?? 'leve';
+          final (label, color) = _severityLabels[sev] ?? ('Leve', Colors.green);
+          return Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            color: Colors.white,
+            elevation: 1,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            title: Text(
-              a['name'] as String? ?? '',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if ((a['notes'] as String?)?.isNotEmpty == true)
-                  Text(a['notes'] as String),
-                const SizedBox(height: 4),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: color,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: color.withValues(alpha: 0.1),
+                child: Icon(Icons.warning_amber_rounded, color: color),
+              ),
+              title: Text(
+                a['name'] as String? ?? '',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
+                  if ((a['notes'] as String?)?.isNotEmpty == true)
+                    Text(a['notes'] as String),
+                  const SizedBox(height: 4),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: color,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
+              isThreeLine: true,
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                onPressed: () => _deleteEntry('allergies', a['id'] as String),
+              ),
             ),
-            isThreeLine: true,
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.grey),
-              onPressed: () => _deleteEntry('allergies', a['id'] as String),
-            ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -862,78 +1122,81 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         'Lleva el registro de la cartilla de vacunación de tu hijo/a.',
       );
     }
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: _vaccines.length,
-      itemBuilder: (_, i) {
-        final v = _vaccines[i] as Map<String, dynamic>;
-        final applied = _formatDate(v['applied_date'] as String?);
-        final next = _formatDate(v['next_dose_date'] as String?);
-        return Card(
-          margin: const EdgeInsets.only(bottom: 12),
-          color: Colors.white,
-          elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
-              child: Icon(Icons.vaccines, color: theme.colorScheme.primary),
+    return RefreshIndicator(
+      onRefresh: _loadMedical,
+      child: ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: _vaccines.length,
+        itemBuilder: (_, i) {
+          final v = _vaccines[i] as Map<String, dynamic>;
+          final applied = _formatDate(v['applied_date'] as String?);
+          final next = _formatDate(v['next_dose_date'] as String?);
+          return Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            color: Colors.white,
+            elevation: 1,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
-            title: Text(
-              v['vaccine_name'] as String? ?? '',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
+                child: Icon(Icons.vaccines, color: theme.colorScheme.primary),
+              ),
+              title: Text(
+                v['vaccine_name'] as String? ?? '',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
+                  if (applied != '—')
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.check_circle_outline,
+                          size: 14,
+                          color: Colors.green,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Aplicada: $applied',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  if (next != '—')
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.schedule,
+                          size: 14,
+                          color: Colors.orange,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Próxima: $next',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  if ((v['notes'] as String?)?.isNotEmpty == true)
+                    Text(
+                      v['notes'] as String,
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                ],
+              ),
+              isThreeLine: true,
+              trailing: IconButton(
+                icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                onPressed: () => _deleteEntry('vaccines', v['id'] as String),
+              ),
             ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                if (applied != '—')
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.check_circle_outline,
-                        size: 14,
-                        color: Colors.green,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Aplicada: $applied',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                if (next != '—')
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.schedule,
-                        size: 14,
-                        color: Colors.orange,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Próxima: $next',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                if ((v['notes'] as String?)?.isNotEmpty == true)
-                  Text(
-                    v['notes'] as String,
-                    style: const TextStyle(fontSize: 12),
-                  ),
-              ],
-            ),
-            isThreeLine: true,
-            trailing: IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.grey),
-              onPressed: () => _deleteEntry('vaccines', v['id'] as String),
-            ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -944,7 +1207,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         'Agrega citas, recetas o diagnósticos para compartirlos con el co-padre/madre.',
       );
     }
-    return ListView.builder(
+    return RefreshIndicator(
+      onRefresh: _loadMedical,
+      child: ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: _records.length,
       itemBuilder: (_, i) {
@@ -1068,8 +1333,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           ),
         );
       },
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildTabEmpty(String title, String body) {
     return Center(
@@ -1087,13 +1353,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             const SizedBox(height: 8),
             Text(
               body,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+              style: const TextStyle(color: Color(0xFF667085), fontSize: 13),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             Text(
               'Toca + para añadir',
-              style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
+              style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
             ),
           ],
         ),
@@ -1145,7 +1411,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               const SizedBox(height: 8),
               Text(
                 body,
-                style: TextStyle(color: Colors.grey.shade500),
+                style: const TextStyle(color: Color(0xFF667085)),
                 textAlign: TextAlign.center,
               ),
               if (actionLabel != null && onAction != null) ...[

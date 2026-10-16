@@ -12,8 +12,10 @@ RevenueCat products and Firebase data actually collected.
 - Public website base URL: `https://coparentingmx.com`
 - Support email: `contacto@caalisolutions.com`
 - Responsible organization: `C&A Solutions`
-- Launch plan: `Familiar Esencial` only.
-- Hidden/prepared later: `Familiar Plus IA`.
+- Launch plans:
+  - `Familiar Esencial`: $69.00 MXN / mes (15 días de prueba).
+  - `Familiar Plus IA (Mensual)`: $139.00 MXN / mes (15 días de prueba, 10 consultas IA en trial).
+  - `Familiar Plus IA (Anual)`: $999.00 MXN / año (15 días de prueba, 10 consultas IA en trial).
 
 ## Public URLs
 

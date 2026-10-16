@@ -6,11 +6,17 @@ loadDotEnv();
 const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   DB_SSL: z.enum(['true', 'false']).default('false'),
+  AI_FEATURE_ENABLED: z.enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   GOOGLE_CLIENT_ID: z.string().min(10).optional(),
   HOST: z.string().default('0.0.0.0'),
   JWT_SECRET: z.string().min(32),
-  NVIDIA_API_KEY: z.string().min(20).optional(),
-  NVIDIA_API_MODEL: z.string().min(3).default('nvidia/llama-3.3-nemotron-super-49b-v1'),
+  ALIBABA_BASE_URL: z.string().url()
+    .default('https://dashscope-intl.aliyuncs.com/compatible-mode/v1'),
+  ALIBABA_CLOUD_API_KEY: z.string().min(20).optional(),
+  ALIBABA_MODEL: z.string().min(3).default('qwen3.5-plus-2026-02-15'),
+  ALIBABA_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(15000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(8080),
   PUBLIC_WEB_BASE_URL: z.string().url().default('https://coparentingmx.com'),

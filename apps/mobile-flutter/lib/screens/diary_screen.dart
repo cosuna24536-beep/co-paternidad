@@ -1,10 +1,17 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/api_client.dart';
+import '../widgets/touchable_scale.dart';
 
 class DiaryScreen extends StatefulWidget {
   const DiaryScreen({super.key});
@@ -18,11 +25,31 @@ class _DiaryScreenState extends State<DiaryScreen> {
   List<dynamic> _posts = [];
   List<Map<String, dynamic>> _children = [];
   String _searchQuery = '';
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
     super.initState();
     _loadPosts();
+    // Auto-refresh en segundo plano cada 10 segundos
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) _silentReloadPosts();
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _silentReloadPosts() async {
+    try {
+      final posts = await familyService.fetchDiary();
+      if (mounted) {
+        setState(() => _posts = posts);
+      }
+    } catch (_) {}
   }
 
   Future<void> _loadPosts() async {
@@ -113,74 +140,83 @@ class _DiaryScreenState extends State<DiaryScreen> {
             return text.contains(_searchQuery.toLowerCase());
           }).toList();
 
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFF8FAFC), Color(0xFFEFF6FF), Color(0xFFF1F5F9)],
-          ),
+        decoration: BoxDecoration(
+          color: theme.scaffoldBackgroundColor,
         ),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
-            : CustomScrollView(
-                slivers: [
-                  SliverAppBar(
-                    pinned: true,
-                    backgroundColor: Colors.transparent,
-                    elevation: 0,
-                    flexibleSpace: ClipRect(
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                        child: Container(
-                          color: theme.colorScheme.surface.withAlpha(200),
+            : RefreshIndicator(
+                onRefresh: _loadPosts,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverAppBar(
+                      pinned: true,
+                      backgroundColor: Colors.transparent,
+                      elevation: 0,
+                      flexibleSpace: ClipRect(
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                          child: Container(
+                            color: theme.colorScheme.surface.withAlpha(isDark ? 230 : 200),
+                          ),
                         ),
                       ),
-                    ),
-                    title: Row(
-                      children: [
-                        Image.asset(
-                          'assets/images/logo.png',
-                          width: 24,
-                          height: 24,
+                      title: Row(
+                        children: [
+                          Image.asset(
+                            'assets/images/logo.png',
+                            width: 24,
+                            height: 24,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            diaryLabel,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      actions: [
+                        IconButton(
+                          icon: Icon(
+                            Icons.refresh,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          tooltip: 'Actualizar',
+                          onPressed: _loadPosts,
                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          diaryLabel,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.primary,
+                        IconButton(
+                          icon: Icon(
+                            Icons.search,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          onPressed: _showSearchDialog,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(right: 16.0),
+                          child: CircleAvatar(
+                            radius: 16,
+                            backgroundColor: theme.colorScheme.primaryContainer,
+                            child: Text(
+                              userInitial,
+                              style: TextStyle(
+                                color: theme.colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    actions: [
-                      IconButton(
-                        icon: Icon(
-                          Icons.search,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        onPressed: _showSearchDialog,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 16.0),
-                        child: CircleAvatar(
-                          radius: 16,
-                          backgroundColor: theme.colorScheme.primaryContainer,
-                          child: Text(
-                            userInitial,
-                            style: TextStyle(
-                              color: theme.colorScheme.onPrimaryContainer,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
@@ -191,18 +227,22 @@ class _DiaryScreenState extends State<DiaryScreen> {
                           Container(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [
-                                  theme.colorScheme.primaryContainer.withAlpha(
-                                    50,
-                                  ),
-                                  theme.colorScheme.secondaryContainer
-                                      .withAlpha(50),
-                                ],
+                                colors: isDark
+                                    ? [
+                                        const Color(0xFF1E293B),
+                                        const Color(0xFF0F172A),
+                                      ]
+                                    : [
+                                        theme.colorScheme.primaryContainer.withAlpha(50),
+                                        theme.colorScheme.secondaryContainer.withAlpha(50),
+                                      ],
                               ),
                               borderRadius: BorderRadius.circular(24),
                               border: Border.all(
-                                color: Colors.white.withAlpha(128),
-                                width: 2,
+                                color: isDark
+                                    ? const Color(0xFF334155)
+                                    : Colors.white.withAlpha(128),
+                                width: 1.5,
                               ),
                             ),
                             padding: const EdgeInsets.all(24),
@@ -211,10 +251,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 Container(
                                   width: 64,
                                   height: 64,
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
+                                  decoration: BoxDecoration(
+                                    color: isDark ? const Color(0xFF334155) : Colors.white,
                                     shape: BoxShape.circle,
-                                    boxShadow: [
+                                    boxShadow: const [
                                       BoxShadow(
                                         color: Colors.black12,
                                         blurRadius: 8,
@@ -273,11 +313,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
                           // Momentos de Hoy Action Card
                           Container(
                             decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(204),
-                              borderRadius: BorderRadius.circular(16),
+                              color: isDark
+                                  ? const Color(0xFF111827)
+                                  : Colors.white.withAlpha(204),
+                              borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: theme.colorScheme.outlineVariant
-                                    .withAlpha(128),
+                                color: isDark
+                                    ? const Color(0xFF1F2937)
+                                    : theme.colorScheme.outlineVariant.withAlpha(128),
                               ),
                             ),
                             padding: const EdgeInsets.all(24),
@@ -384,6 +427,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   ), // Bottom padding
                 ],
               ),
+            ),
       ),
     );
   }
@@ -484,16 +528,17 @@ class _DiaryTimelineItem extends StatelessWidget {
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white.withAlpha(204),
-                      borderRadius: BorderRadius.circular(16),
+                      color: theme.cardTheme.color ?? theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: theme.colorScheme.outlineVariant.withAlpha(128),
+                        color: theme.colorScheme.outline.withValues(alpha: 0.25),
+                        width: 1.1,
                       ),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: Colors.black12,
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
                         ),
                       ],
                     ),
@@ -521,6 +566,7 @@ class _DiaryPostCardContent extends StatefulWidget {
 class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
+  bool _isLiked = false;
   String? _token;
 
   @override
@@ -554,6 +600,41 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
               }
             });
     }
+  }
+
+  Future<void> _sharePost({
+    required String text,
+    required String authorName,
+    required String? mediaFileId,
+    required String? contentType,
+  }) async {
+    HapticFeedback.lightImpact();
+    final familyId = familyService.familyId;
+    final shareText = 'Recuerdo en CoParenting MX:\n"$text"\nPor: $authorName';
+
+    if (mediaFileId != null && familyId != null && _token != null) {
+      try {
+        final url = '${ApiClient.baseUrl}/families/$familyId/files/$mediaFileId/download';
+        final response = await http.get(
+          Uri.parse(url),
+          headers: {'Authorization': 'Bearer $_token'},
+        );
+        if (response.statusCode == 200) {
+          final tempDir = await getTemporaryDirectory();
+          final ext = contentType?.contains('jpeg') == true || contentType?.contains('jpg') == true
+              ? 'jpg'
+              : (contentType?.contains('png') == true ? 'png' : 'bin');
+          final filePath = '${tempDir.path}/recuerdo_$mediaFileId.$ext';
+          final file = File(filePath);
+          await file.writeAsBytes(response.bodyBytes);
+          // ignore: deprecated_member_use
+          await Share.shareXFiles([XFile(filePath)], text: shareText);
+          return;
+        }
+      } catch (_) {}
+    }
+    // ignore: deprecated_member_use
+    await Share.share(shareText, subject: 'Recuerdo familiar CoParenting');
   }
 
   @override
@@ -632,103 +713,202 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
       }
     }
 
+    final isMother = authorName.toLowerCase().contains('maria');
+    final isFather = authorName.toLowerCase().contains('carlos');
+    final authorRole = isMother ? 'Mamá' : (isFather ? 'Papá' : 'Familia');
     final isTextOnly = mediaFileId == null;
 
     if (isTextOnly) {
       return Stack(
         children: [
           Positioned(
-            top: 16,
-            right: 16,
+            top: 12,
+            right: 12,
             child: Icon(
-              Icons.format_quote,
-              size: 64,
-              color: theme.colorScheme.secondary.withAlpha(30),
+              Icons.format_quote_rounded,
+              size: 48,
+              color: theme.colorScheme.secondary.withAlpha(25),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Row(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.auto_awesome,
-                    color: theme.colorScheme.onSecondaryContainer,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Un momento especial',
+                // ── Cabecera de Autor ──
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 17,
+                      backgroundColor: isMother
+                          ? const Color(0xFFFCE4EC)
+                          : const Color(0xFFE3F2FD),
+                      child: Text(
+                        initial,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                          color: theme.colorScheme.onSurface,
+                          fontSize: 14,
+                          color: isMother
+                              ? const Color(0xFFC2185B)
+                              : const Color(0xFF1565C0),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        text,
-                        style: TextStyle(
-                          fontSize: 15,
-                          height: 1.5,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Divider(
-                        color: theme.colorScheme.outlineVariant.withAlpha(100),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.secondaryContainer
-                                  .withAlpha(100),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'TEXTO',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                                color: theme.colorScheme.secondary,
-                              ),
+                          Text(
+                            authorName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: theme.colorScheme.onSurface,
                             ),
                           ),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.favorite_border,
-                                size: 20,
-                                color: theme.colorScheme.outline,
-                              ),
-                              const SizedBox(width: 16),
-                              Icon(
-                                Icons.share,
-                                size: 20,
-                                color: theme.colorScheme.outline,
-                              ),
-                            ],
+                          Text(
+                            'Compartió un recuerdo especial',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
-                    ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isMother
+                            ? const Color(0xFFFCE4EC)
+                            : const Color(0xFFE3F2FD),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        authorRole,
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: isMother
+                            ? const Color(0xFFC2185B)
+                            : const Color(0xFF1565C0),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                // ── Contenido del Recuerdo ──
+                Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.45,
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.w500,
                   ),
+                ),
+                const SizedBox(height: 14),
+                Divider(
+                  color: theme.colorScheme.outlineVariant.withAlpha(80),
+                  height: 1,
+                ),
+                const SizedBox(height: 10),
+                // ── Pie con Acciones ──
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.secondaryContainer.withAlpha(100),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        'RECUERDO',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: theme.colorScheme.secondary,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        TouchableScale(
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            setState(() => _isLiked = !_isLiked);
+                          },
+                          scaleDown: 0.88,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              children: [
+                                AnimatedScale(
+                                  scale: _isLiked ? 1.25 : 1.0,
+                                  duration: const Duration(milliseconds: 200),
+                                  curve: Curves.easeOutBack,
+                                  child: Icon(
+                                    _isLiked
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    size: 20,
+                                    color: _isLiked
+                                        ? Colors.red
+                                        : theme.colorScheme.outline,
+                                  ),
+                                ),
+                                if (_isLiked) ...[
+                                  const SizedBox(width: 4),
+                                  const Text(
+                                    '1',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.red,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        InkWell(
+                          onTap: () => _sharePost(
+                            text: text,
+                            authorName: authorName,
+                            mediaFileId: mediaFileId,
+                            contentType: contentType,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 4,
+                            ),
+                            child: Icon(
+                              Icons.share_outlined,
+                              size: 20,
+                              color: theme.colorScheme.outline,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -740,40 +920,73 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.tertiaryContainer.withAlpha(50),
-              border: Border(
-                bottom: BorderSide(
-                  color: theme.colorScheme.outlineVariant.withAlpha(128),
-                ),
-              ),
-            ),
+          // ── Cabecera de Autor con Badge ──
+          Padding(
+            padding: const EdgeInsets.all(16.0),
             child: Row(
               children: [
-                const Text('📷', style: TextStyle(fontSize: 24)),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Recuerdo Capturado',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.tertiary,
-                      ),
+                CircleAvatar(
+                  radius: 17,
+                  backgroundColor: isMother
+                      ? const Color(0xFFFCE4EC)
+                      : const Color(0xFFE3F2FD),
+                  child: Text(
+                    initial,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: isMother
+                          ? const Color(0xFFC2185B)
+                          : const Color(0xFF1565C0),
                     ),
-                    Text(
-                      contentType?.startsWith('video/') == true
-                          ? 'Video'
-                          : 'Fotografía',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.colorScheme.tertiary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        authorName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Color(0xFF0D1B2A),
+                        ),
                       ),
+                      Text(
+                        contentType?.startsWith('video/') == true
+                            ? 'Compartió un video'
+                            : 'Compartió una fotografía',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF667085),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isMother
+                        ? const Color(0xFFFCE4EC)
+                        : const Color(0xFFE3F2FD),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    authorRole,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: isMother
+                          ? const Color(0xFFC2185B)
+                          : const Color(0xFF1565C0),
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -785,54 +998,98 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
               padding: const EdgeInsets.all(16.0),
               child: Text(
                 text,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 15,
-                  color: theme.colorScheme.onSurfaceVariant,
-                  fontStyle: FontStyle.italic,
+                  height: 1.45,
+                  color: Color(0xFF1E293B),
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
+          // ── Pie con Acciones ──
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 12,
-                      backgroundColor: theme.colorScheme.primary,
-                      child: Text(
-                        initial,
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.tertiaryContainer.withAlpha(120),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    contentType?.startsWith('video/') == true ? 'VIDEO' : 'FOTO',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: theme.colorScheme.tertiary,
+                      letterSpacing: 0.5,
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      authorName,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
                 Row(
                   children: [
-                    Icon(
-                      Icons.favorite_border,
-                      size: 20,
-                      color: theme.colorScheme.outline,
+                    InkWell(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        setState(() => _isLiked = !_isLiked);
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              _isLiked
+                                  ? Icons.favorite
+                                  : Icons.favorite_border_rounded,
+                              size: 20,
+                              color: _isLiked
+                                  ? Colors.red
+                                  : theme.colorScheme.outline,
+                            ),
+                            if (_isLiked) ...[
+                              const SizedBox(width: 4),
+                              const Text(
+                                '1',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.red,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
-                    const SizedBox(width: 16),
-                    Icon(
-                      Icons.share,
-                      size: 20,
-                      color: theme.colorScheme.outline,
+                    const SizedBox(width: 10),
+                    InkWell(
+                      onTap: () => _sharePost(
+                        text: text,
+                        authorName: authorName,
+                        mediaFileId: mediaFileId,
+                        contentType: contentType,
+                      ),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Icon(
+                          Icons.share_outlined,
+                          size: 20,
+                          color: theme.colorScheme.outline,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -947,6 +1204,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
     setState(() => _isSubmitting = false);
 
     if (success) {
+      HapticFeedback.mediumImpact();
       if (mounted) Navigator.pop(context);
       widget.onPostCreated();
     } else {
@@ -972,17 +1230,50 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 24,
-        bottom:
-            MediaQuery.of(context).viewInsets.bottom +
-            MediaQuery.of(context).padding.bottom +
-            24,
-      ),
-      child: Column(
+    final hasContent =
+        _contentController.text.trim().isNotEmpty || _selectedMedia != null;
+    return PopScope(
+      canPop: !hasContent,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        final discard = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('¿Descartar recuerdo?'),
+            content: const Text(
+              'Tienes contenido sin publicar. Si sales ahora, se perderá lo que escribiste.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Seguir editando'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Descartar'),
+              ),
+            ],
+          ),
+        );
+        if (discard == true && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 24,
+          bottom:
+              MediaQuery.of(context).viewInsets.bottom +
+              MediaQuery.of(context).padding.bottom +
+              24,
+        ),
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1094,6 +1385,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }

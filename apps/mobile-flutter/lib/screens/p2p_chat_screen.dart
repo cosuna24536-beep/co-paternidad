@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
+import 'ai_chat_screen.dart';
 
 class P2pChatScreen extends StatefulWidget {
   const P2pChatScreen({super.key});
@@ -15,18 +17,36 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   bool _isLoading = true;
   List<dynamic> _messages = [];
   bool _isSending = false;
+  Timer? _pollTimer;
 
   @override
   void initState() {
     super.initState();
     _loadMessages();
+    _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (mounted) _silentReloadMessages();
+    });
   }
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  Future<void> _silentReloadMessages() async {
+    try {
+      final messages = await familyService.fetchChatMessages();
+      if (!mounted) return;
+      if (messages.length != _messages.length) {
+        setState(() {
+          _messages = messages;
+        });
+        _scrollToBottom();
+      }
+    } catch (_) {}
   }
 
   Future<void> _loadMessages() async {
@@ -41,11 +61,13 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   void _scrollToBottom() {
     if (_scrollController.hasClients) {
       Future.delayed(const Duration(milliseconds: 100), () {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
+        if (_scrollController.hasClients) {
+          _scrollController.animateTo(
+            _scrollController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
+        }
       });
     }
   }
@@ -125,8 +147,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                           final msg = _messages[index];
                           final isMe = msg['sender_user_id'] == myUserId;
                           return _buildMessageBubble(
-                            msg['content'] ?? '',
-                            msg['sender_name'] ?? 'Usuario',
+                            msg,
                             isMe,
                             theme,
                           );
@@ -139,26 +160,42 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     );
   }
 
-  Widget _buildMessageBubble(String text, String sender, bool isMe, ThemeData theme) {
+  Widget _buildMessageBubble(Map<String, dynamic> msg, bool isMe, ThemeData theme) {
+    final text = msg['content']?.toString() ?? '';
+    final sender = msg['sender_name']?.toString() ?? (isMe ? 'Tú' : 'Usuario');
+    final isMother = sender.toLowerCase().contains('maria') || sender.toLowerCase().contains('mam');
+    final roleBadge = isMother ? 'Mamá' : 'Papá';
+    final roleColor = isMother ? const Color(0xFFFCE8EF) : const Color(0xFFE8F1FC);
+    final roleTextColor = isMother ? const Color(0xFFC2185B) : const Color(0xFF1565C0);
+
+    final rawDate = msg['created_at'] ?? msg['createdAt'];
+    String timeStr = '';
+    if (rawDate != null) {
+      try {
+        final dt = DateTime.parse(rawDate.toString()).toLocal();
+        timeStr = '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+      } catch (_) {}
+    }
+
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.75,
+          maxWidth: MediaQuery.of(context).size.width * 0.78,
         ),
         decoration: BoxDecoration(
-          color: isMe ? theme.colorScheme.primary : Colors.white,
+          color: isMe ? const Color(0xFF0058BE) : Colors.white,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: isMe ? const Radius.circular(16) : const Radius.circular(4),
-            bottomRight: isMe ? const Radius.circular(4) : const Radius.circular(16),
+            topLeft: const Radius.circular(18),
+            topRight: const Radius.circular(18),
+            bottomLeft: isMe ? const Radius.circular(18) : const Radius.circular(4),
+            bottomRight: isMe ? const Radius.circular(4) : const Radius.circular(18),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 4,
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 6,
               offset: const Offset(0, 2),
             ),
           ],
@@ -168,23 +205,58 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!isMe) ...[
-              Text(
-                sender,
-                style: TextStyle(
-                  color: theme.colorScheme.primary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    sender,
+                    style: TextStyle(
+                      color: theme.colorScheme.primary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: roleColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      roleBadge,
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: roleTextColor,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
             ],
             Text(
               text,
               style: TextStyle(
-                color: isMe ? Colors.white : Colors.black87,
+                color: isMe ? Colors.white : const Color(0xFF1F2937),
                 fontSize: 15,
+                height: 1.3,
               ),
             ),
+            if (timeStr.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: Text(
+                  timeStr,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: isMe ? Colors.white.withValues(alpha: 0.7) : Colors.grey.shade500,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -207,6 +279,29 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       child: SafeArea(
         child: Row(
           children: [
+            Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFFF3E8FF),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.auto_awesome, color: Color(0xFF7C3AED), size: 20),
+                tooltip: 'Asistente BIFF de Mediación IA',
+                onPressed: () async {
+                  final result = await Navigator.of(context).push<String>(
+                    MaterialPageRoute(
+                      builder: (_) => AiChatScreen(initialDraft: _messageController.text),
+                    ),
+                  );
+                  if (result != null && result.isNotEmpty && mounted) {
+                    setState(() {
+                      _messageController.text = result;
+                    });
+                  }
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
             Expanded(
               child: Container(
                 decoration: BoxDecoration(

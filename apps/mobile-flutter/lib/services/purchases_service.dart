@@ -5,18 +5,29 @@ class PurchasesService {
   static const String _androidApiKey = String.fromEnvironment(
     'REVENUECAT_ANDROID_KEY',
   );
+  static const String _iosApiKey = String.fromEnvironment(
+    'REVENUECAT_IOS_KEY',
+  );
   static const String _entitlementId = 'essential_access';
+
+  static String get _apiKey {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return _iosApiKey;
+    }
+    return _androidApiKey;
+  }
 
   bool _initialized = false;
   String? _activeUserId;
 
-  bool get isConfigured => _androidApiKey.isNotEmpty;
+  bool get isConfigured => _apiKey.isNotEmpty;
 
   Future<void> init(String userId) async {
-    if (_androidApiKey.isEmpty) {
+    final key = _apiKey;
+    if (key.isEmpty) {
       debugPrint(
-        '[Purchases] REVENUECAT_ANDROID_KEY no definida; SDK no inicializado. '
-        'Pasa --dart-define=REVENUECAT_ANDROID_KEY=goog_xxx',
+        '[Purchases] Clave de RevenueCat no definida para ${defaultTargetPlatform.name}; SDK no inicializado. '
+        'Pasa --dart-define=REVENUECAT_ANDROID_KEY=... o --dart-define=REVENUECAT_IOS_KEY=...',
       );
       return;
     }
@@ -25,12 +36,12 @@ class PurchasesService {
       await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
 
       if (!_initialized) {
-        final configuration = PurchasesConfiguration(_androidApiKey)
+        final configuration = PurchasesConfiguration(key)
           ..appUserID = userId;
         await Purchases.configure(configuration);
         _initialized = true;
         _activeUserId = userId;
-        debugPrint('[Purchases] SDK inicializado para user: $userId');
+        debugPrint('[Purchases] SDK inicializado para user: $userId (${defaultTargetPlatform.name})');
         return;
       }
 
@@ -61,6 +72,9 @@ class PurchasesService {
     }
   }
 
+  static const String _essentialEntitlementId = 'essential_access';
+  static const String _aiEntitlementId = 'ai_access';
+
   Future<Offering?> getActiveOffering() async {
     try {
       final offerings = await Purchases.getOfferings();
@@ -71,18 +85,52 @@ class PurchasesService {
     }
   }
 
-  Future<Package?> getEssentialPackage() async {
+  Future<Package?> getPackageForPlan({
+    required String planKey, // 'essential', 'plus_monthly', 'plus_yearly'
+  }) async {
     final offering = await getActiveOffering();
     if (offering == null) return null;
+
+    if (planKey == 'plus_yearly') {
+      if (offering.annual != null) return offering.annual;
+      for (final p in offering.availablePackages) {
+        if (p.identifier.contains('year') || p.storeProduct.identifier.contains('year')) {
+          return p;
+        }
+      }
+    }
+
+    if (planKey == 'plus_monthly') {
+      for (final p in offering.availablePackages) {
+        if (p.identifier.contains('plus') || p.storeProduct.identifier.contains('plus')) {
+          return p;
+        }
+      }
+    }
+
+    // Default o essential
+    for (final p in offering.availablePackages) {
+      if (p.identifier.contains('essential') || p.storeProduct.identifier.contains('essential')) {
+        return p;
+      }
+    }
+
     return offering.monthly ?? offering.availablePackages.firstOrNull;
+  }
+
+  Future<Package?> getEssentialPackage() async {
+    return getPackageForPlan(planKey: 'essential');
   }
 
   Future<bool> purchasePackage(Package package) async {
     try {
-      final customerInfo = await Purchases.purchasePackage(package);
-      final hasAccess = customerInfo.entitlements.active.containsKey(
-        _entitlementId,
+      final purchaseResult = await Purchases.purchase(
+        PurchaseParams.package(package),
       );
+      final active = purchaseResult.customerInfo.entitlements.active;
+      final hasAccess = active.containsKey(_essentialEntitlementId) ||
+          active.containsKey(_aiEntitlementId) ||
+          active.containsKey(_entitlementId);
       debugPrint('[Purchases] Compra completada. Acceso: $hasAccess');
       return hasAccess;
     } on PurchasesError catch (e) {

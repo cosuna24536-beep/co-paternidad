@@ -170,6 +170,24 @@ class FamilyService {
   }
 
   // Chat Inteligente (IA)
+  Future<Map<String, dynamic>> getAiStatus() async {
+    if (_familyId == null) {
+      return {'isUnlimited': false, 'remaining': 10, 'hasAccess': true};
+    }
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/ai/status',
+        method: 'GET',
+      );
+      if (response != null && response is Map<String, dynamic>) {
+        return response;
+      }
+    } catch (e) {
+      debugPrint('Error al obtener estado de IA: $e');
+    }
+    return {'isUnlimited': false, 'remaining': 10, 'hasAccess': true};
+  }
+
   Future<Map<String, dynamic>> sendAiChatMessage(
     List<Map<String, String>> messages, {
     String? childId,
@@ -187,9 +205,18 @@ class FamilyService {
         'message':
             response?['message'] ?? response?['text'] ?? response?['content'],
         'eventProposal': response?['eventProposal'],
+        'aiTrial': response?['aiTrial'],
       };
     } catch (e) {
       debugPrint('Error en chat IA: $e');
+      final errorStr = e.toString();
+      if (errorStr.contains('ai_trial_limit_reached')) {
+        return {
+          'message': null,
+          'eventProposal': null,
+          'trialLimitReached': true,
+        };
+      }
       return {'message': null, 'eventProposal': null};
     }
   }
@@ -467,6 +494,21 @@ class FamilyService {
     }
   }
 
+  Future<bool> updateSchoolStatus(String childId, String itemId, String status) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/children/$childId/school/$itemId/status',
+        method: 'PATCH',
+        body: {'status': status},
+      );
+      return response != null && response['ok'] == true;
+    } catch (e) {
+      debugPrint('Error updating school status: $e');
+      return false;
+    }
+  }
+
   // Módulo Legal
   Future<List<dynamic>> fetchLegal() async {
     if (_familyId == null) return [];
@@ -535,6 +577,57 @@ class FamilyService {
     }
   }
 
+  Future<bool> settleExpense(
+    String expenseId, {
+    String? settlementEvidenceFileId,
+    String? settlementNotes,
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final body = <String, dynamic>{};
+      if (settlementEvidenceFileId != null) {
+        body['settlementEvidenceFileId'] = settlementEvidenceFileId;
+      }
+      if (settlementNotes != null && settlementNotes.isNotEmpty) {
+        body['settlementNotes'] = settlementNotes;
+      }
+      final response = await ApiClient.request(
+        '/families/$_familyId/expenses/$expenseId/settle',
+        method: 'POST',
+        body: body,
+      );
+      return response != null && response['success'] == true;
+    } catch (e) {
+      debugPrint('Error settling expense: $e');
+      return false;
+    }
+  }
+
+  Future<bool> settleAllExpenses({
+    String? settlementEvidenceFileId,
+    String? settlementNotes,
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final body = <String, dynamic>{};
+      if (settlementEvidenceFileId != null) {
+        body['settlementEvidenceFileId'] = settlementEvidenceFileId;
+      }
+      if (settlementNotes != null && settlementNotes.isNotEmpty) {
+        body['settlementNotes'] = settlementNotes;
+      }
+      final response = await ApiClient.request(
+        '/families/$_familyId/expenses/settle-all',
+        method: 'POST',
+        body: body,
+      );
+      return response != null && response['success'] == true;
+    } catch (e) {
+      debugPrint('Error settling all expenses: $e');
+      return false;
+    }
+  }
+
   // Módulo de Chat P2P
   Future<List<dynamic>> fetchChatMessages() async {
     if (_familyId == null) return [];
@@ -579,6 +672,16 @@ class FamilyService {
       debugPrint('Error fetching activity: $e');
     }
     return [];
+  }
+
+  Future<Map<String, dynamic>?> fetchExpensesReport() async {
+    if (_familyId == null) return null;
+    try {
+      return await ApiClient.request('/families/$_familyId/reports/expenses');
+    } catch (e) {
+      debugPrint('Error fetching expenses report: $e');
+      return null;
+    }
   }
 }
 

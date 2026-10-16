@@ -16,7 +16,8 @@ jobs:
           username: ${{ secrets.USERNAME }}
           password: ${{ secrets.PASSWORD }}
           script: |
-            cd /opt/coparenting/deploy/hostinger
+            DEPLOY_DIR="${{ secrets.DEPLOY_PATH || '/opt/coparenting/deploy/selfhost' }}"
+            cd "$DEPLOY_DIR"
             set -a; source .env; set +a
             echo "Usuarios QA antes:"
             docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -t -c \

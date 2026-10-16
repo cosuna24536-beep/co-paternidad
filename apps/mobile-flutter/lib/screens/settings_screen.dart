@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/api_client.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import '../services/theme_service.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/app_input_dialog.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'login_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -15,22 +21,135 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _codeController = TextEditingController();
 
   void _generateInvite() async {
+    if (familyService.familyId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Primero crea una familia antes de invitar a alguien.'),
+        ),
+      );
+      return;
+    }
+
     final code = await familyService.generateInviteCode();
     if (mounted) {
       if (code != null) {
         showDialog(
           context: context,
           builder: (c) => AlertDialog(
-            title: const Text('Código de Invitación'),
-            content: Text(
-              'Comparte este código con tu co-padre/madre para unirse a la familia:\n\n$code',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: Row(
+              children: const [
+                Icon(Icons.mark_email_read_outlined, color: Color(0xFF0058BE)),
+                SizedBox(width: 10),
+                Text('Código de Invitación'),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Comparte este código con tu co-padre o tutor para unirse a tu espacio familiar:',
+                  style: TextStyle(fontSize: 14, color: Color(0xFF424754)),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                  ),
+                  child: Center(
+                    child: SelectableText(
+                      code,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 4,
+                        color: Color(0xFF0B1C30),
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'El código es válido por 48 horas.',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+              ],
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(c),
                 child: const Text('Cerrar'),
+              ),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  final message =
+                      'Hola, te invito a unirte a nuestro espacio familiar en CoParenting MX para organizar los gastos, calendario y escuela de nuestro(s) hijo(s) con total transparencia.\n\n'
+                      'Tu código de acceso es: $code\n(Válido por 48 horas).\n\n'
+                      'Descarga la app e ingresa este código al registrarte.';
+                  final whatsappUrl = Uri.parse('whatsapp://send?text=${Uri.encodeComponent(message)}');
+                  try {
+                    if (await canLaunchUrl(whatsappUrl)) {
+                      await launchUrl(whatsappUrl);
+                    } else {
+                      await SharePlus.instance.share(
+                        ShareParams(text: message, subject: 'Invitación a CoParenting MX'),
+                      );
+                    }
+                  } catch (_) {
+                    await SharePlus.instance.share(
+                      ShareParams(text: message, subject: 'Invitación a CoParenting MX'),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.share, size: 18),
+                label: const Text('WhatsApp'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF25D366),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await Clipboard.setData(ClipboardData(text: code));
+                  HapticFeedback.lightImpact();
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Row(
+                        children: [
+                          Icon(Icons.check_circle, color: Colors.white, size: 18),
+                          SizedBox(width: 8),
+                          Text('¡Código copiado al portapapeles!'),
+                        ],
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.copy, size: 18),
+                label: const Text('Copiar'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0058BE),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
               ),
             ],
           ),
@@ -38,7 +157,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Error al generar código (¿Ya tienes una familia?)'),
+            content: Text('Error al generar código de invitación.'),
           ),
         );
       }
@@ -77,7 +196,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       builder: (c) => AlertDialog(
         title: const Text('Eliminar cuenta'),
         content: const Text(
-          'Esta acción es permanente. Se eliminarán tu perfil y todos tus datos personales.\n\n¿Confirmas que deseas eliminar tu cuenta?',
+          'Esta acción inicia una solicitud de eliminación permanente. El equipo revisará los datos familiares compartidos y te contactará para completar el proceso. Esto no cancela tu suscripción de Google Play.\n\n¿Deseas enviar la solicitud?',
         ),
         actions: [
           TextButton(
@@ -108,62 +227,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Solicitud recibida. Tu cuenta será eliminada en 24–48 horas.',
+              'Solicitud recibida. La eliminación requiere revisión y no cancela tu suscripción. Para seguimiento, contacta a soporte@coparentingmx.com.',
             ),
           ),
+        );
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          (_) => false,
         );
       }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error al enviar solicitud. Intenta de nuevo.')),
+          const SnackBar(
+            content: Text('Error al enviar solicitud. Intenta de nuevo.'),
+          ),
         );
       }
     }
   }
 
-  void _createFamily() async {
-    final nameCtrl = TextEditingController();
-    showDialog(
+  Future<void> _createFamily() async {
+    final name = await showTextInputDialog(
       context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Crear Nueva Familia'),
-        content: TextField(
-          controller: nameCtrl,
-          decoration: const InputDecoration(
-            labelText: 'Nombre de la familia (ej. Los López)',
-          ),
+      title: 'Crear Nueva Familia',
+      labelText: 'Nombre de la familia (ej. Los López)',
+      textCapitalization: TextCapitalization.words,
+      confirmLabel: 'Crear',
+    );
+
+    if (name == null || name.isEmpty || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final success = await familyService.createFamily(name);
+    if (!mounted) return;
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Familia creada exitosamente'
+              : 'Error al crear la familia',
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (nameCtrl.text.isEmpty) return;
-              final messenger = ScaffoldMessenger.of(context);
-              final success = await familyService.createFamily(
-                nameCtrl.text.trim(),
-              );
-              if (c.mounted) {
-                Navigator.pop(c);
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      success
-                          ? 'Familia creada exitosamente'
-                          : 'Error al crear la familia',
-                    ),
-                  ),
-                );
-              }
-            },
-            child: const Text('Crear'),
-          ),
-        ],
       ),
     );
+
+    if (success) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
   }
 
   @override
@@ -260,7 +377,76 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
+          const Text(
+            'Apariencia y Visualización',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        themeService.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                        color: themeService.isDarkMode ? Colors.amber : const Color(0xFF0058BE),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Tema de la aplicación',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            ),
+                            Text(
+                              'Elige entre modo claro, oscuro o automático según el sistema',
+                              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.wb_sunny_outlined, size: 16),
+                          label: Text('Claro', style: TextStyle(fontSize: 12)),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.nightlight_round, size: 16),
+                          label: Text('Oscuro', style: TextStyle(fontSize: 12)),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto, size: 16),
+                          label: Text('Sistema', style: TextStyle(fontSize: 12)),
+                        ),
+                      ],
+                      selected: {themeService.themeMode},
+                      onSelectionChanged: (newSelection) {
+                        HapticFeedback.lightImpact();
+                        themeService.setThemeMode(newSelection.first);
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 28),
           const Divider(),
           const SizedBox(height: 8),
           const Text(
@@ -270,13 +456,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 16),
           Card(
             child: ListTile(
+              leading: const Icon(Icons.logout, color: Color(0xFF0E5CC9)),
+              title: const Text('Cerrar sesión'),
+              subtitle: const Text('Salir de tu cuenta en este dispositivo'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                final confirm = await showDialog<bool>(
+                  context: context,
+                  builder: (c) => AlertDialog(
+                    title: const Text('Cerrar sesión'),
+                    content: const Text('¿Estás seguro de que deseas salir?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(c, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      ElevatedButton(
+                        onPressed: () => Navigator.pop(c, true),
+                        child: const Text('Cerrar sesión'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirm == true && context.mounted) {
+                  await authService.signOut();
+                  if (context.mounted) {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      (_) => false,
+                    );
+                  }
+                }
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
               leading: const Icon(Icons.delete_forever, color: Colors.red),
               title: const Text(
                 'Eliminar cuenta',
                 style: TextStyle(color: Colors.red),
               ),
               subtitle: const Text(
-                'Elimina permanentemente tu cuenta y todos tus datos',
+                'Solicita la eliminación de tu cuenta y de tus datos',
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.red),
               onTap: _deleteAccount,

@@ -1,498 +1,177 @@
-# 🏗️ CoParenting - Arquitectura Técnica y Plan de Implementación
+# 🏗️ CoParenting MX - Documento de Arquitectura Técnica
 
-## 📐 Arquitectura General
+> **Versión del Sistema:** `1.0.6+27`  
+> **Package ID:** `com.coparentingmx.app`  
+> **Fecha de Actualización:** Octubre 2026
 
-### Stack Tecnológico Recomendado
+---
 
-```
-Frontend:
-├── React 18+
-├── Tailwind CSS
-├── Lucide React (iconos)
-└── React Router (navegación)
+## 📐 1. Visión General del Sistema
 
-Backend:
-├── Node.js + Express
-├── Base de datos: PostgreSQL o MongoDB
-├── Autenticación: JWT + Firebase Auth
-└── APIs REST
+CoParenting MX está construida bajo una arquitectura cliente-servidor desacoplada y contenerizada, diseñada para alta disponibilidad, integridad legal de datos y experiencia móvil nativa fluida.
 
-Infraestructura:
-├── Hosting: AWS, Google Cloud o Vercel
-├── Base de datos: Supabase o Firebase
-└── CDN: Cloudflare
+```text
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           CAPA DE CLIENTE MÓVIL                             │
+│                                                                             │
+│  Flutter 3.x (Dart)  •  Material Design 3  •  Android & iOS                 │
+│  ├── Gestor de Estado: ChangeNotifier / Services                            │
+│  ├── Almacenamiento Seguro: SharedPreferences / Flutter Secure Storage      │
+│  ├── Pagos y Suscripciones: RevenueCat SDK (purchases_flutter)              │
+│  ├── Autenticación: Google Sign-In SDK + JWT                                │
+│  └── Motor de Reportes: PDF Rendering con hash criptográfico SHA-256        │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │ HTTPS / TLS (JSON REST)
+                                       ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           CAPA DE APLICACIÓN (API)                          │
+│                                                                             │
+│  Node.js 20 LTS + TypeScript + Express (Contenedor Docker "coparenting-api")│
+│  ├── Middlewares: CORS, Rate Limiting, JWT Auth, Logging                    │
+│  ├── Endpoints:                                                             │
+│  │   ├── /auth (Registro, Login, Google OAuth, Perfil)                     │
+│  │   ├── /families (Onboarding, Miembros, Hijos, Códigos de Invitación)    │
+│  │   ├── /families/:id/events (Calendario de Custodia y Eventos)            │
+│  │   ├── /families/:id/expenses (Gastos 50/50, Balances y Liquidaciones)    │
+│  │   ├── /families/:id/diary (Fotos, Hitos, Reacciones)                     │
+│  │   ├── /families/:id/medical (Alergias, Vacunas, Pediatra, Contactos)     │
+│  │   ├── /families/:id/ai (Mediación con Gemini, Límite de 10 en Trial)     │
+│  │   └── /webhooks/revenuecat (Sincronización de eventos de suscripción)    │
+│  └── Integración IA: Google Generative AI (Gemini Flash / Pro)              │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │ Conexión TCP / Pool de Clientes
+                                       ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         CAPA DE PERSISTENCIA (DATABASE)                     │
+│                                                                             │
+│  PostgreSQL 16 (Contenedor Docker "coparenting-postgres")                   │
+│  ├── Migraciones Versionadas: 001_initial_schema.sql a 011_ai_trial_usage.sql│
+│  ├── Índices B-Tree optimizados en family_id, created_at, status            │
+│  └── Volúmenes persistentes gestionados en el host Ubuntu                   │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🗄️ Estructura de Base de Datos
+## 🗄️ 2. Modelo de Datos Relacional (PostgreSQL)
 
-### Tablas/Colecciones Principales
+La base de datos relacional garantiza la integridad referencial y la inmutabilidad de los registros familiares:
 
-#### **Usuarios**
-```json
-{
-  "userId": "uuid",
-  "email": "papa@email.com",
-  "fullName": "Juan García",
-  "role": "padre", // padre, madre
-  "profilePhoto": "url",
-  "phone": "+1234567890",
-  "address": "Calle Principal 123",
-  "createdAt": "2026-05-20",
-  "isVerified": true
-}
+```mermaid
+erDiagram
+    USERS ||--o{ FAMILY_MEMBERS : pertenece
+    FAMILIES ||--o{ FAMILY_MEMBERS : agrupa
+    FAMILIES ||--o{ CHILDREN : tiene
+    FAMILIES ||--o{ EVENTS : agenda
+    FAMILIES ||--o{ EXPENSES : registra
+    FAMILIES ||--o{ DIARY_ENTRIES : publica
+    FAMILIES ||--o{ SUBSCRIPTIONS : contrata
+    CHILDREN ||--o{ MEDICAL_RECORDS : contiene
+    EXPENSES ||--o{ EXPENSE_SETTLEMENTS : liquida
+
+    USERS {
+        uuid id PK
+        string email UK
+        string password_hash
+        string display_name
+        string role
+        string google_id
+        timestamp created_at
+    }
+
+    FAMILIES {
+        uuid id PK
+        string name
+        string invite_code UK
+        timestamp created_at
+    }
+
+    SUBSCRIPTIONS {
+        uuid id PK
+        uuid family_id FK
+        string plan_id
+        string status
+        integer ai_trial_usage
+        timestamp trial_ends_at
+        timestamp expires_at
+    }
+
+    EXPENSES {
+        uuid id PK
+        uuid family_id FK
+        uuid created_by FK
+        numeric amount
+        string category
+        string description
+        string evidence_url
+        string status
+        timestamp created_at
+    }
 ```
 
-#### **Hijos**
-```json
-{
-  "childId": "uuid",
-  "userId1": "uuid", // Mamá
-  "userId2": "uuid", // Papá
-  "name": "Sofía",
-  "dateOfBirth": "2018-03-15",
-  "photo": "url",
-  "documentNumber": "123456789",
-  "bloodType": "O+",
-  "allergies": ["Maní"],
-  "medicalHistory": "texto",
-  "createdAt": "2026-01-01"
-}
-```
-
-#### **Eventos**
-```json
-{
-  "eventId": "uuid",
-  "childId": "uuid",
-  "createdBy": "userId",
-  "title": "Clase de Piano",
-  "type": "activity", // activity, medical, school, trip, birthday, sports
-  "date": "2026-05-28",
-  "endDate": "2026-05-28", // opcional para eventos multiday
-  "time": "16:00",
-  "location": "Centro de Música Downtown",
-  "description": "Clase semanal con Prof. García",
-  "status": "confirmed", // confirmed, planning, pending, cancelled
-  "budget": 0, // para viajes
-  "category": "educación",
-  "attendees": ["userId1", "userId2"],
-  "reminders": [3600000], // en ms antes del evento
-  "notes": "texto adicional",
-  "attachments": ["url1", "url2"],
-  "createdAt": "2026-05-20",
-  "updatedAt": "2026-05-20"
-}
-```
-
-#### **Gastos**
-```json
-{
-  "expenseId": "uuid",
-  "childId": "uuid",
-  "paidBy": "userId",
-  "description": "Uniformes escolares",
-  "amount": 450,
-  "currency": "USD",
-  "category": "educación", // educación, salud, transporte, alimentación, ropa, entretenimiento, otro
-  "date": "2026-05-20",
-  "splitType": "equal", // equal, custom, full
-  "splitDetails": {
-    "userId1": 225,
-    "userId2": 225
-  },
-  "status": "pending", // pending, settled, disputed
-  "paymentMethod": "tarjeta",
-  "receipt": "url",
-  "notes": "texto",
-  "createdAt": "2026-05-20",
-  "updatedAt": "2026-05-20"
-}
-```
-
-#### **Tareas**
-```json
-{
-  "taskId": "uuid",
-  "childId": "uuid",
-  "createdBy": "userId",
-  "description": "Renovar pasaporte",
-  "assignedTo": "userId",
-  "dueDate": "2026-06-10",
-  "priority": "high", // high, medium, low
-  "category": "trámites",
-  "status": "pending", // pending, in_progress, completed, cancelled
-  "notes": "Para viaje a playa",
-  "checklist": [
-    { "item": "Foto actualizada", "completed": true },
-    { "item": "Partida de nacimiento", "completed": false }
-  ],
-  "createdAt": "2026-05-20",
-  "completedAt": null
-}
-```
-
-#### **Balance y Transacciones**
-```json
-{
-  "transactionId": "uuid",
-  "childId": "uuid",
-  "from": "userId", // quién debe
-  "to": "userId", // a quién
-  "amount": 225,
-  "currency": "USD",
-  "reason": "División de gasto: Uniformes escolares",
-  "status": "pending", // pending, confirmed, settled
-  "date": "2026-05-20",
-  "dueDate": "2026-06-30",
-  "paymentProof": "url",
-  "createdAt": "2026-05-20"
-}
-```
-
-#### **Notificaciones**
-```json
-{
-  "notificationId": "uuid",
-  "userId": "uuid",
-  "type": "evento_nuevo", // evento_nuevo, evento_proximidad, gasto_registrado, tarea_asignada, tarea_completada, balance_cambio
-  "title": "Nuevo evento registrado",
-  "message": "Sofía tiene clase de piano mañana a las 4 PM",
-  "related": {
-    "objectId": "eventId",
-    "objectType": "event"
-  },
-  "read": false,
-  "createdAt": "2026-05-20"
-}
-```
+### Migraciones Implementadas
+1. `001_initial_schema.sql`: Creación de usuarios, familias y membresías.
+2. `002_children_and_events.sql`: Gestión de hijos y eventos del calendario.
+3. `003_expenses_and_balances.sql`: Tabla de gastos y balances compartidos.
+4. `004_medical_records.sql`: Historial clínico pediátrico, alergias y vacunas.
+5. `005_diary_entries.sql`: Bitácora fotográfica de crecimiento y notas.
+6. `006_subscriptions.sql`: Entitlements y estados de suscripción.
+7. `007_add_expense_evidence.sql`: Soporte para URLs de tickets y facturas.
+8. `008_diary_media.sql`: Almacenamiento de fotos y multimedia en diario.
+9. `009_notifications.sql`: Centro de notificaciones en tiempo real.
+10. `010_expense_settlement.sql`: Tabla y flujo formal de liquidación contable 50/50.
+11. `011_add_ai_trial_usage.sql`: Contador atómico de consultas IA durante el período de prueba (`ai_trial_usage integer not null default 0`).
 
 ---
 
-## 🔐 Sistema de Autenticación
+## 💳 3. Pasarela de Pagos y Suscripciones (RevenueCat + Google Play)
 
-### Flujo de Login
-```
-1. Usuario ingresa email/password
-2. Validación contra BD (con hash bcrypt)
-3. Generación JWT token
-4. Almacenamiento seguro del token (httpOnly cookie)
-5. Acceso a datos solo de sus hijos
-```
+### Entitlements y Paquetes
+- **`essential_access`**: Acceso base otorgado tanto al plan Esencial como al plan Plus IA.
+- **`ai_access`**: Acceso exclusivo al asistente inteligente, otorgado únicamente a suscriptores de `plus_ia_monthly` o `plus_ia_yearly`.
 
-### Seguridad y Permisos
-```
-- Cada padre solo ve información de hijos que tiene custodia
-- Los tokens expiran en 24 horas (refresh cada 12)
-- Logs de auditoría de todos los cambios
-- Verificación de 2FA opcional
-- Recuperación de contraseña con email verification
-```
-
----
-
-## 📡 API REST Endpoints
-
-### Autenticación
-```
-POST   /api/auth/register          → Crear cuenta
-POST   /api/auth/login              → Ingresar sesión
-POST   /api/auth/logout             → Cerrar sesión
-POST   /api/auth/refresh-token      → Renovar token
-POST   /api/auth/forgot-password    → Recuperar contraseña
-```
-
-### Usuarios
-```
-GET    /api/users/profile           → Perfil actual
-PUT    /api/users/profile           → Actualizar perfil
-PUT    /api/users/settings          → Preferencias
-GET    /api/users/preferences       → Obtener preferencias
-```
-
-### Hijos
-```
-GET    /api/children                → Listar mis hijos
-POST   /api/children                → Agregar hijo
-GET    /api/children/:childId       → Detalle del hijo
-PUT    /api/children/:childId       → Actualizar hijo
-DELETE /api/children/:childId       → Eliminar hijo
-GET    /api/children/:childId/summary → Resumen del hijo
-```
-
-### Eventos
-```
-GET    /api/events?childId=...      → Listar eventos
-POST   /api/events                  → Crear evento
-GET    /api/events/:eventId         → Detalle del evento
-PUT    /api/events/:eventId         → Actualizar evento
-DELETE /api/events/:eventId         → Eliminar evento
-GET    /api/events/upcoming         → Próximos eventos
-PUT    /api/events/:eventId/status  → Cambiar estado
-```
-
-### Gastos
-```
-GET    /api/expenses?childId=...    → Listar gastos
-POST   /api/expenses                → Registrar gasto
-GET    /api/expenses/:expenseId     → Detalle del gasto
-PUT    /api/expenses/:expenseId     → Actualizar gasto
-DELETE /api/expenses/:expenseId     → Eliminar gasto
-GET    /api/expenses/summary        → Resumen de gastos
-GET    /api/balance?childId=...     → Balance actual
-```
-
-### Tareas
-```
-GET    /api/tasks?childId=...       → Listar tareas
-POST   /api/tasks                   → Crear tarea
-GET    /api/tasks/:taskId           → Detalle de la tarea
-PUT    /api/tasks/:taskId           → Actualizar tarea
-DELETE /api/tasks/:taskId           → Eliminar tarea
-PUT    /api/tasks/:taskId/toggle    → Marcar completada
-```
-
-### Notificaciones
-```
-GET    /api/notifications           → Listar notificaciones
-PUT    /api/notifications/:id/read  → Marcar como leída
-DELETE /api/notifications/:id       → Eliminar notificación
-PUT    /api/settings/notifications  → Preferencias de notificaciones
-```
+### Lógica de Control de Prueba Gratuita (Trial)
+- Al crear una familia, el backend asigna automáticamente un `trial_ends_at` a 15 días (`now() + interval '15 days'`).
+- Durante este período, `requireUsableAiAccess()` en el backend valida:
+  ```typescript
+  const MAX_AI_TRIAL_CALLS = 10;
+  if (!hasAiAccess && isWithinTrial) {
+    if (subscription.ai_trial_usage >= MAX_AI_TRIAL_CALLS) {
+      return res.status(402).json({
+        error: "ai_trial_limit_reached",
+        message: "Has alcanzado el límite de 10 consultas gratuitas de IA durante tu prueba.",
+      });
+    }
+  }
+  ```
+- Si el usuario cuenta con `ai_access` mediante suscripción de pago activa, las consultas son **ilimitadas**.
 
 ---
 
-## 🔔 Sistema de Notificaciones
+## 🤖 4. Integración de Inteligencia Artificial (Google Gemini)
 
-### Eventos que Generan Notificaciones
-
-1. **Evento Creado/Modificado**
-   - Enviar a: ambos padres
-   - Tipo: Email + Push
-   - Contenido: Detalles del evento
-
-2. **Gasto Registrado**
-   - Enviar a: ambos padres
-   - Tipo: Email + Push
-   - Contenido: Monto, categoría, estado de división
-
-3. **Tarea Asignada**
-   - Enviar a: padre asignado
-   - Tipo: Email + Push
-   - Contenido: Descripción y fecha límite
-
-4. **Tarea Completada**
-   - Enviar a: ambos padres
-   - Tipo: Notificación en app
-   - Contenido: "La tarea X fue completada"
-
-5. **Próximo Evento (24h)**
-   - Enviar a: ambos padres
-   - Tipo: Push
-   - Contenido: Recordatorio del evento
-
-6. **Balance Cambia**
-   - Enviar a: ambos padres
-   - Tipo: Notificación en app
-   - Contenido: Nuevo balance de gastos
+- **SDK:** `@google/genai` conectado a Gemini 1.5 Flash.
+- **System Instructions:** Diseñado con salvaguardas éticas y psicológicas especializadas en bienestar infantil y mediación familiar.
+- **Filtro de Hostilidad:** Detecta palabras peyorativas o acusaciones en borradores de mensajes entre progenitores y sugiere reformulaciones amigables y asertivas.
+- **Garantía Legal:** El asistente no emite sentencias jurídicas, sino acuerdos de convivencia pacífica sugeridos.
 
 ---
 
-## 🛡️ Seguridad y Privacidad
+## ⚖️ 5. Certificación Legal de Reportes en PDF
 
-### Protección de Datos
-- Encriptación SSL/TLS en tránsito
-- Hash bcrypt para contraseñas
-- Encriptación de datos sensibles en reposo
-- GDPR compliant
-- Backups automáticos diarios
-
-### Control de Acceso
-- Autenticación requerida para todo
-- Autorización basada en relación (padre del hijo)
-- Auditoría de accesos
-- Logs de cambios
-
-### Prevención de Conflictos
-- No permitir mensajería directa
-- No permitir comentarios/debates
-- Validación de datos antes de guardar
-- Moderación automática de contenido
+El servicio [`PdfReportService`](file:///d:/03_Proyectos/co-paternidad/apps/mobile-flutter/lib/services/pdf_report_service.dart) implementa un protocolo de certeza jurídica:
+1. **Recopilación Exhaustiva:** Consolida todos los registros financieros, asistencias y atenciones médicas con sus respectivas fechas y autores.
+2. **Cálculo de Huella Criptográfica:** Genera un hash SHA-256 del contenido canónico del documento.
+3. **Sello de Tiempo y Firma:** Imprime en el encabezado y pie de página el código de autenticidad, fecha/hora exacta de emisión y advertencia legal de validez conforme al Código Nacional de Procedimientos Civiles y Familiares.
 
 ---
 
-## 📱 Responsive Design
+## 🚢 6. Infraestructura y Despliegue en Servidor
 
-### Breakpoints
-```
-Mobile:   < 640px   (default styling)
-Tablet:   640px-1024px (medium screens)
-Desktop:  > 1024px  (large screens)
-```
-
-### Optimizaciones
-- Imágenes responsivas
-- Tipografía escalable
-- Toques amplios para móvil
-- Navegación optimizada para pantallas pequeñas
-- Offline-first cuando sea posible
-
----
-
-## ⚡ Performance
-
-### Optimizaciones
-- Lazy loading de imágenes
-- Code splitting en React
-- Caché de cliente (Service Workers)
-- Compresión gzip
-- Minificación de assets
-- CDN para assets estáticos
-
-### Métricas Objetivo
-- First Contentful Paint < 1.5s
-- Largest Contentful Paint < 2.5s
-- Cumulative Layout Shift < 0.1
-- Time to Interactive < 3.5s
-
----
-
-## 🧪 Testing
-
-### Estrategia de Testing
-```
-Unit Tests (Jest)
-├── Funciones auxiliares
-├── Validaciones
-└── Lógica de cálculos
-
-Component Tests (React Testing Library)
-├── Eventos
-├── Gastos
-└── Tareas
-
-Integration Tests (Cypress)
-├── Flujo completo de usuario
-├── Interacciones complejas
-└── Sincronización de datos
-
-E2E Tests
-├── Registro y login
-├── CRUD operations
-└── Balance de gastos
-```
-
----
-
-## 📊 Analytics e Insights
-
-### Métricas a Rastrear
-- Usuarios activos diarios
-- Tasa de retención
-- Evento promedio por niño por mes
-- Gasto promedio por categoría
-- Tiempo promedio de liquidación
-
-### Dashboard Admin
-- Estadísticas de uso
-- Reportes de issues
-- Performance metrics
-- Feedback de usuarios
-
----
-
-## 🚀 Plan de Implementación
-
-### Fase 1: MVP (4-6 semanas)
-- ✅ Autenticación básica
-- ✅ CRUD de eventos
-- ✅ CRUD de gastos
-- ✅ CRUD de tareas
-- ✅ Balance de gastos
-- ✅ Interfaz funcional
-- ✅ Responsive design
-
-### Fase 2: Mejoras (4-6 semanas)
-- 📱 App nativa (React Native)
-- 🔔 Notificaciones push
-- 📸 Galería de fotos
-- 📊 Reportes mensuales
-- 🗓️ Sincronización de calendario
-- ⚙️ Panel de configuración
-
-### Fase 3: Premium (6-8 semanas)
-- 💳 Integración de pagos
-- 📝 Documentos legales
-- 👨‍👩‍👧 Perfiles adicionales (abuelos)
-- 🤖 Asistente IA para mediación
-- 📈 Análisis avanzados
-- 🌍 Multiidioma
-
-### Fase 4: Escalabilidad (Ongoing)
-- 🔐 Mejoras de seguridad
-- 🌐 Expansión internacional
-- 🤝 Integraciones con otros servicios
-- 📱 Progressive web app avanzada
-- 🎓 Recursos educativos
-
----
-
-## 💰 Modelo de Negocio
-
-### Freemium
-- **Gratis**: 1 hijo, funcionalidad básica
-- **Premium ($4.99/mes)**: Hijos ilimitados, reportes avanzados, sin anuncios
-- **Plus ($9.99/mes)**: Todo premium + integración de pagos + IA mediadora
-- **Family Pro ($14.99/mes)**: Para abogados/mediadores, clientes ilimitados
-
-### Ingresos Alternativos
-- Anuncios en versión free
-- Partnership con pediatras y escuelas
-- Licencia B2B para abogados de familia
-
----
-
-## 📈 Roadmap Futuro
-
-1. **Mes 1-2**: Lanzamiento MVP
-2. **Mes 2-3**: Beta testing con familias piloto
-3. **Mes 3-4**: Mejoras basadas en feedback
-4. **Mes 4-5**: Lanzamiento público
-5. **Mes 5-6**: Marketing y growth
-6. **Mes 6+**: Escalabilidad y nuevas funcionalidades
-
----
-
-## 🎯 Métricas de Éxito
-
-- 10k usuarios registrados en el primer año
-- Tasa de retención > 60% después de 3 meses
-- Net Promoter Score > 50
-- Satisfacción de usuarios > 4.5/5
-- Tiempo de soporte < 24 horas
-
----
-
-## 📞 Equipo Necesario
-
-### MVP (4 personas, 2 meses)
-- 1 Full-stack Developer
-- 1 Frontend Engineer
-- 1 Designer/UX
-- 1 QA Engineer
-
-### Fase de Crecimiento (6 personas)
-- 2 Full-stack Developers
-- 1 Frontend Engineer
-- 1 Backend Engineer
-- 1 Mobile Developer
-- 1 Designer/UX
-- 1 Product Manager
-- 1 QA Engineer
-
----
-
-**CoParenting: Construyendo familias más organizadas y menos conflictuadas ❤️**
-
-*Documento de Arquitectura v1.0*
+- **Host:** Servidor Ubuntu dedicado (`codex-servidor` en red interna `192.168.1.87`).
+- **Orquestación:** Docker Compose (`deploy/selfhost/docker-compose.linux.yml`).
+- **Servicios:**
+  - `coparenting-postgres`: Base de datos PostgreSQL con datos persistidos en volumen host.
+  - `coparenting-api`: Servidor Express compilado a imagen de producción Node Alpine.
+- **Herramientas de Monitoreo MCP:**
+  - Integrado servidor **`google-play-mcp`** mediante `uvx` y autenticado con cuenta de servicio de Google Cloud para inspección de tracks, versiones y métricas de Google Play Console.

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import 'family_setup_screen.dart';
 import 'main_screen.dart';
 import 'paywall_screen.dart';
 import 'register_screen.dart';
@@ -23,28 +24,23 @@ class _LoginScreenState extends State<LoginScreen> {
   bool get _showGoogleButton => authService.isGoogleSignInSupported;
 
   String _humanizeError(Object error) {
-    final raw = error.toString().replaceAll('Exception: ', '').trim();
-    final normalized = raw.toLowerCase();
-
-    if (normalized.contains('account reauth failed') ||
-        normalized.contains('[16]')) {
-      return 'Google necesita volver a autorizar esta cuenta en el dispositivo. Si sigue igual, revisa configuración Android, SHA-1 y cliente OAuth.';
-    }
-
-    if (normalized.contains('googlesigninexception')) {
-      return 'No se pudo completar el inicio con Google. Revisa la configuración OAuth de Android e inténtalo de nuevo.';
-    }
-
-    if (normalized.contains('canceled')) {
-      return 'El inicio de sesión fue cancelado.';
-    }
-
-    return raw;
+    return error.toString().replaceAll('Exception: ', '').trim();
   }
 
   Future<void> _navigateAfterAuth(BuildContext context) async {
     final sub = await familyService.fetchSubscription();
+    final familyId = authService.activeFamilyId;
     if (!context.mounted) return;
+
+    if (familyId == null) {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const FamilySetupScreen(isDismissible: false),
+        ),
+        (route) => false,
+      );
+      return;
+    }
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
@@ -83,9 +79,11 @@ class _LoginScreenState extends State<LoginScreen> {
         await _navigateAfterAuth(context);
       }
     } catch (e) {
-      setState(() {
-        _errorMessage = _humanizeError(e);
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = _humanizeError(e);
+        });
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -107,9 +105,11 @@ class _LoginScreenState extends State<LoginScreen> {
         await _navigateAfterAuth(context);
       }
     } catch (e) {
-      setState(() {
-        _errorMessage = _humanizeError(e);
-      });
+      if (mounted) {
+        setState(() {
+          _errorMessage = _humanizeError(e);
+        });
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -163,7 +163,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Color(0xFF93A0B4), fontSize: 14),
+      hintStyle: const TextStyle(color: Color(0xFF667085), fontSize: 14),
       prefixIcon: Icon(icon, color: const Color(0xFF546274), size: 20),
       filled: true,
       fillColor: Colors.white,
@@ -216,19 +216,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 8),
                     Center(
                       child: Container(
-                        width: 96,
-                        height: 96,
-                        padding: const EdgeInsets.all(12),
+                        width: 72,
+                        height: 72,
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
                               color: const Color(
                                 0xFF0B1C30,
                               ).withValues(alpha: 0.08),
-                              blurRadius: 30,
-                              offset: const Offset(0, 14),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
                             ),
                           ],
                         ),
@@ -238,24 +238,24 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 16),
                     Text(
                       'CoParenting MX',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
-                        fontSize: 34,
+                        fontSize: 26,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF0D1B2A),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Text(
                       'Coordinación familiar clara, privada y sin fricción.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF6D7A8C),
+                        color: const Color(0xFF667085),
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -295,7 +295,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 13,
                               height: 1.4,
-                              color: const Color(0xFF6D7A8C),
+                              color: const Color(0xFF667085),
                             ),
                           ),
                           if (_errorMessage != null) ...[
@@ -404,32 +404,32 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                             ),
                           ),
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              const Expanded(
-                                child: Divider(color: Color(0xFFE1E7F0)),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
+                          if (_showGoogleButton) ...[
+                            const SizedBox(height: 18),
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Divider(color: Color(0xFFE1E7F0)),
                                 ),
-                                child: Text(
-                                  'o continúa con',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF8A96A8),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: Text(
+                                    'o continúa con',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF667085),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const Expanded(
-                                child: Divider(color: Color(0xFFE1E7F0)),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 18),
-                          if (_showGoogleButton)
+                                const Expanded(
+                                  child: Divider(color: Color(0xFFE1E7F0)),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
                             SizedBox(
                               height: 54,
                               child: OutlinedButton(
@@ -480,30 +480,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ],
                                 ),
                               ),
-                            )
-                          else
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF8FAFD),
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: const Color(0xFFE1E7F0),
-                                ),
-                              ),
-                              child: Text(
-                                'Google Sign-In estará disponible aquí cuando la configuración del dispositivo esté lista.',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.inter(
-                                  fontSize: 12.5,
-                                  height: 1.35,
-                                  color: const Color(0xFF7A8798),
-                                ),
-                              ),
                             ),
+                          ],
                         ],
                       ),
                     ),

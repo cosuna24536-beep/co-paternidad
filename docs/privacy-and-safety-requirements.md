@@ -21,7 +21,8 @@ con un abogado antes de enviar la app a stores.
 - No posicionar el producto como mediador legal.
 - Usar "Centro de Acuerdos" en v1 en lugar de chat IA libre.
 - Si IA se activa despues, describirla como ayuda de redaccion neutral y
-  propuestas.
+  propuestas; avisar antes de enviar texto a proveedores externos y actualizar
+  la politica de privacidad y los formularios de las stores.
 - La IA no debe dar consejo legal, diagnostico psicologico/familiar,
   recomendaciones de custodia ni cambios automaticos.
 - Toda accion de acuerdo requiere confirmacion humana explicita.
@@ -57,11 +58,13 @@ La eliminacion no debe destruir silenciosamente registros familiares compartidos
 donde otro adulto tenga acceso legitimo. Se necesita una politica revisada para
 registros compartidos, retenciones legales, auditoria y billing.
 
-Estado implementado en MVP: la app movil ya puede iniciar solicitudes
-`data_export` y `account_deletion` por Cloud Functions. La solicitud de
-eliminacion requiere reautenticacion con password antes de registrarse. La
-ejecucion real de exportar/borrar datos sigue pendiente de politica legal y
-proceso operativo.
+Estado implementado en MVP: la app movil inicia una solicitud autenticada
+`account_deletion` y cierra la sesion. El backend registra la solicitud como
+`pending`; no hay un proceso automatico de borrado ni una promesa de 24-48 horas.
+El soporte debe revisar y ejecutar las solicitudes conforme a la politica de
+retencion de datos compartidos. La solicitud no cancela la suscripcion. La
+exportacion tambien requiere un proceso operativo para generar y entregar los
+datos.
 
 ## Disclosures De Privacidad En Stores
 
@@ -78,7 +81,19 @@ Probablemente habra que declarar:
 - Diagnosticos si se agrega crash reporting o analitica.
 
 Si despues se agrega analitica, crash reporting, push notifications o servicios
-IA, actualizar disclosures y Politica de Privacidad antes de release.
+IA, actualizar disclosures y Politica de Privacidad antes de release. El endpoint
+de IA queda deshabilitado por defecto; no habilitarlo en produccion hasta
+revisar divulgacion del proveedor Alibaba Cloud Model Studio y retencion de
+prompts (hasta 30 dias por defecto), y completar el proceso de eliminacion.
+La app movil tambien oculta los puntos de entrada de IA por defecto; habilitarlos requiere compilar con
+`--dart-define=AI_FEATURE_ENABLED=true` y activar `AI_FEATURE_ENABLED=true` en
+el backend. El backend se configura con una API key general de Model Studio en
+Singapur (no Token Plan ni Coding Plan). La consola revisada muestra para
+`qwen3.5-plus-2026-02-15` 1 millon de tokens gratuitos con vencimiento el
+5 de noviembre de 2026 y `Stop-on-Exhaust` activado. Esa proteccion debe permanecer activa:
+detiene las solicitudes al agotarse la cuota para evitar cargos, aunque la IA
+deja de responder. Esta cuota promocional no es un presupuesto recurrente ni
+garantiza servicio sin costo despues del vencimiento.
 
 ## Gates De Seguridad
 

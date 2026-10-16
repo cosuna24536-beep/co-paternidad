@@ -154,10 +154,27 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: dateCtrl,
+                  readOnly: true,
                   decoration: const InputDecoration(
-                    labelText: 'Vencimiento (AAAA-MM-DD)',
+                    labelText: 'Fecha de vencimiento',
+                    hintText: 'Seleccionar fecha',
+                    suffixIcon: Icon(Icons.event, size: 20),
                     border: OutlineInputBorder(),
                   ),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: c,
+                      initialDate: DateTime.now(),
+                      firstDate: DateTime(2020),
+                      lastDate: DateTime(2045),
+                    );
+                    if (picked != null) {
+                      setS(() {
+                        dateCtrl.text =
+                            '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                      });
+                    }
+                  },
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(

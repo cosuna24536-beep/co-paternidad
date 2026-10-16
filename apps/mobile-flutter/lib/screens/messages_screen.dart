@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_features.dart';
 import '../services/family_service.dart';
 import 'ai_chat_screen.dart';
 import 'p2p_chat_screen.dart';
@@ -75,20 +76,20 @@ class _MessagesScreenState extends State<MessagesScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16.0),
           children: [
-            _buildChatItem(
-              context,
-              name: 'Mediador IA',
-              lastMessage:
-                  'Asistente para coordinar acuerdos y proponer eventos.',
-              time: '',
-              unread: 0,
-              isAI: true,
-              onTap: () {
-                Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
-              },
-            ),
+            if (aiFeatureEnabled)
+              _buildChatItem(
+                context,
+                name: 'Asistente de redacción',
+                lastMessage: 'Ayuda para preparar mensajes neutrales.',
+                time: '',
+                unread: 0,
+                isAI: true,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AiChatScreen()),
+                  );
+                },
+              ),
             _buildChatItem(
               context,
               name: 'Chat Familiar',

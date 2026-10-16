@@ -2,80 +2,149 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Paleta de colores oficial (Stitch Design System)
-  static const Color primary = Color(0xFF0058BE);
-  static const Color secondary = Color(0xFF006C49);
-  static const Color tertiary = Color(0xFF825100);
-  
-  static const Color background = Color(0xFFF8F9FF);
-  static const Color surface = Color(0xFFF8F9FF);
-  static const Color surfaceContainerHighest = Color(0xFFD3E4FE); // Para tarjetas o fondos destacados
-  
-  static const Color error = Color(0xFFBA1A1A);
-  
-  static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color onSecondary = Color(0xFFFFFFFF);
-  static const Color onSurface = Color(0xFF0B1C30);
-  static const Color onSurfaceVariant = Color(0xFF424754);
-  
-  static const Color outline = Color(0xFF727785);
+  // Paleta Claro (Soft-Modern Human-Centric)
+  static const Color primaryLight = Color(0xFF0058BE);
+  static const Color secondaryLight = Color(0xFF006C49);
+  static const Color tertiaryLight = Color(0xFF825100);
+  static const Color backgroundLight = Color(0xFFF8FAFC);
+  static const Color surfaceLight = Color(0xFFFFFFFF);
+  static const Color outlineLight = Color(0xFFCBD5E1);
+  static const Color onSurfaceLight = Color(0xFF0F172A);
+  static const Color onSurfaceVariantLight = Color(0xFF475569);
+
+  // Paleta Oscuro (Deep Slate & Eye-Comfort)
+  static const Color primaryDark = Color(0xFF4D8EFF);
+  static const Color secondaryDark = Color(0xFF10B981);
+  static const Color tertiaryDark = Color(0xFFF59E0B);
+  static const Color backgroundDark = Color(0xFF090D16);
+  static const Color surfaceDark = Color(0xFF111827);
+  static const Color outlineDark = Color(0xFF1F2937);
+  static const Color onSurfaceDark = Color(0xFFF8FAFC);
+  static const Color onSurfaceVariantDark = Color(0xFF94A3B8);
+
+  static const Color errorColor = Color(0xFFEF4444);
 
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
+      brightness: Brightness.light,
       colorScheme: const ColorScheme(
         brightness: Brightness.light,
-        primary: primary,
-        onPrimary: onPrimary,
-        secondary: secondary,
-        onSecondary: onSecondary,
-        tertiary: tertiary,
+        primary: primaryLight,
+        onPrimary: Colors.white,
+        secondary: secondaryLight,
+        onSecondary: Colors.white,
+        tertiary: tertiaryLight,
         onTertiary: Colors.white,
-        error: error,
+        error: errorColor,
         onError: Colors.white,
-        surface: surface,
-        onSurface: onSurface,
-        outline: outline,
+        surface: surfaceLight,
+        onSurface: onSurfaceLight,
+        outline: outlineLight,
       ),
-      scaffoldBackgroundColor: background,
-      // Configuración de la fuente Inter para toda la app
+      scaffoldBackgroundColor: backgroundLight,
       textTheme: GoogleFonts.interTextTheme().apply(
-        bodyColor: onSurface,
-        displayColor: onSurface,
+        bodyColor: onSurfaceLight,
+        displayColor: onSurfaceLight,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: background,
-        foregroundColor: onSurface,
+        backgroundColor: surfaceLight,
+        foregroundColor: onSurfaceLight,
         elevation: 0,
         centerTitle: false,
+        scrolledUnderElevation: 0,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primary,
-          foregroundColor: onPrimary,
+          backgroundColor: primaryLight,
+          foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
           elevation: 0,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: onSurface,
-          side: const BorderSide(color: outline),
+          foregroundColor: onSurfaceLight,
+          side: const BorderSide(color: outlineLight),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(14),
           ),
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
         ),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
-        elevation: 1,
+        color: surfaceLight,
+        elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: outline.withValues(alpha: 0.2)),
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: outlineLight.withValues(alpha: 0.6), width: 1),
+        ),
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: const ColorScheme(
+        brightness: Brightness.dark,
+        primary: primaryDark,
+        onPrimary: Color(0xFF090D16),
+        secondary: secondaryDark,
+        onSecondary: Color(0xFF090D16),
+        tertiary: tertiaryDark,
+        onTertiary: Color(0xFF090D16),
+        error: errorColor,
+        onError: Colors.white,
+        surface: surfaceDark,
+        onSurface: onSurfaceDark,
+        outline: outlineDark,
+      ),
+      scaffoldBackgroundColor: backgroundDark,
+      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
+        bodyColor: onSurfaceDark,
+        displayColor: onSurfaceDark,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: surfaceDark,
+        foregroundColor: onSurfaceDark,
+        elevation: 0,
+        centerTitle: false,
+        scrolledUnderElevation: 0,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryDark,
+          foregroundColor: const Color(0xFF090D16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+          elevation: 0,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: onSurfaceDark,
+          side: const BorderSide(color: outlineDark),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: surfaceDark,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: outlineDark.withValues(alpha: 0.9), width: 1),
         ),
       ),
     );
