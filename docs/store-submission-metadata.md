@@ -88,7 +88,7 @@ Prepared but hidden until later review:
 ### App Review Notes
 
 - The app creates adult accounts with email/password.
-- Account deletion can be initiated inside the app under `Privacidad y soporte`.
+- Account deletion can be initiated inside the app under `Configuración > Cuenta`.
 - A public deletion URL is available at `/legal/delete-account.html`.
 - Users are told that account deletion does not cancel Apple/Google
   subscriptions automatically.
@@ -162,7 +162,7 @@ production build.
 
 ### Account Deletion Data Safety
 
-- In-app path: `Privacidad y soporte` > `Eliminar cuenta`.
+- In-app path: `Configuración` > `Cuenta` > `Eliminar cuenta`.
 - Web resource: `https://coparentingmx-legal.web.app/legal/delete-account.html`.
 - Selected-data deletion: `https://coparentingmx-legal.web.app/legal/delete-data.html`.
 - The page references CoParenting MX and C&A Solutions, gives a support email,

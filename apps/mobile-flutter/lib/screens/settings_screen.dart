@@ -257,7 +257,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Solicitud recibida. La eliminación requiere revisión y no cancela tu suscripción. Para seguimiento, contacta a soporte@coparentingmx.com.',
+              'Solicitud recibida. La eliminación requiere revisión y no cancela tu suscripción. Para seguimiento, contacta a contacto@caalisolutions.com.',
             ),
           ),
         );

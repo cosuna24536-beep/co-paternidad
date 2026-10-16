@@ -43,7 +43,7 @@ The app does not include external web payment links for unlocking mobile
 digital features. Subscription management opens the native Apple or Google
 subscription management surface.
 
-Account deletion can be initiated inside the app from `Privacidad y soporte`.
+Account deletion can be initiated inside the app from `Configuración > Cuenta`.
 The public deletion page is:
 
 `https://coparentingmx-legal.web.app/legal/delete-account.html`
@@ -65,7 +65,7 @@ Recommended path:
 3. Review the Familiar Esencial subscription screen for `essential_monthly`.
 4. Confirm the family-level subscription context: one payer unlocks the family
    space for authorized adults.
-5. Open `Privacidad y soporte` to find export, account deletion, legal links and
+5. Open `Configuración > Cuenta` to find export, account deletion, legal links and
    subscription management.
 
 Children are profiles/data only in this v1 build and cannot sign in or interact
@@ -91,7 +91,7 @@ Recommended path:
 3. Review the Familiar Esencial subscription screen for `essential_monthly`.
 4. Confirm the family-level subscription context: one payer unlocks the family
    space for authorized adults.
-5. Open `Privacidad y soporte` to find export, account deletion, legal links and
+5. Open `Configuración > Cuenta` to find export, account deletion, legal links and
    subscription management.
 
 Children are profiles/data only in this v1 build and cannot sign in or interact

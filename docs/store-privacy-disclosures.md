@@ -118,8 +118,9 @@ still identifies those providers and the data each processes.
 
 ### Google Data Deletion
 
-- In-app deletion path: `Privacidad y soporte` > `Eliminar cuenta`.
+- In-app deletion path: `Configuración` > `Cuenta` > `Eliminar cuenta`.
 - Web deletion resource: `https://coparentingmx-legal.web.app/legal/delete-account.html`.
+- Selected-record deletion: `https://coparentingmx-legal.web.app/legal/delete-data.html`.
 - The app explains that account deletion does not cancel Apple/Google
   subscriptions automatically.
 - Shared family records, audit entries, billing records and documents may

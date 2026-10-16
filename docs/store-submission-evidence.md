@@ -58,9 +58,10 @@ build.
 
 Each URL must load without login, geoblocking, or unpublished preview tokens:
 
-- `https://coparentingmx.com/legal/privacy.html`
+- `https://coparentingmx-legal.web.app/legal/privacy.html`
 - `https://coparentingmx.com/legal/terms.html`
 - `https://coparentingmx-legal.web.app/legal/delete-account.html`
+- `https://coparentingmx-legal.web.app/legal/delete-data.html`
 - `https://coparentingmx.com/legal/support.html`
 
 Record private evidence:

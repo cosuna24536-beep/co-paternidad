@@ -55,7 +55,7 @@ digital features.
 
 Users can request account deletion from inside the app:
 
-> Settings → Privacidad y soporte → Eliminar cuenta
+> Settings → Cuenta → Eliminar cuenta
 
 The flow requires password re-authentication before submitting. Account deletion
 does not automatically cancel Google Play subscriptions; users are informed and
@@ -72,7 +72,7 @@ Selected-data deletion page: `https://coparentingmx-legal.web.app/legal/delete-d
 4. Explore calendar, expenses, agreements, and documents.
 5. Tap the subscription banner — review `Familiar Esencial` at $69 MXN with 14-day trial.
 6. Confirm the subscription is family-scoped (not per-user).
-7. Navigate to `Privacidad y soporte`:
+7. Navigate to `Configuración > Cuenta`:
    - Verify data export and account deletion flows are reachable.
    - Verify `Gestionar suscripcion` opens Google Play subscription management.
    - Verify privacy policy and terms links open public HTTPS pages.

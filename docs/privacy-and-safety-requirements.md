@@ -47,7 +47,7 @@ con un abogado antes de enviar la app a stores.
 
 Antes de enviar a stores, implementar o documentar:
 
-- Entrada en app: Privacidad y soporte > Eliminar cuenta.
+- Entrada en app: Configuración > Cuenta > Eliminar cuenta.
 - Reautenticacion del usuario antes de eliminar.
 - Explicacion clara entre cancelar suscripcion y eliminar datos.
 - Flujo de soporte para datos compartidos entre mas de un adulto.
