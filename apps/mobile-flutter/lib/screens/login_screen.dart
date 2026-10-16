@@ -155,25 +155,40 @@ class _LoginScreenState extends State<LoginScreen> {
   InputDecoration _inputDecoration({
     required String hintText,
     required IconData icon,
+    required bool isDark,
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Color(0xFF667085), fontSize: 14),
-      prefixIcon: Icon(icon, color: const Color(0xFF546274), size: 20),
+      hintStyle: TextStyle(
+        color: isDark ? const Color(0xFF64748B) : const Color(0xFF667085),
+        fontSize: 14,
+      ),
+      prefixIcon: Icon(
+        icon,
+        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+        size: 20,
+      ),
       filled: true,
-      fillColor: Colors.white,
+      fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Color(0xFFE3E9F3)),
+        borderSide: BorderSide(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Color(0xFF0058BE), width: 1.4),
+        borderSide: BorderSide(
+          color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+          width: 1.6,
+        ),
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Color(0xFFE3E9F3)),
+        borderSide: BorderSide(
+          color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
+        ),
       ),
     );
   }
@@ -188,15 +203,18 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FB),
+      backgroundColor: isDark ? theme.scaffoldBackgroundColor : const Color(0xFFF4F7FB),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFF8FBFF), Color(0xFFF2F5FB)],
+            colors: isDark
+                ? [const Color(0xFF090D16), const Color(0xFF111827)]
+                : [const Color(0xFFF8FBFF), const Color(0xFFF2F5FB)],
           ),
         ),
         child: SafeArea(
@@ -215,13 +233,17 @@ class _LoginScreenState extends State<LoginScreen> {
                         height: 72,
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: isDark ? const Color(0xFF1E293B) : Colors.white,
                           borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: isDark ? const Color(0xFF334155) : const Color(0xFFE4EAF3),
+                            width: 1,
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(
-                                0xFF0B1C30,
-                              ).withValues(alpha: 0.08),
+                              color: Colors.black.withValues(
+                                alpha: isDark ? 0.35 : 0.08,
+                              ),
                               blurRadius: 24,
                               offset: const Offset(0, 10),
                             ),
@@ -240,7 +262,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: GoogleFonts.inter(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0D1B2A),
+                        color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -250,24 +272,26 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: GoogleFonts.inter(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF667085),
+                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
                       ),
                     ),
                     const SizedBox(height: 28),
                     Container(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.94),
+                        color: isDark
+                            ? const Color(0xFF111827)
+                            : Colors.white.withValues(alpha: 0.94),
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
-                          color: const Color(0xFFE4EAF3),
+                          color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE4EAF3),
                           width: 1,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(
-                              0xFF0B1C30,
-                            ).withValues(alpha: 0.08),
+                            color: Colors.black.withValues(
+                              alpha: isDark ? 0.4 : 0.08,
+                            ),
                             blurRadius: 28,
                             offset: const Offset(0, 18),
                           ),
@@ -281,7 +305,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF0D1B2A),
+                              color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -290,7 +314,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 13,
                               height: 1.4,
-                              color: const Color(0xFF667085),
+                              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
                             ),
                           ),
                           if (_errorMessage != null) ...[
@@ -298,18 +322,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFF4F4),
+                                color: isDark ? const Color(0xFF3B1818) : const Color(0xFFFFF4F4),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: const Color(0xFFFFD5D5),
+                                  color: isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFFD5D5),
                                 ),
                               ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.error_outline,
-                                    color: Color(0xFFC43D3D),
+                                    color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFC43D3D),
                                     size: 18,
                                   ),
                                   const SizedBox(width: 10),
@@ -319,7 +343,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: GoogleFonts.inter(
                                         fontSize: 13,
                                         height: 1.4,
-                                        color: const Color(0xFF8F2F2F),
+                                        color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFF8F2F2F),
                                       ),
                                     ),
                                   ),
@@ -331,18 +355,32 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextField(
                             controller: _emailController,
                             keyboardType: TextInputType.emailAddress,
+                            cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                            style: GoogleFonts.inter(
+                              fontSize: 15,
+                              color: isDark ? Colors.white : const Color(0xFF0D1B2A),
+                              fontWeight: FontWeight.w500,
+                            ),
                             decoration: _inputDecoration(
                               hintText: 'Correo electrónico',
                               icon: Icons.alternate_email_rounded,
+                              isDark: isDark,
                             ),
                           ),
                           const SizedBox(height: 14),
                           TextField(
                             controller: _passwordController,
                             obscureText: true,
+                            cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                            style: GoogleFonts.inter(
+                              fontSize: 15,
+                              color: isDark ? Colors.white : const Color(0xFF0D1B2A),
+                              fontWeight: FontWeight.w500,
+                            ),
                             decoration: _inputDecoration(
                               hintText: 'Contraseña',
                               icon: Icons.lock_outline_rounded,
+                              isDark: isDark,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -375,7 +413,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: _isLoading ? null : _handleLogin,
                               style: ElevatedButton.styleFrom(
                                 elevation: 0,
-                                backgroundColor: const Color(0xFF0E5CC9),
+                                backgroundColor: isDark ? const Color(0xFF0058BE) : const Color(0xFF0E5CC9),
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(18),
@@ -403,8 +441,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 18),
                             Row(
                               children: [
-                                const Expanded(
-                                  child: Divider(color: Color(0xFFE1E7F0)),
+                                Expanded(
+                                  child: Divider(
+                                    color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE1E7F0),
+                                  ),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -415,12 +455,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                     style: GoogleFonts.inter(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF667085),
+                                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
                                     ),
                                   ),
                                 ),
-                                const Expanded(
-                                  child: Divider(color: Color(0xFFE1E7F0)),
+                                Expanded(
+                                  child: Divider(
+                                    color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE1E7F0),
+                                  ),
                                 ),
                               ],
                             ),
@@ -432,9 +474,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ? null
                                     : _handleGoogleSignIn,
                                 style: OutlinedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFF8FAFD),
-                                  side: const BorderSide(
-                                    color: Color(0xFFE1E7F0),
+                                  backgroundColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFD),
+                                  side: BorderSide(
+                                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE1E7F0),
                                   ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(18),
@@ -447,10 +489,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                       width: 26,
                                       height: 26,
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: isDark ? const Color(0xFF0F172A) : Colors.white,
                                         borderRadius: BorderRadius.circular(13),
                                         border: Border.all(
-                                          color: const Color(0xFFE1E7F0),
+                                          color: isDark ? const Color(0xFF334155) : const Color(0xFFE1E7F0),
                                         ),
                                       ),
                                       alignment: Alignment.center,
@@ -459,7 +501,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         style: GoogleFonts.inter(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
-                                          color: const Color(0xFF0E5CC9),
+                                          color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0E5CC9),
                                         ),
                                       ),
                                     ),
@@ -469,7 +511,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       style: GoogleFonts.inter(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF0D1B2A),
+                                        color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                                       ),
                                     ),
                                   ],
@@ -488,7 +530,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           '¿No tienes cuenta?',
                           style: GoogleFonts.inter(
                             fontSize: 13,
-                            color: const Color(0xFF7A8798),
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF7A8798),
                           ),
                         ),
                         TextButton(

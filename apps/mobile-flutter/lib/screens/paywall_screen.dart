@@ -168,17 +168,22 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final isTrialExpired = widget.subscription?.status == 'trialing';
 
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: isDark ? const Color(0xFF090D16) : const Color(0xFFF8FAFC),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Color(0xFF1E293B)),
+            icon: Icon(
+              Icons.arrow_back,
+              color: isDark ? Colors.white : const Color(0xFF1E293B),
+            ),
             onPressed: _logout,
             tooltip: 'Volver',
           ),
@@ -190,7 +195,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 style: GoogleFonts.inter(
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
-                  color: const Color(0xFF0058BE),
+                  color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
                 ),
               ),
             ),
@@ -210,16 +215,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE6F0FA),
+                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE6F0FA),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.verified,
                           size: 16,
-                          color: Color(0xFF0058BE),
+                          color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -227,7 +232,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF0058BE),
+                            color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
                             letterSpacing: 0.5,
                           ),
                         ),
@@ -244,7 +249,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   style: GoogleFonts.inter(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
-                    color: const Color(0xFF0F172A),
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
                     height: 1.2,
                   ),
                 ),
@@ -254,7 +259,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 14,
-                    color: const Color(0xFF64748B),
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -324,17 +329,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.shield_outlined,
                         size: 20,
-                        color: Color(0xFF475569),
+                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -342,7 +347,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           'Tu prueba dura $_selectedTrialDays días. Si la oferta está disponible para tu cuenta, Google Play mostrará el método de pago y la fecha del primer cobro. Al terminar la prueba, se renovará al precio y periodicidad del plan seleccionado, salvo que canceles antes desde Google Play. La tienda puede mostrar una retención temporal de verificación.',
                           style: GoogleFonts.inter(
                             fontSize: 12,
-                            color: const Color(0xFF475569),
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
                             height: 1.4,
                           ),
                         ),
@@ -359,20 +364,20 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   child: ElevatedButton(
                     onPressed: (_purchasing || _restoring) ? null : _subscribe,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0058BE),
-                      foregroundColor: Colors.white,
+                      backgroundColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                      foregroundColor: isDark ? const Color(0xFF090D16) : Colors.white,
                       elevation: 2,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     child: _purchasing
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 22,
                             width: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: isDark ? const Color(0xFF090D16) : Colors.white,
                             ),
                           )
                         : Text(
@@ -403,7 +408,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF475569),
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
                           ),
                         ),
                 ),
@@ -426,6 +431,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     required List<String> features,
     required bool isRecommended,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSelected = _selectedPlan == plan;
 
     return GestureDetector(
@@ -438,18 +444,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFF0F7FF) : Colors.white,
+          color: isSelected
+              ? (isDark ? const Color(0xFF1E293B) : const Color(0xFFF0F7FF))
+              : (isDark ? const Color(0xFF111827) : Colors.white),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF0058BE)
-                : const Color(0xFFE2E8F0),
+                ? (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
+                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFF0058BE).withValues(alpha: 0.08),
+                    color: (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
+                        .withValues(alpha: isDark ? 0.2 : 0.08),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   ),
@@ -469,7 +478,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         style: GoogleFonts.inter(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF0F172A),
+                          color: isDark ? Colors.white : const Color(0xFF0F172A),
                         ),
                       ),
                       if (badgeText != null) ...[
@@ -481,7 +490,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: isRecommended
-                                ? const Color(0xFF0058BE)
+                                ? (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
                                 : const Color(0xFF10B981),
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -490,7 +499,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 10,
                               fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              color: isRecommended && isDark ? const Color(0xFF090D16) : Colors.white,
                             ),
                           ),
                         ),
@@ -503,8 +512,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       ? Icons.radio_button_checked
                       : Icons.radio_button_off,
                   color: isSelected
-                      ? const Color(0xFF0058BE)
-                      : const Color(0xFF94A3B8),
+                      ? (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
+                      : (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8)),
                   size: 22,
                 ),
               ],
@@ -519,7 +528,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   style: GoogleFonts.inter(
                     fontSize: 26,
                     fontWeight: FontWeight.w900,
-                    color: const Color(0xFF0058BE),
+                    color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -528,7 +537,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF64748B),
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                   ),
                 ),
               ],
@@ -539,21 +548,24 @@ class _PaywallScreenState extends State<PaywallScreen> {
               style: GoogleFonts.inter(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF059669),
+                color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
               ),
             ),
             const SizedBox(height: 12),
-            const Divider(color: Color(0xFFE2E8F0), height: 1),
+            Divider(
+              color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE2E8F0),
+              height: 1,
+            ),
             const SizedBox(height: 10),
             ...features.map(
               (f) => Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.check_circle_outline,
                       size: 16,
-                      color: Color(0xFF0058BE),
+                      color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -561,7 +573,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                         f,
                         style: GoogleFonts.inter(
                           fontSize: 12.5,
-                          color: const Color(0xFF334155),
+                          color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF334155),
                           fontWeight: FontWeight.w500,
                         ),
                       ),

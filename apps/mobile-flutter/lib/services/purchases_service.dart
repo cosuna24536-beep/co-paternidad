@@ -4,6 +4,7 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 class PurchasesService {
   static const String _androidApiKey = String.fromEnvironment(
     'REVENUECAT_ANDROID_KEY',
+    defaultValue: 'goog_KwJRgTDUVwHfPxbGTQFpDpGhcoB',
   );
   static const String _iosApiKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
   static const String _entitlementId = 'essential_access';
@@ -66,6 +67,10 @@ class PurchasesService {
     required String userId,
     String? familyId,
   }) async {
+    if (!isConfigured) {
+      debugPrint('[Purchases] RevenueCat no está configurado, omitiendo setFamilyContext.');
+      return;
+    }
     await init(userId, familyId: familyId);
     final expectedUserId = familyId ?? userId;
     if (!_initialized || _activeUserId != expectedUserId) {

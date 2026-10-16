@@ -74,9 +74,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -88,7 +89,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Text(
                   'Saltar',
                   style: TextStyle(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -123,8 +124,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           height: 250,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: data['color'] as Color,
+                            color: isDark
+                                ? theme.colorScheme.surface
+                                : (data['color'] as Color),
                             borderRadius: BorderRadius.circular(32),
+                            border: isDark
+                                ? Border.all(
+                                    color: theme.colorScheme.outline
+                                        .withValues(alpha: 0.4),
+                                    width: 1,
+                                  )
+                                : null,
                           ),
                           child: Center(
                             child: index == 0

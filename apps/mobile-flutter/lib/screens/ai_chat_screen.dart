@@ -465,6 +465,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     ),
                   ),
                   GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: () async {
                       final sub = await familyService.fetchSubscription();
                       if (!context.mounted) return;
@@ -474,13 +475,19 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         ),
                       );
                     },
-                    child: const Text(
-                      'Ver planes',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF0058BE),
-                        decoration: TextDecoration.underline,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        'Ver planes',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
+                          decoration: TextDecoration.underline,
+                        ),
                       ),
                     ),
                   ),

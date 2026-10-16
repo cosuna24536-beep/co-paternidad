@@ -116,13 +116,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: isDark ? theme.scaffoldBackgroundColor : const Color(0xFFF5F7FA),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: IconThemeData(
-          color: Theme.of(context).colorScheme.onSurface,
+          color: theme.colorScheme.onSurface,
         ),
       ),
       body: SafeArea(
@@ -132,10 +135,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  'assets/images/logo.png',
-                  height: 100,
-                  fit: BoxFit.contain,
+                Container(
+                  width: 80,
+                  height: 80,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: isDark ? const Color(0xFF334155) : const Color(0xFFE4EAF3),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(
+                          alpha: isDark ? 0.35 : 0.08,
+                        ),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    fit: BoxFit.contain,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -143,13 +167,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Únete a CoParenting MX',
-                  style: TextStyle(fontSize: 16, color: Color(0xFF667085)),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
+                  ),
                 ),
                 const SizedBox(height: 32),
                 if (_errorMessage != null)
@@ -157,27 +184,59 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.red.shade200),
+                      color: isDark ? const Color(0xFF3B1818) : Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF7F1D1D) : Colors.red.shade200,
+                      ),
                     ),
                     child: Text(
                       _errorMessage!,
-                      style: TextStyle(color: Colors.red.shade800),
+                      style: TextStyle(
+                        color: isDark ? const Color(0xFFFCA5A5) : Colors.red.shade800,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),
                 TextField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
+                  cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: isDark ? Colors.white : const Color(0xFF0D1B2A),
+                    fontWeight: FontWeight.w500,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Nombre completo',
-                    prefixIcon: const Icon(Icons.person_outline),
+                    hintStyle: TextStyle(
+                      color: isDark ? const Color(0xFF64748B) : const Color(0xFF667085),
+                      fontSize: 14,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.person_outline,
+                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+                    ),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                        width: 1.6,
+                      ),
+                    ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
+                      ),
                     ),
                   ),
                 ),
@@ -185,14 +244,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: isDark ? Colors.white : const Color(0xFF0D1B2A),
+                    fontWeight: FontWeight.w500,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Correo electrónico',
-                    prefixIcon: const Icon(Icons.email_outlined),
+                    hintStyle: TextStyle(
+                      color: isDark ? const Color(0xFF64748B) : const Color(0xFF667085),
+                      fontSize: 14,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.email_outlined,
+                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+                    ),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                        width: 1.6,
+                      ),
+                    ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
+                      ),
                     ),
                   ),
                 ),
@@ -200,14 +287,42 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextField(
                   controller: _passwordController,
                   obscureText: true,
+                  cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: isDark ? Colors.white : const Color(0xFF0D1B2A),
+                    fontWeight: FontWeight.w500,
+                  ),
                   decoration: InputDecoration(
                     hintText: 'Contraseña',
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    hintStyle: TextStyle(
+                      color: isDark ? const Color(0xFF64748B) : const Color(0xFF667085),
+                      fontSize: 14,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.lock_outline,
+                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+                    ),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
+                        width: 1.6,
+                      ),
+                    ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
+                      ),
                     ),
                   ),
                 ),
@@ -217,7 +332,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   height: 55,
                   child: ElevatedButton(
                     onPressed: _isLoading ? null : _handleRegister,
-                    style: ElevatedButton.styleFrom(elevation: 2),
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      backgroundColor: isDark ? const Color(0xFF0058BE) : const Color(0xFF0E5CC9),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
                     child: _isLoading
                         ? const SizedBox(
                             height: 24,
@@ -240,8 +362,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 18),
                   Row(
                     children: [
-                      const Expanded(
-                        child: Divider(color: Color(0xFFE1E7F0)),
+                      Expanded(
+                        child: Divider(
+                          color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE1E7F0),
+                        ),
                       ),
                       Padding(
                         padding: const EdgeInsets.symmetric(
@@ -252,12 +376,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF667085),
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
                           ),
                         ),
                       ),
-                      const Expanded(
-                        child: Divider(color: Color(0xFFE1E7F0)),
+                      Expanded(
+                        child: Divider(
+                          color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE1E7F0),
+                        ),
                       ),
                     ],
                   ),
@@ -270,9 +396,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ? null
                           : _handleGoogleSignIn,
                       style: OutlinedButton.styleFrom(
-                        backgroundColor: const Color(0xFFF8FAFD),
-                        side: const BorderSide(
-                          color: Color(0xFFE1E7F0),
+                        backgroundColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFD),
+                        side: BorderSide(
+                          color: isDark ? const Color(0xFF334155) : const Color(0xFFE1E7F0),
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
