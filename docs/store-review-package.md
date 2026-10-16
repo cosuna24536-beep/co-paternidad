@@ -8,10 +8,11 @@ copy or directly inside Play Console review notes.
 
 - App name: CoParenting MX
 - Package: `com.coparentingmx.app`
-- Version: `1.0.0`
-- Version code: `1`
-- EAS production AAB: `5e138620-c2e3-4bc3-97c3-d49765655067`
-- Developer: C&A Solutions — `contacto@caalisolutions.com`
+- Flutter version: `1.0.9+31` (local AAB candidate; verify the version in the
+  active Play track before using these notes).
+- AAB: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`.
+  Do not assume this local file is the version currently in Play.
+- Public trade name: C&A Solutions — `contacto@caalisolutions.com`
 
 ## Private Fields (fill outside git, directly in Play Console)
 
@@ -80,9 +81,9 @@ Selected-data deletion page: `https://coparentingmx-legal.web.app/legal/delete-d
 ## Public URLs
 
 - Privacy Policy: `https://coparentingmx-legal.web.app/legal/privacy.html`
-- Terms: `https://co-paternidad.web.app/legal/terms.html`
+- Terms: `https://coparentingmx-legal.web.app/legal/terms.html`
 - Account Deletion: `https://coparentingmx-legal.web.app/legal/delete-account.html`
-- Support: `https://co-paternidad.web.app/legal/support.html`
+- Support: `https://coparentingmx-legal.web.app/legal/support.html`
 - Support email: `contacto@caalisolutions.com`
 
 ## Data Safety Summary (Google Play)
@@ -92,13 +93,17 @@ Selected-data deletion page: `https://coparentingmx-legal.web.app/legal/delete-d
 | Account email | Yes | No | Authentication |
 | Name (display) | Yes | No | Family profile |
 | Family content (events, expenses, files) | Yes | No | Core app function |
-| Subscription status | Yes (via RevenueCat) | No | Feature gating |
+| Purchase history / subscription status | Yes (via RevenueCat and Google Play) | No* | App functionality and statistics for purchase/subscription events |
 | Device identifiers | No | No | — |
 | Location | No | No | — |
 | Contacts | No | No | — |
 
-Data is encrypted in transit (HTTPS/TLS). Users can export and delete all
-personal data from inside the app. No data is sold or used for ads/tracking.
+*Confirm active RevenueCat integrations before retaining “No” for shared data;
+RevenueCat processes purchase history and its Google Play guide recommends the
+purposes App functionality and Analytics.
+
+Data is encrypted in transit (HTTPS/TLS). Users can export and request deletion
+of personal data from inside the app. No data is sold or used for ads/tracking.
 
 ## Content Rating
 
@@ -118,9 +123,9 @@ personal data from inside the app. No data is sold or used for ads/tracking.
 
 - [ ] License tester email added in Play Console monetization settings
 - [ ] `essential_monthly` subscription created and published to internal testing track
-- [ ] AAB `5e138620` uploaded to internal testing track
+- [ ] Confirm the intended AAB/version in the internal testing track
 - [ ] Data Safety form filled in Play Console matching table above
 - [ ] Content rating questionnaire completed in Play Console
 - [ ] Review notes added in Play Console with sandbox account credentials
 - [ ] Public legal URLs return 200 (verify with `npm run store:check:legal-urls`)
-- [ ] Sandbox purchase tested end-to-end (RevenueCat webhook → VPS Postgres)
+- [ ] Sandbox purchase tested end-to-end (RevenueCat webhook → self-hosted PostgreSQL)

@@ -126,14 +126,13 @@ Reglas de seguridad:
 - El cliente solo considera usable un entitlement si la suscripcion esta
   `active`, `trialing` o `canceled` con periodo vigente. `expired` no desbloquea
   funciones aunque el arreglo de entitlements venga poblado.
-- Firestore Rules y Storage Rules tambien exigen `essential_access` usable para
-  escrituras core; la UI no es la frontera de seguridad.
-- Calendario y gastos se crean por Cloud Functions para auditar `event.created`
-  y `expense.created`.
-- El Centro de Acuerdos escribe por Cloud Functions para auditar
-  `agreement.created` y `agreement.{status}`.
-- La metadata de archivos familiares se registra por Cloud Function
-  `registerFamilyFile` para escribir auditoria `file.uploaded`; el cliente no
-  puede falsificar metadata en Firestore.
+- La API y PostgreSQL exigen membresía y entitlement usable para las funciones
+  protegidas; la UI no es la frontera de seguridad.
+- El backend API crea eventos y gastos y registra los eventos de auditoría
+  `event.created` y `expense.created`.
+- El Centro de Acuerdos usa endpoints API autenticados para crear solicitudes y
+  registrar sus cambios de estado.
+- Archivos familiares se suben y descargan mediante rutas API autenticadas; su
+  metadata y el evento `file.uploaded` se guardan en PostgreSQL.
 - Si no hay suscripcion confirmada por backend, la app conserva onboarding y
   paywall, pero bloquea acciones core.

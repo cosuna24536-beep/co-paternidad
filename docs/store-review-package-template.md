@@ -12,8 +12,8 @@ Google accounts, reviewer screenshots or account-specific IDs.
 - Test adult role:
 - Test subscription state:
 - Test data set confirms no real minors' data:
-- EAS development build URL:
-- EAS production build URL:
+- Android package/version code under test:
+- Flutter build identifier under test:
 - App Store Connect build:
 - Google Play internal testing release:
 - Apple sandbox product tested:
@@ -75,9 +75,9 @@ diagnosis/advice.
 Public URLs:
 
 - Privacy Policy: `https://coparentingmx-legal.web.app/legal/privacy.html`
-- Terms: `https://coparentingmx.com/legal/terms.html`
+- Terms: `https://coparentingmx-legal.web.app/legal/terms.html`
 - Account Deletion: `https://coparentingmx-legal.web.app/legal/delete-account.html`
-- Support: `https://coparentingmx.com/legal/support.html`
+- Support: `https://coparentingmx-legal.web.app/legal/support.html`
 
 ## Google Play Review Notes Draft
 
@@ -101,9 +101,9 @@ diagnosis/advice.
 Public URLs:
 
 - Privacy Policy: `https://coparentingmx-legal.web.app/legal/privacy.html`
-- Terms: `https://coparentingmx.com/legal/terms.html`
+- Terms: `https://coparentingmx-legal.web.app/legal/terms.html`
 - Account Deletion: `https://coparentingmx-legal.web.app/legal/delete-account.html`
-- Support: `https://coparentingmx.com/legal/support.html`
+- Support: `https://coparentingmx-legal.web.app/legal/support.html`
 
 ## Before Setting STORE_REVIEW_PACKAGE_PREPARED=true
 

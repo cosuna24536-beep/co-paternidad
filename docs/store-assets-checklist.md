@@ -7,14 +7,14 @@ screenshots or privacy answers that do not match the real production build.
 
 - Launch plans: Gratis, `Familiar Esencial` and `Familiar Plus IA`.
 - Visible product: `essential_monthly`, `$69 MXN/mes`, 14-day trial.
-- Plus products: `plus_ia_monthly` and `plus_ia_yearly`, once configured in
-  Play Console and RevenueCat.
+- Plus products: `plus_ia_monthly` and `plus_ia_yearly`, configured in Play
+  Console and RevenueCat; reverify availability before submission.
 - No external web payment links for mobile digital unlocks.
 - Children remain profiles/data only in v1.
 
 ## Required Public URLs
 
-Recommended base URL: `https://coparentingmx.com`.
+Current base URL: `https://coparentingmx-legal.web.app`.
 
 - Privacy policy: `/legal/privacy.html`
 - Terms: `/legal/terms.html`
@@ -23,18 +23,16 @@ Recommended base URL: `https://coparentingmx.com`.
 
 Before review:
 
-- Complete `docs/external-data-checklist.md`.
-- Confirm `coparentingmx.com` is purchased and connected to Cloudflare Pages.
+- Use `docs/store-launch-runbook.md` for current Flutter and Play steps.
 - Confirm legal/support pages identify `C&A Solutions` and
   `contacto@caalisolutions.com`.
 - Remove `noindex` only after legal text, support email, and business identity
   are final.
-- Set `EXPO_PUBLIC_PUBLIC_WEB_BASE_URL` to the public HTTPS base URL.
 - Verify every URL loads without login on mobile and desktop.
 
 ## Screenshots
 
-Capture screenshots from an EAS development or preview build with sandbox data:
+Capture screenshots from the current Flutter app with sandbox data:
 Use `docs/store-screenshot-manifest-template.md` in the private launch workspace
 to track which iOS/Android screenshots were captured for each scenario.
 
@@ -88,7 +86,7 @@ later, update this checklist and the public privacy policy before review.
 
 - Repo-only while external store accounts are not configured:
   `npm run store:preflight:repo`.
-- Final submission after Firebase, RevenueCat, EAS and public legal URLs are
+- Final submission after backend, RevenueCat, Play products and public legal URLs are
   configured: `npm run store:preflight`.
 - `npm run doctor` must be green before submitting to App Store Connect or
   Google Play. It intentionally fails until the private external evidence flags

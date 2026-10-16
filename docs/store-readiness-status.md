@@ -1,248 +1,204 @@
-# CoParenting MX - Store Readiness Status
+# CoParenting MX — Estado de preparación para Google Play
 
-Ultima revision local: 2026-10-16.
+Última verificación: 2026-10-16.
 
-## Privacidad y Seguridad de los datos (2026-10-16)
+## Fuente actual
 
-- Publicadas en Firebase Hosting las páginas de privacidad, eliminación de
-  cuenta y eliminación de registros: `https://coparentingmx-legal.web.app/`.
-- El enlace de privacidad de Play Console y las declaraciones de eliminación
-  quedaron guardadas como cambios pendientes de revisión; no se enviaron.
-- Seguridad de los datos ahora incluye información personal adicional (fechas
-  de nacimiento en perfiles familiares) y otra información financiera (gastos
-  ingresados por usuarios).
-- El cliente Flutter incluye un aviso destacado y consentimiento antes del
-  primer envío de texto a Alibaba Cloud Model Studio. Esta modificación aún
-  necesita nueva compilación Android antes de enviar las declaraciones a
-  revisión.
-- Las páginas de Términos y Soporte bajo `coparentingmx.com` siguen pendientes
-  de revisar: el dominio no resuelve y los términos alojados en el sitio antiguo
-  muestran un precio Esencial desactualizado.
+- Aplicación Android: Flutter, `apps/mobile-flutter`.
+- Paquete: `com.coparentingmx.app`.
+- AAB local ya generado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`,
+  versión `1.0.10+32`. Se subió a pruebas internas; Producción permanece vacía.
+- No hay código de `apps/mobile` rastreado por Git. Se retiraron del repositorio
+  los checklists y guías obsoletos de Expo/EAS; el flujo vigente es Flutter.
+  Los archivos locales ignorados por Git dentro de `apps/mobile` no forman parte
+  del release ni se modificaron.
 
-## Estado
+## Completado/verificado
 
-La base de codigo esta preparada para iniciar pruebas sandbox de Android/iOS,
-pero la app no esta lista para enviar a stores hasta conectar cuentas,
-credenciales y productos reales.
+- Firebase Hosting sirve privacidad, términos, soporte y solicitudes de
+  eliminación en `https://coparentingmx-legal.web.app/`.
+- El aviso publicado identifica al responsable legal y su domicilio, nombra
+  C&A Solutions como marca comercial y omite el RFC.
+- El aviso se actualizó para describir el uso de RevenueCat en estadísticas de
+  compras/suscripciones y enumerar los derechos ARCO, los requisitos de la
+  solicitud y plazos de respuesta conforme a la ley federal vigente; el sitio
+  actualizado responde HTTP 200.
+- Configuración de la tienda de Play Console publica como sitio web de contacto
+  `https://coparentingmx-legal.web.app/legal/support.html`; la consola mostró
+  “Se publicó el cambio”. Puede tardar en reflejarse en Google Play.
+- Seguridad de los datos figura entre las declaraciones completadas en Play
+  Console (última modificación mostrada: 18 de junio de 2026). El formulario
+  registra datos personales/financieros, mensajes, fotos, información sanitaria,
+  calendario, documentos e interacciones; indica que no se comparten datos.
+  Se corrigió el propósito del historial de compras de RevenueCat agregando
+  Estadísticas junto con Funciones de la app y se guardó el borrador. El 16 de
+  octubre se verificó en el panel RevenueCat que el filtro “Active” muestra 0
+  integraciones, no hay integraciones que coincidan y la página Webhooks solo
+  ofrece crear un webhook; no se observan webhooks ni exportaciones configuradas.
+  Esto respalda mantener “no se comparten” para RevenueCat mientras actúe como
+  proveedor de servicios y no se añadan destinos externos.
+- La política de privacidad y la pausa del segmento Alpha se enviaron a revisión
+  el 16 de octubre. Play Console muestra ambos cambios “en proceso de revisión”;
+  no se han aplicado todavía.
+- La ficha de contacto de Play muestra correo, teléfono y sitio web de C&A
+  Solutions. El sitio de contacto ya no es la página de soporte: es
+  `https://caalisolutions.com/`.
+- La URL pública final del aviso responde correctamente:
+  `https://coparentingmx-legal.web.app/legal/privacy.html` (HTTP 200, título y
+  proveedores/retención de IA visibles). La Descripción general de la
+  publicación muestra esta URL como cambio pendiente de enviar a revisión; aún
+  no se ha enviado.
+- No se usarán pruebas cerradas ni abiertas para esta etapa. La prueba interna
+  `1.0.10 (32)` está activa y disponible para verificadores. El release histórico
+  Alpha `1.0.4 (25)` se conserva y la pausa del segmento está en revisión; no
+  asumir que ya dejó de estar disponible hasta que Google la apruebe.
+- Play Console confirma Interna `1.0.10 (32)` y Alpha `1.0.4 (25)`. Producción
+  sigue vacía.
+- La app Flutter incluye aviso y consentimiento antes del primer envío de texto
+  al proveedor de IA en `1.0.10+32`. El código del release Alpha `1.0.4+25` no
+  se inspeccionó y el servidor real no pudo verificarse: el contenedor local
+  `coparenting-api` solo reenvía al host `192.168.1.87:8080`; SSH a ese host
+  rechazó la llave pública. El `.env.api` local indica IA habilitada, pero no
+  prueba el valor remoto. No se debe declarar cerrado este control hasta revisar
+  el runtime remoto o desactivar allí IA.
+- Prueba de humo local en A55 (SM-A556E): versión `1.0.10+32` instalada y
+  abierta; onboarding, acceso y formulario de registro renderizan, y se corrigió
+  el color del texto “Continuar con Google” en tema oscuro. `flutter analyze`
+  pasa y no hay errores `AndroidRuntime` en el log inspeccionado. El S22 no
+  aparece conectado por ADB; no se probaron sesión real, sincronización entre
+  dos miembros, compras ni envío IA. La prueba automatizada `flutter test` no
+  pudo ejecutarse porque el repo no contiene directorio `test/`.
+- La configuración local de despliegue `deploy/selfhost/.env.api` tiene
+  `AI_FEATURE_ENABLED=true`. Esto no prueba el valor efectivo del servidor: el
+  endpoint público de salud responde, pero no expone ese ajuste, y no se obtuvo
+  acceso SSH al host para leerlo de forma segura. Antes de mantener disponibles
+  versiones sin consentimiento, confirmar el valor activo y, si IA está
+  habilitada, desactivarla temporalmente hasta validar el AAB con consentimiento.
+- Productos esperados: `essential_monthly` ($69 MXN/mes, 14 días de prueba),
+  `plus_ia_monthly` ($139 MXN/mes, 10 días) y `plus_ia_yearly` ($999 MXN/año,
+  10 días). Esencial: 10 consultas IA/mes; Plus: 25/mes, máximo 10 durante su
+  prueba.
 
-## Verificado Localmente
+## Pendientes antes de enviar a revisión
 
-- `npm run mobile:config` genera configuracion Expo valida.
-- `npm run mobile:check:release-version` valida version `1.0.0`,
-  iOS build number: `1` y Android version code: `1`.
-- `npm run mobile:check:env-example` valida que `.env.example` no tenga
-  credenciales reales y mantenga flags seguros para stores.
-- `npm run store:check:ignore-policy` valida que credenciales, perfiles,
-  service accounts, `.firebaserc`, `.store-submission.env` y envs locales sigan
-  ignorados por git.
-- `npm run store:check:external-readiness` valida que los checklists externos
-  conserven cuentas, dominio, productos, EAS, evidencia y flags de lanzamiento.
-- `npm run store:check:submission-flags` valida que cada flag final de
-  `.store-submission.env.example` siga en `false` y vinculado a evidencia.
-- `npm run store:check:preflight-docs` valida que el runbook y el status
-  mencionen los gates reales de `store:preflight` y `store:preflight:repo`.
-- `npm run store:check:compliance` valida que las respuestas base de edad,
-  contenido, cifrado/export compliance, tracking, derechos de contenido y pagos
-  sigan alineadas con la app v1.
-- `npm exec -- expo config --type introspect` desde `apps/mobile` no incluye
-  modulos del dev launcher y marca `SYSTEM_ALERT_WINDOW` con `tools:node=remove`.
-- `npm run build` compila el prototipo web y paginas publicas.
-- `npm run store:check:legal-artifacts` valida que `dist/legal` incluya las
-  paginas legales que se van a desplegar.
-- `npm run store:check:assets-readiness` valida checklist de screenshots,
-  metadata visual y restricciones de claims para stores.
-- `npm run store:check:revenuecat-webhook` valida que Function, docs y
-  evidencia mantengan el contrato del webhook RevenueCat.
-- `npm run store:check:privacy-requests` valida exportacion/eliminacion de
-  cuenta entre app movil, Functions, paginas legales, metadata y disclosures.
-- `npm run mobile:typecheck` valida TypeScript de la app movil.
-- `npm --prefix functions test` valida normalizacion de billing.
-- `npm run firebase:test:rules` valida Firestore Rules y Storage Rules.
-- `npm audit --omit=dev --audit-level=high` sin vulnerabilidades high.
-- `npm --prefix apps/mobile audit --omit=dev --audit-level=high` sin
-  vulnerabilidades high.
-- `npm --prefix functions audit --omit=dev --audit-level=high` sin
-  vulnerabilidades high.
+1. El aviso ya se cotejó con la ley federal para identidad/domicilio, derechos
+   ARCO y plazos; queda como control final revisar que su contenido siga
+   coincidiendo con proveedores y prácticas justo antes de enviar a Play. Una
+   revisión externa por asesoría legal es recomendable, pero no un bloqueo
+   técnico para pruebas internas.
+2. Completar la revisión de Seguridad de los datos contra el AAB que se probará
+   y todos los SDK/proveedores. Para RevenueCat, el panel ya se revisó: 0
+   integraciones activas y ninguna configuración de webhook visible. La guía de
+   RevenueCat indica que Purchase history se recopila y recomienda Funciones de
+   la app y Estadísticas; su DPA público define a RevenueCat como encargado y
+   limita el procesamiento a instrucciones documentadas. La excepción de
+   proveedor de servicios de Google respalda mantener “no compartido” para ese
+   flujo, sujeto a que el DPA aplique al acuerdo de la cuenta y no se habiliten
+   destinos nuevos. Aún falta cotejar todos los flujos del AAB que se probará.
+   No enviar todavía el cambio a revisión.
+3. La URL de Política de Privacidad y la pausa de Alpha ya se enviaron a revisión
+   en Play; esperar el resultado de Google. El paquete Alpha se mantiene en el
+   historial y no se inició otra prueba cerrada.
+4. AAB `1.0.10+32` publicado en prueba interna. Falta completar la validación
+   funcional con el S22 y con dos cuentas/membros, y probar compras/restauración
+   sin transacciones reales.
+5. Confirmar el microdepósito de la cuenta bancaria cuando aparezca; sigue
+   pendiente y no impide probar un AAB en el track interno.
+6. Dejar producción para el final. No crear ni enviar una versión de producción
+   hasta completar y aprobar la prueba interna y los formularios de Play.
 
-## Readiness Implementado En Repo
+## Revisión de puntos 1–3 (16 de octubre de 2026)
 
-- Config Expo con bundle/package `com.coparentingmx.app`.
-- Perfiles EAS `development`, `preview`, `production` y `submit.production`
-  declarados; `doctor` valida perfiles y scripts de build/submit.
-- `apps/mobile/eas.json` exige `eas-cli >= 20.0.0`, alineado con los scripts
-  `npx --yes eas-cli@20.0.0` usados para build, submit y env vars.
-- `mobile:check:eas-store-config` valida que perfiles EAS, scripts EAS,
-  bundle/package, versionado y evidencia de TestFlight/Google internal testing
-  sigan alineados para builds Android/iOS.
-- Scripts de deploy Firebase para rules, functions, hosting y deploy completo
-  declarados; `doctor` valida que existan.
-- `expo-dev-client` no esta en dependencias moviles ni en el config base; `doctor`
-  valida ambos puntos. Los perfiles internos son standalone/internal builds para
-  evitar permisos del dev launcher.
-- Splash screen e iconos nativos declarados.
-- App version: `1.0.0`, iOS build number: `1` y Android version code: `1`
-  declarados y validados contra la evidencia de submission.
-- Android bloquea `SYSTEM_ALERT_WINDOW`, un permiso de desarrollo innecesario
-  para la app de store.
-- Android deshabilita backup automatico (`allowBackup=false`) para reducir
-  exposicion de datos familiares locales.
-- iOS `usesNonExemptEncryption=false`.
-- iOS deshabilita `NSAllowsArbitraryLoads` en App Transport Security; solo se
-  conserva excepcion local para desarrollo.
-- iOS `privacyManifests` declarado para required-reason APIs detectadas en
-  React Native, AsyncStorage y Expo SDK.
-- `mobile:introspect:check` valida el manifest nativo generado por Expo antes
-  de EAS.
-- `mobile:introspect:check` tambien protege la allowlist de permisos nativos:
-  internet, vibracion, storage legacy limitado a Android <=32 y remocion de
-  `SYSTEM_ALERT_WINDOW`; falla si aparecen permisos sensibles de camara,
-  microfono, ubicacion, contactos, calendarios o fotos sin actualizar privacy.
-- `doctor` valida identidad nativa, splash, privacy manifest y que no haya
-  archivos sensibles trackeados.
-- `.firebaserc` real queda ignorado por git; solo se versiona
-  `.firebaserc.example`, y `doctor` valida que el project id real no sea
-  placeholder antes de submission.
-- `store:bootstrap:local-env` crea de forma idempotente `.firebaserc`,
-  `apps/mobile/.env` y `.store-submission.env` desde ejemplos sin sobrescribir
-  archivos locales existentes.
-- `store:bootstrap:local-env` tambien agrega flags faltantes a
-  `.store-submission.env` cuando el ejemplo versionado crece, conservando los
-  valores existentes.
-- `store:status` resume pendientes externos de Firebase, RevenueCat, flags de
-  launch y evidencia de submission sin exponer secretos.
-- `store:eas:env-template` imprime comandos EAS para `development`, `preview` y
-  `production` desde `apps/mobile/.env.example` sin leer ni mostrar secretos.
-- `store:check:ignore-policy` hace fallar el preflight si se remueve una regla
-  de `.gitignore` que protege secretos o evidencia local de stores.
-- `store:check:external-readiness` protege la guia de trabajo externo que falta
-  para submission: cuentas Apple/Google/Expo/Firebase/RevenueCat, dominio
-  publico, productos sandbox, EAS envs, evidencia privada y decision Esencial v1.
-- `store:check:submission-flags` evita que el repo trate como lista la
-  submission sin evidencia real para:
-  `STORE_PUBLIC_LEGAL_URLS_VERIFIED`, `STORE_FIREBASE_DEPLOYED`,
-  `STORE_REVENUECAT_WEBHOOK_CONFIGURED`, `STORE_PRODUCTS_CONFIGURED`,
-  `STORE_EAS_DEVELOPMENT_BUILD_TESTED`, `STORE_EAS_PRODUCTION_BUILD_CREATED`,
-  `STORE_COMPLIANCE_ANSWERS_REVIEWED`, `STORE_REVIEW_PACKAGE_PREPARED` y
-  `STORE_SANDBOX_PURCHASE_TESTED`.
-- `store:check:preflight-docs` evita que `docs/store-launch-runbook.md` y este
-  status queden atras respecto al orden real de `scripts/store-preflight.mjs`.
-- `mobile:check:env-example` exige que los valores Firebase/RevenueCat del
-  ejemplo queden vacios, que `EXPO_PUBLIC_PUBLIC_WEB_BASE_URL` apunte a
-  `https://coparentingmx.com`, y que emuladores, Plus IA y diagnosticos tecnicos
-  salgan en `false` al copiar el ejemplo.
-- `store:preflight` orquesta los gates de submission; `store:preflight:repo`
-  permite validar el repo sin credenciales externas, incluyendo audits de
-  dependencias de produccion.
-- `store:check:legal-artifacts` corre despues de `npm run build` para probar
-  que `privacy`, `terms`, `delete-account`, `support` y `legal.css` quedaron en
-  el artefacto final, sin `noindex` y con `Ultima actualizacion: 2026-06-05.`.
-- `store:check:assets-readiness` protege el plan de screenshots y copy de
-  ficha contra placeholders, diagnosticos tecnicos, datos reales de menores,
-  claims legales/diagnosticos y promocion prematura de Plus IA.
-- `store:check:assets-readiness` tambien exige una plantilla de manifest de
-  screenshots para capturar slots iOS/Android sin commitear imagenes privadas.
-- `store:check:billing-consistency` valida que `essential_monthly`,
-  `plus_ia_monthly`, `essential_access`, `ai_access`, precios y nombres de plan
-  sigan alineados entre mobile, web prototype, Functions y docs de stores.
-- `store:check:revenuecat-webhook` protege el contrato de `handleRevenueCatWebhook`:
-  secret `REVENUECAT_WEBHOOK_AUTH_HEADER`, header `Authorization`, `POST`,
-  `familyId` como `app_user_id`, atributos de comprador y escritura backend de
-  `families/{familyId}/subscriptions/current`.
-- `store:check:privacy-requests` protege el flujo de privacidad para review:
-  reautenticacion antes de eliminar cuenta, solicitudes backend-only,
-  exportacion de datos, URL publica de eliminacion, aviso de que la eliminacion
-  no cancela suscripcion y accion para gestionar suscripcion Apple/Google.
-- CI ejecuta `npm run store:preflight:repo`; el doctor completo queda reservado
-  para el entorno con credenciales reales antes de submission.
-- RevenueCat preparado para usar `familyId` como `appUserID`.
-- Backend valida eventos RevenueCat antes de escribir estado de suscripcion.
-- Reglas de Firestore/Storage bloquean escrituras core sin acceso Esencial
-  usable.
-- Upload de archivos borra el objeto de Storage si falla el registro backend.
-- Eliminacion de cuenta requiere reautenticacion con password antes de
-  registrar la solicitud.
-- Legal pages publicas ya no estan marcadas `noindex`.
-- `doctor` valida que paginas legales publicas incluyan responsable, contacto,
-  suscripcion, eliminacion de cuenta, soporte, proveedores y URLs publicas de
-  store metadata.
-- Metadata de App Store / Google Play documentada.
-- `doctor` valida URLs publicas y limites comunes de metadata de Apple/Google
-  para subtitle, promotional text, keywords y descripciones.
-- Draft de Apple App Privacy y Google Play Data Safety documentado en
-  `docs/store-privacy-disclosures.md`.
-- Checklist de compliance para App Store Connect y Google Play Console
-  documentado en `docs/store-compliance-questionnaire.md`.
-- Guia operativa para configurar Firebase, RevenueCat, secretos y EAS sin
-  commitear credenciales documentada en
-  `docs/store-external-environment-setup.md`.
-- Checklist final de evidencia para App Store, Google Play, Firebase,
-  RevenueCat, URLs publicas y pruebas sandbox documentado en
-  `docs/store-submission-evidence.md`.
-- Plantilla publica para preparar notas privadas de Apple/Google Review sin
-  commitear cuentas sandbox documentada en
-  `docs/store-review-package-template.md`.
-- `npm run doctor` exige `.store-submission.env` con flags no-secretas antes de
-  considerar lista la submission real.
-- UI de store oculta diagnosticos tecnicos salvo modo interno.
-- La UI de compras muestra productos reconocidos de RevenueCat. Confirmar que
-  el offering incluya Esencial mensual y Plus mensual/anual con precios y
-  pruebas correctos.
+1. **Versión:** Play Console confirma `1.0.10 (32)` activa en prueba interna;
+   Producción sigue vacía.
+2. **Seguridad de los datos:** la declaración está completada, con última
+   modificación visible del 18 de junio de 2026. Las categorías registradas
+   coinciden en general con funciones actuales (cuenta, contenido familiar,
+   compras, gastos, mensajes/IA, fotos/documentos, salud, calendario e
+   interacciones). El “no compartidos” puede aplicar a proveedores que procesan
+   por cuenta del desarrollador y a envíos iniciados o consentidos por el
+   usuario, según las excepciones de Google. Se guardó en borrador el propósito
+   Estadísticas para Historial de compras como recomienda RevenueCat; no se
+   envió a revisión. El panel RevenueCat ya fue inspeccionado: el filtro
+   “Active” marca 0, no aparece ninguna integración activa, y Webhooks solo
+   muestra la opción para crear uno nuevo. El DPA publicado por RevenueCat dice
+   que es encargado y procesa datos de usuario final conforme a instrucciones;
+   Google excluye de “compartir” el procesamiento por proveedores de servicios.
+   Esto respalda la respuesta guardada para RevenueCat, sujeto a que el DPA
+   aplique al acuerdo de la cuenta y no se añadan integraciones. Aún falta
+   cotejar el AAB y cada proveedor para cerrar la declaración global.
+3. **Política de privacidad:** el aviso actualizado está publicado y el cambio a
+   `https://coparentingmx-legal.web.app/legal/privacy.html` ya está en revisión
+   junto con la pausa de Alpha. Se agregó al
+   aviso el uso de RevenueCat para estadísticas y análisis de compras y
+   suscripciones, y se desplegó en Firebase Hosting. También se agregó la
+   explicación de derechos ARCO, información requerida para solicitarlos y los
+   plazos legales de respuesta; el segundo despliegue se confirmó con HTTP 200.
 
-## Pendiente Externo
+4. **RevenueCat:** la guía oficial de RevenueCat para Seguridad de los datos
+   requiere declarar historial de compras y recomienda los propósitos
+   Funciones de la app y Estadísticas. El SDK de Flutter configura el ID de
+   usuario y atributos propios de familia/comprador, sin IDs publicitarios ni
+   integraciones analíticas configuradas en el repo. Esto no confirma qué
+   integraciones estaban activadas en el proyecto: confirmado el 16 de octubre
+   que el panel muestra 0 activas; la sección Webhooks no lista webhooks y
+   ofrece únicamente crear uno. No se guardaron respuestas nuevas en Play
+   Console. La guía de Google excluye el procesamiento por proveedores de
+   servicios; el DPA publicado por RevenueCat le asigna el rol de encargado y
+   restringe el procesamiento a instrucciones del cliente. Mantener “no se
+   comparten” para este flujo mientras el DPA aplique al acuerdo y no se activen
+   integraciones fuera de esa excepción. Falta validar el AAB y el resto de
+   proveedores antes de enviar el formulario global.
 
-`npm run doctor` debe quedar completamente verde antes de submission. Al
-momento siguen pendientes:
+5. **Alpha:** el paquete `1.0.4+25` se conserva en el historial y el cambio de
+   pausar el segmento está en revisión. Cuando Google lo apruebe, detendrá nuevas
+   descargas/actualizaciones del segmento; no desinstala copias ya instaladas ni
+   modifica Producción.
 
-- Crear `.firebaserc` con el project id real.
-- Ejecutar `npm run store:bootstrap:local-env` si los archivos locales no
-  existen, y reemplazar placeholders por valores reales.
-- Llenar `apps/mobile/.env` con Firebase real:
-  - `EXPO_PUBLIC_FIREBASE_API_KEY`
-  - `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`
-  - `EXPO_PUBLIC_FIREBASE_PROJECT_ID`
-  - `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET`
-  - `EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
-  - `EXPO_PUBLIC_FIREBASE_APP_ID`
-- Llenar RevenueCat real:
-  - `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`
-  - `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`
-- Configurar secret Firebase:
-  - `REVENUECAT_WEBHOOK_AUTH_HEADER`
-- Crear productos sandbox:
-  - `essential_monthly`
-  - `plus_ia_monthly` y `plus_ia_yearly` disponibles con sus ofertas verificadas.
-- Desplegar paginas legales en `https://coparentingmx.com`.
-- Ejecutar EAS development build y pruebas sandbox en dispositivo.
-- Subir iOS a TestFlight y revisar correos de App Store Connect sobre privacy
-  manifest o required-reason APIs faltantes.
-- Preparar paquete privado de review para Apple/Google con cuenta sandbox,
-  instrucciones de acceso, notas de suscripcion familiar y contacto de
-  escalamiento.
-- Confirmar en App Store Connect y Google Play Console que edad/audiencia,
-  contenido, cifrado/export compliance, tracking, derechos y pagos coincidan
-  con `docs/store-compliance-questionnaire.md`.
-- Completar Data Safety / App Privacy con los datos reales del build final.
+6. **Prueba:** la versión 32 ya está publicada en prueba interna. En el A55 se
+   verificaron inicio, onboarding, acceso y registro, y se corrigió el contraste
+   del botón Google. El S22 no está conectado y falta probar dos miembros,
+   funcionalidades autenticadas, IA y suscripciones/restauración sin cargos.
 
-## Proximo Corte
+7. **Cuenta bancaria:** el microdepósito continúa pendiente. Completar la
+   verificación en Play Payments cuando el banco lo refleje; no se puede
+   confirmar el importe hasta entonces.
 
-Despues de llenar credenciales reales:
+8. **Panel RevenueCat:** comprobado con sesión autenticada el 16 de octubre.
+   Integrations indica 0 activas y “No integrations match your search”; la
+   página Webhooks no lista destinos y ofrece “Create new webhook”. No se
+   modificó la configuración. Proyecto CoPaternidad MX, sección
+   Integrations/Webhooks.
 
-```bash
-npm run store:preflight
-npm run mobile:eas:build:development
-```
+9. **API en servidor:** estado no verificable desde este equipo. El contenedor
+   Docker `coparenting-api` es un relay `socat` hacia `192.168.1.87:8080`; la
+   conexión SSH al host remoto responde `Permission denied (publickey)`. No se
+   modificó el runtime remoto; cerrar este punto requiere acceso SSH autorizado
+   o una sesión administrativa en ese host.
 
-Usar `docs/store-external-environment-setup.md` para llenar `.firebaserc`,
-`apps/mobile/.env`, secretos Firebase y variables EAS de development, preview y
-production.
+El backend Flutter usa API Node.js/Fastify, PostgreSQL y almacenamiento privado
+en Docker autoadministrado, no Firebase Auth/Firestore/Storage. Firebase Hosting
+sirve las páginas legales públicas. La comprobación GET de
+`https://coparenting-api.caalisolutions.com/health` respondió HTTP 200 el 16 de
+octubre de 2026.
+La matriz de proveedores en `store-privacy-disclosures.md` refleja esta
+arquitectura. El track de pruebas cerradas no forma parte del plan de salida.
 
-Con development build instalado:
+## Aviso legal
 
-1. Registrar adulto con email/password.
-2. Crear familia y perfil de hijo.
-3. Comprar/iniciar trial `essential_monthly` en sandbox.
-4. Confirmar webhook RevenueCat y documento
-   `families/{familyId}/subscriptions/current`.
-5. Crear evento, gasto, acuerdo y archivo familiar.
-6. Invitar segundo adulto y confirmar que no paga otra suscripcion.
-7. Solicitar exportacion y eliminacion de cuenta.
+El artículo 15 de la LFPDPPP exige que el aviso de privacidad incluya identidad
+y domicilio del responsable. La página actual ya los contiene; se recomienda
+revisión legal del texto. Fuente oficial:
+<https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPDPPP.pdf>.
+
+Google Play exige una política de privacidad pública y completa que corresponda
+a la app y a sus prácticas de datos. Fuente:
+<https://support.google.com/googleplay/android-developer/answer/18258653?hl=es>.
+
+## Documentación de legado
+
+Los documentos versionados de Expo/EAS y los diseños antiguos de backend
+Firebase se retiraron porque no hay código correspondiente rastreado ni
+servicios Firebase de datos en uso. La configuración local ignorada en
+`apps/mobile` se dejó intacta; no participa en el build Flutter ni en la entrega
+actual. Firebase Hosting se mantiene para las páginas legales públicas.

@@ -23,10 +23,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
   static final _privacyPolicyUri = Uri.parse(
     'https://coparentingmx-legal.web.app/legal/privacy.html',
   );
+  static final _termsUri = Uri.parse(
+    'https://coparentingmx-legal.web.app/legal/terms.html',
+  );
+  static final _supportUri = Uri.parse(
+    'https://coparentingmx-legal.web.app/legal/support.html',
+  );
 
   Future<void> _openPrivacyPolicy() async {
     try {
       await launchUrl(_privacyPolicyUri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+  }
+
+  Future<void> _openExternalPage(Uri uri) async {
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {}
   }
 
@@ -521,6 +533,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               trailing: const Icon(Icons.open_in_new),
               onTap: _openPrivacyPolicy,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: const Text('Términos de uso'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _openExternalPage(_termsUri),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.support_agent_outlined),
+              title: const Text('Soporte'),
+              subtitle: const Text('Ayuda con la cuenta y las suscripciones'),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _openExternalPage(_supportUri),
             ),
           ),
           const SizedBox(height: 8),

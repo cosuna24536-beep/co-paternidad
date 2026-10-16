@@ -6,7 +6,8 @@ test accounts, emails, receipts, family files or any account-specific evidence.
 
 ## Capture Rules
 
-- Capture from EAS development, preview or production builds, not Expo Go.
+- Capture from the current Flutter app installed from a Play testing track or
+  from a Flutter test build. Do not use Expo Go or the legacy Expo client.
 - Use sandbox/test data only.
 - Use fictional adult names, child profile names, events, expenses and files.
 - Do not show real minors' data, receipts, legal documents, emails or addresses.
@@ -46,7 +47,7 @@ Google Play:
 - 7-inch tablet screenshots if Play Console requires tablet assets.
 - 10-inch tablet screenshots if Play Console requires tablet assets.
 
-## Before Setting STORE_EAS_PRODUCTION_BUILD_CREATED=true
+## Before Marking The Android Production Build Ready
 
 - Screenshots match the submitted build version.
 - Screenshots match `docs/store-submission-metadata.md`.

@@ -12,17 +12,17 @@ con un abogado antes de enviar la app a stores.
 | Perfil de hijo | nombre, fecha de nacimiento, avatar | Muy alta | En v1 los hijos son perfiles, no usuarios. |
 | Coordinacion familiar | eventos, notas, acuerdos | Muy alta | Siempre por `familyId` y rol. |
 | Gastos | monto, pagador, estado, recibos | Muy alta | La app no guarda datos de tarjetas. |
-| Documentos | legales, escolares, medicos, emergencia | Muy alta | Uploads con reglas estrictas de Storage. |
+| Documentos | legales, escolares, medicos, emergencia | Muy alta | API autenticada y almacenamiento privado en el servidor autoadministrado. |
 | Billing | product id, entitlement, periodo | Alta | Solo estado normalizado de suscripcion. |
 | Auditoria | actor, accion, recurso, timestamp | Alta | Necesario para trazabilidad y abuso. |
 
 ## Limites De Seguridad Del Producto
 
 - No posicionar el producto como mediador legal.
-- Usar "Centro de Acuerdos" en v1 en lugar de chat IA libre.
-- Si IA se activa despues, describirla como ayuda de redaccion neutral y
-  propuestas; avisar antes de enviar texto a proveedores externos y actualizar
-  la politica de privacidad y los formularios de las stores.
+- El asistente de IA es opcional. Antes de enviar texto a Alibaba Cloud Model
+  Studio (Qwen), la app muestra una divulgación y solicita consentimiento.
+  Verificar ese flujo en el AAB que se distribuya; builds anteriores pueden no
+  incluirlo.
 - La IA no debe dar consejo legal, diagnostico psicologico/familiar,
   recomendaciones de custodia ni cambios automaticos.
 - Toda accion de acuerdo requiere confirmacion humana explicita.
@@ -34,8 +34,9 @@ con un abogado antes de enviar la app a stores.
 ## Requisitos De Acceso
 
 - El backend controla entitlements y acceso familiar.
-- Firestore y Storage autorizan por `familyId`, rol, membresia activa y
-  `essential_access` usable.
+- La API y PostgreSQL autorizan por `familyId`, rol, membresía activa y
+  `essential_access` usable. Los archivos se sirven desde almacenamiento privado
+  del servidor autoadministrado mediante rutas autenticadas.
 - La UI puede ocultar funciones bloqueadas, pero no es frontera de seguridad.
 - Los codigos de invitacion son documentos backend-only.
 - Suscripciones y auditoria son escrituras backend-only.
@@ -80,15 +81,16 @@ Probablemente habra que declarar:
 - Fotos/archivos si se suben recibos, diario o documentos.
 - Diagnosticos si se agrega crash reporting o analitica.
 
-Si despues se agrega analitica, crash reporting, push notifications o servicios
-IA, actualizar disclosures y Politica de Privacidad antes de release. El endpoint
-de IA queda deshabilitado por defecto; no habilitarlo en produccion hasta
-revisar divulgacion del proveedor Alibaba Cloud Model Studio y retencion de
-prompts (hasta 30 dias por defecto), y completar el proceso de eliminacion.
-La app movil tambien oculta los puntos de entrada de IA por defecto; habilitarlos requiere compilar con
-`--dart-define=AI_FEATURE_ENABLED=true` y activar `AI_FEATURE_ENABLED=true` en
-el backend. El backend se configura con una API key general de Model Studio en
-Singapur (no Token Plan ni Coding Plan). La consola revisada muestra para
+Si se agrega analítica, crash reporting, push notifications o nuevos proveedores
+de IA, actualizar disclosures y la política de privacidad antes de release. El
+cliente Flutter tiene `AI_FEATURE_ENABLED=true` por defecto y el backend cuenta
+con el interruptor independiente `AI_FEATURE_ENABLED` (apagado en `.env.example`);
+verificar el valor real del servidor antes de cada release. El AAB local
+`1.0.9+31` incluye divulgación y consentimiento antes del primer mensaje a Qwen,
+con retención estándar de hasta 30 días. No se ha subido a Play y no confirma el
+comportamiento de las versiones `1.0.6 (27)` y `1.0.4 (25)` que aún aparecen en
+pruebas. El backend se configura con una API key
+general de Model Studio en Singapur (no Token Plan ni Coding Plan). La consola revisada muestra para
 `qwen3.5-plus-2026-02-15` 1 millon de tokens gratuitos con vencimiento el
 5 de noviembre de 2026 y `Stop-on-Exhaust` activado. Esa proteccion debe permanecer activa:
 detiene las solicitudes al agotarse la cuota para evitar cargos, aunque la IA
@@ -97,13 +99,10 @@ garantiza servicio sin costo despues del vencimiento.
 
 ## Gates De Seguridad
 
-- `npm audit --omit=dev --audit-level=high` pasa en raiz, mobile y functions.
-- Firestore Rules tests pasan.
-- Storage Rules tests pasan.
+- Revisar dependencias con los comandos de validación definidos en cada paquete.
+- La API autentica y autoriza cada acceso a datos y archivos familiares.
 - El webhook RevenueCat requiere secreto `Authorization`.
 - No se commitean `.env`, secretos, service accounts ni certificados privados.
-- Firebase Auth solo habilita metodos de login intencionales.
-- Reglas Firebase de produccion no permiten lectura/escritura publica.
 - Tipos y tamanos de archivos subidos estan restringidos.
 - Uploads familiares aceptan imagenes y PDF, maximo 10 MB, y requieren
   `essential_access` usable.

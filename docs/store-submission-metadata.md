@@ -1,19 +1,22 @@
 # CoParenting MX - Store Submission Metadata
 
 Use this file as the working source for Apple App Store Connect and Google Play
-Console metadata. Keep it aligned with the production build, public legal pages,
-RevenueCat products and Firebase data actually collected.
+Console metadata. Keep it aligned with the build submitted for testing, public
+legal pages, RevenueCat products and data actually processed by the API and its
+service providers. Firebase Hosting serves the legal pages only.
 
 ## Launch Identity
 
 - App name: `CoParenting MX`
 - Bundle ID: `com.coparentingmx.app`
 - Android package: `com.coparentingmx.app`
-- Public website base URL: `https://coparentingmx.com`
+- Public website base URL: `https://coparentingmx-legal.web.app`
 - Support email: `contacto@caalisolutions.com`
-- Responsible organization: `C&A Solutions`
+- Trade name: `C&A Solutions` (not a legal entity; do not identify it as the
+  legal controller in the privacy notice).
 - Launch plans:
-  - `Gratis`: $0 permanente, coordinación básica sin IA; anuncios planeados pero todavía no integrados.
+  - `Gratis`: $0 permanente, coordinación básica sin IA; anuncios planeados,
+    todavía no integrados.
   - `Familiar Esencial`: $69.00 MXN / mes (14 días de prueba, 10 consultas IA por familia/mes después de la prueba).
   - `Familiar Plus IA (Mensual)`: $139.00 MXN / mes (10 días de prueba, 10 consultas IA en trial y 25 al mes después).
   - `Familiar Plus IA (Anual)`: $999.00 MXN / año (10 días de prueba, 10 consultas IA en trial y 25 al mes después).
@@ -21,9 +24,9 @@ RevenueCat products and Firebase data actually collected.
 ## Public URLs
 
 - Privacy policy: `https://coparentingmx-legal.web.app/legal/privacy.html`
-- Terms: `https://coparentingmx.com/legal/terms.html`
+- Terms: `https://coparentingmx-legal.web.app/legal/terms.html`
 - Account and data deletion: `https://coparentingmx-legal.web.app/legal/delete-account.html`
-- Support: `https://coparentingmx.com/legal/support.html`
+- Support: `https://coparentingmx-legal.web.app/legal/support.html`
 
 ## Apple App Store Connect Draft
 
@@ -69,14 +72,16 @@ custodia, padres, Mexico
 
 ### Subscription Review Notes
 
-Visible launch product:
+Configured Play products (verify status again before review):
 
-- Product ID: `essential_monthly`
-- Display name: `Familiar Esencial`
-- Price: `$69 MXN/mes`
-- Trial: 14 days
-- Scope: one family space, not one individual user.
-- Entitlement: `essential_access`
+- `essential_monthly`: Familiar Esencial, `$69 MXN/mes`, prueba de 14 días,
+  `essential_access`.
+- `plus_ia_monthly`: Familiar Plus mensual, `$139 MXN/mes`, prueba de 10 días,
+  `essential_access` y `ai_access`.
+- `plus_ia_yearly`: Familiar Plus anual, `$999 MXN/año`, prueba de 10 días,
+  `essential_access` y `ai_access`.
+- Cuotas IA: Esencial 10 por mes; Plus 25 por mes y máximo 10 durante la prueba.
+- Alcance: una suscripción cubre el espacio familiar.
 
 Prepared but hidden until later review:
 
@@ -147,16 +152,22 @@ Declare only what the production build actually collects. Current planned v1:
 | User-generated content | Yes | No | Events, agreements, family notes and documents. |
 | Photos/videos | Yes, if uploaded | No | Receipts, diary photos and family documents. |
 | Files/docs | Yes, if uploaded | No | Receipts and family document storage. |
-| Purchase history / subscription state | Yes | No | Entitlement and billing status via RevenueCat/stores. |
+| Purchase history / subscription state | Yes | No* | App functionality and statistics for subscription events via RevenueCat/stores. |
 | Financial info | Yes, app-entered expenses only | No | Shared family expense tracking. |
+
+*RevenueCat's Google Play Data Safety guide requires the purchase-history type
+and recommends the purposes App functionality and Analytics (shown as
+Estadísticas in the Spanish form). Keep “No” for sharing only after confirming
+that RevenueCat's project has no integrations that send data to non-service
+providers.
 
 The app includes an AI chat path that sends user text to Alibaba Cloud Model
 Studio (Qwen) when the backend feature is enabled. Include AI input under
 Messages / Other messages from the app and describe the provider, data and
 retention in the privacy policy. The app includes a first-use disclosure and
-consent prompt in the updated source; it must ship in the next build before the
-updated Data Safety form is sent for review. The standard provider policy allows up to
-30-day retention. Do not declare analytics, crash diagnostics, push
+consent prompt in the local AAB `1.0.9+31`; that AAB has not been uploaded to
+Play. The standard provider policy allows up to 30-day retention. No separate
+analytics SDK, crash diagnostics, push
 notifications or advertising data unless those providers are added to the
 production build.
 
@@ -171,7 +182,7 @@ production build.
 
 ## Screenshot Plan
 
-Capture from EAS development or preview builds with sandbox/test data only.
+Capture from the current Flutter app with sandbox/test data only.
 Avoid emulator-only controls unless screenshots are explicitly for internal
 testing.
 

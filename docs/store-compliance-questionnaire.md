@@ -35,10 +35,10 @@ questionnaires truthfully for the submitted build.
 
 ## Encryption / Export Compliance
 
-- iOS declares `usesNonExemptEncryption=false` in `apps/mobile/app.json`.
-- App Transport Security keeps arbitrary HTTP loads disabled for production.
-- The app uses standard HTTPS/TLS through Firebase, RevenueCat, Apple and
-  Google services.
+- Review the Android manifest and Flutter networking configuration in the AAB
+  submitted to Google Play.
+- The app uses standard HTTPS/TLS for the self-hosted API, Google Play Billing,
+  RevenueCat and Alibaba Cloud Model Studio.
 - The app does not implement custom cryptography.
 - Reconfirm export compliance in App Store Connect for each submitted build.
 
@@ -59,7 +59,7 @@ questionnaires truthfully for the submitted build.
 - Uploaded files are private to authorized family members with usable
   `essential_access`.
 - There is no public feed, public profile, open chat or public discovery.
-- Family file uploads are limited by Storage Rules and backend metadata
+- Family file uploads are limited by API authorization and backend metadata
   registration.
 - Account deletion and data export can be initiated from inside the app.
 
@@ -87,6 +87,6 @@ questionnaires truthfully for the submitted build.
 - Store-console compliance answers match this file.
 - Compliance answers match `docs/store-privacy-disclosures.md`.
 - Compliance answers match public legal pages.
-- Compliance answers match the final EAS production build.
+- Compliance answers match the final Flutter production build.
 - Any answer that changes data collection, audience, content, encryption,
   tracking or payments is reflected in docs and public legal copy before review.

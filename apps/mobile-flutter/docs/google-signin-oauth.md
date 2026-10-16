@@ -73,7 +73,8 @@ En `APIs & Services` -> `Credentials`:
 
 ## Backend
 
-El backend VPS valida `idToken` con `google-auth-library` y `audience: GOOGLE_CLIENT_ID`.
+El backend autoadministrado valida `idToken` con `google-auth-library` y
+`audience: GOOGLE_CLIENT_ID`.
 
 Variable confirmada en contenedor:
 

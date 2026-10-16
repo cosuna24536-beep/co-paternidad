@@ -19,7 +19,7 @@ CoParenting MX resuelve los desafíos cotidianos de la paternidad compartida en 
 - 💰 **Finanzas y Gastos Compartidos:** Registro contable 50/50 con subida de comprobantes/facturas y **liquidación formal de balances**.
 - 📖 **Diario de Crecimiento:** Fotos, notas y momentos importantes con reacciones en vivo.
 - 🩺 **Expediente Médico Pediátrico:** Alergias, cartilla de vacunación, tipo de sangre y contactos de emergencia siempre a la mano.
-- 🤖 **Mediador IA (Google Gemini):** Asistente inteligente que redacta acuerdos pacíficos, filtra mensajes agresivos y sugiere soluciones neutrales.
+- 🤖 **Asistente de IA (Qwen):** procesa los mensajes que la persona usuaria envía voluntariamente para recibir ayuda con la coordinación familiar.
 - ⚖️ **Reportes Certificados en PDF:** Generación de informes con sello de tiempo criptográfico y trazabilidad de auditoría válidos ante juzgados de lo familiar.
 
 ---
@@ -35,12 +35,12 @@ CoParenting MX resuelve los desafíos cotidianos de la paternidad compartida en 
             ▼                                     ▼
 ┌───────────────────────┐             ┌───────────────────────┐
 │     Móvil Flutter     │             │      Backend API      │
-│  (Android / iOS)      │             │  (Node.js / Express)  │
+│  (Android / iOS)      │             │  (Node.js / Fastify)  │
 │                       │             │                       │
 │ • Flutter 3.x (Dart)  │   REST/WS   │ • TypeScript / Node   │
 │ • Material 3          │ ──────────► │ • PostgreSQL 16       │
 │ • Tema Claro / Oscuro │             │ • Docker Container    │
-│ • RevenueCat SDK      │             │ • Google Gemini SDK   │
+│ • RevenueCat SDK      │             │ • Alibaba Cloud Qwen  │
 │ • Google Sign-In      │             │ • Migraciones SQL     │
 └───────────────────────┘             └───────────────────────┘
                                                   │
@@ -50,7 +50,7 @@ CoParenting MX resuelve los desafíos cotidianos de la paternidad compartida en 
                                       │  (Servidor Ubuntu)    │
                                       │                       │
                                       │ • Docker Compose      │
-                                      │ • Nginx Reverse Proxy │
+                                      │ • Caddy Reverse Proxy │
                                       │ • SSL / TLS           │
                                       └───────────────────────┘
 ```
@@ -85,11 +85,10 @@ configurarse; hasta entonces Gratis funciona sin anuncios. Consulta
 ```text
 co-paternidad/
 ├── apps/
-│   ├── api/                   # Backend Express + PostgreSQL (TypeScript)
+│   ├── api/                   # Backend Fastify + PostgreSQL (TypeScript)
 │   │   ├── src/migrations/    # Migraciones SQL versionadas (001 a 011)
 │   │   ├── src/server.ts      # Servidor API y endpoints REST
 │   │   └── Dockerfile         # Imagen para producción
-│   ├── mobile/                # Almacén de credenciales y claves de subida
 │   └── mobile-flutter/        # Aplicación móvil Flutter (Android / iOS)
 │       ├── lib/screens/       # Pantallas de la aplicación
 │       ├── lib/services/      # Servicios (Auth, API, RevenueCat, Notificaciones, Temas)
