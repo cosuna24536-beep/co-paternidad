@@ -46,7 +46,8 @@ subscription management surface.
 Account deletion can be initiated inside the app from `Privacidad y soporte`.
 The public deletion page is:
 
-`https://coparentingmx.com/legal/delete-account.html`
+`https://coparentingmx-legal.web.app/legal/delete-account.html`
+Selected-data deletion: `https://coparentingmx-legal.web.app/legal/delete-data.html`
 
 Account deletion does not cancel Apple App Store or Google Play subscriptions
 automatically; users are told to manage cancellation through the store
@@ -73,9 +74,9 @@ diagnosis/advice.
 
 Public URLs:
 
-- Privacy Policy: `https://coparentingmx.com/legal/privacy.html`
+- Privacy Policy: `https://coparentingmx-legal.web.app/legal/privacy.html`
 - Terms: `https://coparentingmx.com/legal/terms.html`
-- Account Deletion: `https://coparentingmx.com/legal/delete-account.html`
+- Account Deletion: `https://coparentingmx-legal.web.app/legal/delete-account.html`
 - Support: `https://coparentingmx.com/legal/support.html`
 
 ## Google Play Review Notes Draft
@@ -99,9 +100,9 @@ diagnosis/advice.
 
 Public URLs:
 
-- Privacy Policy: `https://coparentingmx.com/legal/privacy.html`
+- Privacy Policy: `https://coparentingmx-legal.web.app/legal/privacy.html`
 - Terms: `https://coparentingmx.com/legal/terms.html`
-- Account Deletion: `https://coparentingmx.com/legal/delete-account.html`
+- Account Deletion: `https://coparentingmx-legal.web.app/legal/delete-account.html`
 - Support: `https://coparentingmx.com/legal/support.html`
 
 ## Before Setting STORE_REVIEW_PACKAGE_PREPARED=true

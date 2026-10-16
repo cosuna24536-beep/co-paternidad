@@ -61,7 +61,8 @@ The flow requires password re-authentication before submitting. Account deletion
 does not automatically cancel Google Play subscriptions; users are informed and
 directed to manage cancellation through Google Play settings.
 
-Public deletion page: `https://co-paternidad.web.app/legal/delete-account.html`
+Public deletion page: `https://coparentingmx-legal.web.app/legal/delete-account.html`
+Selected-data deletion page: `https://coparentingmx-legal.web.app/legal/delete-data.html`
 
 ## Review Path (Google Play)
 
@@ -78,9 +79,9 @@ Public deletion page: `https://co-paternidad.web.app/legal/delete-account.html`
 
 ## Public URLs
 
-- Privacy Policy: `https://co-paternidad.web.app/legal/privacy.html`
+- Privacy Policy: `https://coparentingmx-legal.web.app/legal/privacy.html`
 - Terms: `https://co-paternidad.web.app/legal/terms.html`
-- Account Deletion: `https://co-paternidad.web.app/legal/delete-account.html`
+- Account Deletion: `https://coparentingmx-legal.web.app/legal/delete-account.html`
 - Support: `https://co-paternidad.web.app/legal/support.html`
 - Support email: `contacto@caalisolutions.com`
 

@@ -20,9 +20,9 @@ RevenueCat products and Firebase data actually collected.
 
 ## Public URLs
 
-- Privacy policy: `https://coparentingmx.com/legal/privacy.html`
+- Privacy policy: `https://coparentingmx-legal.web.app/legal/privacy.html`
 - Terms: `https://coparentingmx.com/legal/terms.html`
-- Account and data deletion: `https://coparentingmx.com/legal/delete-account.html`
+- Account and data deletion: `https://coparentingmx-legal.web.app/legal/delete-account.html`
 - Support: `https://coparentingmx.com/legal/support.html`
 
 ## Apple App Store Connect Draft
@@ -143,19 +143,28 @@ Declare only what the production build actually collects. Current planned v1:
 | Name | Yes | No | Account management and family display. |
 | Email address | Yes | No | Authentication, support and privacy requests. |
 | User IDs | Yes | No | Authentication, authorization and audit trail. |
+| Other personal information | Yes | No | Optional child/family profile details such as a date of birth. |
 | User-generated content | Yes | No | Events, agreements, family notes and documents. |
 | Photos/videos | Yes, if uploaded | No | Receipts, diary photos and family documents. |
 | Files/docs | Yes, if uploaded | No | Receipts and family document storage. |
 | Purchase history / subscription state | Yes | No | Entitlement and billing status via RevenueCat/stores. |
 | Financial info | Yes, app-entered expenses only | No | Shared family expense tracking. |
 
-Do not declare analytics, crash diagnostics, push notifications, AI data or
-advertising data unless those providers are added to the production build.
+The app includes an AI chat path that sends user text to Alibaba Cloud Model
+Studio (Qwen) when the backend feature is enabled. Include AI input under
+Messages / Other messages from the app and describe the provider, data and
+retention in the privacy policy. The app includes a first-use disclosure and
+consent prompt in the updated source; it must ship in the next build before the
+updated Data Safety form is sent for review. The standard provider policy allows up to
+30-day retention. Do not declare analytics, crash diagnostics, push
+notifications or advertising data unless those providers are added to the
+production build.
 
 ### Account Deletion Data Safety
 
 - In-app path: `Privacidad y soporte` > `Eliminar cuenta`.
-- Web resource: `https://coparentingmx.com/legal/delete-account.html`.
+- Web resource: `https://coparentingmx-legal.web.app/legal/delete-account.html`.
+- Selected-data deletion: `https://coparentingmx-legal.web.app/legal/delete-data.html`.
 - The page references CoParenting MX and C&A Solutions, gives a support email,
   explains what data may be deleted or retained, and explains subscription
   cancellation.

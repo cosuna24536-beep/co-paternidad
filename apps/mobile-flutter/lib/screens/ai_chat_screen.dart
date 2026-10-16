@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/family_service.dart';
 import '../services/theme_service.dart';
 import '../widgets/app_feedback.dart';
@@ -23,6 +25,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
   String _aiPlan = 'free';
   bool _hasAiAccess = false;
   bool _isUnlimited = false;
+  static const _aiDisclosureKey = 'ai_external_processing_disclosure_v1';
+  static const _privacyPolicyUrl =
+      'https://coparentingmx-legal.web.app/legal/privacy.html';
 
   @override
   void initState() {
@@ -43,6 +48,57 @@ class _AiChatScreenState extends State<AiChatScreen> {
       _aiPlan = status['plan'] as String? ?? 'free';
       _hasAiAccess = status['hasAccess'] == true;
     });
+  }
+
+  Future<bool> _confirmAiDataProcessing() async {
+    final preferences = await SharedPreferences.getInstance();
+    if (preferences.getBool(_aiDisclosureKey) == true) return true;
+    if (!mounted) return false;
+
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Antes de usar el asistente de IA'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Si continúas, el texto que envíes y el contexto de esta conversación se procesarán mediante Alibaba Cloud Model Studio (Qwen) para generar respuestas. El proveedor puede conservar solicitudes y respuestas hasta 30 días conforme a su política estándar.',
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'No escribas nombres completos, datos de contacto ni información médica identificable. El asistente es opcional y no sustituye asesoría profesional.',
+              ),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse(_privacyPolicyUrl),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.privacy_tip_outlined),
+                label: const Text('Leer aviso de privacidad'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Ahora no'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Entiendo y continuar'),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true) return false;
+    await preferences.setBool(_aiDisclosureKey, true);
+    return true;
   }
 
   // Cada mensaje: { role, content, time, eventProposal? }
@@ -82,6 +138,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       });
       return;
     }
+    if (!await _confirmAiDataProcessing() || !mounted) return;
 
     setState(() {
       _messages.add({
@@ -485,7 +542,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
+                          color: isDark
+                              ? const Color(0xFF60A5FA)
+                              : const Color(0xFF0058BE),
                           decoration: TextDecoration.underline,
                         ),
                       ),

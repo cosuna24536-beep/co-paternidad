@@ -20,6 +20,13 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _codeController = TextEditingController();
+  static final _privacyPolicyUri = Uri.parse(
+    'https://coparentingmx-legal.web.app/legal/privacy.html',
+  );
+
+  Future<void> _openPrivacyPolicy() async {
+    await launchUrl(_privacyPolicyUri, mode: LaunchMode.externalApplication);
+  }
 
   Future<void> _openPlans() async {
     final subscription = await familyService.fetchSubscription();
@@ -108,18 +115,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       'Hola, te invito a unirte a nuestro espacio familiar en CoParenting MX para organizar los gastos, calendario y escuela de nuestro(s) hijo(s) con total transparencia.\n\n'
                       'Tu código de acceso es: $code\n(Válido por 48 horas).\n\n'
                       'Descarga la app e ingresa este código al registrarte.';
-                  final whatsappUrl = Uri.parse('whatsapp://send?text=${Uri.encodeComponent(message)}');
+                  final whatsappUrl = Uri.parse(
+                    'whatsapp://send?text=${Uri.encodeComponent(message)}',
+                  );
                   try {
                     if (await canLaunchUrl(whatsappUrl)) {
                       await launchUrl(whatsappUrl);
                     } else {
                       await SharePlus.instance.share(
-                        ShareParams(text: message, subject: 'Invitación a CoParenting MX'),
+                        ShareParams(
+                          text: message,
+                          subject: 'Invitación a CoParenting MX',
+                        ),
                       );
                     }
                   } catch (_) {
                     await SharePlus.instance.share(
-                      ShareParams(text: message, subject: 'Invitación a CoParenting MX'),
+                      ShareParams(
+                        text: message,
+                        subject: 'Invitación a CoParenting MX',
+                      ),
                     );
                   }
                 },
@@ -142,7 +157,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SnackBar(
                       content: Row(
                         children: [
-                          Icon(Icons.check_circle, color: Colors.white, size: 18),
+                          Icon(
+                            Icons.check_circle,
+                            color: Colors.white,
+                            size: 18,
+                          ),
                           SizedBox(width: 8),
                           Text('¡Código copiado al portapapeles!'),
                         ],
@@ -276,9 +295,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          success
-              ? 'Familia creada exitosamente'
-              : 'Error al crear la familia',
+          success ? 'Familia creada exitosamente' : 'Error al crear la familia',
         ),
       ),
     );
@@ -329,9 +346,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           Card(
             child: ListTile(
-              leading: const Icon(Icons.workspace_premium, color: Color(0xFF0058BE)),
+              leading: const Icon(
+                Icons.workspace_premium,
+                color: Color(0xFF0058BE),
+              ),
               title: const Text('Planes y suscripción'),
-              subtitle: const Text('Esencial desde \$69 MXN al mes · IA incluida'),
+              subtitle: const Text(
+                'Esencial desde \$69 MXN al mes · IA incluida',
+              ),
               trailing: const Icon(Icons.chevron_right),
               onTap: _openPlans,
             ),
@@ -413,8 +435,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Row(
                     children: [
                       Icon(
-                        themeService.isDarkMode ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                        color: themeService.isDarkMode ? Colors.amber : const Color(0xFF0058BE),
+                        themeService.isDarkMode
+                            ? Icons.dark_mode_rounded
+                            : Icons.light_mode_rounded,
+                        color: themeService.isDarkMode
+                            ? Colors.amber
+                            : const Color(0xFF0058BE),
                       ),
                       const SizedBox(width: 12),
                       const Expanded(
@@ -423,11 +449,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: [
                             Text(
                               'Tema de la aplicación',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                             Text(
                               'Elige entre modo claro, oscuro o automático según el sistema',
-                              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Color(0xFF64748B),
+                              ),
                             ),
                           ],
                         ),
@@ -452,7 +484,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ButtonSegment(
                           value: ThemeMode.system,
                           icon: Icon(Icons.brightness_auto, size: 16),
-                          label: Text('Sistema', style: TextStyle(fontSize: 12)),
+                          label: Text(
+                            'Sistema',
+                            style: TextStyle(fontSize: 12),
+                          ),
                         ),
                       ],
                       selected: {themeService.themeMode},
@@ -475,6 +510,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: const Text('Aviso de privacidad'),
+              subtitle: const Text(
+                'Datos, proveedores, IA, conservación y derechos',
+              ),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: _openPrivacyPolicy,
+            ),
+          ),
+          const SizedBox(height: 8),
           Card(
             child: ListTile(
               leading: const Icon(Icons.logout, color: Color(0xFF0E5CC9)),
