@@ -74,10 +74,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
               ),
               const SizedBox(height: 8),
               TextButton.icon(
-                onPressed: () => launchUrl(
-                  Uri.parse(_privacyPolicyUrl),
-                  mode: LaunchMode.externalApplication,
-                ),
+                onPressed: () async {
+                  try {
+                    await launchUrl(
+                      Uri.parse(_privacyPolicyUrl),
+                      mode: LaunchMode.externalApplication,
+                    );
+                  } catch (_) {}
+                },
                 icon: const Icon(Icons.privacy_tip_outlined),
                 label: const Text('Leer aviso de privacidad'),
               ),

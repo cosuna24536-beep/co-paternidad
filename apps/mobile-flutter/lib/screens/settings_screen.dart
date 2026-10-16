@@ -25,7 +25,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   );
 
   Future<void> _openPrivacyPolicy() async {
-    await launchUrl(_privacyPolicyUri, mode: LaunchMode.externalApplication);
+    try {
+      await launchUrl(_privacyPolicyUri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
   }
 
   Future<void> _openPlans() async {
