@@ -1,6 +1,23 @@
 # CoParenting MX - Store Readiness Status
 
-Ultima revision local: 2026-06-05.
+Ultima revision local: 2026-10-16.
+
+## Privacidad y Seguridad de los datos (2026-10-16)
+
+- Publicadas en Firebase Hosting las páginas de privacidad, eliminación de
+  cuenta y eliminación de registros: `https://coparentingmx-legal.web.app/`.
+- El enlace de privacidad de Play Console y las declaraciones de eliminación
+  quedaron guardadas como cambios pendientes de revisión; no se enviaron.
+- Seguridad de los datos ahora incluye información personal adicional (fechas
+  de nacimiento en perfiles familiares) y otra información financiera (gastos
+  ingresados por usuarios).
+- El cliente Flutter incluye un aviso destacado y consentimiento antes del
+  primer envío de texto a Alibaba Cloud Model Studio. Esta modificación aún
+  necesita nueva compilación Android antes de enviar las declaraciones a
+  revisión.
+- Las páginas de Términos y Soporte bajo `coparentingmx.com` siguen pendientes
+  de revisar: el dominio no resuelve y los términos alojados en el sitio antiguo
+  muestran un precio Esencial desactualizado.
 
 ## Estado
 
