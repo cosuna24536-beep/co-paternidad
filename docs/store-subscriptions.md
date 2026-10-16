@@ -4,11 +4,15 @@ Estado actual: Aplicación móvil en Flutter (`apps/mobile-flutter`) con backend
 
 ## Planes y Suscripciones Oficiales
 
-| Plan | Store product id | Precio en Play Store | Trial Google Play | Entitlements | Cupo IA en Trial |
+| Plan | Store product id | Precio propuesto | Prueba propuesta | Entitlements | Cupo IA |
 | :--- | :--- | ---: | ---: | :--- | :--- |
-| **Familiar Esencial** | `essential_monthly` | `$69.00 MXN/mes` | 15 días | `essential_access` | N/A (Sin IA) |
-| **Familiar Plus IA (Mensual)** | `plus_ia_monthly` | `$139.00 MXN/mes` | 15 días | `essential_access`, `ai_access` | 10 consultas gratuitas |
-| **Familiar Plus IA (Anual)** | `plus_ia_yearly` | `$999.00 MXN/año` | 15 días | `essential_access`, `ai_access` | 10 consultas gratuitas |
+| Gratis | No aplica | `$0 MXN` | Permanente | Ninguno | Sin IA; anuncios pendientes de integración |
+| **Familiar Esencial** | `essential_monthly` | `$69.00 MXN/mes` | 14 días | `essential_access` | 10 consultas por familia/mes |
+| **Familiar Plus IA (Mensual)** | `plus_ia_monthly` | `$139.00 MXN/mes` | 10 días | `essential_access`, `ai_access` | 25/mes; máximo 10 durante prueba |
+| **Familiar Plus IA (Anual)** | `plus_ia_yearly` | `$999.00 MXN/año` | 10 días | `essential_access`, `ai_access` | 25/mes; máximo 10 durante prueba |
+
+Estos son los términos comerciales acordados para configurar. No confirman que
+Google Play o RevenueCat ya tengan esos productos, precios u ofertas activos.
 
 ## Modelo Familiar
 
@@ -26,9 +30,9 @@ Estado actual: Aplicación móvil en Flutter (`apps/mobile-flutter`) con backend
 
 ## Reglas De Acceso
 
-- Sin suscripcion: onboarding, paywall, privacidad, soporte, exportar/eliminar cuenta.
-- Esencial: calendario, gastos, recibos, documentos basicos, notificaciones, auditoria y Centro de Acuerdos.
-- Plus IA: todo Esencial mas asistencia para redaccion neutral, resumen de acuerdos y sugerencias de contrapropuesta.
+- Gratis: crear familia, perfiles de hijos, calendario compartido y chat básico; sin IA.
+- Esencial: Gratis sin anuncios, más gastos, recibos, documentos, reportes, acuerdos y organización completa; 10 consultas IA por familia/mes.
+- Plus IA: todo Esencial y 25 consultas IA por familia/mes; durante prueba, máximo 10 consultas.
 - La IA no debe dar consejo legal, diagnosticar temas psicologicos o familiares, ni aplicar cambios sin confirmacion humana.
 
 ## Stores
@@ -52,12 +56,13 @@ Referencia oficial: https://support.google.com/googleplay/android-developer/answ
 
 ## RevenueCat Recomendado
 
-Para Expo/React Native, usar RevenueCat con `react-native-purchases` simplifica entitlements cross-platform. RevenueCat no reemplaza tu modelo familiar: solo informa que una compra esta activa. El backend de CoParenting MX debe decidir que `familyId` queda desbloqueado.
+La aplicación actual usa Flutter y `purchases_flutter`. RevenueCat no reemplaza
+el modelo familiar: informa el estado de compra; el backend decide qué familia
+queda desbloqueada y aplica los cupos de IA.
 
 Referencias:
 
-- https://www.revenuecat.com/docs/getting-started/installation/expo
-- https://docs.expo.dev/guides/in-app-purchases/
+- https://www.revenuecat.com/docs/getting-started/installation/flutter
 
 ## Backend Requerido
 
@@ -104,15 +109,20 @@ Reglas de seguridad:
   `users/{uid}.activeFamilyId`.
 - El paywall movil carga offerings de RevenueCat, compra paquetes y restaura
   compras cuando existen claves/productos reales.
-- Por defecto, la app movil oculta `plus_ia_monthly` para lanzar Esencial
-  primero. Para pruebas internas de Plus IA, usar
-  `EXPO_PUBLIC_ENABLE_PLUS_IA=true`.
+- El cliente de RevenueCat usa el UUID de la familia como App User ID y envía
+  `coparenting_family_id`; antes de una compra añade `coparenting_purchaser_uid`
+  para que el webhook asocie la compra a la familia y al pagador correctos.
+- El offering activo debe incluir paquetes de Esencial, Plus mensual y Plus
+  anual; la app no cae a un producto distinto si falta el plan seleccionado.
 - Si la familia ya tiene Esencial activo, el paywall evita compra duplicada para
   co-padre, guardian o viewer. El payer solo ve paquetes Plus IA cuando existen
   en RevenueCat.
 - `essential_access` desbloquea el core: calendario, gastos, Centro de
   Acuerdos, recibos, documentos y fotos del diario.
-- `ai_access` queda preparado para Plus IA, pero no se consume API de IA todavia.
+- `ai_access` identifica Plus IA; el backend limita 25 consultas por mes calendario UTC.
+- Esencial utiliza `essential_access` y tiene 10 consultas de IA por mes calendario UTC.
+- En prueba Plus se permiten hasta 10 consultas; Esencial conserva su cupo de
+  10 consultas mensuales durante sus 14 días de prueba.
 - El cliente solo considera usable un entitlement si la suscripcion esta
   `active`, `trialing` o `canceled` con periodo vigente. `expired` no desbloquea
   funciones aunque el arreglo de entitlements venga poblado.

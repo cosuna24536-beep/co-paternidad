@@ -9,11 +9,12 @@ Last local review: 2026-06-05.
 
 ## Scope For V1 Submission
 
-- Visible launch plan: `Familiar Esencial`.
-- Plus IA hidden unless legal, safety and product review are complete.
+- Commercial model proposal: Gratis, Familiar Esencial and Familiar Plus IA;
+  confirm which plans and ad SDK are actually present in each submitted build.
 - Children are profiles/data only, not app users.
-- No ads.
-- No third-party advertising SDK.
+- The current build has no ads or third-party advertising SDK. Discreet ads are
+  planned for the permanent free tier; update this disclosure, the public
+  privacy policy and Google Play Data Safety before integrating an ad SDK.
 - No analytics SDK declared in the current production build.
 - No crash reporting SDK declared in the current production build.
 - No push notifications declared in the current production build.
@@ -102,7 +103,7 @@ inside Play Console against the final build.
 | Firestore | Family records, membership, subscription state, audit trail. | User content, identifiers, app activity, financial info. |
 | Firebase Storage | Receipts, documents and family photos uploaded by adults. | Photos/videos and files/docs if uploaded. |
 | Firebase Functions | Backend validation and sensitive writes. | Same categories as the data processed. |
-| RevenueCat | Subscription state and purchase entitlement events. | Purchase history/subscription state. |
+| RevenueCat | Subscription state, purchase entitlement events and family/purchaser identifiers used to link family purchases. | Purchase history/subscription state and pseudonymous identifiers. |
 | Apple App Store / Google Play | Native in-app purchases. | Purchase history/subscription state. |
 | Alibaba Cloud Model Studio (Singapore) | User-entered chat text is sent only when the AI feature is enabled. Family, member and child names are not added by the backend; users could still type identifiers into the text themselves. Alibaba states prompts and responses may be retained for up to 30 days by default. | Treat this as external processing and review Google Play Data Safety classification against the account and service terms. Disclose the provider, data, and retention in store declarations and the privacy policy before enabling AI in a release. |
 

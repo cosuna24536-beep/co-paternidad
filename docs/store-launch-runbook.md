@@ -65,16 +65,15 @@ Play:
 
 | Plan | Product id | Precio | Trial | Entitlements |
 | --- | --- | ---: | ---: | --- |
-| Familiar Esencial | `essential_monthly` | `$99 MXN/mes` | 14 dias | `essential_access` |
-| Familiar Plus IA | `plus_ia_monthly` | `$149 MXN/mes` | 14 dias | `essential_access`, `ai_access` |
+| Familiar Esencial | `essential_monthly` | `$69 MXN/mes` | 14 días | `essential_access` |
+| Familiar Plus IA (mensual) | `plus_ia_monthly` | `$139 MXN/mes` | 10 días | `essential_access`, `ai_access` |
+| Familiar Plus IA (anual) | `plus_ia_yearly` | `$999 MXN/año` | 10 días | `essential_access`, `ai_access` |
 
-Preferencia de lanzamiento: publicar solo `essential_monthly` primero, salvo que
-el flujo IA ya tenga revision legal, de seguridad y de producto. Mantener
-`plus_ia_monthly` preparado pero oculto si no esta listo.
+Publicar Gratis, Esencial y Plus cuando productos, ofertas de prueba,
+entitlements y cupos IA hayan sido verificados en las consolas.
 
-La app movil filtra offerings de RevenueCat por plan reconocido. Con
-`EXPO_PUBLIC_ENABLE_PLUS_IA=false`, cualquier paquete `plus_ia_monthly` queda
-oculto aunque RevenueCat lo incluya en el offering actual.
+Verificar que la app móvil reconozca los paquetes Esencial, Plus mensual y Plus
+anual que RevenueCat exponga en el offering activo.
 
 ## Setup Firebase
 

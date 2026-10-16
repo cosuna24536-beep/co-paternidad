@@ -5,9 +5,10 @@ screenshots or privacy answers that do not match the real production build.
 
 ## Launch Scope
 
-- Launch plan: `Familiar Esencial` first.
-- Visible product: `essential_monthly`, `$99 MXN/mes`, 14-day trial.
-- Prepared but hidden until later review: `plus_ia_monthly`.
+- Launch plans: Gratis, `Familiar Esencial` and `Familiar Plus IA`.
+- Visible product: `essential_monthly`, `$69 MXN/mes`, 14-day trial.
+- Plus products: `plus_ia_monthly` and `plus_ia_yearly`, once configured in
+  Play Console and RevenueCat.
 - No external web payment links for mobile digital unlocks.
 - Children remain profiles/data only in v1.
 

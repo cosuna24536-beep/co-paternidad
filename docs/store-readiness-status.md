@@ -167,9 +167,9 @@ credenciales y productos reales.
 - `npm run doctor` exige `.store-submission.env` con flags no-secretas antes de
   considerar lista la submission real.
 - UI de store oculta diagnosticos tecnicos salvo modo interno.
-- UI de compras solo muestra productos reconocidos de RevenueCat. Con
-  `EXPO_PUBLIC_ENABLE_PLUS_IA=false`, `plus_ia_monthly` queda oculto aunque
-  RevenueCat lo incluya por error en un offering.
+- La UI de compras muestra productos reconocidos de RevenueCat. Confirmar que
+  el offering incluya Esencial mensual y Plus mensual/anual con precios y
+  pruebas correctos.
 
 ## Pendiente Externo
 
@@ -193,7 +193,7 @@ momento siguen pendientes:
   - `REVENUECAT_WEBHOOK_AUTH_HEADER`
 - Crear productos sandbox:
   - `essential_monthly`
-  - `plus_ia_monthly` preparado pero oculto para v1.
+  - `plus_ia_monthly` y `plus_ia_yearly` disponibles con sus ofertas verificadas.
 - Desplegar paginas legales en `https://coparentingmx.com`.
 - Ejecutar EAS development build y pruebas sandbox en dispositivo.
 - Subir iOS a TestFlight y revisar correos de App Store Connect sobre privacy

@@ -27,17 +27,17 @@ CoParenting MX is a family coordination app for authorized adults. Children are
 profiles/data only in v1: they do not sign in, message, vote, receive
 notifications or make purchases.
 
-The visible launch subscription is `Familiar Esencial`:
+The available plans are Gratis, `Familiar Esencial` and `Familiar Plus IA`:
 
 - Product ID: `essential_monthly`
-- Price: `$99 MXN/mes`
+- Price: `$69 MXN/mes`
 - Trial: 14 days
 - Entitlement: `essential_access`
 - Scope: one family space, not one individual user.
 
-`Familiar Plus IA` / `plus_ia_monthly` is prepared for later but hidden in v1
-with `EXPO_PUBLIC_ENABLE_PLUS_IA=false` unless legal, safety and product review
-approve it separately.
+- Plus monthly: `$139 MXN/mes`; Plus annual: `$999 MXN/año`.
+- Esencial includes 10 AI calls/month. Plus includes 25/month and up to 10
+  during its 10-day trial. Esencial trial: 14 days.
 
 The app does not include external web payment links for unlocking mobile
 digital features. Subscription management opens the native Apple or Google

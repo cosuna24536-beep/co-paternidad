@@ -161,7 +161,10 @@ class AuthService {
       if (response != null && response['user'] != null) {
         _currentUser = User.fromJson(response['user']);
         _activeFamilyId = response['activeFamilyId'];
-        await purchasesService.init(_currentUser!.id);
+        await purchasesService.setFamilyContext(
+          userId: _currentUser!.id,
+          familyId: _activeFamilyId,
+        );
         return _currentUser;
       }
     } catch (_) {
@@ -177,6 +180,13 @@ class AuthService {
       final response = await ApiClient.request('/me');
       if (response != null) {
         _activeFamilyId = response['activeFamilyId'];
+        final userId = _currentUser?.id;
+        if (userId != null) {
+          await purchasesService.setFamilyContext(
+            userId: userId,
+            familyId: _activeFamilyId,
+          );
+        }
       }
     } catch (_) {}
   }
@@ -188,7 +198,10 @@ class AuthService {
       await ApiClient.setToken(response['token']);
       _currentUser = User.fromJson(response['user']);
       await refreshActiveFamilyId();
-      await purchasesService.init(_currentUser!.id);
+      await purchasesService.setFamilyContext(
+        userId: _currentUser!.id,
+        familyId: _activeFamilyId,
+      );
     } else {
       throw Exception('Respuesta inválida del servidor');
     }

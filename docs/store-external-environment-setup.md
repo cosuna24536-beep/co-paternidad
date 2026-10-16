@@ -49,7 +49,8 @@ Required launch flags:
 - `EXPO_PUBLIC_PUBLIC_WEB_BASE_URL=https://co-paternidad.web.app`
 - `EXPO_PUBLIC_API_BASE_URL=https://coparenting-api.caalisolutions.com`
 - `EXPO_PUBLIC_USE_FIREBASE_EMULATORS=false`
-- `EXPO_PUBLIC_ENABLE_PLUS_IA=false`
+- `EXPO_PUBLIC_ENABLE_PLUS_IA=true` (legacy Expo builds only; Flutter uses the
+  active RevenueCat offering)
 - `EXPO_PUBLIC_SHOW_TECHNICAL_STATUS=false`
 
 ## RevenueCat Local Setup
@@ -64,7 +65,12 @@ RevenueCat products and entitlements must match the app constants:
 | Product | Launch state | Entitlements |
 | --- | --- | --- |
 | `essential_monthly` | Visible for v1 | `essential_access` |
-| `plus_ia_monthly` | Prepared but hidden for v1 | `essential_access`, `ai_access` |
+| `plus_ia_monthly` | Available | `essential_access`, `ai_access` |
+| `plus_ia_yearly` | Available | `essential_access`, `ai_access` |
+
+Configure Esencial at `$69 MXN/mes` with a 14-day trial; Plus monthly at
+`$139 MXN/mes` and annual at `$999 MXN/año`, each with a 10-day trial.
+Verify AI quotas: Esencial 10/month; Plus 25/month and maximum 10 during trial.
 
 The mobile app identifies RevenueCat customers with the active `familyId`.
 Purchase attributes also send:

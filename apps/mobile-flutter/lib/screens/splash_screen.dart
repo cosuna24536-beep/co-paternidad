@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'onboarding_screen.dart';
 import '../services/auth_service.dart';
-import '../services/family_service.dart';
 import 'main_screen.dart';
-import 'paywall_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -73,14 +71,8 @@ class _SplashScreenState extends State<SplashScreen>
     // Aseguramos que la animación se muestre al menos 5 segundos
     await Future.delayed(const Duration(milliseconds: 2200));
 
-    // Si hay sesión, revisar estado de suscripción (verdad del servidor).
+    // El plan Gratis permite entrar a la app sin una suscripción activa.
     Widget destination = const MainScreen();
-    if (user != null) {
-      final sub = await familyService.fetchSubscription();
-      if (sub != null && sub.needsPayment) {
-        destination = PaywallScreen(subscription: sub);
-      }
-    }
 
     if (mounted) {
       if (user != null) {

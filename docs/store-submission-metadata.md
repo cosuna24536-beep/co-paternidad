@@ -13,9 +13,10 @@ RevenueCat products and Firebase data actually collected.
 - Support email: `contacto@caalisolutions.com`
 - Responsible organization: `C&A Solutions`
 - Launch plans:
-  - `Familiar Esencial`: $69.00 MXN / mes (15 días de prueba).
-  - `Familiar Plus IA (Mensual)`: $139.00 MXN / mes (15 días de prueba, 10 consultas IA en trial).
-  - `Familiar Plus IA (Anual)`: $999.00 MXN / año (15 días de prueba, 10 consultas IA en trial).
+  - `Gratis`: $0 permanente, coordinación básica sin IA; anuncios planeados pero todavía no integrados.
+  - `Familiar Esencial`: $69.00 MXN / mes (14 días de prueba, 10 consultas IA por familia/mes después de la prueba).
+  - `Familiar Plus IA (Mensual)`: $139.00 MXN / mes (10 días de prueba, 10 consultas IA en trial y 25 al mes después).
+  - `Familiar Plus IA (Anual)`: $999.00 MXN / año (10 días de prueba, 10 consultas IA en trial y 25 al mes después).
 
 ## Public URLs
 
@@ -72,7 +73,7 @@ Visible launch product:
 
 - Product ID: `essential_monthly`
 - Display name: `Familiar Esencial`
-- Price: `$99 MXN/mes`
+- Price: `$69 MXN/mes`
 - Trial: 14 days
 - Scope: one family space, not one individual user.
 - Entitlement: `essential_access`
@@ -81,7 +82,8 @@ Prepared but hidden until later review:
 
 - Product ID: `plus_ia_monthly`
 - Entitlements: `essential_access`, `ai_access`
-- Keep `EXPO_PUBLIC_ENABLE_PLUS_IA=false` for v1 submission.
+- Make Gratis, Esencial and Plus visible in the offering after verifying
+  products, prices, trial periods and quotas in the store consoles.
 
 ### App Review Notes
 
@@ -95,7 +97,7 @@ Prepared but hidden until later review:
 - Children are profiles/data only in v1. They do not sign in, message, vote or
   receive notifications.
 - There are no external web payment links for digital unlocks.
-- Plus IA is hidden for v1 unless legal, safety and product review are complete.
+- Plus IA includes 25 calls/month and up to 10 during its 10-day trial.
 
 Local guard: `npm run mobile:check:store-review-flows` keeps these review notes
 aligned with the mobile UI by checking for account deletion, data export,

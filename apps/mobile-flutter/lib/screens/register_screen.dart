@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
-import '../services/family_service.dart';
 import 'family_setup_screen.dart';
 import 'main_screen.dart';
-import 'paywall_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -50,7 +48,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _navigateAfterRegister() async {
-    final sub = await familyService.fetchSubscription();
     final familyId = authService.activeFamilyId;
     if (!mounted) return;
 
@@ -66,9 +63,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (context) => sub != null && sub.needsPayment
-            ? PaywallScreen(subscription: sub)
-            : const MainScreen(),
+        builder: (context) => const MainScreen(),
       ),
       (route) => false,
     );

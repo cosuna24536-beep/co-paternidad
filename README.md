@@ -57,18 +57,26 @@ CoParenting MX resuelve los desafíos cotidianos de la paternidad compartida en 
 
 ---
 
-## 💳 Modelo de Suscripciones (Google Play & RevenueCat)
+## 💳 Planes Comerciales
 
-CoParenting MX cuenta con un esquema transparente de 2 niveles y período de prueba sin riesgo:
+La suscripción se cobra por familia: el pagador invita al otro progenitor sin
+que este compre una segunda suscripción. El plan Gratis ofrece coordinación
+básica sin IA; Esencial quita anuncios y agrega herramientas completas más 10
+consultas de IA al mes. Plus ofrece 25 consultas mensuales.
 
-| Plan | Tarifa | Período de Prueba | Características Incluidas |
+| Plan | Precio | Prueba | Incluye |
 | :--- | :--- | :--- | :--- |
-| **Familiar Esencial** | **$69 MXN** / mes | **15 días gratis** | Calendario, Gastos 50/50 con liquidación, Diario, Expediente Médico, Notificaciones y Reportes PDF certificados. |
-| **Familiar Plus IA (Mensual)** | **$139 MXN** / mes | **15 días gratis** | Todo lo Esencial + **Mediador IA ilimitado con Gemini**, Filtro de hostilidad y sugerencias amigables. |
-| **Familiar Plus IA (Anual)** | **$999 MXN** / año *(40% ahorro)* | **15 días gratis** | Todo lo incluido en Familiar Plus IA facturado anualmente ($83.25 MXN/mes). |
+| Gratis | $0 MXN | Permanente | Coordinación básica, sin IA; anuncios discretos previstos |
+| Familiar Esencial | $69 MXN/mes | 14 días | Organización completa, sin anuncios y 10 consultas IA por familia/mes |
+| Familiar Plus IA (Mensual) | $139 MXN/mes | 10 días | Todo Esencial y 25 consultas IA por familia/mes |
+| Familiar Plus IA (Anual) | $999 MXN/año | 10 días | Todo Plus; 25 consultas IA por familia/mes |
 
-> **Prueba Gratuita Oficial:** 15 días con registro previo en Google Play ($0 MXN hoy).  
-> **Cupo de IA en Prueba:** Durante los 15 días de prueba se incluyen **10 consultas gratuitas de mediación IA**. Al agotarse, el usuario puede desbloquear consultas ilimitadas activando Familiar Plus IA.
+Durante la prueba de Plus se permiten hasta 10 consultas de IA. Los $999/año
+equivalen a $83.25/mes (ahorro aproximado de 40% frente al precio mensual).
+Las ofertas, el cobro y la cancelación dependen de la configuración real de las
+tiendas. El SDK y las unidades publicitarias del plan Gratis aún deben
+configurarse; hasta entonces Gratis funciona sin anuncios. Consulta
+[`docs/plan-comercial.md`](docs/plan-comercial.md) para el alcance y pendientes.
 
 ---
 

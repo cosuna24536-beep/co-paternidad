@@ -128,23 +128,14 @@ erDiagram
 
 ### Entitlements y Paquetes
 - **`essential_access`**: Acceso base otorgado tanto al plan Esencial como al plan Plus IA.
-- **`ai_access`**: Acceso exclusivo al asistente inteligente, otorgado únicamente a suscriptores de `plus_ia_monthly` o `plus_ia_yearly`.
+- **`ai_access`**: Identifica Plus IA; Esencial también recibe un cupo de IA limitado por backend.
 
-### Lógica de Control de Prueba Gratuita (Trial)
-- Al crear una familia, el backend asigna automáticamente un `trial_ends_at` a 15 días (`now() + interval '15 days'`).
-- Durante este período, `requireUsableAiAccess()` en el backend valida:
-  ```typescript
-  const MAX_AI_TRIAL_CALLS = 10;
-  if (!hasAiAccess && isWithinTrial) {
-    if (subscription.ai_trial_usage >= MAX_AI_TRIAL_CALLS) {
-      return res.status(402).json({
-        error: "ai_trial_limit_reached",
-        message: "Has alcanzado el límite de 10 consultas gratuitas de IA durante tu prueba.",
-      });
-    }
-  }
-  ```
-- Si el usuario cuenta con `ai_access` mediante suscripción de pago activa, las consultas son **ilimitadas**.
+### Planes y límites de IA
+- Gratis: coordinación básica, sin IA; publicidad discreta está planeada, pero todavía no integrada.
+- Esencial: $69 MXN/mes, prueba comercial de 14 días; 10 consultas IA por familia/mes después de la prueba.
+- Plus mensual: $139 MXN/mes; Plus anual: $999 MXN/año; ambas pruebas son de 10 días y permiten 10 consultas IA.
+- Plus pagado: 25 consultas IA por familia y mes calendario UTC. Los límites se aplican en backend y se comparten entre adultos de la familia.
+- Crear una familia no inicia automáticamente una prueba ni una suscripción; la compra y elegibilidad de la prueba dependen de Google Play/RevenueCat.
 
 ---
 

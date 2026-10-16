@@ -44,13 +44,14 @@ questionnaires truthfully for the submitted build.
 
 ## Tracking / Ads
 
-- No ads in v1.
-- No third-party advertising SDK in v1.
-- No cross-app tracking or advertising attribution SDK in v1.
-- No App Tracking Transparency prompt is expected in v1.
-- If analytics, attribution, ads or tracking are added later, update
-  `docs/store-privacy-disclosures.md`, public privacy policy and store console
-  answers before release.
+- Current repository build: no ads or third-party advertising SDK.
+- Commercial proposal: discreet ads in the permanent free tier; this is not
+  implemented yet.
+- Before adding an ad SDK, update `docs/store-privacy-disclosures.md`, the public
+  privacy policy and store console answers; assess consent, personalized ads and
+  any tracking/attribution behavior for each release region.
+- Never target ads using child profiles, messages, health records, expenses or
+  other family content. Keep ads off sensitive screens and purchase flows.
 
 ## User-Generated Content And Safety
 
@@ -78,8 +79,8 @@ questionnaires truthfully for the submitted build.
   purchases through RevenueCat.
 - No external web payment links are shown for mobile digital unlocks.
 - Subscription is family-level, not per-user.
-- `essential_monthly` is the visible v1 launch product.
-- `plus_ia_monthly` is prepared but hidden unless separately approved.
+- `essential_monthly`, `plus_ia_monthly` and `plus_ia_yearly` are the planned
+  subscription products; confirm their active status and offers in Play Console.
 
 ## Before Setting Submission Flags
 

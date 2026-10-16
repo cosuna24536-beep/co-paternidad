@@ -8,11 +8,7 @@ import '../services/purchases_service.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
-enum SelectedPlan {
-  essential,
-  plusMonthly,
-  plusYearly,
-}
+enum SelectedPlan { essential, plusMonthly, plusYearly }
 
 class PaywallScreen extends StatefulWidget {
   final Subscription? subscription;
@@ -27,6 +23,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
   bool _purchasing = false;
   bool _restoring = false;
   SelectedPlan _selectedPlan = SelectedPlan.plusMonthly;
+
+  int get _selectedTrialDays =>
+      _selectedPlan == SelectedPlan.essential ? 14 : 10;
 
   Future<bool> _recheck({
     bool showFailure = true,
@@ -90,7 +89,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
         planKey = 'plus_yearly';
       }
 
-      final package = await purchasesService.getPackageForPlan(planKey: planKey);
+      final package = await purchasesService.getPackageForPlan(
+        planKey: planKey,
+      );
       if (!mounted) return;
 
       if (package == null) {
@@ -105,7 +106,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
         return;
       }
 
-      final success = await purchasesService.purchasePackage(package);
+      final familyId = familyService.familyId;
+      final purchaserUserId = authService.currentUser?.id;
+      if (familyId == null || purchaserUserId == null) {
+        throw Exception('No se pudo identificar a la familia para la compra.');
+      }
+      final success = await purchasesService.purchasePackage(
+        package,
+        familyId: familyId,
+        purchaserUserId: purchaserUserId,
+      );
       if (!mounted) return;
       setState(() => _purchasing = false);
 
@@ -195,7 +205,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 // Header badge
                 Center(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFE6F0FA),
                       borderRadius: BorderRadius.circular(20),
@@ -203,10 +216,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.verified, size: 16, color: Color(0xFF0058BE)),
+                        const Icon(
+                          Icons.verified,
+                          size: 16,
+                          color: Color(0xFF0058BE),
+                        ),
                         const SizedBox(width: 6),
                         Text(
-                          '15 DÍAS DE PRUEBA GRATIS',
+                          '$_selectedTrialDays DÍAS DE PRUEBA GRATIS',
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -220,7 +237,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  isTrialExpired ? 'Renueva tu suscripción familiar' : 'Elige el plan ideal para tu familia',
+                  isTrialExpired
+                      ? 'Renueva tu suscripción familiar'
+                      : 'Elige el plan ideal para tu familia',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 24,
@@ -231,7 +250,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Un solo pago cubre a ambos padres y tutores. Registra tu suscripción hoy con \$0.00 MXN.',
+                  'Una suscripción cubre a toda la familia. Consulta en Google Play la elegibilidad de la prueba y el primer cobro.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.inter(
                     fontSize: 14,
@@ -247,13 +266,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   badgeText: 'MÁS POPULAR',
                   price: '\$139 MXN',
                   period: '/ mes',
-                  trialInfo: '15 días gratis · Cancela cuando quieras',
+                  trialInfo:
+                      '10 días gratis · 10 consultas de IA en la prueba · 25 al mes después',
                   features: const [
                     'Todo lo del Plan Esencial incluido',
-                    'Asistente de Mediación IA (Gemini)',
-                    'Reescritura de mensajes conflictivos a tono neutro',
-                    'Detector de hostilidad y acuerdos automáticos',
-                    'Almacenamiento ilimitado de comprobantes',
+                    'Asistente de IA: hasta 25 consultas por familia al mes',
+                    'Hasta 10 consultas de IA durante la prueba',
+                    'Redacción de mensajes en tono neutral',
+                    'Toda la familia usa el mismo plan',
                   ],
                   isRecommended: true,
                 ),
@@ -266,10 +286,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   badgeText: 'AHORRA 40%',
                   price: '\$999 MXN',
                   period: '/ año (\$83/mes)',
-                  trialInfo: '15 días gratis · Facturación anual',
+                  trialInfo:
+                      '10 días gratis · 10 consultas de IA en la prueba · 25 al mes después',
                   features: const [
                     'Todas las funciones Plus IA todo el año',
-                    'Prioridad en mediación y respaldo legal',
+                    'Hasta 25 consultas de IA por familia al mes',
                     'Ahorro de \$669 MXN al año',
                   ],
                   isRecommended: false,
@@ -283,13 +304,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   badgeText: null,
                   price: '\$69 MXN',
                   period: '/ mes',
-                  trialInfo: '15 días gratis · Cancela cuando quieras',
+                  trialInfo:
+                      '14 días gratis · hasta 10 consultas de IA por mes',
                   features: const [
                     'Calendario compartido de custodia y visitas',
                     'Finanzas y liquidación 50/50 o proporcional',
-                    'Reportes certificados PDF con folio oficial CPMX',
+                    'Reportes PDF descargables',
                     'Bitácora médica, alergias y vacunas del menor',
-                    'Acceso para ambos copadres (sin IA)',
+                    '10 consultas de IA por familia al mes',
+                    'Sin anuncios',
+                    'Acceso para ambos progenitores',
                   ],
                   isRecommended: false,
                 ),
@@ -307,11 +331,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.shield_outlined, size: 20, color: Color(0xFF475569)),
+                      const Icon(
+                        Icons.shield_outlined,
+                        size: 20,
+                        color: Color(0xFF475569),
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'Pagas \$0.00 MXN hoy. Google Play te solicitará confirmar tu método de pago seguro. Si cancelas antes del día 15, no se aplicará ningún cobro. A partir del día 16, se renovará automáticamente al precio del plan elegido.',
+                          'Tu prueba dura $_selectedTrialDays días. Si la oferta está disponible para tu cuenta, Google Play mostrará el método de pago y la fecha del primer cobro. Al terminar la prueba, se renovará al precio y periodicidad del plan seleccionado, salvo que canceles antes desde Google Play. La tienda puede mostrar una retención temporal de verificación.',
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             color: const Color(0xFF475569),
@@ -348,7 +376,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             ),
                           )
                         : Text(
-                            'Comenzar prueba gratis de 15 días',
+                            'Continuar con prueba de $_selectedTrialDays días',
                             style: GoogleFonts.inter(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -361,7 +389,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                 // Botón ya pagué
                 TextButton(
-                  onPressed: (_checking || _purchasing || _restoring) ? null : () => _recheck(),
+                  onPressed: (_checking || _purchasing || _restoring)
+                      ? null
+                      : () => _recheck(),
                   child: _checking
                       ? const SizedBox(
                           height: 18,
@@ -411,7 +441,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
           color: isSelected ? const Color(0xFFF0F7FF) : Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: isSelected ? const Color(0xFF0058BE) : const Color(0xFFE2E8F0),
+            color: isSelected
+                ? const Color(0xFF0058BE)
+                : const Color(0xFFE2E8F0),
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isSelected
@@ -443,9 +475,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       if (badgeText != null) ...[
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
-                            color: isRecommended ? const Color(0xFF0058BE) : const Color(0xFF10B981),
+                            color: isRecommended
+                                ? const Color(0xFF0058BE)
+                                : const Color(0xFF10B981),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
@@ -462,8 +499,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   ),
                 ),
                 Icon(
-                  isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
-                  color: isSelected ? const Color(0xFF0058BE) : const Color(0xFF94A3B8),
+                  isSelected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_off,
+                  color: isSelected
+                      ? const Color(0xFF0058BE)
+                      : const Color(0xFF94A3B8),
                   size: 22,
                 ),
               ],
@@ -509,7 +550,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle_outline, size: 16, color: Color(0xFF0058BE)),
+                    const Icon(
+                      Icons.check_circle_outline,
+                      size: 16,
+                      color: Color(0xFF0058BE),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

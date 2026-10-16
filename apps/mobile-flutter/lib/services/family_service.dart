@@ -172,7 +172,7 @@ class FamilyService {
   // Chat Inteligente (IA)
   Future<Map<String, dynamic>> getAiStatus() async {
     if (_familyId == null) {
-      return {'isUnlimited': false, 'remaining': 10, 'hasAccess': true};
+      return {'isUnlimited': false, 'remaining': 0, 'maxCalls': 0, 'hasAccess': false};
     }
     try {
       final response = await ApiClient.request(
@@ -185,7 +185,7 @@ class FamilyService {
     } catch (e) {
       debugPrint('Error al obtener estado de IA: $e');
     }
-    return {'isUnlimited': false, 'remaining': 10, 'hasAccess': true};
+    return {'isUnlimited': false, 'remaining': 0, 'maxCalls': 0, 'hasAccess': false};
   }
 
   Future<Map<String, dynamic>> sendAiChatMessage(
@@ -205,7 +205,7 @@ class FamilyService {
         'message':
             response?['message'] ?? response?['text'] ?? response?['content'],
         'eventProposal': response?['eventProposal'],
-        'aiTrial': response?['aiTrial'],
+        'aiUsage': response?['aiUsage'],
       };
     } catch (e) {
       debugPrint('Error en chat IA: $e');
@@ -215,6 +215,20 @@ class FamilyService {
           'message': null,
           'eventProposal': null,
           'trialLimitReached': true,
+        };
+      }
+      if (errorStr.contains('ai_monthly_limit_reached')) {
+        return {
+          'message': null,
+          'eventProposal': null,
+          'monthlyLimitReached': true,
+        };
+      }
+      if (errorStr.contains('ai_subscription_required')) {
+        return {
+          'message': null,
+          'eventProposal': null,
+          'subscriptionRequired': true,
         };
       }
       return {'message': null, 'eventProposal': null};

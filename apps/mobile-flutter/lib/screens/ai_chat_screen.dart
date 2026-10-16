@@ -19,6 +19,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _isTyping = false;
   int? _remainingTrialCalls;
+  int _maxAiCalls = 0;
+  String _aiPlan = 'free';
+  bool _hasAiAccess = false;
   bool _isUnlimited = false;
 
   @override
@@ -36,6 +39,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
     setState(() {
       _isUnlimited = status['isUnlimited'] == true;
       _remainingTrialCalls = status['remaining'] as int?;
+      _maxAiCalls = status['maxCalls'] as int? ?? 0;
+      _aiPlan = status['plan'] as String? ?? 'free';
+      _hasAiAccess = status['hasAccess'] == true;
     });
   }
 
@@ -60,6 +66,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
   void _sendMessage() async {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
+    if (!_hasAiAccess) {
+      _showLimitReachedDialog();
+      return;
+    }
     if (familyService.familyId == null) {
       setState(() {
         _messages.add({
@@ -98,10 +108,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
     final result = await familyService.sendAiChatMessage(messagesForApi);
 
-    if (result['trialLimitReached'] == true) {
+    if (result['trialLimitReached'] == true ||
+        result['monthlyLimitReached'] == true ||
+        result['subscriptionRequired'] == true) {
       setState(() {
         _isTyping = false;
         _remainingTrialCalls = 0;
+        _hasAiAccess = false;
       });
       _showLimitReachedDialog();
       return;
@@ -112,10 +125,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
       final message = result['message'] as String?;
       final eventProposal = result['eventProposal'];
 
-      if (result['aiTrial'] != null) {
-        final trialInfo = result['aiTrial'] as Map<String, dynamic>;
-        _isUnlimited = trialInfo['isUnlimited'] == true;
-        _remainingTrialCalls = trialInfo['remaining'] as int?;
+      if (result['aiUsage'] != null) {
+        final aiUsage = result['aiUsage'] as Map<String, dynamic>;
+        _isUnlimited = aiUsage['isUnlimited'] == true;
+        _remainingTrialCalls = aiUsage['remaining'] as int?;
+        _maxAiCalls = aiUsage['maxCalls'] as int? ?? _maxAiCalls;
+        _aiPlan = aiUsage['plan'] as String? ?? _aiPlan;
+        _hasAiAccess = (_remainingTrialCalls ?? 0) > 0 || _isUnlimited;
       }
 
       if (message != null && message.isNotEmpty) {
@@ -127,10 +143,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
         });
       } else {
         // Motor de Mediación Asertiva Local (Método BIFF para Copaternidad)
-        final fallbackResponse = _generateBiffMediationResponse(text);
         _messages.add({
           'role': 'assistant',
-          'content': fallbackResponse,
+          'content':
+              'No pudimos completar la consulta. Intenta de nuevo en unos momentos.',
           'time': _nowString(),
           'eventProposal': null,
         });
@@ -140,6 +156,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
   }
 
   void _showLimitReachedDialog() {
+    final title = _aiPlan == 'free'
+        ? 'IA disponible en planes de pago'
+        : 'Límite de IA alcanzado';
+    final message = _aiPlan == 'free'
+        ? 'El plan Gratis no incluye IA. Esencial incluye 10 consultas al mes y Plus incluye 25 por familia.'
+        : _aiPlan == 'plus' && _maxAiCalls == 10
+        ? 'Durante la prueba de Plus puedes usar hasta 10 consultas de IA.'
+        : 'Usaste las $_maxAiCalls consultas de IA disponibles en tu plan este mes. El cupo se renueva al comenzar el siguiente mes.';
     showDialog(
       context: context,
       barrierDismissible: true,
@@ -153,12 +177,16 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 color: const Color(0xFFEBF5FF),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.auto_awesome, color: Color(0xFF0058BE), size: 24),
+              child: const Icon(
+                Icons.auto_awesome,
+                color: Color(0xFF0058BE),
+                size: 24,
+              ),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Límite de prueba alcanzado',
+                title,
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
               ),
             ),
@@ -168,9 +196,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Has utilizado tus 10 consultas de IA gratuitas incluidas en el período de prueba.',
-              style: TextStyle(fontSize: 14, color: Color(0xFF334155), height: 1.4),
+            Text(
+              message,
+              style: TextStyle(
+                fontSize: 14,
+                color: Color(0xFF334155),
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 12),
             Container(
@@ -182,12 +214,20 @@ class _AiChatScreenState extends State<AiChatScreen> {
               ),
               child: const Row(
                 children: [
-                  Icon(Icons.workspace_premium, color: Color(0xFF0058BE), size: 20),
+                  Icon(
+                    Icons.workspace_premium,
+                    color: Color(0xFF0058BE),
+                    size: 20,
+                  ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Activa el plan Familiar Plus IA (\$139/mes o \$999/año) para continuar con redacción y mediación sin límites.',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Color(0xFF1E293B)),
+                      'Esencial incluye 10 consultas IA al mes; Plus incluye 25 por familia al mes.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1E293B),
+                      ),
                     ),
                   ),
                 ],
@@ -198,7 +238,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Más tarde', style: TextStyle(color: Color(0xFF64748B))),
+            child: const Text(
+              'Más tarde',
+              style: TextStyle(color: Color(0xFF64748B)),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -206,49 +249,23 @@ class _AiChatScreenState extends State<AiChatScreen> {
               final sub = await familyService.fetchSubscription();
               if (!mounted) return;
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => PaywallScreen(subscription: sub)),
+                MaterialPageRoute(
+                  builder: (_) => PaywallScreen(subscription: sub),
+                ),
               );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF0058BE),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-            child: const Text('Ver planes Plus IA'),
+            child: const Text('Ver planes'),
           ),
         ],
       ),
     );
-  }
-
-  String _generateBiffMediationResponse(String userQuery) {
-    final q = userQuery.toLowerCase();
-
-    if (q.contains('cambi') || q.contains('horario') || q.contains('fin de semana') || q.contains('visita') || q.contains('dia') || q.contains('hora')) {
-      return 'Para solicitar un cambio de fecha u horario manteniendo una comunicación asertiva y pacífica, te sugiero redactar bajo el método BIFF (Breve, Informativo, Firme y Amable):\n\n'
-          '💡 Opción recomendada:\n'
-          '«Hola, para coordinar mejor las actividades escolares y de descanso de Mateo, me gustaría proponerte cambiar la convivencia del fin de semana por el siguiente. ¿Te funciona bien o qué horario te acomoda mejor? Saludos.»\n\n'
-          '📌 Consejo clave: Enfoca la propuesta siempre en el beneficio y descanso del menor, evitando justificaciones personales innecesarias para prevenir discusiones.';
-    }
-
-    if (q.contains('gasto') || q.contains('pago') || q.contains('dinero') || q.contains('colegiatura') || q.contains('medico') || q.contains('comprobante') || q.contains('reembolso')) {
-      return 'Para acordar o solicitar el reembolso de un gasto familiar compartido de forma transparente:\n\n'
-          '💡 Opción recomendada:\n'
-          '«Hola, he registrado en el módulo de Gastos el comprobante correspondiente a [Concepto] por un total de \$[Monto]. Conforme al acuerdo de corresponsabilidad del 50%, tu parte proporcional es \$[Monto/2]. Ya puedes consultarlo y validarlo en la app. Gracias.»\n\n'
-          '📌 Consejo legal: Mantén los registros dentro del sistema de Gastos de CoParenting MX para contar con validez y folio pericial inmutable.';
-    }
-
-    if (q.contains('escuela') || q.contains('calificacion') || q.contains('maestr') || q.contains('tarea')) {
-      return 'Para comunicar temas académicos o escolares de forma colaborativa:\n\n'
-          '💡 Opción recomendada:\n'
-          '«Hola, te comparto la información sobre la próxima junta escolar y tareas de Mateo. El evento y los detalles ya están agregados en nuestro Calendario compartido para que ambos estemos enterados y podamos asistir si tu horario lo permite. Saludos.»';
-    }
-
-    return 'Como asistente de mediación coparental, te sugiero estructurar tu mensaje bajo las 4 reglas de oro de la comunicación neutral:\n\n'
-        '1. Breve: Ve directo al punto sin rodeos.\n'
-        '2. Informativo: Proporciona solo fechas, horas y datos objetivos.\n'
-        '3. Firme: Expresa opciones claras que no dejen ambigüedades.\n'
-        '4. Amable: Utiliza un saludo y despedida corteses, manteniendo el foco 100% en el bienestar de tu hijo/a.';
   }
 
   void _scrollToBottom() {
@@ -410,11 +427,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
       ),
       body: Column(
         children: [
-          if (!_isUnlimited && _remainingTrialCalls != null)
+          if (!_isUnlimited)
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              color: _remainingTrialCalls! > 2
+              color: (_remainingTrialCalls ?? 0) > 2
                   ? const Color(0xFFEFF6FF)
                   : const Color(0xFFFEF3C7),
               child: Row(
@@ -422,18 +439,26 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   Icon(
                     Icons.auto_awesome,
                     size: 15,
-                    color: _remainingTrialCalls! > 2
+                    color: (_remainingTrialCalls ?? 0) > 2
                         ? const Color(0xFF1D4ED8)
                         : const Color(0xFFB45309),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Prueba de IA: $_remainingTrialCalls de 10 consultas disponibles',
+                      _hasAiAccess
+                          ? '${_aiPlan == 'plus' && _maxAiCalls == 10
+                                ? 'Prueba Plus'
+                                : _aiPlan == 'plus'
+                                ? 'Plus'
+                                : 'Esencial'}: ${_remainingTrialCalls ?? 0} de $_maxAiCalls consultas disponibles'
+                          : _aiPlan == 'free'
+                          ? 'La IA está incluida en Esencial y Plus'
+                          : 'Alcanzaste el límite de IA de tu plan',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: _remainingTrialCalls! > 2
+                        color: (_remainingTrialCalls ?? 0) > 2
                             ? const Color(0xFF1E40AF)
                             : const Color(0xFF92400E),
                       ),
@@ -450,7 +475,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       );
                     },
                     child: const Text(
-                      'Ilimitada',
+                      'Ver planes',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -537,7 +562,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       decoration: InputDecoration(
                         hintText: 'Escribe un mensaje para neutralizar...',
                         hintStyle: TextStyle(
-                          color: isDark ? const Color(0xFF64748B) : Colors.grey.shade500,
+                          color: isDark
+                              ? const Color(0xFF64748B)
+                              : Colors.grey.shade500,
                           fontSize: 13.5,
                         ),
                         border: OutlineInputBorder(
@@ -564,7 +591,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     child: CircleAvatar(
                       backgroundColor: theme.colorScheme.primary,
                       radius: 22,
-                      child: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                      child: const Icon(
+                        Icons.send_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
                     ),
                   ),
                 ],
@@ -709,8 +740,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
             const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment:
-                  isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+              mainAxisAlignment: isUser
+                  ? MainAxisAlignment.end
+                  : MainAxisAlignment.start,
               children: [
                 if (!isUser) ...[
                   TouchableScale(
@@ -721,7 +753,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     },
                     scaleDown: 0.9,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF2E1065)

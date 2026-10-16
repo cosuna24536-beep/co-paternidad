@@ -12,7 +12,8 @@ test accounts, emails, receipts, family files or any account-specific evidence.
 - Do not show real minors' data, receipts, legal documents, emails or addresses.
 - Do not show Firebase, RevenueCat, environment variables, entitlements or
   internal diagnostics.
-- Do not show Plus IA as available while `EXPO_PUBLIC_ENABLE_PLUS_IA=false`.
+- Show Plus IA only when its products and offers are available in the active
+  RevenueCat offering.
 - Do not use screenshots that imply legal mediation, custody advice, diagnosis
   or automated dispute resolution.
 
@@ -52,4 +53,5 @@ Google Play:
 - Screenshots match `docs/store-privacy-disclosures.md`.
 - No screenshot includes real minors' data or account-specific private evidence.
 - Familiar Esencial is visible as the launch plan.
-- Familiar Plus IA is hidden unless separately approved.
+- Familiar Plus IA is described with 25 monthly AI calls and up to 10 during
+  its 10-day trial.

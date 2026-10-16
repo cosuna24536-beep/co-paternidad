@@ -40,11 +40,12 @@ responsible for reviewing and confirming their own decisions.
 
 - Visible plan: `Familiar Esencial`
 - Product ID: `essential_monthly`
-- Price: $99 MXN/mes
+- Price: $69 MXN/mes
 - Free trial: 14 days
 - Entitlement: `essential_access`
 - Scope: one family space — one payer unlocks the space for all authorized family adults
-- Hidden/future plan: `Familiar Plus IA` / `plus_ia_monthly` — not visible in v1
+- `Familiar Plus IA`: `$139 MXN/mes` or `$999 MXN/año`; 10-day trial,
+  25 AI calls/month and up to 10 during the trial.
 
 Subscription management opens the native Google Play subscription management
 screen. The app does not include external web payment links for unlocking mobile
@@ -68,7 +69,7 @@ Public deletion page: `https://co-paternidad.web.app/legal/delete-account.html`
 2. Register with the license tester account.
 3. Create a test family (use fictional name and fictional child profile names).
 4. Explore calendar, expenses, agreements, and documents.
-5. Tap the subscription banner — review `Familiar Esencial` at $99 MXN with 14-day trial.
+5. Tap the subscription banner — review `Familiar Esencial` at $69 MXN with 14-day trial.
 6. Confirm the subscription is family-scoped (not per-user).
 7. Navigate to `Privacidad y soporte`:
    - Verify data export and account deletion flows are reachable.

@@ -147,7 +147,7 @@ const termsHtml = () => legalHtmlLayout(
   <p>El usuario se compromete a no utilizar la plataforma para hostigar, difamar o intimidar al otro progenitor. El asistente de mediación IA está diseñado con salvaguardas que bloquean lenguaje agresivo y promueven el diálogo constructivo.</p>
 
   <h2>3. Suscripciones y Pagos</h2>
-  <p>Las suscripciones a los planes <em>Familiar Esencial</em> y <em>Familiar Plus IA</em> se gestionan mediante Google Play Store. Las ofertas de prueba gratuita son de 15 días y pueden cancelarse en cualquier momento desde Google Play sin costo antes de la fecha límite.</p>
+  <p>El plan Gratis ofrece coordinación básica. Las suscripciones Esencial y Plus IA se gestionan mediante Google Play Store. Esencial cuesta $69 MXN al mes después de una prueba de 14 días. Plus cuesta $139 MXN al mes o $999 MXN al año después de una prueba de 10 días. Las suscripciones se renuevan automáticamente si no se cancelan desde Google Play antes de que termine la prueba o el periodo vigente. Consulta la pantalla de compra para ver las condiciones aplicables a tu cuenta.</p>
 
   <h2>4. Contacto y Soporte</h2>
   <p>Para aclaraciones o dudas sobre estos términos, contáctanos en <a href="mailto:soporte@coparenting.mx">soporte@coparenting.mx</a>.</p>`
@@ -161,7 +161,7 @@ const supportHtml = () => legalHtmlLayout(
   <h2>Preguntas Frecuentes</h2>
   <ul>
     <li><strong>¿Cómo vincular al otro padre?</strong> Comparte el Código de Invitación Familiar que aparece en tu pantalla de configuración.</li>
-    <li><strong>¿Cómo cancelar la prueba de 15 días?</strong> En tu teléfono, abre Google Play Store > Pagos y suscripciones > Suscripciones > CoParenting MX > Cancelar.</li>
+    <li><strong>¿Cómo cancelar una prueba?</strong> En tu teléfono, abre Google Play Store &gt; Pagos y suscripciones &gt; Suscripciones &gt; CoParenting MX &gt; Cancelar. Esencial tiene 14 días de prueba y Plus 10 días, sujeto a elegibilidad de Google Play.</li>
     <li><strong>¿Cómo exportar un reporte para el juzgado?</strong> Ve a la pestaña de Reportes y selecciona "Exportar Certificado PDF".</li>
   </ul>
 
@@ -372,11 +372,6 @@ app.post('/families', { preHandler: requireAuth }, async (request) => {
       [familyId, user.id, input.displayName]
     );
     await client.query(
-      `insert into subscriptions (family_id, payer_user_id, plan_id, status, store, entitlements, current_period_ends_at)
-       values ($1, $2, 'essential_monthly', 'trialing', 'prototype', array['essential_access'], now() + interval '15 days')`,
-      [familyId, user.id]
-    );
-    await client.query(
       'update users set active_family_id = $1, updated_at = now() where id = $2',
       [familyId, user.id]
     );
@@ -497,7 +492,7 @@ app.post('/families/:familyId/children', { preHandler: requireAuth }, async (req
   const { familyId } = familyParamsSchema.parse(request.params);
   const input = createChildSchema.parse(request.body);
 
-  await requireUsableEssentialAccess(familyId, user.id);
+  await requireManager(familyId, user.id);
 
   const result = await pool.query<{ id: string }>(
     `insert into children (family_id, display_name, birth_date, avatar_label)
@@ -568,7 +563,7 @@ app.get('/families/:familyId/core/:collection', { preHandler: requireAuth }, asy
   await requireActiveMember(params.familyId, user.id);
 
   const table = tableForCoreCollection(params.collection);
-  const result = await pool.query(
+  const result = await pool.query<{ ai_usage_period_start: Date | string }>(
     `select * from ${table} where family_id = $1 order by created_at desc limit 100`,
     [params.familyId]
   );
@@ -583,7 +578,7 @@ app.post('/families/:familyId/events', { preHandler: requireAuth }, async (reque
   const { familyId } = familyParamsSchema.parse(request.params);
   const input = createEventSchema.parse(request.body);
 
-  await requireUsableEssentialAccess(familyId, user.id);
+  await requireManager(familyId, user.id);
   await requireActiveChild(familyId, input.childId);
 
   const result = await pool.query<{ id: string }>(
@@ -625,7 +620,7 @@ app.post('/families/:familyId/expenses/:expenseId/settle', { preHandler: require
   const { familyId, expenseId } = z.object({ familyId: uuidSchema, expenseId: uuidSchema }).parse(request.params);
   const input = settleExpenseSchema.parse(request.body ?? {});
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
 
   const existing = await pool.query(
     `select id, amount_mxn, paid_by_user_id, status from expenses where id = $1 and family_id = $2`,
@@ -658,7 +653,7 @@ app.post('/families/:familyId/expenses/settle-all', { preHandler: requireAuth },
   const { familyId } = familyParamsSchema.parse(request.params);
   const input = settleExpenseSchema.parse(request.body ?? {});
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
 
   const result = await pool.query(
     `update expenses
@@ -717,7 +712,7 @@ app.post('/families/:familyId/diary', { preHandler: requireAuth }, async (reques
     mediaFileId: uuidSchema.optional()
   }).parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
 
   const result = await pool.query<{ id: string }>(
     `insert into diary_posts (family_id, created_by_user_id, author_name, content, avatar_url, media_file_id)
@@ -779,7 +774,7 @@ app.post('/families/:familyId/children/:childId/medical/allergies', { preHandler
     severity: z.enum(['leve', 'moderada', 'grave']).default('leve')
   }).parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
   await requireActiveChild(familyId, childId);
 
   const result = await pool.query<{ id: string }>(
@@ -806,7 +801,7 @@ app.post('/families/:familyId/children/:childId/medical/vaccines', { preHandler:
     notes: z.string().trim().max(300).optional()
   }).parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
   await requireActiveChild(familyId, childId);
 
   const result = await pool.query<{ id: string }>(
@@ -835,7 +830,7 @@ app.post('/families/:familyId/children/:childId/medical/records', { preHandler: 
     attachmentFileId: uuidSchema.optional()
   }).parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
   await requireActiveChild(familyId, childId);
 
   const result = await pool.query<{ id: string }>(
@@ -857,7 +852,7 @@ app.delete('/families/:familyId/children/:childId/medical/:section/:entryId', { 
   const { familyId } = familyParamsSchema.parse(request.params);
   const params = z.object({ childId: uuidSchema, section: z.enum(['allergies', 'vaccines', 'records']), entryId: uuidSchema }).parse(request.params);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
 
   const tableMap = { allergies: 'medical_allergies', vaccines: 'medical_vaccines', records: 'medical_records' } as const;
   const table = tableMap[params.section];
@@ -906,7 +901,7 @@ app.post('/families/:familyId/children/:childId/school', { preHandler: requireAu
     attachmentFileId: uuidSchema.optional(),
   }).parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
   await requireActiveChild(familyId, childId);
 
   const result = await pool.query<{ id: string }>(
@@ -928,7 +923,7 @@ app.patch('/families/:familyId/children/:childId/school/:itemId/status', { preHa
   const params = z.object({ childId: uuidSchema, itemId: uuidSchema }).parse(request.params);
   const { status } = z.object({ status: z.enum(['pendiente', 'pagado', 'visto']) }).parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
   await pool.query(`update school_announcements set status = $1 where id = $2 and family_id = $3`, [status, params.itemId, familyId]);
   await writeAudit(pool, familyId, user.id, 'school.item.status_updated', 'school_announcements', params.itemId, {
     childId: params.childId,
@@ -942,7 +937,7 @@ app.delete('/families/:familyId/children/:childId/school/:itemId', { preHandler:
   const { familyId } = familyParamsSchema.parse(request.params);
   const params = z.object({ childId: uuidSchema, itemId: uuidSchema }).parse(request.params);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
   await pool.query(`delete from school_announcements where id = $1 and family_id = $2`, [params.itemId, familyId]);
   await writeAudit(pool, familyId, user.id, 'school.item.deleted', 'school_announcements', params.itemId, {
     childId: params.childId
@@ -982,7 +977,7 @@ app.post('/families/:familyId/legal', { preHandler: requireAuth }, async (reques
     attachmentFileId: uuidSchema.optional(),
   }).parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
 
   const result = await pool.query<{ id: string }>(
     `insert into legal_documents (family_id, child_id, doc_type, title, description, expiry_date, attachment_file_id, created_by_user_id)
@@ -1002,7 +997,7 @@ app.delete('/families/:familyId/legal/:docId', { preHandler: requireAuth }, asyn
   const { familyId } = familyParamsSchema.parse(request.params);
   const { docId } = z.object({ docId: uuidSchema }).parse(request.params);
 
-  await requireActiveMember(familyId, user.id);
+  await requireUsableEssentialAccess(familyId, user.id);
   await pool.query(`delete from legal_documents where id = $1 and family_id = $2`, [docId, familyId]);
   await writeAudit(pool, familyId, user.id, 'legal.document.deleted', 'legal_documents', docId);
   return reply.code(204).send();
@@ -1221,6 +1216,8 @@ app.post('/families/:familyId/ai/chat', {
     throw app.httpErrors.serviceUnavailable('alibaba_model_studio_not_configured');
   }
 
+  const reservation = await reserveAiCall(familyId, aiAccess);
+
   let upstreamResponse: Response;
   try {
     upstreamResponse = await fetch(
@@ -1248,6 +1245,7 @@ app.post('/families/:familyId/ai/chat', {
       }
     );
   } catch (error) {
+    await releaseAiCall(familyId, reservation);
     request.log.warn(
       { errorName: error instanceof Error ? error.name : 'UnknownError' },
       'Alibaba Model Studio request unavailable or timed out'
@@ -1256,6 +1254,7 @@ app.post('/families/:familyId/ai/chat', {
   }
 
   if (!upstreamResponse.ok) {
+    await releaseAiCall(familyId, reservation);
     request.log.error(
       {
         statusCode: upstreamResponse.status
@@ -1284,6 +1283,7 @@ app.post('/families/:familyId/ai/chat', {
   );
 
   if (!rawAssistantMessage) {
+    await releaseAiCall(familyId, reservation);
     throw app.httpErrors.badGateway('ai_empty_response');
   }
 
@@ -1314,23 +1314,19 @@ app.post('/families/:familyId/ai/chat', {
     model: upstreamBody.model ?? env.ALIBABA_MODEL
   });
 
-  if (!aiAccess.isUnlimited) {
-    await pool.query(
-      'update subscriptions set ai_trial_usage = coalesce(ai_trial_usage, 0) + 1 where family_id = $1',
-      [familyId]
-    );
-  }
-
   const newRemaining = aiAccess.isUnlimited
     ? null
-    : Math.max(0, (aiAccess.remainingTrialCalls ?? 1) - 1);
+    : Math.max(0, aiAccess.remainingCalls - 1);
 
   return {
     message: assistantMessage,
     eventProposal,
-    aiTrial: {
+    aiUsage: {
       isUnlimited: aiAccess.isUnlimited,
-      remaining: newRemaining
+      remaining: newRemaining,
+      maxCalls: aiAccess.maxCalls,
+      plan: aiAccess.plan,
+      isTrial: aiAccess.isTrial
     },
     model: upstreamBody.model ?? env.ALIBABA_MODEL,
     usage: {
@@ -1350,22 +1346,42 @@ app.get('/families/:familyId/ai/status', { preHandler: requireAuth }, async (req
     status: string;
     entitlements: string[];
     ai_trial_usage: number | null;
+    ai_monthly_usage: number | null;
+    ai_usage_period_start: Date | null;
+    plan_id: string | null;
+    current_period_ends_at: Date | null;
   }>(
-    'select status, entitlements, ai_trial_usage from subscriptions where family_id = $1',
+    'select status, entitlements, ai_trial_usage, ai_monthly_usage, ai_usage_period_start, plan_id, current_period_ends_at from subscriptions where family_id = $1',
     [familyId]
   );
   const row = subscription.rows[0];
   const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
-  const isPaidPlus = row?.status === 'active' && entitlements.includes('ai_access');
-  const usage = Number(row?.ai_trial_usage ?? 0);
-  const remaining = isPaidPlus ? null : Math.max(0, MAX_AI_TRIAL_CALLS - usage);
+  const usablePeriod = row?.status === 'active' ||
+    ((row?.status === 'trialing' || row?.status === 'canceled') &&
+      (row.current_period_ends_at?.getTime?.() ?? 0) > Date.now());
+  const hasEssential = usablePeriod && entitlements.includes('essential_access');
+  const hasPlus = hasEssential && entitlements.includes('ai_access');
+  const isTrial = row?.status === 'trialing' && hasPlus;
+  const plan = hasPlus ? 'plus' : hasEssential ? 'essential' : 'free';
+  const maxCalls = isTrial ? MAX_PLUS_TRIAL_CALLS : hasPlus ? MAX_PLUS_MONTHLY_CALLS : hasEssential ? MAX_ESSENTIAL_MONTHLY_CALLS : 0;
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const monthlyPeriodIsCurrent = row?.ai_usage_period_start != null &&
+    new Date(row.ai_usage_period_start).getTime() >= monthStart.getTime();
+  const usage = isTrial
+    ? Number(row?.ai_trial_usage ?? 0)
+    : monthlyPeriodIsCurrent ? Number(row?.ai_monthly_usage ?? 0) : 0;
+  const remaining = Math.max(0, maxCalls - usage);
 
   return {
-    isUnlimited: isPaidPlus,
+    isUnlimited: false,
+    plan,
+    isTrial,
     usage,
-    maxTrialCalls: MAX_AI_TRIAL_CALLS,
+    maxCalls,
     remaining,
-    hasAccess: isPaidPlus || (remaining !== null && remaining > 0)
+    hasAccess: maxCalls > 0 && remaining > 0
   };
 });
 
@@ -1374,7 +1390,7 @@ app.post('/families/:familyId/agreements/:agreementId/respond', { preHandler: re
   const params = agreementParamsSchema.parse(request.params);
   const input = z.object({ status: z.enum(allowedAgreementResponses) }).parse(request.body);
 
-  await requireActiveMember(params.familyId, user.id);
+  await requireUsableEssentialAccess(params.familyId, user.id);
 
   await pool.query(
     `update agreement_requests
@@ -1561,13 +1577,20 @@ app.post('/webhooks/revenuecat', async (request, reply) => {
   const familyId = event.subscriber_attributes?.coparenting_family_id?.value ?? event.app_user_id;
   const purchaserUserId = event.subscriber_attributes?.coparenting_purchaser_uid?.value ?? null;
 
-  if (!familyId) {
-    return reply.code(400).send({ error: 'missing_family_id' });
+  const parsedFamilyId = uuidSchema.safeParse(familyId);
+  if (!parsedFamilyId.success) {
+    return reply.code(400).send({ error: 'invalid_family_id' });
+  }
+  const validatedFamilyId = parsedFamilyId.data;
+
+  const family = await pool.query('select id from families where id = $1', [validatedFamilyId]);
+  if (family.rowCount !== 1) {
+    return reply.code(404).send({ error: 'family_not_found' });
   }
 
   const activeMemberIds = await pool.query(
     'select user_id from family_members where family_id = $1 and is_active = true',
-    [familyId]
+    [validatedFamilyId]
   );
   const payerUserId = activeMemberIds.rows.some((row) => row.user_id === purchaserUserId)
     ? purchaserUserId
@@ -1579,7 +1602,7 @@ app.post('/webhooks/revenuecat', async (request, reply) => {
        revenuecat_event_type, revenuecat_product_id, updated_at)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, now())
      on conflict (family_id) do update set
-       payer_user_id = excluded.payer_user_id,
+       payer_user_id = coalesce(excluded.payer_user_id, subscriptions.payer_user_id),
        plan_id = excluded.plan_id,
        status = excluded.status,
        store = excluded.store,
@@ -1589,7 +1612,7 @@ app.post('/webhooks/revenuecat', async (request, reply) => {
        revenuecat_product_id = excluded.revenuecat_product_id,
        updated_at = now()`,
     [
-      familyId,
+      validatedFamilyId,
       payerUserId,
       normalizePlanId(event.product_id),
       normalizeSubscriptionStatus(event.type),
@@ -1725,43 +1748,112 @@ async function requireUsableEssentialAccess(familyId: string, userId: string) {
   return role;
 }
 
-const MAX_AI_TRIAL_CALLS = 10;
+const MAX_ESSENTIAL_MONTHLY_CALLS = 10;
+const MAX_PLUS_MONTHLY_CALLS = 25;
+const MAX_PLUS_TRIAL_CALLS = 10;
 
 async function requireUsableAiAccess(familyId: string, userId: string): Promise<{
   role: string;
   isUnlimited: boolean;
-  remainingTrialCalls: number | null;
+  remainingCalls: number;
+  maxCalls: number;
+  plan: 'essential' | 'plus';
+  isTrial: boolean;
+  usageType: 'trial' | 'monthly';
 }> {
-  const role = await requireUsableEssentialAccess(familyId, userId);
+  const role = await requireManager(familyId, userId);
   const subscription = await pool.query<{
     status: string;
-    store: string | null;
     entitlements: string[];
     current_period_ends_at: Date | null;
     ai_trial_usage: number | null;
+    ai_monthly_usage: number | null;
+    ai_usage_period_start: Date | null;
   }>(
-    `select status, store, entitlements, current_period_ends_at, ai_trial_usage
+    `select status, entitlements, current_period_ends_at, ai_trial_usage, ai_monthly_usage, ai_usage_period_start
      from subscriptions where family_id = $1`,
     [familyId]
   );
   const row = subscription.rows[0];
   const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
-  const hasPaidAi = row?.status === 'active' && entitlements.includes('ai_access');
+  const hasValidPeriod = row?.status === 'active' ||
+    ((row?.status === 'trialing' || row?.status === 'canceled') &&
+      (row.current_period_ends_at?.getTime?.() ?? 0) > Date.now());
+  const hasEssential = hasValidPeriod && entitlements.includes('essential_access');
+  const hasPlus = hasEssential && entitlements.includes('ai_access');
+  const isTrial = row?.status === 'trialing' && hasPlus;
 
-  if (hasPaidAi) {
-    return { role, isUnlimited: true, remainingTrialCalls: null };
+  if (!hasEssential) {
+    throw app.httpErrors.paymentRequired('ai_subscription_required');
+  }
+  const plan = hasPlus ? 'plus' : 'essential';
+  const maxCalls = isTrial ? MAX_PLUS_TRIAL_CALLS : hasPlus ? MAX_PLUS_MONTHLY_CALLS : MAX_ESSENTIAL_MONTHLY_CALLS;
+  const usageType = isTrial ? 'trial' : 'monthly';
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const monthlyPeriodIsCurrent = row?.ai_usage_period_start != null &&
+    new Date(row.ai_usage_period_start).getTime() >= monthStart.getTime();
+  const used = isTrial
+    ? Number(row?.ai_trial_usage ?? 0)
+    : monthlyPeriodIsCurrent ? Number(row?.ai_monthly_usage ?? 0) : 0;
+
+  if (used >= maxCalls) {
+    throw app.httpErrors.paymentRequired(isTrial ? 'ai_trial_limit_reached' : 'ai_monthly_limit_reached');
   }
 
-  const usage = Number(row?.ai_trial_usage ?? 0);
-  if (usage >= MAX_AI_TRIAL_CALLS) {
-    throw app.httpErrors.paymentRequired('ai_trial_limit_reached');
+  return { role, isUnlimited: false, remainingCalls: maxCalls - used, maxCalls, plan, isTrial, usageType };
+}
+
+async function reserveAiCall(
+  familyId: string,
+  access: { usageType: 'trial' | 'monthly'; maxCalls: number }
+): Promise<{ usageType: 'trial' | 'monthly'; monthStart?: string }> {
+  if (access.usageType === 'trial') {
+    const result = await pool.query(
+      `update subscriptions set ai_trial_usage = coalesce(ai_trial_usage, 0) + 1
+       where family_id = $1 and coalesce(ai_trial_usage, 0) < $2 returning ai_trial_usage`,
+      [familyId, access.maxCalls]
+    );
+    if (result.rowCount === 0) throw app.httpErrors.paymentRequired('ai_trial_limit_reached');
+    return { usageType: 'trial' };
   }
 
-  return {
-    role,
-    isUnlimited: false,
-    remainingTrialCalls: Math.max(0, MAX_AI_TRIAL_CALLS - usage)
-  };
+  const result = await pool.query(
+    `update subscriptions
+     set ai_monthly_usage = case
+           when ai_usage_period_start is null or ai_usage_period_start < date_trunc('month', now())::date then 1
+           else coalesce(ai_monthly_usage, 0) + 1
+         end,
+         ai_usage_period_start = date_trunc('month', now())::date
+     where family_id = $1
+       and (ai_usage_period_start is null
+         or ai_usage_period_start < date_trunc('month', now())::date
+         or coalesce(ai_monthly_usage, 0) < $2)
+     returning ai_monthly_usage, ai_usage_period_start`,
+    [familyId, access.maxCalls]
+  );
+  if (result.rowCount === 0) throw app.httpErrors.paymentRequired('ai_monthly_limit_reached');
+  const monthStart = String(result.rows[0].ai_usage_period_start).slice(0, 10);
+  return { usageType: 'monthly', monthStart };
+}
+
+async function releaseAiCall(
+  familyId: string,
+  reservation: { usageType: 'trial' | 'monthly'; monthStart?: string }
+) {
+  if (reservation.usageType === 'trial') {
+    await pool.query(
+      'update subscriptions set ai_trial_usage = greatest(0, coalesce(ai_trial_usage, 0) - 1) where family_id = $1',
+      [familyId]
+    );
+    return;
+  }
+  await pool.query(
+    `update subscriptions set ai_monthly_usage = greatest(0, coalesce(ai_monthly_usage, 0) - 1)
+     where family_id = $1 and ai_usage_period_start = $2`,
+    [familyId, reservation.monthStart]
+  );
 }
 
 async function requireActiveChild(familyId: string, childId: string) {

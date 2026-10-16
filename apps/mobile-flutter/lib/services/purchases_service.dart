@@ -5,9 +5,7 @@ class PurchasesService {
   static const String _androidApiKey = String.fromEnvironment(
     'REVENUECAT_ANDROID_KEY',
   );
-  static const String _iosApiKey = String.fromEnvironment(
-    'REVENUECAT_IOS_KEY',
-  );
+  static const String _iosApiKey = String.fromEnvironment('REVENUECAT_IOS_KEY');
   static const String _entitlementId = 'essential_access';
 
   static String get _apiKey {
@@ -22,7 +20,7 @@ class PurchasesService {
 
   bool get isConfigured => _apiKey.isNotEmpty;
 
-  Future<void> init(String userId) async {
+  Future<void> init(String userId, {String? familyId}) async {
     final key = _apiKey;
     if (key.isEmpty) {
       debugPrint(
@@ -35,25 +33,45 @@ class PurchasesService {
     try {
       await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
 
+      final revenueCatUserId = familyId ?? userId;
       if (!_initialized) {
         final configuration = PurchasesConfiguration(key)
-          ..appUserID = userId;
+          ..appUserID = revenueCatUserId;
         await Purchases.configure(configuration);
         _initialized = true;
-        _activeUserId = userId;
-        debugPrint('[Purchases] SDK inicializado para user: $userId (${defaultTargetPlatform.name})');
+        _activeUserId = revenueCatUserId;
+        debugPrint(
+          '[Purchases] SDK inicializado para la identidad activa (${defaultTargetPlatform.name})',
+        );
+        if (familyId != null) {
+          await Purchases.setAttributes({'coparenting_family_id': familyId});
+        }
         return;
       }
 
-      if (_activeUserId == userId) {
-        return;
+      if (_activeUserId != revenueCatUserId) {
+        await Purchases.logIn(revenueCatUserId);
+        _activeUserId = revenueCatUserId;
       }
 
-      await Purchases.logIn(userId);
-      _activeUserId = userId;
-      debugPrint('[Purchases] SDK reasignado a user: $userId');
+      if (familyId != null) {
+        await Purchases.setAttributes({'coparenting_family_id': familyId});
+      }
     } catch (e) {
       debugPrint('[Purchases] Error al inicializar/cambiar usuario: $e');
+    }
+  }
+
+  Future<void> setFamilyContext({
+    required String userId,
+    String? familyId,
+  }) async {
+    await init(userId, familyId: familyId);
+    final expectedUserId = familyId ?? userId;
+    if (!_initialized || _activeUserId != expectedUserId) {
+      throw StateError(
+        'No se pudo preparar la identidad familiar de RevenueCat.',
+      );
     }
   }
 
@@ -91,44 +109,64 @@ class PurchasesService {
     final offering = await getActiveOffering();
     if (offering == null) return null;
 
+    final packages = offering.availablePackages;
+    bool isPlus(Package package) {
+      final id = '${package.identifier} ${package.storeProduct.identifier}'
+          .toLowerCase();
+      return id.contains('plus');
+    }
+
+    bool isYearly(Package package) {
+      final id = '${package.identifier} ${package.storeProduct.identifier}'
+          .toLowerCase();
+      return id.contains('year') || id.contains('annual') || id.contains('p1y');
+    }
+
+    bool isMonthly(Package package) {
+      final id = '${package.identifier} ${package.storeProduct.identifier}'
+          .toLowerCase();
+      return id.contains('month') ||
+          id.contains('monthly') ||
+          id.contains('p1m');
+    }
+
     if (planKey == 'plus_yearly') {
-      if (offering.annual != null) return offering.annual;
-      for (final p in offering.availablePackages) {
-        if (p.identifier.contains('year') || p.storeProduct.identifier.contains('year')) {
-          return p;
-        }
-      }
+      return packages.where(isPlus).where(isYearly).firstOrNull;
     }
-
     if (planKey == 'plus_monthly') {
-      for (final p in offering.availablePackages) {
-        if (p.identifier.contains('plus') || p.storeProduct.identifier.contains('plus')) {
-          return p;
-        }
-      }
+      return packages.where(isPlus).where(isMonthly).firstOrNull;
     }
-
-    // Default o essential
-    for (final p in offering.availablePackages) {
-      if (p.identifier.contains('essential') || p.storeProduct.identifier.contains('essential')) {
-        return p;
-      }
-    }
-
-    return offering.monthly ?? offering.availablePackages.firstOrNull;
+    return packages
+        .where((p) {
+          final id = '${p.identifier} ${p.storeProduct.identifier}'
+              .toLowerCase();
+          return id.contains('essential');
+        })
+        .where(isMonthly)
+        .firstOrNull;
   }
 
   Future<Package?> getEssentialPackage() async {
     return getPackageForPlan(planKey: 'essential');
   }
 
-  Future<bool> purchasePackage(Package package) async {
+  Future<bool> purchasePackage(
+    Package package, {
+    required String familyId,
+    required String purchaserUserId,
+  }) async {
     try {
+      await setFamilyContext(userId: purchaserUserId, familyId: familyId);
+      await Purchases.setAttributes({
+        'coparenting_family_id': familyId,
+        'coparenting_purchaser_uid': purchaserUserId,
+      });
       final purchaseResult = await Purchases.purchase(
         PurchaseParams.package(package),
       );
       final active = purchaseResult.customerInfo.entitlements.active;
-      final hasAccess = active.containsKey(_essentialEntitlementId) ||
+      final hasAccess =
+          active.containsKey(_essentialEntitlementId) ||
           active.containsKey(_aiEntitlementId) ||
           active.containsKey(_entitlementId);
       debugPrint('[Purchases] Compra completada. Acceso: $hasAccess');
@@ -149,9 +187,10 @@ class PurchasesService {
   Future<bool> restorePurchases() async {
     try {
       final customerInfo = await Purchases.restorePurchases();
-      final hasAccess = customerInfo.entitlements.active.containsKey(
-        _entitlementId,
-      );
+      final active = customerInfo.entitlements.active;
+      final hasAccess =
+          active.containsKey(_essentialEntitlementId) ||
+          active.containsKey(_aiEntitlementId);
       debugPrint('[Purchases] Restauración completada. Acceso: $hasAccess');
       return hasAccess;
     } catch (e) {
@@ -163,7 +202,9 @@ class PurchasesService {
   Future<bool> checkCurrentAccess() async {
     try {
       final customerInfo = await Purchases.getCustomerInfo();
-      return customerInfo.entitlements.active.containsKey(_entitlementId);
+      final active = customerInfo.entitlements.active;
+      return active.containsKey(_essentialEntitlementId) ||
+          active.containsKey(_aiEntitlementId);
     } catch (e) {
       debugPrint('[Purchases] Error al verificar acceso: $e');
       return false;

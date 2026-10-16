@@ -41,10 +41,11 @@ After collecting the values, apply them with
 - iOS public SDK key.
 - Android public SDK key.
 - Webhook shared secret value for `REVENUECAT_WEBHOOK_AUTH_HEADER`.
-- Offering that includes `essential_monthly`.
+- Offering with `essential_monthly`, `plus_ia_monthly` and `plus_ia_yearly`.
 - Entitlement `essential_access`.
-- Prepared but hidden product `plus_ia_monthly`.
-- Prepared but hidden entitlement `ai_access`.
+- Plus products `plus_ia_monthly` and `plus_ia_yearly` in the offering.
+- Entitlements: Esencial receives `essential_access`; Plus receives
+  `essential_access` and `ai_access`.
 
 ## Apple
 
@@ -53,22 +54,30 @@ After collecting the values, apply them with
 - Bundle ID: `com.coparentingmx.app`.
 - Subscription group created.
 - `essential_monthly` auto-renewable subscription:
-  - `$99 MXN/mes`
+  - `$69 MXN/mes`
   - 14-day trial
   - family-level app access copy.
-- `plus_ia_monthly` created only if desired for sandbox preparation.
+- `plus_ia_monthly`: `$139 MXN/mes`, 10-day trial, 25 AI calls/month
+  (maximum 10 during trial).
+- `plus_ia_yearly`: `$999 MXN/año`, 10-day trial, 25 AI calls/month
+  (maximum 10 during trial).
 - Sandbox tester account.
 
 ## Google Play
 
 - Google Play Console account ready.
+- Google Payments merchant account activated, with required identity, tax and
+  payout details entered by the account owner.
 - App created.
 - Package name: `com.coparentingmx.app`.
 - `essential_monthly` subscription/base plan:
-  - `$99 MXN/mes`
+  - `$69 MXN/mes`
   - 14-day trial
   - family-level app access copy.
-- `plus_ia_monthly` created only if desired for sandbox preparation.
+- `plus_ia_monthly`: `$139 MXN/mes`, 10-day trial, 25 AI calls/month
+  (maximum 10 during trial).
+- `plus_ia_yearly`: `$999 MXN/año`, 10-day trial, 25 AI calls/month
+  (maximum 10 during trial).
 - License tester account.
 - Account deletion URL ready.
 - Data Safety draft ready.
@@ -84,14 +93,13 @@ After collecting the values, apply them with
 - `EXPO_PUBLIC_API_BASE_URL=https://coparenting-api.caalisolutions.com` in local env and
   EAS environments for store builds.
 - `EXPO_PUBLIC_USE_FIREBASE_EMULATORS=false` for store builds.
-- `EXPO_PUBLIC_ENABLE_PLUS_IA=false` for v1 store launch.
+- Plus products visible in the production offering after price/trial verification.
 - `EXPO_PUBLIC_SHOW_TECHNICAL_STATUS=false` for store builds.
 - Development build target device available for sandbox testing.
 
 ## Launch Decision
 
-- v1 visible plan: `Familiar Esencial`.
-- `EXPO_PUBLIC_ENABLE_PLUS_IA=false` for store launch.
-- No free AI chat in Esencial.
+- Visible plans: Gratis, Familiar Esencial and Familiar Plus IA.
+- Esencial: 10 AI calls/month; Plus: 25/month (10 during trial).
 - No Stripe/Openpay links inside the mobile app for digital unlocks.
 - No child login or child participation in v1.

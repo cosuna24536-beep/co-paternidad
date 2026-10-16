@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
-import '../services/family_service.dart';
 import 'family_setup_screen.dart';
 import 'main_screen.dart';
-import 'paywall_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -28,7 +26,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _navigateAfterAuth(BuildContext context) async {
-    final sub = await familyService.fetchSubscription();
     final familyId = authService.activeFamilyId;
     if (!context.mounted) return;
 
@@ -44,9 +41,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (context) => sub != null && sub.needsPayment
-            ? PaywallScreen(subscription: sub)
-            : const MainScreen(),
+        builder: (context) => const MainScreen(),
       ),
     );
   }

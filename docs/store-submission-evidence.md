@@ -13,8 +13,7 @@ without committing sandbox credentials.
 - Android version code: `1`
 - iOS bundle id: `com.coparentingmx.app`
 - Android package: `com.coparentingmx.app`
-- Launch plan: `Familiar Esencial`
-- Plus IA launch flag: `EXPO_PUBLIC_ENABLE_PLUS_IA=false`
+- Launch plans: Gratis, `Familiar Esencial` and `Familiar Plus IA`
 - Technical diagnostics flag: `EXPO_PUBLIC_SHOW_TECHNICAL_STATUS=false`
 
 ## Required Commands
@@ -113,8 +112,8 @@ Record private evidence:
 - Product `plus_ia_monthly` (`Familiar Plus IA`) exists and grants
   `essential_access` plus `ai_access`.
 - Current v1 offering includes `essential_monthly`.
-- If `plus_ia_monthly` is present in offerings, app flag keeps it hidden for
-  v1.
+- Current offering includes `essential_monthly`, `plus_ia_monthly` and
+  `plus_ia_yearly`, each mapped to the intended entitlement and package.
 
 ## Apple Evidence
 
@@ -124,9 +123,9 @@ Record private evidence:
 - App Store Connect app created.
 - Bundle id `com.coparentingmx.app` registered.
 - Auto-renewable subscription group created.
-- Product `essential_monthly` created with 14-day trial and `$99 MXN/mes`.
-- Product `plus_ia_monthly` (`Familiar Plus IA`) prepared with 14-day trial and
-  `$149 MXN/mes`, but not marketed for v1 unless approved.
+- Product `essential_monthly` created with 14-day trial and `$69 MXN/mes`.
+- Products `plus_ia_monthly` and `plus_ia_yearly` created at `$139 MXN/mes`
+  and `$999 MXN/año`, each with 10-day trial.
 - TestFlight build processed.
 - App Privacy answers match `docs/store-privacy-disclosures.md`.
 - Age rating, export compliance, content rights and tracking answers match
@@ -148,9 +147,9 @@ Record private evidence:
 - Package `com.coparentingmx.app` registered.
 - Internal testing track created.
 - Subscription/base plan `essential_monthly` created with 14-day trial and
-  `$99 MXN/mes`.
-- Subscription/base plan `plus_ia_monthly` (`Familiar Plus IA`) prepared with
-  14-day trial and `$149 MXN/mes`, but not marketed for v1 unless approved.
+  `$69 MXN/mes`.
+- Plus monthly and annual base plans created at `$139 MXN/mes` and `$999 MXN/año`,
+  each with a 10-day trial.
 - Data Safety answers match `docs/store-privacy-disclosures.md`.
 - Target audience, content, ads/tracking and payments answers match
   `docs/store-compliance-questionnaire.md`.
@@ -196,6 +195,6 @@ Submit only when:
 - Private review package is prepared without committing test credentials.
 - Legal/support pages are publicly reachable.
 - `Familiar Esencial` sandbox purchase updates backend entitlements.
-- Familiar Plus IA is hidden for v1 or separately approved by legal, safety and
-  product.
+- Familiar Plus IA products, trial offers and AI quotas are configured and
+  disclosed consistently.
 - No external web payment is shown for unlocking mobile digital features.

@@ -9,6 +9,7 @@ import '../widgets/app_input_dialog.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'login_screen.dart';
+import 'paywall_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -19,6 +20,16 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _codeController = TextEditingController();
+
+  Future<void> _openPlans() async {
+    final subscription = await familyService.fetchSubscription();
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PaywallScreen(subscription: subscription),
+      ),
+    );
+  }
 
   void _generateInvite() async {
     if (familyService.familyId == null) {
@@ -316,6 +327,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.workspace_premium, color: Color(0xFF0058BE)),
+              title: const Text('Planes y suscripción'),
+              subtitle: const Text('Esencial desde \$69 MXN al mes · IA incluida'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: _openPlans,
+            ),
+          ),
+          const SizedBox(height: 8),
           const Text(
             'Administración de Familia',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
