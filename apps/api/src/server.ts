@@ -65,46 +65,139 @@ app.get('/health', async () => {
   };
 });
 
-app.get('/delete-account', async (_request, reply) => {
-  reply.type('text/html; charset=utf-8');
-  return `<!DOCTYPE html>
+const legalHtmlLayout = (title: string, content: string) => `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Eliminar cuenta — CoParenting MX</title>
+  <title>${title} — CoParenting MX</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f9ff;color:#0b1c30;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-    .card{background:#fff;border-radius:16px;padding:36px 32px;max-width:520px;width:100%;box-shadow:0 2px 16px rgba(0,0,0,.08)}
-    .logo{font-size:22px;font-weight:800;color:#0058be;margin-bottom:24px}
-    h1{font-size:20px;font-weight:700;margin-bottom:12px}
-    p{font-size:15px;line-height:1.6;color:#424754;margin-bottom:16px}
-    ol{padding-left:20px;color:#424754;font-size:15px;line-height:2}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8f9ff;color:#0b1c30;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{background:#fff;border-radius:16px;padding:36px 32px;max-width:680px;width:100%;box-shadow:0 2px 16px rgba(0,0,0,.08);max-height:90vh;overflow-y:auto}
+    .logo{font-size:22px;font-weight:800;color:#0058be;margin-bottom:20px}
+    h1{font-size:22px;font-weight:700;margin-bottom:14px;color:#0b1c30}
+    h2{font-size:16px;font-weight:600;margin-top:20px;margin-bottom:8px;color:#0058be}
+    p{font-size:14px;line-height:1.6;color:#424754;margin-bottom:12px}
+    ul,ol{padding-left:20px;color:#424754;font-size:14px;line-height:1.8;margin-bottom:12px}
     .warn{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:12px 16px;font-size:13px;color:#856404;margin-top:20px}
-    a{color:#0058be}
+    a{color:#0058be;text-decoration:none}
+    a:hover{text-decoration:underline}
+    .badge{display:inline-block;padding:4px 8px;border-radius:6px;background:#e8f0fe;color:#0058be;font-size:12px;font-weight:600;margin-bottom:16px}
   </style>
 </head>
 <body>
   <div class="card">
     <div class="logo">CoParenting MX</div>
-    <h1>Solicitar eliminación de cuenta</h1>
-    <p>Desde la app puedes enviar una solicitud para eliminar tu cuenta. El equipo debe revisar los datos compartidos de la familia antes de completar el proceso:</p>
-    <ol>
-      <li>Abre CoParenting MX e inicia sesión.</li>
-      <li>Ve a <strong>Ajustes</strong> (ícono de engrane).</li>
-      <li>Toca <strong>Eliminar cuenta</strong> y confirma.</li>
-    </ol>
-    <p style="margin-top:20px">Si no tienes acceso a la app o necesitas ayuda, escríbenos a:<br/>
-      <a href="mailto:soporte@coparentingmx.com?subject=Solicitud%20de%20eliminaci%C3%B3n%20de%20cuenta">soporte@coparentingmx.com</a>
-    </p>
-    <div class="warn">
-      ⚠️ La solicitud no borra los datos de inmediato ni cancela tu suscripción de Google Play. Para pedirla por correo, escribe desde el email asociado a tu cuenta. No envíes tu contraseña. Los datos compartidos que necesitan conservar otros miembros serán revisados antes de su eliminación.
-    </div>
+    ${content}
   </div>
 </body>
 </html>`;
-});
+
+const deleteAccountHtml = () => legalHtmlLayout(
+  'Eliminar cuenta',
+  `<h1>Solicitar eliminación de cuenta</h1>
+  <p>Desde la app puedes solicitar la eliminación definitiva de tu cuenta y datos personales. Por seguridad y transparencia, los registros contables y acuerdos compartidos de la familia serán revisados antes de completar el proceso:</p>
+  <ol>
+    <li>Abre <strong>CoParenting MX</strong> e inicia sesión.</li>
+    <li>Ve a <strong>Configuración</strong> (ícono de engrane).</li>
+    <li>Toca <strong>Eliminar cuenta</strong> y confirma tu solicitud.</li>
+  </ol>
+  <p style="margin-top:20px">Si no tienes acceso a tu dispositivo o necesitas asistencia manual, escríbenos directamente a:<br/>
+    <a href="mailto:soporte@coparenting.mx?subject=Solicitud%20de%20eliminacion%20de%20cuenta">soporte@coparenting.mx</a>
+  </p>
+  <div class="warn">
+    ⚠️ <strong>Importante:</strong> Esta solicitud elimina tus credenciales y datos personales. Las suscripciones activas en Google Play deben cancelarse directamente desde la tienda de Google Play Store para evitar cobros futuros.
+  </div>`
+);
+
+const privacyHtml = () => legalHtmlLayout(
+  'Aviso de Privacidad',
+  `<div class="badge">Vigente 2026 • Protección de Datos Personales</div>
+  <h1>Aviso de Privacidad Integral</h1>
+  <p>En <strong>CoParenting MX</strong> (C&A Solutions) nos comprometemos con la máxima privacidad y protección de los datos personales y familiares de nuestros usuarios, en estricto cumplimiento de la legislación aplicable.</p>
+  
+  <h2>1. Datos que Recopilamos</h2>
+  <ul>
+    <li><strong>Datos de Identificación:</strong> Nombre, correo electrónico y foto de perfil voluntaria para el acceso de adultos autorizados.</li>
+    <li><strong>Información de los Menores:</strong> Nombres, fechas de nacimiento, citas médicas y alergias, introducidos voluntariamente por los padres exclusivamente para el expediente de custodia y salud familiar.</li>
+    <li><strong>Datos Financieros:</strong> Montos de gastos compartidos y fotografías de comprobantes de pago. No almacenamos números de tarjetas de crédito o débito; todos los pagos de suscripción se procesan a través de Google Play Billing y RevenueCat.</li>
+  </ul>
+
+  <h2>2. Finalidad del Tratamiento</h2>
+  <p>Los datos se utilizan exclusivamente para proveer el servicio de coordinación familiar: calendario compartido, cálculo de balances de gastos 50/50, expediente médico pediátrico, diario de crecimiento y generación de reportes certificados en PDF.</p>
+
+  <h2>3. Cifrado y Seguridad</h2>
+  <p>Toda la información se transmite cifrada mediante protocolo seguro <strong>HTTPS (TLS 1.3)</strong> y se resguarda en bases de datos con controles de acceso restringidos. No comercializamos ni transferimos tus datos a terceros con fines publicitarios.</p>
+
+  <h2>4. Derechos ARCO y Eliminación de Datos</h2>
+  <p>Puedes ejercer tus derechos de Acceso, Rectificación, Cancelación y Oposición o solicitar la eliminación total de tus datos en cualquier momento desde los ajustes de la aplicación o escribiendo a <a href="mailto:soporte@coparenting.mx">soporte@coparenting.mx</a>.</p>`
+);
+
+const termsHtml = () => legalHtmlLayout(
+  'Términos y Condiciones',
+  `<div class="badge">Términos de Servicio • Versión 1.0</div>
+  <h1>Términos y Condiciones de Uso</h1>
+  <p>Bienvenido a <strong>CoParenting MX</strong>. Al registrarte y utilizar nuestra plataforma móvil, aceptas los presentes términos y condiciones.</p>
+
+  <h2>1. Naturaleza del Servicio</h2>
+  <p>CoParenting MX es una herramienta tecnológica de apoyo para la organización y comunicación neutral entre progenitores o tutores. <strong>No constituye asesoría jurídica, psicológica ni médica formal.</strong> Los reportes generados reflejan fielmente la información ingresada por las partes para su uso en acuerdos voluntarios o procesos de mediación.</p>
+
+  <h2>2. Uso Responsable y Crianza Pacífica</h2>
+  <p>El usuario se compromete a no utilizar la plataforma para hostigar, difamar o intimidar al otro progenitor. El asistente de mediación IA está diseñado con salvaguardas que bloquean lenguaje agresivo y promueven el diálogo constructivo.</p>
+
+  <h2>3. Suscripciones y Pagos</h2>
+  <p>Las suscripciones a los planes <em>Familiar Esencial</em> y <em>Familiar Plus IA</em> se gestionan mediante Google Play Store. Las ofertas de prueba gratuita son de 15 días y pueden cancelarse en cualquier momento desde Google Play sin costo antes de la fecha límite.</p>
+
+  <h2>4. Contacto y Soporte</h2>
+  <p>Para aclaraciones o dudas sobre estos términos, contáctanos en <a href="mailto:soporte@coparenting.mx">soporte@coparenting.mx</a>.</p>`
+);
+
+const supportHtml = () => legalHtmlLayout(
+  'Centro de Ayuda y Soporte',
+  `<h1>Centro de Soporte CoParenting MX</h1>
+  <p>¿Tienes preguntas sobre el funcionamiento de la app, tu suscripción o la sincronización familiar? Nuestro equipo de atención está para ayudarte.</p>
+
+  <h2>Preguntas Frecuentes</h2>
+  <ul>
+    <li><strong>¿Cómo vincular al otro padre?</strong> Comparte el Código de Invitación Familiar que aparece en tu pantalla de configuración.</li>
+    <li><strong>¿Cómo cancelar la prueba de 15 días?</strong> En tu teléfono, abre Google Play Store > Pagos y suscripciones > Suscripciones > CoParenting MX > Cancelar.</li>
+    <li><strong>¿Cómo exportar un reporte para el juzgado?</strong> Ve a la pestaña de Reportes y selecciona "Exportar Certificado PDF".</li>
+  </ul>
+
+  <h2>Contacto Directo</h2>
+  <p>Envíanos un correo y te responderemos en un plazo máximo de 24 horas hábiles:<br/>
+    📧 <a href="mailto:soporte@coparenting.mx">soporte@coparenting.mx</a>
+  </p>`
+);
+
+for (const path of ['/delete-account', '/legal/delete-account', '/legal/delete-account.html']) {
+  app.get(path, async (_request, reply) => {
+    reply.type('text/html; charset=utf-8');
+    return deleteAccountHtml();
+  });
+}
+
+for (const path of ['/privacy', '/legal/privacy', '/legal/privacy.html']) {
+  app.get(path, async (_request, reply) => {
+    reply.type('text/html; charset=utf-8');
+    return privacyHtml();
+  });
+}
+
+for (const path of ['/terms', '/legal/terms', '/legal/terms.html']) {
+  app.get(path, async (_request, reply) => {
+    reply.type('text/html; charset=utf-8');
+    return termsHtml();
+  });
+}
+
+for (const path of ['/support', '/legal/support', '/legal/support.html']) {
+  app.get(path, async (_request, reply) => {
+    reply.type('text/html; charset=utf-8');
+    return supportHtml();
+  });
+}
 
 app.post('/auth/register', async (request) => {
   const input = registerSchema.parse(request.body);
