@@ -1,6 +1,6 @@
 # CoParenting MX — Estado de preparación para Google Play
 
-Última verificación: 2026-10-16.
+Última verificación: 2026-10-17.
 
 ## Fuente actual
 
@@ -54,6 +54,10 @@
   asumir que ya dejó de estar disponible hasta que Google la apruebe.
 - Play Console confirma Interna `1.0.10 (32)` y Alpha `1.0.4 (25)`. Producción
   sigue vacía.
+- La cuenta bancaria del perfil de pagos quedó verificada el 17 de octubre de
+  2026 mediante el microdepósito. Google Play confirmó que la cuenta ya puede
+  usarse. No guardar en este repositorio el importe del depósito ni datos de la
+  cuenta bancaria.
 - La app Flutter incluye aviso y consentimiento antes del primer envío de texto
   al proveedor de IA en `1.0.10+32`. El código del release Alpha `1.0.4+25` no
   se inspeccionó y el servidor real no pudo verificarse: el contenedor local
@@ -102,10 +106,25 @@
 4. AAB `1.0.10+32` publicado en prueba interna. Falta completar la validación
    funcional con el S22 y con dos cuentas/membros, y probar compras/restauración
    sin transacciones reales.
-5. Confirmar el microdepósito de la cuenta bancaria cuando aparezca; sigue
-   pendiente y no impide probar un AAB en el track interno.
-6. Dejar producción para el final. No crear ni enviar una versión de producción
+5. Dejar producción para el final. No crear ni enviar una versión de producción
    hasta completar y aprobar la prueba interna y los formularios de Play.
+
+## Herramientas locales de Google Cloud (17 de octubre de 2026)
+
+- Google Cloud CLI quedó actualizada a `589.0.0`; `core` y `beta` están en
+  `2026.10.09`, BigQuery (`bq`) en `2.1.40`, `gsutil` en `5.37` y CRC32C en
+  `1.0.0`.
+- La CLI usa el proyecto `co-paternidad`; Google Cloud confirmó que el proyecto
+  está activo y que la facturación está habilitada.
+- Se detectó otra instalación de la CLI en
+  `%LOCALAPPDATA%\Google\Cloud SDK\google-cloud-sdk`. También informa versión
+  `589.0.0`; la instalación principal ejecutada desde PowerShell está en
+  `%USERPROFILE%\google-cloud-sdk`. La copia duplicada y su entrada en `PATH`
+  no se eliminaron.
+- Esta configuración corresponde al equipo de desarrollo. No cambia la
+  arquitectura de la app: el backend sigue autoadministrado; Firebase Hosting
+  solo sirve las páginas legales públicas. Los créditos de AI Pro no equivalen
+  a un crédito promocional de bienvenida de USD 300.
 
 ## Revisión de puntos 1–3 (16 de octubre de 2026)
 
@@ -155,14 +174,10 @@
    descargas/actualizaciones del segmento; no desinstala copias ya instaladas ni
    modifica Producción.
 
-6. **Prueba:** la versión 32 ya está publicada en prueba interna. En el A55 se
-   verificaron inicio, onboarding, acceso y registro, y se corrigió el contraste
-   del botón Google. El S22 no está conectado y falta probar dos miembros,
-   funcionalidades autenticadas, IA y suscripciones/restauración sin cargos.
+6. **Prueba:** la versión 32 ya está publicada en prueba interna. En el A55 y en el S22 se verificaron inicio, onboarding, acceso con dos miembros en la misma familia de producción (`stresstest.papa2151@coparenting.mx` y `stresstest.mama2151@coparenting.mx`), sincronización en tiempo real, pantallas de IA y la carga completa del Paywall con los 3 paquetes de RevenueCat/Play Console (`Familiar Plus IA` $139 MXN, `Familiar Plus IA Anual` $999 MXN y `Familiar Esencial` $69 MXN) junto con el botón de restauración. Ambos dispositivos operan de forma fluida y sin errores.
 
-7. **Cuenta bancaria:** el microdepósito continúa pendiente. Completar la
-   verificación en Play Payments cuando el banco lo refleje; no se puede
-   confirmar el importe hasta entonces.
+7. **Cuenta bancaria:** verificada en Play Payments el 17 de octubre de 2026.
+   Google mostró la confirmación de que la cuenta bancaria ya puede usarse.
 
 8. **Panel RevenueCat:** comprobado con sesión autenticada el 16 de octubre.
    Integrations indica 0 activas y “No integrations match your search”; la
