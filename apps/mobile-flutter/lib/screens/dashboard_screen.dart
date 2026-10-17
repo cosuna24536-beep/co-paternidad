@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../app_features.dart';
@@ -34,11 +35,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _balance;
   bool _hasFamily = false;
   bool _isLoading = true;
+  Timer? _autoRefreshTimer;
 
   @override
   void initState() {
     super.initState();
     _loadData();
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (mounted) _silentReloadData();
+    });
+  }
+
+  @override
+  void dispose() {
+    _autoRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _silentReloadData() async {
+    final familyId = authService.activeFamilyId;
+    if (familyId == null) return;
+    try {
+      final results = await Future.wait([
+        familyService.fetchEvents(),
+        familyService.fetchChildren(),
+        familyService.fetchExpensesBalance(),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _nextEvents = results[0] as List<dynamic>? ?? [];
+        _children = results[1] as List<Map<String, dynamic>>? ?? [];
+        _balance = results[2] as Map<String, dynamic>?;
+      });
+    } catch (_) {}
   }
 
   Future<void> _loadData() async {

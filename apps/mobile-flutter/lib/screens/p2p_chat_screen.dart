@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
+import '../services/pdf_report_service.dart';
+import '../services/notification_service.dart';
 import 'ai_chat_screen.dart';
 
 class P2pChatScreen extends StatefulWidget {
@@ -17,6 +19,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   bool _isLoading = true;
   List<dynamic> _messages = [];
   bool _isSending = false;
+  bool _isExporting = false;
   Timer? _pollTimer;
 
   @override
@@ -41,6 +44,19 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       final messages = await familyService.fetchChatMessages();
       if (!mounted) return;
       if (messages.length != _messages.length) {
+        final myUserId = authService.currentUser?.id;
+        if (messages.isNotEmpty && _messages.isNotEmpty) {
+          final lastMsg = messages.last;
+          if (lastMsg['sender_user_id'] != myUserId) {
+            final sender = lastMsg['sender_name'] ?? 'Coprogenitor';
+            final text = lastMsg['content'] ?? '';
+            notificationService.showNotification(
+              title: 'Mensaje de $sender',
+              body: text.length > 80 ? '${text.substring(0, 80)}...' : text,
+              payload: 'chat',
+            );
+          }
+        }
         setState(() {
           _messages = messages;
         });
@@ -56,6 +72,36 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       _isLoading = false;
     });
     _scrollToBottom();
+  }
+
+  Future<void> _exportChatPdf() async {
+    if (_messages.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No hay mensajes registrados para exportar.')),
+      );
+      return;
+    }
+
+    setState(() => _isExporting = true);
+    try {
+      final user = authService.currentUser;
+      final familyName = user?.displayName != null
+          ? 'Familia de ${user!.displayName}'
+          : 'Núcleo Familiar';
+
+      await pdfReportService.generateAndShareChatReport(
+        familyName: familyName,
+        messages: _messages,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al exportar reporte PDF: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
   }
 
   void _scrollToBottom() {
@@ -114,6 +160,17 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
         title: const Text('Chat Familiar', style: TextStyle(fontWeight: FontWeight.bold)),
         elevation: 1,
         actions: [
+          IconButton(
+            icon: _isExporting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.picture_as_pdf),
+            tooltip: 'Exportar historial legal a PDF',
+            onPressed: _isExporting ? null : _exportChatPdf,
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () {

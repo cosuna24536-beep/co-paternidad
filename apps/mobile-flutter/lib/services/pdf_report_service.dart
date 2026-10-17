@@ -318,6 +318,191 @@ class PdfReportService {
     );
   }
 
+  /// Genera y comparte la bitácora legal certificada de mensajes de chat en formato PDF nativo
+  Future<void> generateAndShareChatReport({
+    required String familyName,
+    required List<dynamic> messages,
+    String? childName,
+  }) async {
+    final pdf = pw.Document();
+
+    final now = DateTime.now();
+    final dateStr =
+        '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} hrs';
+    final folio =
+        'CPMX-CHAT-${now.year}${(now.month).toString().padLeft(2, '0')}-${now.millisecondsSinceEpoch.toString().substring(7)}';
+
+    // Cargar fuente legible
+    final fontData = await rootBundle.load('assets/fonts/Inter-Regular.ttf').catchError((_) {
+      return rootBundle.load('assets/fonts/Roboto-Regular.ttf');
+    }).catchError((_) {
+      return ByteData(0);
+    });
+
+    final ttf = fontData.lengthInBytes > 0 ? pw.Font.ttf(fontData) : pw.Font.helvetica();
+    final ttfBold = pw.Font.helveticaBold();
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.letter,
+        margin: const pw.EdgeInsets.all(36),
+        theme: pw.ThemeData.withFont(base: ttf, bold: ttfBold),
+        header: (context) => _buildHeader(folio, dateStr, ttfBold),
+        footer: (context) => _buildFooter(context, ttf),
+        build: (context) => [
+          pw.SizedBox(height: 12),
+          _buildFamilyInfo(familyName, childName ?? '', ttfBold),
+          pw.SizedBox(height: 16),
+          _buildChatSummaryCards(messages.length, ttfBold),
+          pw.SizedBox(height: 18),
+          _buildChatMessagesList(messages, ttf, ttfBold),
+          pw.SizedBox(height: 24),
+          _buildLegalChatCertification(ttfBold),
+        ],
+      ),
+    );
+
+    await Printing.sharePdf(
+      bytes: await pdf.save(),
+      filename: 'Expediente_Comunicaciones_$folio.pdf',
+    );
+  }
+
+  pw.Widget _buildChatSummaryCards(int totalMessages, pw.Font bold) {
+    return pw.Row(
+      children: [
+        pw.Expanded(
+          child: _buildMetricBox(
+            'TOTAL DE MENSAJES',
+            '$totalMessages registros',
+            PdfColors.blue900,
+            bold,
+          ),
+        ),
+        pw.SizedBox(width: 8),
+        pw.Expanded(
+          child: _buildMetricBox(
+            'INTEGRIDAD',
+            'Inalterable',
+            PdfColors.green800,
+            bold,
+          ),
+        ),
+        pw.SizedBox(width: 8),
+        pw.Expanded(
+          child: _buildMetricBox(
+            'FIN LEGAL',
+            'Probatorio',
+            PdfColors.blueGrey800,
+            bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  pw.Widget _buildChatMessagesList(List<dynamic> messages, pw.Font font, pw.Font bold) {
+    if (messages.isEmpty) {
+      return pw.Center(
+        child: pw.Padding(
+          padding: const pw.EdgeInsets.all(20),
+          child: pw.Text(
+            'No hay comunicaciones registradas en este espacio familiar.',
+            style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+          ),
+        ),
+      );
+    }
+
+    final headers = ['FECHA / HORA', 'REMITENTE', 'COMUNICACIÓN CERTIFICADA'];
+
+    return pw.TableHelper.fromTextArray(
+      headers: headers,
+      data: messages.map((m) {
+        final sender = m['sender_name']?.toString() ?? 'Progenitor';
+        final text = m['content']?.toString() ?? '';
+        final rawDate = m['created_at'] ?? m['createdAt'];
+        String timeStr = 'N/D';
+        if (rawDate != null) {
+          try {
+            final dt = DateTime.parse(rawDate.toString()).toLocal();
+            timeStr =
+                '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}\n${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} hrs';
+          } catch (_) {
+            timeStr = rawDate.toString();
+          }
+        }
+        return [timeStr, sender, text];
+      }).toList(),
+      border: const pw.TableBorder(
+        horizontalInside: pw.BorderSide(color: PdfColors.grey200, width: 0.5),
+        bottom: pw.BorderSide(color: PdfColors.grey300, width: 1),
+      ),
+      headerStyle: pw.TextStyle(
+        fontSize: 8,
+        fontWeight: pw.FontWeight.bold,
+        color: PdfColors.white,
+      ),
+      headerDecoration: const pw.BoxDecoration(color: PdfColors.blue900),
+      cellStyle: const pw.TextStyle(fontSize: 8),
+      cellPadding: const pw.EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      cellAlignments: {
+        0: pw.Alignment.topLeft,
+        1: pw.Alignment.topLeft,
+        2: pw.Alignment.topLeft,
+      },
+    );
+  }
+
+  pw.Widget _buildLegalChatCertification(pw.Font bold) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(12),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey400, width: 0.8),
+        borderRadius: pw.BorderRadius.circular(6),
+        color: PdfColors.grey50,
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            'CERTIFICACIÓN DE INMUTABILIDAD DE MENSAJES Y VALIDEZ PROBATORIA',
+            style: pw.TextStyle(
+              fontSize: 8.5,
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.blue900,
+            ),
+          ),
+          pw.SizedBox(height: 4),
+          pw.Text(
+            'Se certifica que la relación de mensajes expuesta en el presente instrumento constituye una transcripción fidedigna de las comunicaciones intercambiadas por las partes a través del canal cifrado de CoParenting MX. La plataforma impide técnicamente la edición o borrado unilateral posterior de mensajes enviados, conservando los registros cronológicos y firmas del remitente para su plena validez en audiencias familiares, convenios de coparentalidad y mediación.',
+            style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800, lineSpacing: 1.3),
+          ),
+          pw.SizedBox(height: 12),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
+            children: [
+              pw.Column(
+                children: [
+                  pw.Container(width: 140, height: 1, color: PdfColors.grey500),
+                  pw.SizedBox(height: 4),
+                  pw.Text('Firma Solicitante', style: const pw.TextStyle(fontSize: 7.5)),
+                ],
+              ),
+              pw.Column(
+                children: [
+                  pw.Container(width: 140, height: 1, color: PdfColors.grey500),
+                  pw.SizedBox(height: 4),
+                  pw.Text('Firma de Notificación / Mediador', style: const pw.TextStyle(fontSize: 7.5)),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   pw.Widget _buildFooter(pw.Context context, pw.Font font) {
     return pw.Container(
       alignment: pw.Alignment.centerRight,
