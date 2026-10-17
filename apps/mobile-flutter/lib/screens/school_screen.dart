@@ -483,19 +483,18 @@ class _SchoolScreenState extends State<SchoolScreen> {
       );
     }
 
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
         title: Row(
           children: [
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'CoParenting',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF0B1C30),
+                color: theme.colorScheme.onSurface,
                 fontSize: 17,
               ),
             ),
@@ -503,7 +502,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Color(0xFF424754)),
+            icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
             tooltip: 'Actualizar avisos',
             onPressed: () async {
               await _loadItems();

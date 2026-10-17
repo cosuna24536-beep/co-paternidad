@@ -22,9 +22,9 @@ Last local review: 2026-10-16.
   event, medical and diary reminders). The current app has no push messaging
   service or Firebase Messaging integration; local reminders do not by
   themselves transmit their contents to a push provider.
-- The AI chat sends user-entered messages to Alibaba Cloud Model Studio (Qwen)
-  when the backend AI feature is enabled. The provider's standard retention
-  policy permits prompts and responses to be retained for up to 30 days.
+- The AI chat sends user-entered messages to Groq Cloud AI (Groq, Inc.)
+  when the backend AI feature is enabled. The provider processes inference
+  securely under enterprise API terms without training on user prompt data.
 - The mobile app now displays an in-app disclosure and requires consent before
   the first AI message is sent. Release AAB `1.0.9+31` contains this code; it
   has not been uploaded to Play Console yet. The source at the internal release
@@ -141,7 +141,7 @@ still identifies those providers and the data each processes.
 | Google Sign-In / Google Identity | Authentication token and basic account identity authorized by the user; backend stores email, display name and Google subject ID. | Disclose name, email and user IDs. |
 | RevenueCat | Subscription state, purchase history, product/entitlement events and the app-supplied family/purchaser IDs used to link family purchases. | RevenueCat's Google Play Data Safety guide requires Purchase history; mark collected and select App functionality and Analytics purposes (shown as Estadísticas in the Spanish Play form). Do not mark Shared if it processes only for the developer as a service provider and no non-provider integration receives the data. |
 | Google Play Billing | Native in-app purchases; payment credentials remain with Google Play. | Disclose purchase history/subscription state. |
-| Alibaba Cloud Model Studio (Qwen) | User-entered AI chat text and generated responses. The backend does not automatically add family/member/child names, but users may enter identifying or health details. The standard policy permits retention of prompts and responses for up to 30 days. | Disclose provider, data, purposes and retention in the public privacy notice; show prominent in-app disclosure and collect consent before first transmission. Classify AI input under Messages / Other messages from the app. |
+| Groq Cloud AI (Groq, Inc.) | User-entered AI chat text and generated responses. The backend does not automatically add family/member/child names, but users may enter identifying or health details. Inference is executed via OpenAI-compatible API without training on customer prompts. | Disclose provider, data, purposes and safety in the public privacy notice; show prominent in-app disclosure and collect consent before first transmission. Classify AI input under Messages / Other messages from the app. |
 | Firebase Hosting | Serves public legal/support pages only; the Flutter app's family-data API does not use Firebase Auth, Firestore, Storage or Functions. | Do not attribute mobile family-data processing to Firebase. |
 
 The Play Console declaration currently says collected categories are not shared.

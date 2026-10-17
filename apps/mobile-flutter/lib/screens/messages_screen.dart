@@ -43,19 +43,19 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   '')
               .toString();
 
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
         title: Row(
           children: [
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'CoParenting',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF0B1C30),
+                color: theme.colorScheme.onSurface,
                 fontSize: 17,
               ),
             ),
@@ -63,9 +63,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_outlined,
-              color: Color(0xFF424754),
+              color: theme.colorScheme.onSurface,
             ),
             onPressed: () => openActivityCenter(context),
           ),

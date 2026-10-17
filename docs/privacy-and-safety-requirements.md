@@ -19,8 +19,8 @@ con un abogado antes de enviar la app a stores.
 ## Limites De Seguridad Del Producto
 
 - No posicionar el producto como mediador legal.
-- El asistente de IA es opcional. Antes de enviar texto a Alibaba Cloud Model
-  Studio (Qwen), la app muestra una divulgación y solicita consentimiento.
+- El asistente de IA es opcional. Antes de enviar texto a Groq Cloud AI,
+  la app muestra una divulgación y solicita consentimiento.
   Verificar ese flujo en el AAB que se distribuya; builds anteriores pueden no
   incluirlo.
 - La IA no debe dar consejo legal, diagnostico psicologico/familiar,

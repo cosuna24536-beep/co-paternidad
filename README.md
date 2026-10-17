@@ -40,7 +40,7 @@ CoParenting MX resuelve los desafíos cotidianos de la paternidad compartida en 
 │ • Flutter 3.x (Dart)  │   REST/WS   │ • TypeScript / Node   │
 │ • Material 3          │ ──────────► │ • PostgreSQL 16       │
 │ • Tema Claro / Oscuro │             │ • Docker Container    │
-│ • RevenueCat SDK      │             │ • Alibaba Cloud Qwen  │
+│ • RevenueCat SDK      │             │ • Groq Cloud AI       │
 │ • Google Sign-In      │             │ • Migraciones SQL     │
 └───────────────────────┘             └───────────────────────┘
                                                   │

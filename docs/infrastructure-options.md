@@ -15,7 +15,7 @@ anteriores como guía de despliegue.
 | Base de datos | PostgreSQL en servidor autoadministrado con Docker | Datos de cuenta, familia, actividad y suscripciones. |
 | Archivos de usuario | Volumen privado del servidor autoadministrado | Fotos, documentos y comprobantes cargados por integrantes adultos. |
 | Suscripciones | Google Play Billing + RevenueCat | Compra nativa, estado de suscripción y entitlements. |
-| IA | Alibaba Cloud Model Studio (Qwen), por medio de la API | Procesamiento de mensajes que el usuario envía voluntariamente al asistente. |
+| IA | Groq Cloud AI (`qwen/qwen3.8-27b`), por medio de la API OpenAI-compatible | Procesamiento de mensajes que el usuario envía voluntariamente al asistente. |
 | Páginas legales | Firebase Hosting | Política de privacidad, términos, soporte y solicitudes de eliminación. |
 
 ## Límites de pago

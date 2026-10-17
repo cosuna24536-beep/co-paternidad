@@ -44,9 +44,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
     setState(() {
       _isUnlimited = status['isUnlimited'] == true;
       _remainingTrialCalls = status['remaining'] as int?;
-      _maxAiCalls = status['maxCalls'] as int? ?? 0;
       _aiPlan = status['plan'] as String? ?? 'free';
-      _hasAiAccess = status['hasAccess'] == true;
+      final rawMax = status['maxCalls'] as int? ?? 0;
+      _maxAiCalls = rawMax > 0 ? rawMax : (_aiPlan == 'plus' ? 25 : 10);
+      _hasAiAccess = status['hasAccess'] == true || (_remainingTrialCalls ?? 0) > 0;
     });
   }
 
@@ -66,7 +67,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Si continúas, el texto que envíes y el contexto de esta conversación se procesarán mediante Alibaba Cloud Model Studio (Qwen) para generar respuestas. El proveedor puede conservar solicitudes y respuestas hasta 30 días conforme a su política estándar.',
+                'Si continúas, el texto que envíes y el contexto de esta conversación se procesarán mediante Groq Cloud AI para generar respuestas rápidas y neutrales de mediación. El proveedor procesa las consultas conforme a su política estándar de seguridad.',
               ),
               const SizedBox(height: 12),
               const Text(
@@ -512,7 +513,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                                 ? 'Prueba Plus'
                                 : _aiPlan == 'plus'
                                 ? 'Plus'
-                                : 'Esencial'}: ${_remainingTrialCalls ?? 0} de $_maxAiCalls consultas disponibles'
+                                : 'Esencial'}: ${_remainingTrialCalls ?? 0} de ${_maxAiCalls > 0 ? _maxAiCalls : (_aiPlan == 'plus' ? 25 : 10)} consultas disponibles'
                           : _aiPlan == 'free'
                           ? 'La IA está incluida en Esencial y Plus'
                           : 'Alcanzaste el límite de IA de tu plan',

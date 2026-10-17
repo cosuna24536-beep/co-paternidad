@@ -38,7 +38,7 @@ questionnaires truthfully for the submitted build.
 - Review the Android manifest and Flutter networking configuration in the AAB
   submitted to Google Play.
 - The app uses standard HTTPS/TLS for the self-hosted API, Google Play Billing,
-  RevenueCat and Alibaba Cloud Model Studio.
+  RevenueCat and Groq Cloud AI.
 - The app does not implement custom cryptography.
 - Reconfirm export compliance in App Store Connect for each submitted build.
 

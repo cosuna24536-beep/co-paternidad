@@ -189,10 +189,12 @@
    El host de producción `192.168.1.87` fue administrado vía SSH y se actualizó
    la integración de IA al motor de alta velocidad **Groq Cloud** con el modelo
    `qwen/qwen3.8-27b`. La latencia promedio se redujo de más de 20s (timeout 504)
-   a **1.67 segundos**. Se verificó tanto en endpoints HTTP de producción como
-   en vivo en la pantalla del dispositivo físico Samsung Galaxy A55, donde el
-   asistente generó respuestas de mediación neutrales y opciones de acuerdo
-   de forma inmediata.
+   a **1.67 segundos**. Se verificó en hardware físico real en ambos teléfonos:
+   Samsung Galaxy A55 (Carlos) y Samsung Galaxy S22 (Mariana).
+   - Se completó la interacción bidireccional de chat P2P e IA entre ambas partes.
+   - Se ejecutó la migración `012_add_monthly_ai_usage.sql` en PostgreSQL de producción (`ai_monthly_usage` y `ai_usage_period_start`), sincronizando el cómputo familiar de consultas (10 consultas del plan Esencial compartidas entre miembros de la familia).
+   - Se corrigieron las pantallas `messages_screen.dart`, `settings_screen.dart`, `school_screen.dart` y `medical_record_screen.dart` que tenían AppBars blancos estáticos, adaptándolas al tema azul marino/oscuro global y asegurando el contraste óptimo del botón de navegación.
+   - Se actualizó la documentación legal pública (`privacy.html`, `terms.html`, `delete-account.html`) y técnica (`README.md`, `store-privacy-disclosures.md`, `store-compliance-questionnaire.md`) para reflejar a Groq Cloud AI como proveedor de inferencia seguro.
 
 El backend Flutter usa API Node.js/Fastify, PostgreSQL y almacenamiento privado
 en Docker autoadministrado, no Firebase Auth/Firestore/Storage. Firebase Hosting

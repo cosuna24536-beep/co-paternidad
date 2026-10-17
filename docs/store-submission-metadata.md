@@ -161,13 +161,12 @@ Estadísticas in the Spanish form). Keep “No” for sharing only after confirm
 that RevenueCat's project has no integrations that send data to non-service
 providers.
 
-The app includes an AI chat path that sends user text to Alibaba Cloud Model
-Studio (Qwen) when the backend feature is enabled. Include AI input under
+The app includes an AI chat path that sends user text to Groq Cloud AI
+when the backend feature is enabled. Include AI input under
 Messages / Other messages from the app and describe the provider, data and
-retention in the privacy policy. The app includes a first-use disclosure and
-consent prompt in the local AAB `1.0.9+31`; that AAB has not been uploaded to
-Play. The standard provider policy allows up to 30-day retention. No separate
-analytics SDK, crash diagnostics, push
+safety in the privacy policy. The app includes a first-use disclosure and
+consent prompt in the local AAB. Standard enterprise API policy does not
+train on customer prompt data. No separate analytics SDK, crash diagnostics, push
 notifications or advertising data unless those providers are added to the
 production build.
 

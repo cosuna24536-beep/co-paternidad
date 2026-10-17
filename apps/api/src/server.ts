@@ -1198,6 +1198,10 @@ app.post('/families/:familyId/agreements', { preHandler: requireAuth }, async (r
   };
 });
 
+const MAX_ESSENTIAL_MONTHLY_CALLS = 10;
+const MAX_PLUS_MONTHLY_CALLS = 25;
+const MAX_PLUS_TRIAL_CALLS = 10;
+
 app.post('/families/:familyId/ai/chat', {
   config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
   preHandler: requireAuth
@@ -1748,9 +1752,6 @@ async function requireUsableEssentialAccess(familyId: string, userId: string) {
   return role;
 }
 
-const MAX_ESSENTIAL_MONTHLY_CALLS = 10;
-const MAX_PLUS_MONTHLY_CALLS = 25;
-const MAX_PLUS_TRIAL_CALLS = 10;
 
 async function requireUsableAiAccess(familyId: string, userId: string): Promise<{
   role: string;
