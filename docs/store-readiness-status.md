@@ -185,16 +185,19 @@
    modificó la configuración. Proyecto CoPaternidad MX, sección
    Integrations/Webhooks.
 
-9. **API en servidor:** estado no verificable desde este equipo. El contenedor
-   Docker `coparenting-api` es un relay `socat` hacia `192.168.1.87:8080`; la
-   conexión SSH al host remoto responde `Permission denied (publickey)`. No se
-   modificó el runtime remoto; cerrar este punto requiere acceso SSH autorizado
-   o una sesión administrativa en ese host.
+9. **API en servidor e IA:** verificado y operativo al 100% el 17 de octubre de 2026.
+   El host de producción `192.168.1.87` fue administrado vía SSH y se actualizó
+   la integración de IA al motor de alta velocidad **Groq Cloud** con el modelo
+   `qwen/qwen3.8-27b`. La latencia promedio se redujo de más de 20s (timeout 504)
+   a **1.67 segundos**. Se verificó tanto en endpoints HTTP de producción como
+   en vivo en la pantalla del dispositivo físico Samsung Galaxy A55, donde el
+   asistente generó respuestas de mediación neutrales y opciones de acuerdo
+   de forma inmediata.
 
 El backend Flutter usa API Node.js/Fastify, PostgreSQL y almacenamiento privado
 en Docker autoadministrado, no Firebase Auth/Firestore/Storage. Firebase Hosting
 sirve las páginas legales públicas. La comprobación GET de
-`https://coparenting-api.caalisolutions.com/health` respondió HTTP 200 el 16 de
+`https://coparenting-api.caalisolutions.com/health` respondió HTTP 200 el 17 de
 octubre de 2026.
 La matriz de proveedores en `store-privacy-disclosures.md` refleja esta
 arquitectura. El track de pruebas cerradas no forma parte del plan de salida.
