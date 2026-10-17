@@ -6,12 +6,10 @@
 
 - Aplicación Android: Flutter, `apps/mobile-flutter`.
 - Paquete: `com.coparentingmx.app`.
-- AAB local ya generado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`,
-  versión `1.0.10+32`. Se subió a pruebas internas; Producción permanece vacía.
-- No hay código de `apps/mobile` rastreado por Git. Se retiraron del repositorio
-  los checklists y guías obsoletos de Expo/EAS; el flujo vigente es Flutter.
-  Los archivos locales ignorados por Git dentro de `apps/mobile` no forman parte
-  del release ni se modificaron.
+- AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`,
+  versión `1.0.11+33` (código de versión 33, versión 1.0.11).
+- APK de release validado en hardware físico real: Samsung Galaxy A55 y Samsung Galaxy S22.
+- No hay código de `apps/mobile` rastreado por Git. El flujo vigente es 100% Flutter.
 
 ## Completado/verificado
 
