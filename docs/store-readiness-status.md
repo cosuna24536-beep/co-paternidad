@@ -6,8 +6,8 @@
 
 - Aplicación Android: Flutter, `apps/mobile-flutter`.
 - Paquete: `com.coparentingmx.app`.
-- AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`,
-  versión `1.0.11+33` (código de versión 33, versión 1.0.11).
+- AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`.
+- Google Play Console: Versión `1.0.11 (33)` subida exitosamente y activa al 100% en el track `internal` (Pruebas Internas) el 17 de octubre de 2026.
 - APK de release validado en hardware físico real: Samsung Galaxy A55 y Samsung Galaxy S22.
 - No hay código de `apps/mobile` rastreado por Git. El flujo vigente es 100% Flutter.
 
