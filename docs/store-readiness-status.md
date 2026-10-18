@@ -1,14 +1,14 @@
 # CoParenting MX — Estado de preparación para Google Play
 
-Última verificación: 2026-10-17.
+Última verificación: 2026-10-18.
 
 ## Fuente actual
 
 - Aplicación Android: Flutter, `apps/mobile-flutter`.
 - Paquete: `com.coparentingmx.app`.
 - AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`.
-- Google Play Console: Versión `1.0.11 (33)` subida exitosamente y activa al 100% en el track `internal` (Pruebas Internas) el 17 de octubre de 2026.
-- APK de release validado en hardware físico real: Samsung Galaxy A55 y Samsung Galaxy S22.
+- Google Play Console: Versión `1.0.11 (33)` subida exitosamente y activa al 100% en el track `internal` (Pruebas Internas).
+- Hardware físico real probado y validado simultáneamente: Samsung Galaxy A55 y Oppo A38 con cuentas oficiales Google Sign-In (`cosuna24536@gmail.com` y `calidigitalstudios@gmail.com`), auditando todos los módulos (Auth, Calendario, IA Groq BIFF, Chat P2P, Expediente Legal PDF, Balance Financiero 50/50, Diario familiar, Salud/Expediente y Ficha de Emergencia, Baúl, Escuela y Paywall de Google Play).
 - No hay código de `apps/mobile` rastreado por Git. El flujo vigente es 100% Flutter.
 
 ## Completado/verificado

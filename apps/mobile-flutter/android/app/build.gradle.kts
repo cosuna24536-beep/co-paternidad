@@ -23,6 +23,10 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
+    androidResources {
+        noCompress.add("wav")
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.coparentingmx.app"

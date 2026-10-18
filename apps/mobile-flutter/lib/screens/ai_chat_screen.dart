@@ -820,7 +820,16 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     onTap: () {
                       HapticFeedback.lightImpact();
                       Clipboard.setData(ClipboardData(text: text));
-                      Navigator.of(context).pop(text);
+                      if (Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop(text);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Mensaje copiado al portapapeles. Listo para pegar en el chat.'),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      }
                     },
                     scaleDown: 0.9,
                     child: Container(

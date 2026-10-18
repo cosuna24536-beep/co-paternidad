@@ -13,8 +13,8 @@ cd D:/03_Proyectos/co-paternidad/deploy/selfhost
 cp .env.example .env
 cp .env.api.example .env.api
 # .env: configura POSTGRES_PASSWORD
-# .env.api: configura JWT_SECRET, REVENUECAT_WEBHOOK_AUTH_HEADER, ALIBABA_CLOUD_API_KEY (API key de Groq),
-# ALIBABA_BASE_URL (https://api.groq.com/openai/v1) y ALIBABA_MODEL (qwen/qwen3.8-27b).
+# .env.api: configura JWT_SECRET, REVENUECAT_WEBHOOK_AUTH_HEADER, GROQ_API_KEY,
+# GROQ_BASE_URL (https://api.groq.com/openai/v1) y GROQ_MODEL (qwen/qwen3.8-27b).
 # Mantén AI_FEATURE_ENABLED=false hasta que decidas habilitar la función de IA.
 
 docker compose build

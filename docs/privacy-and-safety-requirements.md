@@ -85,17 +85,7 @@ Si se agrega analítica, crash reporting, push notifications o nuevos proveedore
 de IA, actualizar disclosures y la política de privacidad antes de release. El
 cliente Flutter tiene `AI_FEATURE_ENABLED=true` por defecto y el backend cuenta
 con el interruptor independiente `AI_FEATURE_ENABLED` (apagado en `.env.example`);
-verificar el valor real del servidor antes de cada release. El AAB local
-`1.0.9+31` incluye divulgación y consentimiento antes del primer mensaje a Qwen,
-con retención estándar de hasta 30 días. No se ha subido a Play y no confirma el
-comportamiento de las versiones `1.0.6 (27)` y `1.0.4 (25)` que aún aparecen en
-pruebas. El backend se configura con una API key
-general de Model Studio en Singapur (no Token Plan ni Coding Plan). La consola revisada muestra para
-`qwen3.5-plus-2026-02-15` 1 millon de tokens gratuitos con vencimiento el
-5 de noviembre de 2026 y `Stop-on-Exhaust` activado. Esa proteccion debe permanecer activa:
-detiene las solicitudes al agotarse la cuota para evitar cargos, aunque la IA
-deja de responder. Esta cuota promocional no es un presupuesto recurrente ni
-garantiza servicio sin costo despues del vencimiento.
+verificar el valor real del servidor antes de cada release. El proveedor configurado en el código, despliegue y variables de entorno es Groq Cloud con el modelo `qwen/qwen3.8-27b`. El consumo, límites y cuotas se monitorean directamente en el panel de uso de Groq Cloud y mediante la variable `GROQ_API_KEY`.
 
 ## Gates De Seguridad
 

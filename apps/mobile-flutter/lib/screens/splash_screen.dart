@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
-import 'onboarding_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 import '../services/auth_service.dart';
 import 'main_screen.dart';
+import 'onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -12,133 +15,236 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with TickerProviderStateMixin {
-  late AnimationController _controller;
-  late AnimationController _pulseController;
+    with SingleTickerProviderStateMixin {
+  static const _splashAudio = MethodChannel('coparentingmx/splash_audio');
 
-  late Animation<double> _logoFade;
-  late Animation<double> _logoScale;
-  late Animation<double> _pulse;
+  late final AnimationController _controller;
+  late final Animation<double> _logoOpacity;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _nameOpacity;
+  late final Animation<Offset> _nameOffset;
+  late final Animation<double> _taglineOpacity;
+  late final Animation<double> _progress;
 
   @override
   void initState() {
     super.initState();
 
-    // ── Entrada escalonada: logo primero, texto después ──
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 2200),
     );
-
-    // Logo: fade in rápido + zoom-out suave (grande → normal).
-    _logoFade = CurvedAnimation(
+    _logoOpacity = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
+      curve: const Interval(0.0, 0.22, curve: Curves.easeOut),
     );
-    _logoScale = Tween<double>(begin: 1.4, end: 1.0).animate(
+    _logoScale = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 0.78,
+          end: 1.04,
+        ).chain(CurveTween(curve: Curves.easeOutBack)),
+        weight: 34,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.04,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 14,
+      ),
+      TweenSequenceItem(tween: ConstantTween(1.0), weight: 17),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 1.055,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 5,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.055,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 6,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 1.025,
+        ).chain(CurveTween(curve: Curves.easeOut)),
+        weight: 4,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.025,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 6,
+      ),
+      TweenSequenceItem(tween: ConstantTween(1.0), weight: 14),
+    ]).animate(_controller);
+    _nameOpacity = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.37, 0.58, curve: Curves.easeOut),
+    );
+    _nameOffset = Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.37, 0.63, curve: Curves.easeOutCubic),
+          ),
+        );
+    _taglineOpacity = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.52, 0.72, curve: Curves.easeOut),
+    );
+    _progress = Tween<double>(begin: 0.08, end: 0.82).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 1.0, curve: Curves.easeOutCubic),
+        curve: const Interval(0.58, 1.0, curve: Curves.easeInOut),
       ),
     );
 
-    // ── Latido sutil del logo (continuo tras la entrada) ──
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
+    _controller.forward();
+    unawaited(
+      Future<void>.delayed(const Duration(milliseconds: 1400), _playHeartbeat),
     );
-    _pulse = Tween<double>(begin: 1.0, end: 1.05).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-
-    _controller.forward().whenComplete(() {
-      if (mounted) _pulseController.repeat(reverse: true);
-    });
     _checkAuthAndNavigate();
   }
 
+  Future<void> _playHeartbeat() async {
+    if (!mounted) return;
+    try {
+      await _splashAudio.invokeMethod<void>('playHeartbeat');
+    } on MissingPluginException {
+      // Other Flutter platforms can show the animated intro without sound.
+    } on PlatformException catch (error) {
+      debugPrint('Splash heartbeat unavailable: ${error.code}');
+    }
+  }
+
   Future<void> _checkAuthAndNavigate() async {
-    // Hidratar la sesión en paralelo con la animación
     User? user;
     try {
       user = await authService.hydrateCurrentUser();
-    } catch (e) {
-      // Si ocurre un error al hidratar, lo registramos y continuamos como si no hubiera usuario
-      debugPrint('Error al hidratar usuario: $e');
+    } catch (error) {
+      debugPrint('Error al hidratar usuario: $error');
       user = null;
     }
 
-    // Aseguramos que la animación se muestre al menos 5 segundos
-    await Future.delayed(const Duration(milliseconds: 2200));
+    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    if (!mounted) return;
 
-    // El plan Gratis permite entrar a la app sin una suscripción activa.
-    Widget destination = const MainScreen();
-
-    if (mounted) {
-      if (user != null) {
-        // Ya está logueado: app o muro de pago según suscripción.
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) =>
-                destination,
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-            transitionDuration: const Duration(milliseconds: 800),
-          ),
-        );
-      } else {
-        // No está logueado, vamos al onboarding
-        Navigator.of(context).pushReplacement(
-          PageRouteBuilder(
-            pageBuilder: (context, animation, secondaryAnimation) =>
-                const OnboardingScreen(),
-            transitionsBuilder:
-                (context, animation, secondaryAnimation, child) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-            transitionDuration: const Duration(milliseconds: 800),
-          ),
-        );
-      }
-    }
+    final Widget destination = user == null
+        ? const OnboardingScreen()
+        : const MainScreen();
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        pageBuilder: (context, animation, secondaryAnimation) => destination,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+            FadeTransition(opacity: animation, child: child),
+        transitionDuration: const Duration(milliseconds: 800),
+      ),
+    );
   }
 
   @override
   void dispose() {
     _controller.dispose();
-    _pulseController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(
-        0xFFEAF4F1,
-      ), // menta del diseño (fondo del logo)
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Logo: entrada con escala/fade y luego latido continuo.
-            FadeTransition(
-              opacity: _logoFade,
-              child: ScaleTransition(
-                scale: _logoScale,
-                child: ScaleTransition(
-                  scale: _pulse,
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    width: 280,
-                    height: 280,
-                    fit: BoxFit.contain,
+      body: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFEAF4FF), Color(0xFFF0EEFF), Color(0xFFFFEFF5)],
+            stops: [0.0, 0.56, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: Center(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) => Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  FadeTransition(
+                    opacity: _logoOpacity,
+                    child: ScaleTransition(
+                      scale: _logoScale,
+                      child: SizedBox(
+                        width: 224,
+                        height: 224,
+                        child: ClipRect(
+                          child: Transform.scale(
+                            scale: 1.8,
+                            child: Image.asset(
+                              'assets/images/brand_mark.png',
+                              fit: BoxFit.contain,
+                              semanticLabel: 'Símbolo de CoParenting MX',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 18),
+                  FadeTransition(
+                    opacity: _nameOpacity,
+                    child: SlideTransition(
+                      position: _nameOffset,
+                      child: const Text(
+                        'CoParenting',
+                        style: TextStyle(
+                          color: Color(0xFF1768B7),
+                          fontSize: 29,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.7,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  FadeTransition(
+                    opacity: _taglineOpacity,
+                    child: const Text(
+                      'Claridad sin Conflicto',
+                      style: TextStyle(
+                        color: Color(0xFF667085),
+                        fontSize: 14,
+                        letterSpacing: 0.15,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 42),
+                  SizedBox(
+                    width: 152,
+                    height: 3,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Stack(
+                        children: [
+                          const Positioned.fill(
+                            child: ColoredBox(color: Color(0xFFDBE5F4)),
+                          ),
+                          FractionallySizedBox(
+                            widthFactor: _progress.value,
+                            child: const ColoredBox(color: Color(0xFF3776C8)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -1216,8 +1216,8 @@ app.post('/families/:familyId/ai/chat', {
 
   const aiAccess = await requireUsableAiAccess(familyId, user.id);
 
-  if (!env.ALIBABA_CLOUD_API_KEY) {
-    throw app.httpErrors.serviceUnavailable('alibaba_model_studio_not_configured');
+  if (!env.GROQ_API_KEY) {
+    throw app.httpErrors.serviceUnavailable('groq_api_not_configured');
   }
 
   const reservation = await reserveAiCall(familyId, aiAccess);
@@ -1225,16 +1225,16 @@ app.post('/families/:familyId/ai/chat', {
   let upstreamResponse: Response;
   try {
     upstreamResponse = await fetch(
-      `${env.ALIBABA_BASE_URL.replace(/\/+$/, '')}/chat/completions`,
+      `${env.GROQ_BASE_URL.replace(/\/+$/, '')}/chat/completions`,
       {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${env.ALIBABA_CLOUD_API_KEY}`,
+          Authorization: `Bearer ${env.GROQ_API_KEY}`,
           'Content-Type': 'application/json',
           Accept: 'application/json'
         },
         body: JSON.stringify({
-          model: env.ALIBABA_MODEL,
+          model: env.GROQ_MODEL,
           messages: [
             { role: 'system', content: buildAgreementAiSystemPrompt() },
             ...input.messages.map((message) => ({
@@ -1245,16 +1245,16 @@ app.post('/families/:familyId/ai/chat', {
           temperature: 0.5,
           max_tokens: 500
         }),
-        signal: AbortSignal.timeout(env.ALIBABA_REQUEST_TIMEOUT_MS)
+        signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
       }
     );
   } catch (error) {
     await releaseAiCall(familyId, reservation);
     request.log.warn(
       { errorName: error instanceof Error ? error.name : 'UnknownError' },
-      'Alibaba Model Studio request unavailable or timed out'
+      'Groq API request unavailable or timed out'
     );
-    throw app.httpErrors.gatewayTimeout('alibaba_ai_timeout');
+    throw app.httpErrors.gatewayTimeout('groq_ai_timeout');
   }
 
   if (!upstreamResponse.ok) {
@@ -1263,9 +1263,9 @@ app.post('/families/:familyId/ai/chat', {
       {
         statusCode: upstreamResponse.status
       },
-      'Alibaba Model Studio request failed'
+      'Groq API request failed'
     );
-    throw app.httpErrors.badGateway('alibaba_ai_error');
+    throw app.httpErrors.badGateway('groq_ai_error');
   }
 
   const upstreamBody = (await upstreamResponse.json()) as {
@@ -1315,7 +1315,7 @@ app.post('/families/:familyId/ai/chat', {
   await writeAudit(pool, familyId, user.id, 'ai.chat.used', 'families', familyId, {
     childId: input.childId ?? null,
     messageCount: input.messages.length,
-    model: upstreamBody.model ?? env.ALIBABA_MODEL
+    model: upstreamBody.model ?? env.GROQ_MODEL
   });
 
   const newRemaining = aiAccess.isUnlimited
@@ -1332,7 +1332,7 @@ app.post('/families/:familyId/ai/chat', {
       plan: aiAccess.plan,
       isTrial: aiAccess.isTrial
     },
-    model: upstreamBody.model ?? env.ALIBABA_MODEL,
+    model: upstreamBody.model ?? env.GROQ_MODEL,
     usage: {
       completionTokens: upstreamBody.usage?.completion_tokens ?? null,
       promptTokens: upstreamBody.usage?.prompt_tokens ?? null,
