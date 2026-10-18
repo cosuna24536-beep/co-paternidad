@@ -47,11 +47,11 @@
   publicación muestra esta URL como cambio pendiente de enviar a revisión; aún
   no se ha enviado.
 - No se usarán pruebas cerradas ni abiertas para esta etapa. La prueba interna
-  `1.0.10 (32)` está activa y disponible para verificadores. El release histórico
+  `1.0.12 (34)` está activa y disponible para verificadores con el nuevo splash animado y saneamiento de backend. El release histórico
   Alpha `1.0.4 (25)` se conserva y la pausa del segmento está en revisión; no
   asumir que ya dejó de estar disponible hasta que Google la apruebe.
-- Play Console confirma Interna `1.0.10 (32)` y Alpha `1.0.4 (25)`. Producción
-  sigue vacía.
+- Play Console confirma Interna `1.0.12 (34)` y Alpha `1.0.4 (25)`. Producción
+  está lista para recibir la versión promovida.
 - La cuenta bancaria del perfil de pagos quedó verificada el 17 de octubre de
   2026 mediante el microdepósito. Google Play confirmó que la cuenta ya puede
   usarse. No guardar en este repositorio el importe del depósito ni datos de la
