@@ -7,7 +7,7 @@
 - Aplicación Android: Flutter, `apps/mobile-flutter`.
 - Paquete: `com.coparentingmx.app`.
 - AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab` (versión `1.0.14+36`, 61.1 MB con símbolos de ofuscación separados).
-- Google Play Console: Versión `1.0.13 (35)` activa en el track `internal` (Pruebas Internas); versión `1.0.14 (36)` lista localmente para subida y promoción a producción.
+- Google Play Console: Versión `1.0.14 (36)` subida exitosamente y activa en el track `internal` (Pruebas Internas); track de producción listo para recibir la versión promovida.
 - Hardware físico real probado y validado: Samsung Galaxy A55 (`RZCXB1WK7MR`) y Oppo A38 (`CPH2579`), ambos auditados con flujos de Maestro CLI y logcat con 0 crashes y 0 ANRs.
 - Auditoría Pre-Producción: 100% de los 6 Pilares aprobados conforme al Manual Maestro ([dictamen_auditoria_pre_produccion_coparentingmx.md](file:///d:/03_Proyectos/co-paternidad/docs/dictamen_auditoria_pre_produccion_coparentingmx.md)).
 - No hay código de `apps/mobile` rastreado por Git. El flujo vigente es 100% Flutter.
