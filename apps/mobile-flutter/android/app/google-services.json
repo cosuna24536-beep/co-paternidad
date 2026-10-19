@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "711044721382",
+    "project_id": "co-paternidad",
+    "storage_bucket": "co-paternidad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:711044721382:android:f0e078709e162017dda927",
+        "android_client_info": {
+          "package_name": "com.coparentingmx.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "711044721382-9h7a16osobpidu24imms4smhbjjlj199.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.coparentingmx.app",
+            "certificate_hash": "9dc997ab48547e537ac2e46634434b8db09976cc"
+          }
+        },
+        {
+          "client_id": "711044721382-b7sfr639p6cfklv5cf8grmdckkp7130q.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxO2qTUNiMBa66cwD3gt2dEV6J4OibXxE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "711044721382-b7sfr639p6cfklv5cf8grmdckkp7130q.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -353,6 +353,18 @@ app.patch('/me/active-family', { preHandler: requireAuth }, async (request) => {
   };
 });
 
+app.post('/users/fcm-token', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const input = z.object({ fcmToken: z.string().min(10) }).parse(request.body);
+
+  await pool.query(
+    'update users set fcm_token = $1, fcm_token_updated_at = now() where id = $2',
+    [input.fcmToken, user.id]
+  );
+
+  return { ok: true };
+});
+
 app.post('/families', { preHandler: requireAuth }, async (request) => {
   const user = request.user!;
   const input = createFamilySchema.parse(request.body);

@@ -1,5 +1,11 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+@pragma('vm:entry-point')
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  debugPrint('[FCM] Mensaje recibido en segundo plano: ${message.messageId}');
+}
 
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
@@ -8,6 +14,7 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
+  final FirebaseMessaging _fcm = FirebaseMessaging.instance;
 
   bool _isInitialized = false;
 
@@ -62,10 +69,43 @@ class NotificationService {
         await androidPlatform.requestNotificationsPermission();
       }
 
+      // Configurar Firebase Cloud Messaging
+      await _fcm.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        debugPrint('[FCM] Mensaje recibido en primer plano: ${message.data}');
+        final notification = message.notification;
+        if (notification != null) {
+          showNotification(
+            title: notification.title ?? 'CoParenting MX',
+            body: notification.body ?? '',
+            payload: message.data['type']?.toString(),
+          );
+        }
+      });
+
       _isInitialized = true;
-      debugPrint('NotificationService inicializado correctamente.');
+      debugPrint('NotificationService y FCM inicializados correctamente.');
     } catch (e) {
       debugPrint('Error inicializando NotificationService: $e');
+    }
+  }
+
+  /// Obtiene el token FCM actual del dispositivo
+  Future<String?> getFcmToken() async {
+    try {
+      final token = await _fcm.getToken();
+      debugPrint('[FCM] Token obtenido: $token');
+      return token;
+    } catch (e) {
+      debugPrint('[FCM] Error obteniendo FCM Token: $e');
+      return null;
     }
   }
 

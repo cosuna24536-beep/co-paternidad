@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'api_client.dart';
+import 'notification_service.dart';
 import 'purchases_service.dart';
 
 class User {
@@ -165,6 +166,7 @@ class AuthService {
           userId: _currentUser!.id,
           familyId: _activeFamilyId,
         );
+        syncFcmToken();
         return _currentUser;
       }
     } catch (_) {
@@ -173,6 +175,22 @@ class AuthService {
       _activeFamilyId = null;
     }
     return null;
+  }
+
+  Future<void> syncFcmToken() async {
+    try {
+      final token = await notificationService.getFcmToken();
+      if (token != null && token.isNotEmpty) {
+        await ApiClient.request(
+          '/users/fcm-token',
+          method: 'POST',
+          body: {'fcmToken': token},
+        );
+        debugPrint('[AuthService] Token FCM sincronizado con el backend exitosamente.');
+      }
+    } catch (e) {
+      debugPrint('[AuthService] Sincronización pasiva de FCM Token omitida: $e');
+    }
   }
 
   Future<void> refreshActiveFamilyId() async {
@@ -202,6 +220,7 @@ class AuthService {
         userId: _currentUser!.id,
         familyId: _activeFamilyId,
       );
+      syncFcmToken();
     } else {
       throw Exception('Respuesta inválida del servidor');
     }

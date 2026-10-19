@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import '../services/play_services.dart';
 import 'main_screen.dart';
 
 class FamilySetupScreen extends StatefulWidget {
@@ -118,6 +119,8 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           behavior: SnackBarBehavior.floating,
         ),
       );
+
+      playServices.requestReviewIfAppropriate();
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainScreen()),
