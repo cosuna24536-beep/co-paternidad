@@ -1,14 +1,15 @@
 # CoParenting MX — Estado de preparación para Google Play
 
-Última verificación: 2026-10-18.
+Última verificación: 2026-10-19.
 
 ## Fuente actual
 
 - Aplicación Android: Flutter, `apps/mobile-flutter`.
 - Paquete: `com.coparentingmx.app`.
-- AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`.
-- Google Play Console: Versión `1.0.11 (33)` subida exitosamente y activa al 100% en el track `internal` (Pruebas Internas).
-- Hardware físico real probado y validado simultáneamente: Samsung Galaxy A55 y Oppo A38 con cuentas oficiales Google Sign-In (`cosuna24536@gmail.com` y `calidigitalstudios@gmail.com`), auditando todos los módulos (Auth, Calendario, IA Groq BIFF, Chat P2P, Expediente Legal PDF, Balance Financiero 50/50, Diario familiar, Salud/Expediente y Ficha de Emergencia, Baúl, Escuela y Paywall de Google Play).
+- AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab` (versión `1.0.13+35`, 60.1 MB).
+- Google Play Console: Versión `1.0.13 (35)` subida exitosamente y activa en el track `internal` (Pruebas Internas).
+- Hardware físico real probado y validado: Samsung Galaxy A55 (`RZCXB1WK7MR`) con la app oficial descargada y actualizada desde Google Play Store (`installerPackageName=com.android.vending`, versión `1.0.13` código `35`), auditada con Maestro CLI y logcat con 0 crashes y 0 ANRs.
+- Auditoría Pre-Producción: 100% de los 6 Pilares aprobados conforme al Manual Maestro ([dictamen_auditoria_pre_produccion_coparentingmx.md](file:///d:/03_Proyectos/co-paternidad/docs/dictamen_auditoria_pre_produccion_coparentingmx.md)).
 - No hay código de `apps/mobile` rastreado por Git. El flujo vigente es 100% Flutter.
 
 ## Completado/verificado
