@@ -6,9 +6,9 @@
 
 - Aplicación Android: Flutter, `apps/mobile-flutter`.
 - Paquete: `com.coparentingmx.app`.
-- AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab` (versión `1.0.13+35`, 60.1 MB).
-- Google Play Console: Versión `1.0.13 (35)` subida exitosamente y activa en el track `internal` (Pruebas Internas).
-- Hardware físico real probado y validado: Samsung Galaxy A55 (`RZCXB1WK7MR`) y Oppo A38 (`CPH2579`), ambos ejecutando la app oficial instalada directamente desde Google Play Store (`installerPackageName=com.android.vending`, versión `1.0.13` código `35`), auditados con flujos de Maestro CLI y logcat con 0 crashes y 0 ANRs.
+- AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab` (versión `1.0.14+36`, 61.1 MB con símbolos de ofuscación separados).
+- Google Play Console: Versión `1.0.13 (35)` activa en el track `internal` (Pruebas Internas); versión `1.0.14 (36)` lista localmente para subida y promoción a producción.
+- Hardware físico real probado y validado: Samsung Galaxy A55 (`RZCXB1WK7MR`) y Oppo A38 (`CPH2579`), ambos auditados con flujos de Maestro CLI y logcat con 0 crashes y 0 ANRs.
 - Auditoría Pre-Producción: 100% de los 6 Pilares aprobados conforme al Manual Maestro ([dictamen_auditoria_pre_produccion_coparentingmx.md](file:///d:/03_Proyectos/co-paternidad/docs/dictamen_auditoria_pre_produccion_coparentingmx.md)).
 - No hay código de `apps/mobile` rastreado por Git. El flujo vigente es 100% Flutter.
 
@@ -228,6 +228,21 @@
     - **Métricas de Estabilidad:** Durante todo el ciclo se auditó el logcat de
       Android reportando 0 fallos críticos (`FATAL`), 0 bloqueos (`ANR`) y
       rendimiento fluido en ambos factores de forma.
+
+11. **Integración Ecosistema Google a Costo Cero y AAB 1.0.14+36 (19 de octubre de 2026):**
+    - **Capacidades gratuitas activadas:** Firebase Cloud Messaging (FCM) para
+      notificaciones push en tiempo real, Firebase Crashlytics con telemetría
+      estricta (sin PII de menores ni mensajes), Google Play In-App Updates
+      (comprobación de actualizaciones flexibles) y Google Play In-App Reviews
+      (calificación modal tras vinculación exitosa).
+    - **Binario de Lanzamiento Compilado:** Se generó y firmó exitosamente el nuevo
+      paquete `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`
+      con versión `1.0.14` (Build `36`), tamaño de 61.1 MB y símbolos ofuscados
+      separados para diagnóstico en Play Console.
+    - **Servidor de Producción Actualizado:** Se aplicó la migración
+      `013_add_fcm_tokens.sql` en PostgreSQL del servidor `192.168.1.87` y se
+      reconstruyó/reinició el contenedor `coparenting-api`, confirmando estado
+      saludable (`ok: true, database: true`) en `https://coparenting-api.caalisolutions.com/health`.
 
 El backend Flutter usa API Node.js/Fastify, PostgreSQL y almacenamiento privado
 en Docker autoadministrado, no Firebase Auth/Firestore/Storage. Firebase Hosting

@@ -8,10 +8,8 @@ copy or directly inside Play Console review notes.
 
 - App name: CoParenting MX
 - Package: `com.coparentingmx.app`
-- Flutter version: `1.0.9+31` (local AAB candidate; verify the version in the
-  active Play track before using these notes).
-- AAB: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab`.
-  Do not assume this local file is the version currently in Play.
+- Flutter version: `1.0.14+36` (Build Number `36`).
+- AAB: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab` (61.1 MB, firmado con upload-keystore y símbolos separados).
 - Public trade name: C&A Solutions — `contacto@caalisolutions.com`
 
 ## Private Fields (fill outside git, directly in Play Console)
