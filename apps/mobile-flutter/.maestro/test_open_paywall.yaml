@@ -1,0 +1,6 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Ver planes"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 5000

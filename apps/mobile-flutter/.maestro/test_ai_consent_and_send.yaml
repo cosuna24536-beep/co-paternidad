@@ -1,0 +1,11 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Entiendo y continuar"
+- extendedWaitUntil:
+    notVisible: "Entiendo y continuar"
+    timeout: 3000
+- tapOn:
+    point: "91%,81%"
+- extendedWaitUntil:
+    visible: "✦.*"
+    timeout: 15000

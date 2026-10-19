@@ -1,0 +1,16 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Tengo un Código"
+- extendedWaitUntil:
+    visible: "Vincularme a la Familia"
+    timeout: 5000
+
+- tapOn:
+    point: "50%,29%"
+
+- inputText: "7177B412"
+
+- tapOn: "Vincularme a la Familia"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 10000

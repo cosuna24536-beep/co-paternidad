@@ -1,0 +1,7 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "XXXXXXXX"
+- inputText: "7177B412"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 3000

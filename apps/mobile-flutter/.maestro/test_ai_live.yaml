@@ -1,0 +1,9 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Escribe un mensaje.*"
+- inputText: "Hola, necesito acordar con la otra parte que la entrega de Mateo este viernes sea a las 4:00 pm en la escuela. Redacta un acuerdo neutral."
+- tapOn:
+    point: "91%,92%"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 15000

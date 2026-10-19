@@ -1,0 +1,6 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Tengo un Código"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 3000

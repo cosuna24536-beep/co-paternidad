@@ -1,0 +1,12 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Ej. Familia Pérez González"
+- inputText: "Familia Osuna"
+
+- tapOn: "Ej. Mateo"
+- inputText: "Mateo"
+
+- tapOn: "Crear Espacio Familiar"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 10000

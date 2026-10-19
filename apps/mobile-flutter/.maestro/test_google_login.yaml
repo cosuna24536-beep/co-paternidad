@@ -1,0 +1,6 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Continuar con Google"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 5000

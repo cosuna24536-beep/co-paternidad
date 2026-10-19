@@ -1,0 +1,22 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Crear cuenta"
+- extendedWaitUntil:
+    visible: "Nombre completo"
+    timeout: 5000
+
+- tapOn: "Nombre completo"
+- inputText: "Mama Coparenting"
+
+- tapOn: "Correo electrónico"
+- inputText: "mama.coparenting.test@caalisolutions.com"
+
+- tapOn: "Contraseña"
+- inputText: "Password123!"
+
+- back
+
+- tapOn: "Registrarse"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 10000

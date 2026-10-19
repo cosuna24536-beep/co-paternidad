@@ -1,0 +1,6 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Saltar"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 3000

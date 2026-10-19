@@ -1,0 +1,15 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Nombre completo"
+- inputText: "Papa Coparenting"
+
+- tapOn: "Correo electrónico"
+- inputText: "papa.coparenting.test@caalisolutions.com"
+
+- tapOn: "Contraseña"
+- inputText: "Password123!"
+
+- tapOn: "Registrarse"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 10000

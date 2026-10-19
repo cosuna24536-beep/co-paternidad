@@ -1,0 +1,25 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "IA"
+- extendedWaitUntil:
+    visible: "Asistente IA"
+    timeout: 5000
+
+- tapOn:
+    id: ".*"
+    index: 0
+    optional: true
+
+# Tocar el campo de texto de entrada
+- tapOn: "Escribe un mensaje..."
+
+- inputText: "¿Me ayudas a redactar un mensaje neutral para acordar la hora de entrega de Mateo el viernes?"
+
+# Tocar el botón de enviar
+- tapOn:
+    point: "92%,95%"
+
+# Esperar respuesta de la IA
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 10000

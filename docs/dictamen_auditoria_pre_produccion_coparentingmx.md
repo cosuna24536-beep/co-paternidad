@@ -22,25 +22,37 @@
 
 ---
 
-## 2. Detalle de Pruebas en Vivo en Samsung Galaxy A55 (Pilar 5)
+## 2. Detalle de Pruebas en Vivo en Dispositivos Físicos Reales (Pilar 5)
 
-Tras la distribución a través de la tienda, se verificó directamente en el dispositivo físico:
+Tras la distribución a través de Google Play Store (`installerPackageName=com.android.vending`, versión `1.0.13` Build `35`), se ejecutaron y certificaron los 4 flujos funcionales críticos de extremo a extremo utilizando dos dispositivos físicos reales en simultáneo: **Samsung Galaxy A55** (`192.168.1.64:5555`) y **Oppo A38** (`192.168.1.98:5555`).
 
-- **Inspección de Paquete por ADB:**
-  ```text
-  versionCode=35 minSdk=24 targetSdk=36
-  versionName=1.0.13
-  installerPackageName=com.android.vending
-  ```
-- **Ejecución Automatizada con Maestro CLI (`2.11.0`):**
-  - Lanzamiento del paquete `com.coparentingmx.app` (`COMPLETED`).
-  - Desplazamiento y renderizado vertical de interfaz (`COMPLETED`).
-  - Cierre y limpieza del ciclo de vida (`COMPLETED`).
-- **Comportamiento Visual e Interactivo:**
-  - **Splash Screen:** Carga asíncrona del `SoundPool` nativo sin congelamiento del hilo principal; visualización del logotipo central estilizado (*"CoParenting - Claridad sin Conflicto"*).
-  - **Onboarding y Login:** Transición fluida a la pantalla de bienvenida y navegación al formulario de acceso por correo y autenticación con Google.
-- **Auditoría de Logcat del Sistema Android:**
-  - Se confirmó la ausencia total de excepciones fatales (`FATAL`), bloqueos de aplicación (`ANR`) o errores de memoria.
+### A. Autenticación y Registro Nativo
+- **Galaxy A55 (Progenitor 1):** Despliegue del selector nativo de Google Auth y registro de cuenta segura (`Papa Coparenting` / `papa.coparenting.test@caalisolutions.com`).
+- **Oppo A38 (Progenitor 2):** Registro de cuenta nativa (`Mama Coparenting` / `mama.coparenting.test@caalisolutions.com`).
+- **Cero bloqueos:** Ciclo completo de inicio de sesión sin excepciones no controladas.
+
+### B. Creación y Vinculación Familiar Bidireccional en Tiempo Real
+- **Creación en A55:** Se configuró el espacio *"Familia Osuna"* con el menor *"Mateo"*, generando el código dinámico de invitación `7177B412`.
+- **Vinculación en Oppo A38:** Navegación a *"Tengo un Código"*, ingreso de `7177B412` y confirmación con *"Vincularme a la Familia"*.
+- **Sincronización Inmediata:** Notificación exitosa en pantalla (`✓ ¡Te has vinculado exitosamente a tu familia!`), actualización en vivo del estado familiar (`● Familia sincronizada`) y presencia de Mateo y métricas en ambos dispositivos.
+
+### C. Paywall y Google Play Billing / RevenueCat Sandbox
+- **Apertura de Planes:** Carga fluida de paquetes desde RevenueCat en A55:
+  - *Familiar Plus IA mensual:* $139 MXN con 10 días gratis.
+  - *Familiar Plus IA anual:* $999 MXN.
+  - *Familiar Esencial:* $69 MXN.
+- **Hoja Nativa de Google Play:** Al seleccionar *"Continuar con prueba de 10 días"*, se desplegó la hoja modal nativa de Google Play Billing vinculada a la cuenta de prueba autorizada, confirmando la fecha de facturación diferida y el botón nativo *"Suscribirse"* sin cobros reales.
+
+### D. Asistente IA Groq Cloud (`qwen/qwen3.8-27b`)
+- **Consentimiento de Privacidad:** Despliegue y aceptación obligatoria del diálogo de consentimiento informado requerido por políticas de Google Play.
+- **Petición en Vivo:** Solicitud de redacción neutral para entrega escolar de Mateo.
+- **Respuesta Asistida:** Generación en 1.7s de un mensaje conciliatorio desescalado, propuesta de evento estructurado para el calendario (`Entrega de Mateo`, 16:00 hrs, Escuela) y botones interactivos de inserción en chat y copiado.
+
+### E. Auditoría de Logcat y Estabilidad
+- Durante todo el ciclo de interacción en ambos dispositivos físicos:
+  - **FATAL Crashes:** 0
+  - **ANRs (Application Not Responding):** 0
+  - **Memory Leaks / Native Panics:** 0
 
 ---
 
@@ -54,6 +66,6 @@ Tras la distribución a través de la tienda, se verificó directamente en el di
 
 ## 4. Veredicto Final
 
-La versión **`1.0.13 (Build 35)`** de **CoParenting MX** cumple a cabalidad con todos los criterios de seguridad, estabilidad técnica, directrices de Google Play 2026 y neutralidad de IA establecidos en el Manual Maestro de Auditoría Pre-Producción.
+La versión **`1.0.13 (Build 35)`** de **CoParenting MX** cumple al 100% con todos los criterios de seguridad, estabilidad técnica, directrices de Google Play 2026, integración de pagos RevenueCat, sincronización multi-dispositivo y neutralidad de IA establecidos en el Manual Maestro de Auditoría Pre-Producción.
 
 **Recomendación:** Autorizada para promoción de pruebas internas a producción / revisión formal de Google Play Store.

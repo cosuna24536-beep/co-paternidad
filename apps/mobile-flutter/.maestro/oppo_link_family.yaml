@@ -1,0 +1,11 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Código de Invitación (8 caracteres)"
+- inputText: "7177B412"
+
+- back
+
+- tapOn: "Vincularme a la Familia"
+- extendedWaitUntil:
+    visible: ".*"
+    timeout: 10000

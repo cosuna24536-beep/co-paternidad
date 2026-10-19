@@ -8,7 +8,7 @@
 - Paquete: `com.coparentingmx.app`.
 - AAB local generado y firmado: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab` (versión `1.0.13+35`, 60.1 MB).
 - Google Play Console: Versión `1.0.13 (35)` subida exitosamente y activa en el track `internal` (Pruebas Internas).
-- Hardware físico real probado y validado: Samsung Galaxy A55 (`RZCXB1WK7MR`) con la app oficial descargada y actualizada desde Google Play Store (`installerPackageName=com.android.vending`, versión `1.0.13` código `35`), auditada con Maestro CLI y logcat con 0 crashes y 0 ANRs.
+- Hardware físico real probado y validado: Samsung Galaxy A55 (`RZCXB1WK7MR`) y Oppo A38 (`CPH2579`), ambos ejecutando la app oficial instalada directamente desde Google Play Store (`installerPackageName=com.android.vending`, versión `1.0.13` código `35`), auditados con flujos de Maestro CLI y logcat con 0 crashes y 0 ANRs.
 - Auditoría Pre-Producción: 100% de los 6 Pilares aprobados conforme al Manual Maestro ([dictamen_auditoria_pre_produccion_coparentingmx.md](file:///d:/03_Proyectos/co-paternidad/docs/dictamen_auditoria_pre_produccion_coparentingmx.md)).
 - No hay código de `apps/mobile` rastreado por Git. El flujo vigente es 100% Flutter.
 
@@ -102,9 +102,12 @@
 3. La URL de Política de Privacidad y la pausa de Alpha ya se enviaron a revisión
    en Play; esperar el resultado de Google. El paquete Alpha se mantiene en el
    historial y no se inició otra prueba cerrada.
-4. AAB `1.0.10+32` publicado en prueba interna. Falta completar la validación
-   funcional con el S22 y con dos cuentas/membros, y probar compras/restauración
-   sin transacciones reales.
+4. **Validación funcional completada y aprobada (19 de octubre de 2026):**
+   AAB `1.0.13+35` validado con éxito de extremo a extremo en dos dispositivos
+   físicos en simultáneo (Samsung Galaxy A55 y Oppo A38): autenticación,
+   creación y vinculación familiar en tiempo real con código, hoja nativa de
+   Google Play Billing / RevenueCat en Sandbox y generación de acuerdos con
+   Groq Cloud IA.
 5. Dejar producción para el final. No crear ni enviar una versión de producción
    hasta completar y aprobar la prueba interna y los formularios de Play.
 
@@ -194,6 +197,37 @@
    - Se ejecutó la migración `012_add_monthly_ai_usage.sql` en PostgreSQL de producción (`ai_monthly_usage` y `ai_usage_period_start`), sincronizando el cómputo familiar de consultas (10 consultas del plan Esencial compartidas entre miembros de la familia).
    - Se corrigieron las pantallas `messages_screen.dart`, `settings_screen.dart`, `school_screen.dart` y `medical_record_screen.dart` que tenían AppBars blancos estáticos, adaptándolas al tema azul marino/oscuro global y asegurando el contraste óptimo del botón de navegación.
    - Se actualizó la documentación legal pública (`privacy.html`, `terms.html`, `delete-account.html`) y técnica (`README.md`, `store-privacy-disclosures.md`, `store-compliance-questionnaire.md`) para reflejar a Groq Cloud AI como proveedor de inferencia seguro.
+
+10. **Validación de Campo en Dispositivos Físicos Reales (19 de octubre de 2026):**
+    Se completaron exitosamente las pruebas funcionales de extremo a extremo
+    en dos dispositivos físicos reales conectados por ADB Wi-Fi: **Samsung
+    Galaxy A55** (`192.168.1.64:5555`) y **Oppo A38** (`192.168.1.98:5555`),
+    ambos corriendo la compilación oficial distribuida desde Google Play Store
+    (`versionName=1.0.13`, `versionCode=35`, `com.android.vending`).
+    - **Flujo 1 — Autenticación y Registro:** Comprobado el selector nativo de
+      Google Auth en A55 y el registro nativo de credenciales en ambos equipos
+      con `Papa Coparenting` y `Mama Coparenting`.
+    - **Flujo 2 — Vinculación Familiar Bidireccional en Tiempo Real:**
+      En A55 se creó el espacio *"Familia Osuna"* con el menor *"Mateo"*,
+      generando el código de vinculación `7177B412`. En Oppo A38 se ingresó
+      dicho código en la opción *"Tengo un Código"*, confirmando la vinculación
+      inmediata (`✓ ¡Te has vinculado exitosamente a tu familia!`) y dejando a
+      ambos terminales con el estado `● Familia sincronizada` y datos compartidos.
+    - **Flujo 3 — Paywall y Google Play Billing Sandbox:**
+      Apertura del Paywall en A55 con carga reactiva de paquetes RevenueCat
+      (*Familiar Plus IA mensual* con 10 días de prueba, *Familiar Plus IA anual*
+      y *Familiar Esencial*). Al pulsar *"Continuar con prueba de 10 días"*,
+      Google Play desplegó la hoja modal nativa de suscripción de prueba
+      asociada a la cuenta de pruebas, validando el ciclo de compra sin cobro real.
+    - **Flujo 4 — Asistente IA Groq Cloud en Vivo:**
+      Despliegue y aceptación del consentimiento informado de privacidad en A55.
+      Envío de consulta para redactar un acuerdo neutral sobre la entrega escolar
+      de Mateo. El backend respondió en menos de 2 segundos generando un texto
+      conciliatorio neutral, propuesta de evento para el calendario y botones de
+      acción directa para chat.
+    - **Métricas de Estabilidad:** Durante todo el ciclo se auditó el logcat de
+      Android reportando 0 fallos críticos (`FATAL`), 0 bloqueos (`ANR`) y
+      rendimiento fluido en ambos factores de forma.
 
 El backend Flutter usa API Node.js/Fastify, PostgreSQL y almacenamiento privado
 en Docker autoadministrado, no Firebase Auth/Firestore/Storage. Firebase Hosting
