@@ -1,17 +1,22 @@
 package com.coparentingmx.app
 
+import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.SoundPool
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     private val splashAudioChannel = "coparentingmx/splash_audio"
     private var heartbeatPool: SoundPool? = null
-    private var heartbeatSoundId = 0
-    private var heartbeatLoaded = false
+    @Volatile private var heartbeatSoundId = 0
+    @Volatile private var heartbeatLoaded = false
+    private val ioExecutor = Executors.newSingleThreadExecutor()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -31,23 +36,26 @@ class MainActivity : FlutterActivity() {
             }
         }
 
-        try {
-            assets.openFd("flutter_assets/assets/audio/heartbeat_soft.wav").use { audio ->
-                heartbeatSoundId = pool.load(audio, 1)
-            }
-        } catch (error: Exception) {
+        // Carga en hilo secundario para garantizar 0 ms de bloqueo en el hilo UI principal (Anti-ANR)
+        ioExecutor.execute {
             try {
-                val tempFile = java.io.File(cacheDir, "heartbeat_soft.wav")
-                if (!tempFile.exists() || tempFile.length() == 0L) {
-                    assets.open("flutter_assets/assets/audio/heartbeat_soft.wav").use { input ->
-                        tempFile.outputStream().use { output ->
-                            input.copyTo(output)
+                assets.openFd("flutter_assets/assets/audio/heartbeat_soft.wav").use { audio ->
+                    heartbeatSoundId = pool.load(audio, 1)
+                }
+            } catch (error: Exception) {
+                try {
+                    val tempFile = File(cacheDir, "heartbeat_soft.wav")
+                    if (!tempFile.exists() || tempFile.length() == 0L) {
+                        assets.open("flutter_assets/assets/audio/heartbeat_soft.wav").use { input ->
+                            tempFile.outputStream().use { output ->
+                                input.copyTo(output)
+                            }
                         }
                     }
+                    heartbeatSoundId = pool.load(tempFile.absolutePath, 1)
+                } catch (fallbackError: Exception) {
+                    Log.w("CoParentingSplash", "Could not load splash heartbeat via fallback", fallbackError)
                 }
-                heartbeatSoundId = pool.load(tempFile.absolutePath, 1)
-            } catch (fallbackError: Exception) {
-                Log.w("CoParentingSplash", "Could not load splash heartbeat via fallback", fallbackError)
             }
         }
 
@@ -55,7 +63,9 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "playHeartbeat" -> {
-                        if (heartbeatLoaded) {
+                        val audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                        val isNormalRinger = audioManager?.ringerMode == AudioManager.RINGER_MODE_NORMAL
+                        if (heartbeatLoaded && isNormalRinger) {
                             heartbeatPool?.play(heartbeatSoundId, 0.34f, 0.34f, 1, 0, 1f)
                         }
                         result.success(null)
@@ -66,6 +76,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        ioExecutor.shutdownNow()
         heartbeatPool?.release()
         heartbeatPool = null
         heartbeatLoaded = false

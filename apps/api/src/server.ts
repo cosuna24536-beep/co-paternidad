@@ -857,7 +857,14 @@ app.delete('/families/:familyId/children/:childId/medical/:section/:entryId', { 
   const tableMap = { allergies: 'medical_allergies', vaccines: 'medical_vaccines', records: 'medical_records' } as const;
   const table = tableMap[params.section];
 
-  await pool.query(`delete from ${table} where id = $1 and family_id = $2`, [params.entryId, familyId]);
+  if (params.section === 'allergies') {
+    await pool.query('delete from medical_allergies where id = $1 and family_id = $2', [params.entryId, familyId]);
+  } else if (params.section === 'vaccines') {
+    await pool.query('delete from medical_vaccines where id = $1 and family_id = $2', [params.entryId, familyId]);
+  } else {
+    await pool.query('delete from medical_records where id = $1 and family_id = $2', [params.entryId, familyId]);
+  }
+
   await writeAudit(pool, familyId, user.id, `medical.${params.section}.deleted`, table, params.entryId, {
     childId: params.childId
   });
@@ -1652,10 +1659,14 @@ app.setErrorHandler((error, request, reply) => {
   });
 });
 
-await app.listen({
-  host: env.HOST,
-  port: env.PORT
-});
+if (env.NODE_ENV !== 'test') {
+  await app.listen({
+    host: env.HOST,
+    port: env.PORT
+  });
+}
+
+export { app };
 
 function signToken(user: AuthUser) {
   return jwt.sign(user, env.JWT_SECRET, {

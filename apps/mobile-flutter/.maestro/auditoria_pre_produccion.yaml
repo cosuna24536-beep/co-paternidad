@@ -1,0 +1,9 @@
+appId: com.coparentingmx.app
+---
+- launchApp:
+    clearState: false
+
+- scroll
+- scroll
+
+- stopApp

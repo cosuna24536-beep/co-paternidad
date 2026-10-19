@@ -1,0 +1,33 @@
+rules:
+  - id: coparenting-pg-raw-sql-interpolation
+    languages: [typescript, javascript]
+    message: "Posible inyección SQL en consulta pg: usa siempre parámetros posicionales ($1, $2) en lugar de interpolación de cadenas."
+    severity: ERROR
+    patterns:
+      - pattern: $POOL.query(`...${$VAR}...`, ...)
+      - pattern-not: $POOL.query(`select ... from ${tableForCoreCollection(...)} ...`, ...)
+
+  - id: coparenting-SSL-reject-unauthorized-false
+    languages: [typescript]
+    message: "Advertencia de seguridad en PostgreSQL SSL: rejectUnauthorized: false permite ataques MITM si no se valida el certificado CA en producción."
+    severity: WARNING
+    pattern: |
+      rejectUnauthorized: false
+
+  - id: coparenting-hardcoded-secrets-dart
+    languages: [generic]
+    paths:
+      include:
+        - "**/apps/mobile-flutter/lib/**/*.dart"
+    message: "No se permiten llaves privadas, tokens JWT ni secretos de API codificados directamente en el cliente Flutter."
+    severity: ERROR
+    pattern-regex: "(?i)(groq_api_key|jwt_secret|Bearer eyJ[a-zA-Z0-9_-]+|sk-[a-zA-Z0-9]{20,})"
+
+  - id: coparenting-insecure-shared-preferences-token
+    languages: [generic]
+    paths:
+      include:
+        - "**/apps/mobile-flutter/lib/**/*.dart"
+    message: "Los tokens de sesión o credenciales sensibles deben almacenarse en flutter_secure_storage, nunca en SharedPreferences en texto plano."
+    severity: WARNING
+    pattern-regex: "SharedPreferences.*setString\\(['\"](token|jwt|password|refresh_token)['\"]"
