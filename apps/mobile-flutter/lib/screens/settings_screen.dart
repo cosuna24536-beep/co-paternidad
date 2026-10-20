@@ -10,6 +10,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'login_screen.dart';
 import 'paywall_screen.dart';
+import '../models/subscription.dart';
+import '../services/pdf_report_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -20,6 +22,9 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final _codeController = TextEditingController();
+  Subscription? _subscription;
+  bool _isLoadingSub = true;
+
   static final _privacyPolicyUri = Uri.parse(
     'https://coparentingmx-legal.web.app/legal/privacy.html',
   );
@@ -29,6 +34,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
   static final _supportUri = Uri.parse(
     'https://coparentingmx-legal.web.app/legal/support.html',
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSubscription();
+  }
+
+  Future<void> _loadSubscription() async {
+    try {
+      final sub = await familyService.fetchSubscription();
+      if (mounted) {
+        setState(() {
+          _subscription = sub;
+          _isLoadingSub = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isLoadingSub = false);
+      }
+    }
+  }
 
   Future<void> _openPrivacyPolicy() async {
     try {
@@ -45,11 +72,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _openPlans() async {
     final subscription = await familyService.fetchSubscription();
     if (!mounted) return;
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => PaywallScreen(subscription: subscription),
       ),
     );
+    if (mounted) {
+      _loadSubscription();
+    }
   }
 
   void _generateInvite() async {
@@ -328,6 +358,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -335,7 +368,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
             Text(
-              'CoParenting',
+              'Ajustes de Familia',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
@@ -355,23 +388,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.fromLTRB(
+          16.0,
+          16.0,
+          16.0,
+          bottomInset > 0 ? bottomInset + 48 : 48,
+        ),
         children: [
-          Card(
-            child: ListTile(
-              leading: const Icon(
-                Icons.workspace_premium,
-                color: Color(0xFF0058BE),
-              ),
-              title: const Text('Planes y suscripción'),
-              subtitle: const Text(
-                'Esencial desde \$69 MXN al mes · IA incluida',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _openPlans,
-            ),
-          ),
-          const SizedBox(height: 8),
+          // Tarjeta de Plan y Suscripción Inteligente
+          _buildSubscriptionCard(theme, isDark),
+          const SizedBox(height: 20),
           const Text(
             'Administración de Familia',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
@@ -519,6 +545,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const Divider(),
           const SizedBox(height: 8),
           const Text(
+            'Reportes y Validez Legal',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.verified_outlined, color: Color(0xFF0058BE)),
+              title: const Text('Exportar Reporte Familiar Certificado (PDF)'),
+              subtitle: const Text(
+                'Genera un estado contable inalterable con folio y sello para acuerdos o juzgados',
+              ),
+              trailing: const Icon(Icons.download_rounded),
+              onTap: _exportCertifiedReport,
+            ),
+          ),
+          const SizedBox(height: 28),
+          const Divider(),
+          const SizedBox(height: 8),
+          const Text(
             'Cuenta',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
@@ -609,4 +654,228 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+
+  Widget _buildSubscriptionCard(ThemeData theme, bool isDark) {
+    if (_isLoadingSub) {
+      return Container(
+        height: 100,
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: const Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+
+    final sub = _subscription;
+    final planName = sub?.planDisplayName ?? 'Plan Gratuito';
+    final statusBadge = sub?.statusBadgeLabel ?? 'Sin suscripción activa';
+    final isPlus = sub?.hasAiAccess ?? false;
+    final isTrial = sub?.isTrialing ?? false;
+
+    final badgeColor = isTrial
+        ? const Color(0xFF7C3AED)
+        : (sub?.hasAccess ?? false)
+            ? const Color(0xFF027A48)
+            : const Color(0xFF64748B);
+
+    final badgeBg = isTrial
+        ? const Color(0xFFF3E8FF)
+        : (sub?.hasAccess ?? false)
+            ? const Color(0xFFECFDF3)
+            : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9));
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: (isPlus || isTrial)
+              ? const Color(0xFF7C3AED).withValues(alpha: 0.35)
+              : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+          width: (isPlus || isTrial) ? 1.5 : 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: _openPlans,
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: (isPlus || isTrial)
+                            ? const Color(0xFF7C3AED).withValues(alpha: 0.12)
+                            : const Color(0xFF0058BE).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        (isPlus || isTrial)
+                            ? Icons.auto_awesome
+                            : Icons.workspace_premium,
+                        color: (isPlus || isTrial)
+                            ? const Color(0xFF7C3AED)
+                            : const Color(0xFF0058BE),
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                planName,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: badgeBg,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              statusBadge,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: badgeColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right,
+                      color: Color(0xFF94A3B8),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  sub?.planBenefitsSummary ??
+                      'Esencial desde \$69 MXN/mes · Asistente IA y finanzas familiares 50/50',
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                  ),
+                ),
+                if (isTrial && sub != null) ...[
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: (sub.trialDaysLeft / 10.0).clamp(0.0, 1.0),
+                      backgroundColor: isDark
+                          ? const Color(0xFF334155)
+                          : const Color(0xFFEDE9FE),
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        Color(0xFF7C3AED),
+                      ),
+                      minHeight: 6,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${sub.trialDaysLeft} de 10 días de prueba restantes',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportCertifiedReport() async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Row(
+            children: [
+              SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
+              ),
+              SizedBox(width: 12),
+              Text('Generando reporte certificado...'),
+            ],
+          ),
+          duration: Duration(seconds: 2),
+        ),
+      );
+
+      final expenses = await familyService.fetchExpenses();
+      final balance = await familyService.fetchExpensesBalance();
+      final children = await familyService.fetchChildren();
+      final childName = children.isNotEmpty
+          ? (children.first['displayName'] as String? ?? 'Hijo/a')
+          : 'Familia';
+
+      final castedExpenses = expenses
+          .whereType<Map<String, dynamic>>()
+          .toList();
+
+      await PdfReportService().generateAndShareExpensesReport(
+        familyName: 'Familia CoParenting MX',
+        expenses: castedExpenses,
+        balance: balance,
+        childName: childName,
+      );
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text('Error al generar reporte: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
 }
+

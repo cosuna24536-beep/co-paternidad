@@ -491,7 +491,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
             Text(
-              'CoParenting',
+              'CoParenting MX',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
@@ -553,7 +553,14 @@ class _SchoolScreenState extends State<SchoolScreen> {
               'Agrega circulares, calificaciones o pagos pendientes.',
             )
           : ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                MediaQuery.of(context).padding.bottom > 0
+                    ? MediaQuery.of(context).padding.bottom + 32
+                    : 32,
+              ),
               itemCount: _items.length,
               itemBuilder: (_, i) {
                 final item = _items[i] as Map<String, dynamic>;

@@ -21,6 +21,7 @@ import 'vault_screen.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/touchable_scale.dart';
 import '../services/theme_service.dart';
+import '../models/subscription.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -109,88 +110,150 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text('Perfil'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 40,
-              backgroundColor: Theme.of(
-                context,
-              ).colorScheme.primary.withValues(alpha: 0.1),
-              child: Text(
-                user?.displayName.isNotEmpty == true
-                    ? user!.displayName[0].toUpperCase()
-                    : 'U',
-                style: TextStyle(
-                  fontSize: 32,
-                  color: Theme.of(context).colorScheme.primary,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircleAvatar(
+                radius: 36,
+                backgroundColor: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: 0.1),
+                child: Text(
+                  user?.displayName.isNotEmpty == true
+                      ? user!.displayName[0].toUpperCase()
+                      : 'U',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              user?.displayName ?? 'Usuario',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-            ),
-            const SizedBox(height: 4),
-            Text(user?.email ?? '', style: const TextStyle(color: Colors.grey)),
-            const SizedBox(height: 16),
-            const Divider(),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  themeService.isDarkMode ? Icons.dark_mode : Icons.light_mode,
-                  size: 16,
-                  color: themeService.isDarkMode ? Colors.amber : const Color(0xFF0058BE),
+              const SizedBox(height: 12),
+              Text(
+                user?.displayName ?? 'Usuario',
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              ),
+              const SizedBox(height: 2),
+              Text(user?.email ?? '', style: const TextStyle(color: Colors.grey, fontSize: 13)),
+              const SizedBox(height: 10),
+              FutureBuilder<Subscription?>(
+                future: familyService.fetchSubscription(),
+                builder: (context, snapshot) {
+                  final sub = snapshot.data;
+                  final planName = sub?.planDisplayName ?? 'Plan Gratuito';
+                  final isTrial = sub?.isTrialing ?? false;
+                  final hasPlus = sub?.hasAiAccess ?? false;
+
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: (hasPlus || isTrial)
+                          ? const Color(0xFFF3E8FF)
+                          : const Color(0xFFEBF3FF),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: (hasPlus || isTrial)
+                            ? const Color(0xFFD8B4FE)
+                            : const Color(0xFFBFDBFE),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          (hasPlus || isTrial)
+                              ? Icons.auto_awesome
+                              : Icons.workspace_premium,
+                          size: 15,
+                          color: (hasPlus || isTrial)
+                              ? const Color(0xFF7C3AED)
+                              : const Color(0xFF0058BE),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          planName,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: (hasPlus || isTrial)
+                                ? const Color(0xFF7C3AED)
+                                : const Color(0xFF0058BE),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              const Divider(),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    themeService.isDarkMode ? Icons.dark_mode : Icons.light_mode,
+                    size: 16,
+                    color: themeService.isDarkMode ? Colors.amber : const Color(0xFF0058BE),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Tema de la app:',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    icon: Icon(Icons.wb_sunny_outlined, size: 16),
+                    label: Text('Claro', style: TextStyle(fontSize: 11)),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.dark,
+                    icon: Icon(Icons.nightlight_round, size: 16),
+                    label: Text('Oscuro', style: TextStyle(fontSize: 11)),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    icon: Icon(Icons.brightness_auto, size: 16),
+                    label: Text('Auto', style: TextStyle(fontSize: 11)),
+                  ),
+                ],
+                selected: {themeService.themeMode},
+                onSelectionChanged: (newSelection) {
+                  HapticFeedback.lightImpact();
+                  themeService.setThemeMode(newSelection.first);
+                  (context as Element).markNeedsBuild();
+                },
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0058BE),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  icon: const Icon(Icons.settings, size: 18),
+                  label: const Text('Ajustes de Familia', style: TextStyle(fontWeight: FontWeight.bold)),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                    );
+                  },
                 ),
-                const SizedBox(width: 8),
-                const Text(
-                  'Tema de la app:',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            SegmentedButton<ThemeMode>(
-              segments: const [
-                ButtonSegment(
-                  value: ThemeMode.light,
-                  icon: Icon(Icons.wb_sunny_outlined, size: 16),
-                  label: Text('Claro', style: TextStyle(fontSize: 11)),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.dark,
-                  icon: Icon(Icons.nightlight_round, size: 16),
-                  label: Text('Oscuro', style: TextStyle(fontSize: 11)),
-                ),
-                ButtonSegment(
-                  value: ThemeMode.system,
-                  icon: Icon(Icons.brightness_auto, size: 16),
-                  label: Text('Auto', style: TextStyle(fontSize: 11)),
-                ),
-              ],
-              selected: {themeService.themeMode},
-              onSelectionChanged: (newSelection) {
-                HapticFeedback.lightImpact();
-                themeService.setThemeMode(newSelection.first);
-                (context as Element).markNeedsBuild();
-              },
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.settings),
-              label: const Text('Ajustes de Familia'),
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                );
-              },
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -227,6 +290,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final iOwe = (_balance?['iOwe'] as num?)?.toDouble() ?? 0;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -238,7 +302,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+                  padding: EdgeInsets.fromLTRB(18, 18, 18, bottomInset > 0 ? bottomInset + 100 : 100),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -368,6 +432,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       fontWeight: FontWeight.w600,
                       color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
                     ),
+                  ),
+                  FutureBuilder<Subscription?>(
+                    future: familyService.fetchSubscription(),
+                    builder: (context, snapshot) {
+                      final sub = snapshot.data;
+                      if (sub == null) return const SizedBox.shrink();
+                      final isPlus = sub.hasAiAccess;
+                      final isTrial = sub.isTrialing;
+                      return Container(
+                        margin: const EdgeInsets.only(left: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        decoration: BoxDecoration(
+                          color: (isPlus || isTrial)
+                              ? (isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.3) : const Color(0xFFF3E8FF))
+                              : (isDark ? const Color(0xFF0058BE).withValues(alpha: 0.3) : const Color(0xFFEBF3FF)),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          isTrial ? 'Trial Plus' : sub.planDisplayName,
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            color: (isPlus || isTrial)
+                                ? (isDark ? const Color(0xFFA78BFA) : const Color(0xFF7C3AED))
+                                : (isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE)),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

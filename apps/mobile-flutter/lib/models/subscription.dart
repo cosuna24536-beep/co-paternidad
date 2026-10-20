@@ -59,4 +59,53 @@ class Subscription {
     final diff = currentPeriodEndsAt!.difference(DateTime.now()).inHours / 24.0;
     return diff <= 0 ? 0 : diff.ceil();
   }
+
+  bool get hasAiAccess =>
+      entitlements.contains('ai_access') || (planId?.contains('plus') ?? false);
+
+  /// Nombre comercial legible del plan
+  String get planDisplayName {
+    if (hasAiAccess) {
+      return 'Familiar Plus IA';
+    }
+    if (entitlements.contains('essential_access') ||
+        (planId?.contains('esencial') ?? false)) {
+      return 'Familiar Esencial';
+    }
+    if (isTrialing) {
+      return 'Prueba Familiar Plus IA';
+    }
+    return 'Plan Gratuito';
+  }
+
+  /// Etiqueta corta de estado
+  String get statusBadgeLabel {
+    if (isTrialing) {
+      final days = trialDaysLeft;
+      return days > 0 ? 'Prueba activa · $days ${days == 1 ? "día" : "días"}' : 'Prueba por finalizar';
+    }
+    switch (status) {
+      case 'active':
+        return 'Suscripción Activa';
+      case 'canceled':
+        return 'Cancelada (Vigente)';
+      case 'past_due':
+        return 'Pago pendiente';
+      case 'expired':
+        return 'Prueba vencida';
+      default:
+        return 'Plan Básico';
+    }
+  }
+
+  /// Resumen de beneficios activos
+  String get planBenefitsSummary {
+    if (hasAiAccess || isTrialing) {
+      return 'Familia completa · Asistente IA neutral · Finanzas 50/50 · Salud y Calendario';
+    }
+    if (entitlements.contains('essential_access')) {
+      return 'Familia completa · Finanzas 50/50 · Salud y Calendario · IA básica';
+    }
+    return 'Funciones básicas familiares · Actualiza para desbloquear IA y sincronización ilimitada';
+  }
 }

@@ -316,7 +316,14 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                     : RefreshIndicator(
                         onRefresh: _load,
                         child: ListView.separated(
-                          padding: const EdgeInsets.all(16),
+                          padding: EdgeInsets.fromLTRB(
+                            16,
+                            16,
+                            16,
+                            MediaQuery.of(context).padding.bottom > 0
+                                ? MediaQuery.of(context).padding.bottom + 24
+                                : 24,
+                          ),
                           itemCount: filteredItems.length,
                           separatorBuilder: (_, _) => const SizedBox(height: 10),
                           itemBuilder: (context, index) {

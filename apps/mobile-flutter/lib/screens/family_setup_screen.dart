@@ -184,7 +184,14 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: EdgeInsets.fromLTRB(
+            24,
+            12,
+            24,
+            MediaQuery.of(context).padding.bottom > 0
+                ? MediaQuery.of(context).padding.bottom + 24
+                : 24,
+          ),
           child: _createdFamilyCode != null
               ? _buildSuccessView(isDark)
               : _buildSetupForms(theme, isDark),

@@ -426,7 +426,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           ),
                         ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 32),
               ],
             ),
           ),

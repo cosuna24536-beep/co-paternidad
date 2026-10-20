@@ -265,6 +265,8 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
     if (_noFamily) {
       return Scaffold(
         appBar: AppBar(title: const Text('Registros legales')),
@@ -336,7 +338,12 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
               ),
             )
           : ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                bottomInset > 0 ? bottomInset + 80 : 80,
+              ),
               itemCount: _documents.length,
               itemBuilder: (_, i) {
                 final doc = _documents[i] as Map<String, dynamic>;
@@ -475,9 +482,12 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddDialog,
-        child: const Icon(Icons.add),
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 0),
+        child: FloatingActionButton(
+          onPressed: _showAddDialog,
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }

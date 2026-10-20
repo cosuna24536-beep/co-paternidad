@@ -9,7 +9,7 @@ import google.auth
 socket.setdefaulttimeout(300)
 
 CREDENTIALS_FILE = r"C:\Users\Cesar\.config\gcloud\play-console-mcp-co-paternidad.json"
-AAB_PATH = r"C:\Users\Cesar\Downloads\CoParentingMX_v1.0.6_build27_release.aab"
+AAB_PATH = r"D:\03_Proyectos\co-paternidad\apps\mobile-flutter\build\app\outputs\bundle\release\app-release.aab"
 PACKAGE_NAME = "com.coparentingmx.app"
 TRACK = "internal"  # Subir a Pruebas Internas para verificar de inmediato
 
@@ -54,13 +54,13 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.0.6 (27)",
+                "name": "1.0.17 (39)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Lanzamiento oficial v1.0.6 (Build 27) de CoParenting MX."
+                        "text": "Indicador de plan dinámico, corrección de márgenes inferiores en navegación de 3 botones y mejoras de interfaz."
                     }
                 ]
             }

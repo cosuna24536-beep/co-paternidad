@@ -585,6 +585,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final today = DateTime.now();
     final cells = _buildMonthDays(_focusedMonth);
     final selectedEvents = _selectedDay != null ? _eventsForDay(_selectedDay!) : [];
+    final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -821,7 +822,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               ),
                             )
                           : ListView.builder(
-                              padding: const EdgeInsets.all(16),
+                              padding: EdgeInsets.fromLTRB(
+                                16,
+                                16,
+                                16,
+                                bottomInset > 0 ? bottomInset + 80 : 80,
+                              ),
                               itemCount: selectedEvents.length,
                               itemBuilder: (context, index) {
                                 return _buildEventCard(selectedEvents[index], theme);
@@ -830,10 +836,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ],
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.add),
-        label: const Text('Nuevo Evento'),
-        onPressed: _showAddEventDialog,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 4 : 4),
+        child: FloatingActionButton.extended(
+          icon: const Icon(Icons.add),
+          label: const Text('Nuevo Evento'),
+          onPressed: _showAddEventDialog,
+        ),
       ),
     );
   }

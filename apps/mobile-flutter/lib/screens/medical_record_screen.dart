@@ -657,6 +657,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bottomInset = MediaQuery.of(context).padding.bottom;
 
     if (_noFamily) {
       return _buildEmptyState(
@@ -762,27 +763,30 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   child: TabBarView(
                     controller: _tabController,
                     children: [
-                      _buildAllergyTab(theme),
-                      _buildVaccineTab(theme),
-                      _buildRecordsTab(theme),
+                      _buildAllergyTab(theme, bottomInset),
+                      _buildVaccineTab(theme, bottomInset),
+                      _buildRecordsTab(theme, bottomInset),
                     ],
                   ),
                 ),
               ],
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          switch (_tabController.index) {
-            case 0:
-              _showAddAllergyDialog();
-            case 1:
-              _showAddVaccineDialog();
-            case 2:
-              _showAddRecordDialog();
-          }
-        },
-        backgroundColor: theme.colorScheme.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 0),
+        child: FloatingActionButton(
+          onPressed: () {
+            switch (_tabController.index) {
+              case 0:
+                _showAddAllergyDialog();
+              case 1:
+                _showAddVaccineDialog();
+              case 2:
+                _showAddRecordDialog();
+            }
+          },
+          backgroundColor: theme.colorScheme.primary,
+          child: const Icon(Icons.add, color: Colors.white),
+        ),
       ),
     );
   }
@@ -1044,7 +1048,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     );
   }
 
-  Widget _buildAllergyTab(ThemeData theme) {
+  Widget _buildAllergyTab(ThemeData theme, double bottomInset) {
     if (_allergies.isEmpty) {
       return _buildTabEmpty(
         'Sin alergias registradas',
@@ -1054,7 +1058,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     return RefreshIndicator(
       onRefresh: _loadMedical,
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 80 : 80),
         itemCount: _allergies.length,
         itemBuilder: (_, i) {
           final a = _allergies[i] as Map<String, dynamic>;
@@ -1115,7 +1119,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     );
   }
 
-  Widget _buildVaccineTab(ThemeData theme) {
+  Widget _buildVaccineTab(ThemeData theme, double bottomInset) {
     if (_vaccines.isEmpty) {
       return _buildTabEmpty(
         'Sin vacunas registradas',
@@ -1125,7 +1129,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     return RefreshIndicator(
       onRefresh: _loadMedical,
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 80 : 80),
         itemCount: _vaccines.length,
         itemBuilder: (_, i) {
           final v = _vaccines[i] as Map<String, dynamic>;
@@ -1200,7 +1204,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     );
   }
 
-  Widget _buildRecordsTab(ThemeData theme) {
+  Widget _buildRecordsTab(ThemeData theme, double bottomInset) {
     if (_records.isEmpty) {
       return _buildTabEmpty(
         'Sin registros médicos',
@@ -1210,7 +1214,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     return RefreshIndicator(
       onRefresh: _loadMedical,
       child: ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 80 : 80),
       itemCount: _records.length,
       itemBuilder: (_, i) {
         final r = _records[i] as Map<String, dynamic>;

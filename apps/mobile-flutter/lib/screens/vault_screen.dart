@@ -11,25 +11,26 @@ class VaultScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Centro familiar',
+          'Centro Familiar',
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
       body: GridView.count(
         crossAxisCount: 2,
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, bottomInset > 0 ? bottomInset + 32 : 32),
         crossAxisSpacing: 16.0,
         mainAxisSpacing: 16.0,
         children: [
           _buildVaultCard(
             context,
             Icons.medical_services,
-            'Registros medicos',
-            'Vacunas, recetas y seguimiento clinico',
+            'Registros médicos',
+            'Vacunas, recetas y seguimiento clínico',
             theme.colorScheme.primary,
             () {
               Navigator.push(

@@ -141,6 +141,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
           }).toList();
 
     final isDark = theme.brightness == Brightness.dark;
+    final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -422,8 +423,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
                             );
                           }, childCount: visiblePosts.length),
                         ),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: 80),
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: bottomInset > 0 ? bottomInset + 100 : 100,
+                    ),
                   ), // Bottom padding
                 ],
               ),

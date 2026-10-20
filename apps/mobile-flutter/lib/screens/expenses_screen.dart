@@ -1011,6 +1011,8 @@ ${report['legalNotice']}
 
     final isDark = theme.brightness == Brightness.dark;
 
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -1021,7 +1023,7 @@ ${report['legalNotice']}
             Image.asset('assets/images/logo.png', width: 28, height: 28),
             const SizedBox(width: 8),
             Text(
-              'CoParenting',
+              'CoParenting MX',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
@@ -1260,17 +1262,21 @@ ${report['legalNotice']}
                       ],
                     ),
                   ),
+                  SizedBox(height: bottomInset > 0 ? bottomInset + 120 : 120),
                 ],
               ),
             ),
           ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddExpenseDialog,
-        backgroundColor: theme.colorScheme.primary,
-        icon: const Icon(Icons.receipt_long, color: Colors.white),
-        label: const Text(
-          'Registrar Gasto',
-          style: TextStyle(color: Colors.white),
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 56 : 60),
+        child: FloatingActionButton.extended(
+          onPressed: _showAddExpenseDialog,
+          backgroundColor: theme.colorScheme.primary,
+          icon: const Icon(Icons.receipt_long, color: Colors.white),
+          label: const Text(
+            'Registrar Gasto',
+            style: TextStyle(color: Colors.white),
+          ),
         ),
       ),
     );
