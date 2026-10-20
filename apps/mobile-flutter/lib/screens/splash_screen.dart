@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/auth_service.dart';
+import '../widgets/coparenting_logo.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
@@ -19,8 +20,6 @@ class _SplashScreenState extends State<SplashScreen>
   static const _splashAudio = MethodChannel('coparentingmx/splash_audio');
 
   late final AnimationController _controller;
-  late final Animation<double> _logoOpacity;
-  late final Animation<double> _logoScale;
   late final Animation<double> _nameOpacity;
   late final Animation<Offset> _nameOffset;
   late final Animation<double> _taglineOpacity;
@@ -34,56 +33,6 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 2200),
     );
-    _logoOpacity = CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.22, curve: Curves.easeOut),
-    );
-    _logoScale = TweenSequence<double>([
-      TweenSequenceItem(
-        tween: Tween(
-          begin: 0.78,
-          end: 1.04,
-        ).chain(CurveTween(curve: Curves.easeOutBack)),
-        weight: 34,
-      ),
-      TweenSequenceItem(
-        tween: Tween(
-          begin: 1.04,
-          end: 1.0,
-        ).chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 14,
-      ),
-      TweenSequenceItem(tween: ConstantTween(1.0), weight: 17),
-      TweenSequenceItem(
-        tween: Tween(
-          begin: 1.0,
-          end: 1.055,
-        ).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 5,
-      ),
-      TweenSequenceItem(
-        tween: Tween(
-          begin: 1.055,
-          end: 1.0,
-        ).chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 6,
-      ),
-      TweenSequenceItem(
-        tween: Tween(
-          begin: 1.0,
-          end: 1.025,
-        ).chain(CurveTween(curve: Curves.easeOut)),
-        weight: 4,
-      ),
-      TweenSequenceItem(
-        tween: Tween(
-          begin: 1.025,
-          end: 1.0,
-        ).chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 6,
-      ),
-      TweenSequenceItem(tween: ConstantTween(1.0), weight: 14),
-    ]).animate(_controller);
     _nameOpacity = CurvedAnimation(
       parent: _controller,
       curve: const Interval(0.37, 0.58, curve: Curves.easeOut),
@@ -174,20 +123,9 @@ class _SplashScreenState extends State<SplashScreen>
               builder: (context, _) => Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  FadeTransition(
-                    opacity: _logoOpacity,
-                    child: ScaleTransition(
-                      scale: _logoScale,
-                      child: SizedBox(
-                        width: 170,
-                        height: 170,
-                        child: Image.asset(
-                          'assets/images/app_icon_source.png',
-                          fit: BoxFit.contain,
-                          semanticLabel: 'Símbolo de CoParenting MX',
-                        ),
-                      ),
-                    ),
+                  CoParentingAnimatedLogo(
+                    animation: _controller,
+                    size: 175,
                   ),
                   const SizedBox(height: 18),
                   FadeTransition(
