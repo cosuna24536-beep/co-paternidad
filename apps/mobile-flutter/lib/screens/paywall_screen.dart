@@ -157,6 +157,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
     }
   }
 
+  void _handleBack() {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      _logout();
+    }
+  }
+
   Future<void> _logout() async {
     await authService.signOut();
     if (!mounted) return;
@@ -171,9 +179,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isTrialExpired = widget.subscription?.status == 'trialing';
+    final canGoBack = Navigator.of(context).canPop();
 
     return PopScope(
-      canPop: false,
+      canPop: canGoBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !canGoBack) {
+          _logout();
+        }
+      },
       child: Scaffold(
         backgroundColor: isDark ? const Color(0xFF090D16) : const Color(0xFFF8FAFC),
         appBar: AppBar(
@@ -184,7 +198,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
               Icons.arrow_back,
               color: isDark ? Colors.white : const Color(0xFF1E293B),
             ),
-            onPressed: _logout,
+            onPressed: _handleBack,
             tooltip: 'Volver',
           ),
           actions: [
