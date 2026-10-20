@@ -54,13 +54,13 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.0.18 (40)",
+                "name": "1.0.19 (41)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Corrección de solapamiento del botón Nuevo Evento sobre el texto en el Calendario y mejoras de visualización."
+                        "text": "Empaquetado offline de tipografías Inter, eliminación de peticiones de fuentes por red y prevención de errores en Crashlytics."
                     }
                 ]
             }
