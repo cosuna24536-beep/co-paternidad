@@ -1344,8 +1344,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   Widget _buildTabEmpty(String title, String body) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
+        padding: const EdgeInsets.fromLTRB(32.0, 16.0, 32.0, 84.0),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.folder_open, size: 60, color: Colors.grey.shade300),
@@ -1386,7 +1387,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
             Text(
-              'CoParenting',
+              'CoParenting MX',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,

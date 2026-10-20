@@ -586,6 +586,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final cells = _buildMonthDays(_focusedMonth);
     final selectedEvents = _selectedDay != null ? _eventsForDay(_selectedDay!) : [];
     final bottomInset = MediaQuery.of(context).padding.bottom;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -802,23 +803,39 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ? const SizedBox.shrink()
                       : selectedEvents.isEmpty
                           ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.event_available, size: 48, color: Colors.grey.shade300),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Sin eventos el ${_selectedDay!.day} de ${_monthNames[_selectedDay!.month - 1]}',
-                                    style: const TextStyle(color: Color(0xFF667085)),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    'El Mediador IA puede agendar eventos\ncuando lleguen a un acuerdo.',
-                                    style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.fromLTRB(32, 12, 32, 92),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.event_available,
+                                      size: 48,
+                                      color: isDark ? const Color(0xFF334155) : Colors.grey.shade300,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'Sin eventos el ${_selectedDay!.day} de ${_monthNames[_selectedDay!.month - 1]}',
+                                      style: TextStyle(
+                                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475467),
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 14,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'El Mediador IA puede agendar eventos\ncuando lleguen a un acuerdo.',
+                                      style: TextStyle(
+                                        color: isDark ? const Color(0xFF64748B) : const Color(0xFF98A2B3),
+                                        fontSize: 12,
+                                        height: 1.35,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
                               ),
                             )
                           : ListView.builder(

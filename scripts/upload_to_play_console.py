@@ -54,13 +54,13 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.0.17 (39)",
+                "name": "1.0.18 (40)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Indicador de plan dinámico, corrección de márgenes inferiores en navegación de 3 botones y mejoras de interfaz."
+                        "text": "Corrección de solapamiento del botón Nuevo Evento sobre el texto en el Calendario y mejoras de visualización."
                     }
                 ]
             }
