@@ -1,0 +1,30 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "IA"
+- extendedWaitUntil:
+    visible: ".*IA.*|.*asistente.*|.*Escribe un mensaje.*"
+    timeout: 8000
+
+# Si aparece el diálogo de consentimiento de datos Groq
+- tapOn:
+    text: "Entiendo y continuar"
+    optional: true
+
+# Tocar la caja de texto
+- tapOn:
+    text: "Escribe un mensaje..."
+    optional: true
+
+- inputText: "Hola, necesito acordar con la otra parte que la entrega de Mateo este viernes sea a las 4:00 pm en la escuela. Redacta un acuerdo neutral."
+
+# Ocultar teclado
+- back
+
+# Tocar el botón enviar (flecha azul abajo a la derecha)
+- tapOn:
+    point: "91%,94%"
+
+# Esperar la respuesta de la IA
+- extendedWaitUntil:
+    visible: ".*Mateo.*|.*viernes.*|.*escuela.*|.*Soy una herramienta.*"
+    timeout: 15000

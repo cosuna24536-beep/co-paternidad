@@ -1,0 +1,28 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Gastos"
+
+- extendedWaitUntil:
+    visible: ".*Registrar Gasto.*|.*Balance.*"
+    timeout: 6000
+
+- tapOn: "Registrar Gasto"
+
+- extendedWaitUntil:
+    visible: ".*Descripción.*"
+    timeout: 5000
+
+- tapOn: "Descripción"
+- inputText: "Uniforme Escolar de Mateo"
+
+- tapOn: "Monto ($)"
+- inputText: "650"
+
+# Ocultar teclado
+- back
+
+- tapOn: "Guardar"
+
+- extendedWaitUntil:
+    visible: ".*325.*|.*Uniforme.*"
+    timeout: 8000

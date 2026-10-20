@@ -1,0 +1,34 @@
+appId: com.coparentingmx.app
+---
+- launchApp:
+    clearState: false
+
+- extendedWaitUntil:
+    visible: ".*Hola.*|.*Familia.*|.*Inicio.*"
+    timeout: 6000
+
+- tapOn:
+    text: "Inicio"
+    optional: true
+
+- scroll
+
+- tapOn: "Mensajes"
+
+- extendedWaitUntil:
+    visible: "Chat Familiar"
+    timeout: 5000
+
+- tapOn: "Chat Familiar"
+
+- extendedWaitUntil:
+    visible: ".*Escribe un mensaje.*|.*Mensajes.*"
+    timeout: 5000
+
+- tapOn: "Escribe un mensaje..."
+
+- inputText: "Hola Mariana, el asistente IA me sugirio confirmar si podemos hacer la entrega de Mateo este domingo a las 4pm en la escuela por reunion familiar."
+
+# Tocar el botón enviar (avión azul)
+- tapOn:
+    point: "91%,80%"

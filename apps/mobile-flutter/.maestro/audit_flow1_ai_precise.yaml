@@ -1,0 +1,25 @@
+appId: com.coparentingmx.app
+---
+# Si no está en IA, tocar IA
+- tapOn:
+    text: "IA"
+    optional: true
+
+- extendedWaitUntil:
+    visible: ".*consultas disponibles.*|.*neutralizar.*"
+    timeout: 5000
+
+# Tocar la caja de texto
+- tapOn:
+    text: "Escribe un mensaje para neutralizar..."
+
+- inputText: "Necesito pedirle a Mariana cambiar la entrega de Mateo este domingo por una reunión familiar, ayúdame a redactarlo de forma neutral"
+
+# Tocar directamente el botón azul de enviar (X: 84%, Y: 80%)
+- tapOn:
+    point: "84%,80%"
+
+# Esperar que la IA de Groq responda
+- extendedWaitUntil:
+    visible: ".*Mariana.*|.*Mateo.*|.*reunión familiar.*|.*domingo.*|.*Insertar en chat.*"
+    timeout: 15000

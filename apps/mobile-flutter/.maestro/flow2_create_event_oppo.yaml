@@ -1,0 +1,32 @@
+appId: com.coparentingmx.app
+---
+# Si estamos en el chat, volver atrás
+- back
+
+- extendedWaitUntil:
+    visible: ".*Calendario.*"
+    timeout: 5000
+
+- tapOn: "Calendario"
+
+- extendedWaitUntil:
+    visible: "Nuevo Evento"
+    timeout: 6000
+
+- tapOn: "Nuevo Evento"
+
+- extendedWaitUntil:
+    visible: ".*Título del evento.*"
+    timeout: 5000
+
+- tapOn: "Título del evento"
+- inputText: "Cita Pediatra Dr. Navarro"
+
+# Ocultar teclado
+- back
+
+- tapOn: "Guardar"
+
+- extendedWaitUntil:
+    visible: ".*Cita Pediatra.*|.*Evento agregado.*"
+    timeout: 6000

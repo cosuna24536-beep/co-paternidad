@@ -1,0 +1,7 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Calendario"
+
+- extendedWaitUntil:
+    visible: ".*Cita Pediatra.*"
+    timeout: 8000

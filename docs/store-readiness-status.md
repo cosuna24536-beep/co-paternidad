@@ -243,6 +243,11 @@
       `013_add_fcm_tokens.sql` en PostgreSQL del servidor `192.168.1.87` y se
       reconstruyó/reinició el contenedor `coparenting-api`, confirmando estado
       saludable (`ok: true, database: true`) en `https://coparenting-api.caalisolutions.com/health`.
+    - **Auditoría de Usuario Real (Canal Interno):** Ejecutada al 100% en
+      hardware físico real (Galaxy A55 y Oppo A38) cubriendo los 5 flujos críticos
+      (IA Groq, Chat P2P, Calendario de custodia, Finanzas 50/50, Paywall Play Billing
+      Sandbox y Certificado Legal en PDF). Dictamen: 100% APROBADO sin caídas.
+      Ver detalles en [auditoria_usuario_real_internal_testing.md](file:///d:/03_Proyectos/co-paternidad/docs/auditoria_usuario_real_internal_testing.md).
 
 El backend Flutter usa API Node.js/Fastify, PostgreSQL y almacenamiento privado
 en Docker autoadministrado, no Firebase Auth/Firestore/Storage. Firebase Hosting

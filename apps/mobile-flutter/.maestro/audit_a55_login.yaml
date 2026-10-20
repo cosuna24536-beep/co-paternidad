@@ -1,0 +1,30 @@
+appId: com.coparentingmx.app
+---
+- launchApp:
+    clearState: false
+
+- runFlow:
+    when:
+      visible: "Permitir"
+    commands:
+      - tapOn: "Permitir"
+
+- runFlow:
+    when:
+      visible: "Saltar"
+    commands:
+      - tapOn: "Saltar"
+
+- tapOn: "Correo electrónico"
+- inputText: "papa.coparenting.test@caalisolutions.com"
+
+- tapOn: "Contraseña"
+- inputText: "Password123!"
+
+- back
+
+- tapOn: "Entrar"
+
+- extendedWaitUntil:
+    visible: "Familia|Bienvenido|Panel"
+    timeout: 10000

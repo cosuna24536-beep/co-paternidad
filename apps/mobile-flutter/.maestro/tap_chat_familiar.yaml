@@ -1,0 +1,6 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Chat Familiar"
+- extendedWaitUntil:
+    visible: ".*Escribe un mensaje.*"
+    timeout: 5000

@@ -1,0 +1,6 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Exportar Certificado"
+- extendedWaitUntil:
+    visible: "Imprimir|Compartir|Guardar|PDF|Drive|Adobe|Quick Share"
+    timeout: 10000

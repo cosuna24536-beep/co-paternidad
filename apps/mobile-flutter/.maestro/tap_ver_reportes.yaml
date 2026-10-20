@@ -1,0 +1,6 @@
+appId: com.coparentingmx.app
+---
+- tapOn: "Ver Reportes"
+- extendedWaitUntil:
+    visible: "Estado de Cuenta Legal|Exportar Certificado|FOLIO"
+    timeout: 10000
