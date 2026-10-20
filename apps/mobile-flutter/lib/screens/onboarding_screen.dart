@@ -28,6 +28,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'description':
           'Sincroniza eventos, clases y citas médicas de tus hijos en un solo lugar. Ambos estarán siempre informados.',
       'icon': Icons.calendar_month_rounded,
+      'image': 'assets/images/onboarding_calendar.png',
       'color': const Color(0xFFE8F5E9),
       'iconColor': const Color(0xFF2E7D32),
     },
@@ -36,6 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'description':
           'Registra gastos y consulta el balance de forma discreta. Sin sorpresas, solo cuentas claras por el bienestar de tus hijos.',
       'icon': Icons.account_balance_wallet_rounded,
+      'image': 'assets/images/onboarding_expenses.png',
       'color': const Color(0xFFFFF3E0),
       'iconColor': const Color(0xFFE65100),
     },
@@ -45,6 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         'description':
             'Nuestro asistente IA te ayuda a negociar cambios de horario con empatía, automatizando los ajustes en el calendario.',
         'icon': Icons.smart_toy_rounded,
+        'image': 'assets/images/onboarding_ai.png',
         'color': const Color(0xFFF3E5F5),
         'iconColor': const Color(0xFF6A1B9A),
       },
@@ -121,22 +124,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           const SizedBox(height: 32),
                         ],
 
-                        // Imagen / Icono ilustrativo
+                        // Imagen / Ilustración 3D realista
                         Container(
-                          height: 250,
+                          height: 270,
                           width: double.infinity,
                           decoration: BoxDecoration(
                             color: isDark
-                                ? theme.colorScheme.surface
-                                : (data['color'] as Color),
+                                ? const Color(0xFF131D2E)
+                                : Colors.white,
                             borderRadius: BorderRadius.circular(32),
-                            border: isDark
-                                ? Border.all(
-                                    color: theme.colorScheme.outline
-                                        .withValues(alpha: 0.4),
-                                    width: 1,
-                                  )
-                                : null,
+                            border: Border.all(
+                              color: isDark
+                                  ? const Color(0xFF334155).withValues(alpha: 0.6)
+                                  : const Color(0xFFE2E8F0),
+                              width: 1.2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: isDark
+                                    ? Colors.black.withValues(alpha: 0.45)
+                                    : (data['color'] as Color).withValues(alpha: 0.35),
+                                blurRadius: 28,
+                                offset: const Offset(0, 12),
+                              ),
+                            ],
                           ),
                           child: Center(
                             child: index == 0
@@ -160,13 +171,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     },
                                     child: const Tooltip(
                                       message: 'Toca para ver animación',
-                                      child: CoParentingLogo(size: 160),
+                                      child: CoParentingLogo(size: 170, showGlow: true),
                                     ),
                                   )
-                                : Icon(
-                                    data['icon'] as IconData,
-                                    size: 100,
-                                    color: data['iconColor'] as Color,
+                                : ClipRRect(
+                                    borderRadius: BorderRadius.circular(28),
+                                    child: Image.asset(
+                                      data['image'] as String,
+                                      height: 260,
+                                      width: 260,
+                                      fit: BoxFit.contain,
+                                      filterQuality: FilterQuality.high,
+                                    ),
                                   ),
                           ),
                         ),
