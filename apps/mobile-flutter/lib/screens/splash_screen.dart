@@ -179,17 +179,12 @@ class _SplashScreenState extends State<SplashScreen>
                     child: ScaleTransition(
                       scale: _logoScale,
                       child: SizedBox(
-                        width: 224,
-                        height: 224,
-                        child: ClipRect(
-                          child: Transform.scale(
-                            scale: 1.8,
-                            child: Image.asset(
-                              'assets/images/brand_mark.png',
-                              fit: BoxFit.contain,
-                              semanticLabel: 'Símbolo de CoParenting MX',
-                            ),
-                          ),
+                        width: 170,
+                        height: 170,
+                        child: Image.asset(
+                          'assets/images/app_icon_source.png',
+                          fit: BoxFit.contain,
+                          semanticLabel: 'Símbolo de CoParenting MX',
                         ),
                       ),
                     ),

@@ -21,7 +21,9 @@ void main() async {
       return true;
     };
   } catch (e) {
-    debugPrint('[Firebase] Inicialización omitida o en entorno sin servicios: $e');
+    debugPrint(
+      '[Firebase] Inicialización omitida o en entorno sin servicios: $e',
+    );
   }
 
   await themeService.init();
