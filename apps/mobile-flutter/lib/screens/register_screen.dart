@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
+import '../widgets/coparenting_logo.dart';
 import 'family_setup_screen.dart';
 import 'main_screen.dart';
 
@@ -156,9 +157,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ],
                   ),
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    fit: BoxFit.contain,
+                  child: const CoParentingLogo(
+                    size: 52,
                   ),
                 ),
                 const SizedBox(height: 24),
