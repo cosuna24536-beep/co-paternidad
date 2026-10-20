@@ -78,12 +78,12 @@
       y="445"
       text-anchor="middle"
       font-family="Inter, system-ui, -apple-system, sans-serif"
-      font-size="52"
+      font-size="46"
       font-weight="800"
       letter-spacing="-1.5"
       fill="#3b82f6"
     >
-      CoParenting
+      CoParenting MX
     </text>
   </g>
 </svg>

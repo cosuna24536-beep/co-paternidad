@@ -77,13 +77,13 @@ export const CoParentingLogo: React.FC<CoParentingLogoProps> = ({
               className="font-extrabold fill-blue-600 tracking-tight"
               style={{
                 fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
-                fontSize: '52px',
+                fontSize: '46px',
                 fontWeight: 800,
                 letterSpacing: '-1.5px',
                 fill: '#2563eb',
               }}
             >
-              CoParenting
+              CoParenting MX
             </text>
           )}
         </g>
