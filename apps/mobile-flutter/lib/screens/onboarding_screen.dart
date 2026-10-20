@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../app_features.dart';
+import '../widgets/coparenting_logo.dart';
 import 'login_screen.dart';
+import 'splash_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -115,7 +117,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       children: [
                         // Logotipo superior (solo en las pantallas 2, 3 y 4)
                         if (index != 0) ...[
-                          Image.asset('assets/images/logo.png', height: 60),
+                          const CoParentingLogo(size: 50),
                           const SizedBox(height: 32),
                         ],
 
@@ -138,10 +140,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           child: Center(
                             child: index == 0
-                                ? Image.asset(
-                                    'assets/images/logo.png',
-                                    height: 150,
-                                    fit: BoxFit.contain,
+                                ? GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      Navigator.of(context).push(
+                                        PageRouteBuilder<void>(
+                                          pageBuilder: (context, animation, secondaryAnimation) =>
+                                              const SplashScreen(),
+                                          transitionsBuilder:
+                                              (context, animation, secondaryAnimation, child) =>
+                                                  FadeTransition(
+                                            opacity: animation,
+                                            child: child,
+                                          ),
+                                          transitionDuration:
+                                              const Duration(milliseconds: 500),
+                                        ),
+                                      );
+                                    },
+                                    child: const Tooltip(
+                                      message: 'Toca para ver animación',
+                                      child: CoParentingLogo(size: 160),
+                                    ),
                                   )
                                 : Icon(
                                     data['icon'] as IconData,

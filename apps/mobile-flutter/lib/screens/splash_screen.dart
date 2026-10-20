@@ -82,13 +82,19 @@ class _SplashScreenState extends State<SplashScreen>
       user = null;
     }
 
-    await Future<void>.delayed(const Duration(milliseconds: 2200));
+    await Future<void>.delayed(const Duration(milliseconds: 2600));
     if (!mounted) return;
+
+    final navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.pop();
+      return;
+    }
 
     final Widget destination = user == null
         ? const OnboardingScreen()
         : const MainScreen();
-    Navigator.of(context).pushReplacement(
+    navigator.pushReplacement(
       PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) => destination,
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
@@ -107,12 +113,24 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFEAF4FF), Color(0xFFF0EEFF), Color(0xFFFFEFF5)],
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          _controller.reset();
+          _controller.forward();
+          unawaited(
+            Future<void>.delayed(
+              const Duration(milliseconds: 1400),
+              _playHeartbeat,
+            ),
+          );
+        },
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFEAF4FF), Color(0xFFF0EEFF), Color(0xFFFFEFF5)],
             stops: [0.0, 0.56, 1.0],
           ),
         ),
@@ -180,6 +198,7 @@ class _SplashScreenState extends State<SplashScreen>
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
