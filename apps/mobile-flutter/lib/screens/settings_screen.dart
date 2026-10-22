@@ -6,6 +6,7 @@ import '../services/family_service.dart';
 import '../services/theme_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
+import '../widgets/logout_confirmation_dialog.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'login_screen.dart';
@@ -606,34 +607,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               title: const Text('Cerrar sesión'),
               subtitle: const Text('Salir de tu cuenta en este dispositivo'),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                final confirm = await showDialog<bool>(
-                  context: context,
-                  builder: (c) => AlertDialog(
-                    title: const Text('Cerrar sesión'),
-                    content: const Text('¿Estás seguro de que deseas salir?'),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(c, false),
-                        child: const Text('Cancelar'),
-                      ),
-                      ElevatedButton(
-                        onPressed: () => Navigator.pop(c, true),
-                        child: const Text('Cerrar sesión'),
-                      ),
-                    ],
-                  ),
-                );
-                if (confirm == true && context.mounted) {
-                  await authService.signOut();
-                  if (context.mounted) {
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => const LoginScreen()),
-                      (_) => false,
-                    );
-                  }
-                }
-              },
+              onTap: () => showLogoutConfirmationDialog(context),
             ),
           ),
           const SizedBox(height: 8),
