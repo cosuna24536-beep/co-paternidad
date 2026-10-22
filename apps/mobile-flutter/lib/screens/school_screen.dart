@@ -137,7 +137,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '¿Deseas enviar este pago escolar a la liquidación pericial de Gastos?',
+              '¿Deseas enviar este pago escolar al registro de Gastos compartidos?',
               style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
             ),
             const SizedBox(height: 12),

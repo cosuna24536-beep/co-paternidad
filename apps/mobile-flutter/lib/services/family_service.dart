@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
+import 'offline_cache_service.dart';
 import '../models/subscription.dart';
 
 class FamilyService {
@@ -57,10 +58,16 @@ class FamilyService {
         '/families/$_familyId/core/expenses',
       );
       if (response != null && response['items'] != null) {
-        return response['items'] as List<dynamic>;
+        final items = response['items'] as List<dynamic>;
+        offlineCache.set('expenses_$_familyId', items);
+        return items;
       }
     } catch (e) {
       debugPrint('Error fetching expenses: $e');
+      final cached = await offlineCache.get('expenses_$_familyId');
+      if (cached != null && cached.data is List) {
+        return cached.data as List<dynamic>;
+      }
     }
     return [];
   }
@@ -73,10 +80,16 @@ class FamilyService {
         '/families/$_familyId/core/events',
       );
       if (response != null && response['items'] != null) {
-        return response['items'] as List<dynamic>;
+        final items = response['items'] as List<dynamic>;
+        offlineCache.set('events_$_familyId', items);
+        return items;
       }
     } catch (e) {
       debugPrint('Error fetching events: $e');
+      final cached = await offlineCache.get('events_$_familyId');
+      if (cached != null && cached.data is List) {
+        return cached.data as List<dynamic>;
+      }
     }
     return [];
   }
@@ -270,14 +283,22 @@ class FamilyService {
     try {
       final response = await ApiClient.request('/families/$_familyId');
       if (response != null && response['children'] != null) {
-        return List<Map<String, dynamic>>.from(
+        final list = List<Map<String, dynamic>>.from(
           (response['children'] as List).map(
             (c) => Map<String, dynamic>.from(c),
           ),
         );
+        offlineCache.set('children_$_familyId', list);
+        return list;
       }
     } catch (e) {
       debugPrint('Error fetching children: $e');
+      final cached = await offlineCache.get('children_$_familyId');
+      if (cached != null && cached.data is List) {
+        return List<Map<String, dynamic>>.from(
+          (cached.data as List).map((c) => Map<String, dynamic>.from(c)),
+        );
+      }
     }
     return [];
   }
@@ -582,13 +603,21 @@ class FamilyService {
   Future<Map<String, dynamic>?> fetchExpensesBalance() async {
     if (_familyId == null) return null;
     try {
-      return await ApiClient.request(
+      final res = await ApiClient.request(
         '/families/$_familyId/core/expenses/balance',
       );
+      if (res != null) {
+        offlineCache.set('balance_$_familyId', res);
+        return res;
+      }
     } catch (e) {
       debugPrint('Error fetching expenses balance: $e');
-      return null;
+      final cached = await offlineCache.get('balance_$_familyId');
+      if (cached != null && cached.data is Map) {
+        return Map<String, dynamic>.from(cached.data as Map);
+      }
     }
+    return null;
   }
 
   Future<bool> settleExpense(

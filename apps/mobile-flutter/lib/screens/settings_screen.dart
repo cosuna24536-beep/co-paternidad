@@ -12,6 +12,7 @@ import 'login_screen.dart';
 import 'paywall_screen.dart';
 import '../models/subscription.dart';
 import '../services/pdf_report_service.dart';
+import 'package:open_filex/open_filex.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -545,16 +546,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const Divider(),
           const SizedBox(height: 8),
           const Text(
-            'Reportes y Validez Legal',
+            'Reportes y Documentación de Apoyo',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 14),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.verified_outlined, color: Color(0xFF0058BE)),
-              title: const Text('Exportar Reporte Familiar Certificado (PDF)'),
+              leading: const Icon(Icons.description_outlined, color: Color(0xFF0058BE)),
+              title: const Text('Exportar Reporte de Gastos (PDF)'),
               subtitle: const Text(
-                'Genera un estado contable inalterable con folio y sello para acuerdos o juzgados',
+                'Genera un documento claro y ordenado para apoyo y transparencia entre progenitores',
               ),
               trailing: const Icon(Icons.download_rounded),
               onTap: _exportCertifiedReport,
@@ -827,55 +828,194 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _exportCertifiedReport() async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Row(
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-              SizedBox(width: 12),
-              Text('Generando reporte certificado...'),
+              const SizedBox(height: 16),
+              const Row(
+                children: [
+                  Icon(Icons.assessment_outlined, color: Color(0xFF1E3A8A), size: 24),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Reporte Informativo de Gastos',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E3A8A),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Documentación informativa de apoyo familiar y transparencia de cuentas. No tiene validez oficial por ley ni sustituye resoluciones judiciales.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.indigo.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.download_rounded, color: Color(0xFF1E3A8A)),
+                ),
+                title: const Text(
+                  'Descargar en el dispositivo',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                ),
+                subtitle: const Text(
+                  'Guarda el PDF directamente en tu carpeta de Descargas',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final messenger = ScaffoldMessenger.of(context);
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Generando y descargando PDF...'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                  try {
+                    final expenses = await familyService.fetchExpenses();
+                    final balance = await familyService.fetchExpensesBalance();
+                    final children = await familyService.fetchChildren();
+                    final childName = children.isNotEmpty
+                        ? (children.first['displayName'] as String? ?? 'Hijo/a')
+                        : 'Familia';
+
+                    final castedExpenses = expenses
+                        .whereType<Map<String, dynamic>>()
+                        .toList();
+
+                    final path = await PdfReportService().downloadExpensesReportToDevice(
+                      familyName: 'Familia CoParenting MX',
+                      expenses: castedExpenses,
+                      balance: balance,
+                      childName: childName,
+                    );
+
+                    if (mounted && path != null) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('Reporte guardado en Descargas:\n$path'),
+                          backgroundColor: const Color(0xFF1B5E20),
+                          duration: const Duration(seconds: 6),
+                          action: SnackBarAction(
+                            label: 'ABRIR',
+                            textColor: Colors.amberAccent,
+                            onPressed: () {
+                              OpenFilex.open(path);
+                            },
+                          ),
+                        ),
+                      );
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('Error al descargar reporte: $e'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  }
+                },
+              ),
+              const Divider(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.share_rounded, color: Colors.blue),
+                ),
+                title: const Text(
+                  'Compartir PDF / Imprimir',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                ),
+                subtitle: const Text(
+                  'Enviar a través de correo, Drive u otra aplicación',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final messenger = ScaffoldMessenger.of(context);
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Generando reporte informativo...'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                  try {
+                    final expenses = await familyService.fetchExpenses();
+                    final balance = await familyService.fetchExpensesBalance();
+                    final children = await familyService.fetchChildren();
+                    final childName = children.isNotEmpty
+                        ? (children.first['displayName'] as String? ?? 'Hijo/a')
+                        : 'Familia';
+
+                    final castedExpenses = expenses
+                        .whereType<Map<String, dynamic>>()
+                        .toList();
+
+                    await PdfReportService().generateAndShareExpensesReport(
+                      familyName: 'Familia CoParenting MX',
+                      expenses: castedExpenses,
+                      balance: balance,
+                      childName: childName,
+                    );
+                  } catch (e) {
+                    if (mounted) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('Error al generar reporte: $e'),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                    }
+                  }
+                },
+              ),
+              const SizedBox(height: 8),
             ],
           ),
-          duration: Duration(seconds: 2),
         ),
-      );
-
-      final expenses = await familyService.fetchExpenses();
-      final balance = await familyService.fetchExpensesBalance();
-      final children = await familyService.fetchChildren();
-      final childName = children.isNotEmpty
-          ? (children.first['displayName'] as String? ?? 'Hijo/a')
-          : 'Familia';
-
-      final castedExpenses = expenses
-          .whereType<Map<String, dynamic>>()
-          .toList();
-
-      await PdfReportService().generateAndShareExpensesReport(
-        familyName: 'Familia CoParenting MX',
-        expenses: castedExpenses,
-        balance: balance,
-        childName: childName,
-      );
-    } catch (e) {
-      if (mounted) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('Error al generar reporte: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    }
+      ),
+    );
   }
 }
 

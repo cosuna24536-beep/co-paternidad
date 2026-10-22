@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:open_filex/open_filex.dart';
 import '../services/notification_service.dart';
 import '../services/pdf_report_service.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/family_file_opener.dart';
+import '../services/haptic_feedback_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
+import '../widgets/shimmer_loader.dart';
+import '../widgets/empty_state_card.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -437,11 +441,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Estado de Cuenta Legal',
+                          'Estado de Cuenta Familiar',
                           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                         ),
                         Text(
-                          'Auditoría y Rendición Familiar',
+                          'Documento de Apoyo y Transparencia',
                           style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                         ),
                       ],
@@ -644,8 +648,8 @@ ${report['legalNotice']}
                     backgroundColor: const Color(0xFF0E5CC9),
                   ),
                   onPressed: () => _exportLegalReportDocument(context, report),
-                  icon: const Icon(Icons.picture_as_pdf, size: 16),
-                  label: const Text('Exportar Certificado'),
+                  icon: const Icon(Icons.file_download_outlined, size: 16),
+                  label: const Text('Compartir / Descargar'),
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
@@ -660,34 +664,206 @@ ${report['legalNotice']}
   }
 
   Future<void> _exportLegalReportDocument(BuildContext dialogCtx, Map<String, dynamic> report) async {
-    try {
-      final expensesList = (report['expenses'] as List<dynamic>? ?? [])
-          .map((e) => Map<String, dynamic>.from(e as Map))
-          .toList();
-      final summary = report['summary'] as Map<String, dynamic>? ?? {};
-      final balanceMap = {
-        'theyOwe': summary['totalPending'] ?? 0.0,
-        'iOwe': 0.0,
-      };
+    final expensesList = (report['expenses'] as List<dynamic>? ?? [])
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+    final summary = report['summary'] as Map<String, dynamic>? ?? {};
+    final balanceMap = {
+      'theyOwe': summary['totalPending'] ?? 0.0,
+      'iOwe': 0.0,
+    };
+    final childName = expensesList.isNotEmpty ? (expensesList.first['childName'] ?? '') : '';
 
-      HapticFeedback.mediumImpact();
-      if (mounted) {
-        Navigator.pop(dialogCtx);
-      }
-
-      await pdfReportService.generateAndShareExpensesReport(
-        familyName: 'Familia CoParenting',
-        expenses: expensesList,
-        balance: balanceMap,
-        childName: expensesList.isNotEmpty ? (expensesList.first['childName'] ?? '') : '',
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al exportar documento PDF: $e')),
-        );
-      }
+    AppHaptics.selection();
+    if (mounted) {
+      Navigator.pop(dialogCtx);
     }
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetCtx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF6FF),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.description_outlined, color: Color(0xFF0E5CC9), size: 24),
+                    ),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Reporte de Gastos Familiar',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                          ),
+                          Text(
+                            'Documento informativo de apoyo y transparencia',
+                            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFEFF6FF),
+                    child: Icon(Icons.download_rounded, color: Color(0xFF0E5CC9)),
+                  ),
+                  title: const Text(
+                    'Descargar en el dispositivo',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF0F172A)),
+                  ),
+                  subtitle: const Text(
+                    'Guarda el archivo PDF directamente en tu carpeta de Descargas',
+                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF94A3B8)),
+                  onTap: () async {
+                    AppHaptics.selection();
+                    Navigator.pop(sheetCtx);
+                    try {
+                      final path = await pdfReportService.downloadExpensesReportToDevice(
+                        familyName: 'Familia CoParenting',
+                        expenses: expensesList,
+                        balance: balanceMap,
+                        childName: childName,
+                      );
+                      AppHaptics.success();
+                      if (mounted && path != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text('✓ Reporte guardado en Descargas'),
+                            backgroundColor: const Color(0xFF16A34A),
+                            behavior: SnackBarBehavior.floating,
+                            action: SnackBarAction(
+                              label: 'ABRIR',
+                              textColor: Colors.white,
+                              onPressed: () {
+                                OpenFilex.open(path);
+                              },
+                            ),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Error al descargar reporte: $e')),
+                        );
+                      }
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFDCFCE7),
+                    child: Icon(Icons.mark_chat_unread_rounded, color: Color(0xFF16A34A)),
+                  ),
+                  title: const Text(
+                    'WhatsApp / Mensaje de apoyo familiar',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF0F172A)),
+                  ),
+                  subtitle: const Text(
+                    'Mensaje cordial pre-redactado + PDF informativo adjunto',
+                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF94A3B8)),
+                  onTap: () async {
+                    AppHaptics.success();
+                    Navigator.pop(sheetCtx);
+                    try {
+                      await pdfReportService.generateAndShareWithFormalMessage(
+                        familyName: 'Familia CoParenting',
+                        expenses: expensesList,
+                        balance: balanceMap,
+                        childName: childName,
+                      );
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Error al compartir por WhatsApp: $e')),
+                        );
+                      }
+                    }
+                  },
+                ),
+                const SizedBox(height: 10),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                  ),
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFF1F5F9),
+                    child: Icon(Icons.print_rounded, color: Color(0xFF475569)),
+                  ),
+                  title: const Text(
+                    'Compartir PDF / Imprimir',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF0F172A)),
+                  ),
+                  subtitle: const Text(
+                    'Abre el diálogo nativo para compartir en Drive, correo o imprimir',
+                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF94A3B8)),
+                  onTap: () async {
+                    AppHaptics.selection();
+                    Navigator.pop(sheetCtx);
+                    try {
+                      await pdfReportService.generateAndShareExpensesReport(
+                        familyName: 'Familia CoParenting',
+                        expenses: expensesList,
+                        balance: balanceMap,
+                        childName: childName,
+                      );
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Error al exportar documento PDF: $e')),
+                        );
+                      }
+                    }
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _showSettleDialog({String? expenseId, double? amount}) {
@@ -1059,7 +1235,18 @@ ${report['legalNotice']}
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: ListView(
+                physics: const NeverScrollableScrollPhysics(),
+                children: const [
+                  ShimmerListCard(),
+                  ShimmerListCard(),
+                  ShimmerListCard(),
+                  ShimmerListCard(),
+                ],
+              ),
+            )
           : RefreshIndicator(
               onRefresh: _loadExpenses,
               child: SingleChildScrollView(
@@ -1217,14 +1404,13 @@ ${report['legalNotice']}
                         ),
                         const SizedBox(height: 16),
                         if (_expenses.isEmpty)
-                          const Padding(
-                            padding: EdgeInsets.all(32.0),
-                            child: Center(
-                              child: Text(
-                                'No hay gastos registrados aún',
-                                style: TextStyle(color: Color(0xFF667085)),
-                              ),
-                            ),
+                          EmptyStateCard(
+                            isCompact: true,
+                            icon: Icons.account_balance_wallet_outlined,
+                            title: 'Cuentas claras y al día',
+                            description: 'No hay gastos pendientes este mes. Registra colegiaturas, medicamentos o uniformes compartidos para conciliar con transparencia.',
+                            actionLabel: 'Registrar Gasto',
+                            onActionPressed: _showAddExpenseDialog,
                           ),
                         ..._expenses.map((expense) {
                           final isMine =
@@ -1267,18 +1453,20 @@ ${report['legalNotice']}
               ),
             ),
           ),
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 56 : 60),
-        child: FloatingActionButton.extended(
-          onPressed: _showAddExpenseDialog,
-          backgroundColor: theme.colorScheme.primary,
-          icon: const Icon(Icons.receipt_long, color: Colors.white),
-          label: const Text(
-            'Registrar Gasto',
-            style: TextStyle(color: Colors.white),
-          ),
-        ),
-      ),
+      floatingActionButton: _expenses.isEmpty
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 56 : 60),
+              child: FloatingActionButton.extended(
+                onPressed: _showAddExpenseDialog,
+                backgroundColor: theme.colorScheme.primary,
+                icon: const Icon(Icons.receipt_long, color: Colors.white),
+                label: const Text(
+                  'Registrar Gasto',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
     );
   }
 

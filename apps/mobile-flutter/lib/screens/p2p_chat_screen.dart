@@ -4,6 +4,7 @@ import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/pdf_report_service.dart';
 import '../services/notification_service.dart';
+import 'package:open_filex/open_filex.dart';
 import 'ai_chat_screen.dart';
 
 class P2pChatScreen extends StatefulWidget {
@@ -82,26 +83,158 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       return;
     }
 
-    setState(() => _isExporting = true);
-    try {
-      final user = authService.currentUser;
-      final familyName = user?.displayName != null
-          ? 'Familia de ${user!.displayName}'
-          : 'Núcleo Familiar';
+    final user = authService.currentUser;
+    final familyName = user?.displayName != null
+        ? 'Familia de ${user!.displayName}'
+        : 'Núcleo Familiar';
 
-      await pdfReportService.generateAndShareChatReport(
-        familyName: familyName,
-        messages: _messages,
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al exportar reporte PDF: $e')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isExporting = false);
-    }
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Row(
+                children: [
+                  Icon(Icons.description_outlined, color: Color(0xFF1E3A8A), size: 24),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Reporte de Comunicaciones',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E3A8A),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Documentación informativa de apoyo familiar para claridad en acuerdos. Carece de validez oficial por ley ni sustituye resoluciones judiciales.',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
+                  height: 1.3,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.indigo.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.download_rounded, color: Color(0xFF1E3A8A)),
+                ),
+                title: const Text(
+                  'Descargar en el dispositivo',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                ),
+                subtitle: const Text(
+                  'Guarda el PDF directamente en tu carpeta de Descargas',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  setState(() => _isExporting = true);
+                  try {
+                    final path = await pdfReportService.downloadChatReportToDevice(
+                      familyName: familyName,
+                      messages: _messages,
+                    );
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Reporte guardado en Descargas:\n$path'),
+                          backgroundColor: const Color(0xFF1B5E20),
+                          duration: const Duration(seconds: 6),
+                          action: SnackBarAction(
+                            label: 'ABRIR',
+                            textColor: Colors.amberAccent,
+                            onPressed: () {
+                              OpenFilex.open(path);
+                            },
+                          ),
+                        ),
+                      );
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error al descargar reporte: $e')),
+                      );
+                    }
+                  } finally {
+                    if (mounted) setState(() => _isExporting = false);
+                  }
+                },
+              ),
+              const Divider(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.share_rounded, color: Colors.blue),
+                ),
+                title: const Text(
+                  'Compartir PDF / Imprimir',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                ),
+                subtitle: const Text(
+                  'Enviar a través de correo, Drive u otra aplicación',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  setState(() => _isExporting = true);
+                  try {
+                    await pdfReportService.generateAndShareChatReport(
+                      familyName: familyName,
+                      messages: _messages,
+                    );
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error al generar PDF: $e')),
+                      );
+                    }
+                  } finally {
+                    if (mounted) setState(() => _isExporting = false);
+                  }
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _scrollToBottom() {

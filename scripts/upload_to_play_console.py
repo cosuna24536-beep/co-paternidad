@@ -54,13 +54,13 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.0.19 (41)",
+                "name": "1.0.20 (42)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Empaquetado offline de tipografías Inter, eliminación de peticiones de fuentes por red y prevención de errores en Crashlytics."
+                        "text": "Mejoras de contraste en modo oscuro del calendario, resolución de solapamiento de botones en Gastos y Calendario, y optimización de transiciones entre pantallas."
                     }
                 ]
             }

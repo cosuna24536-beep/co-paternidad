@@ -1,15 +1,18 @@
+import 'dart:io';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 
 class PdfReportService {
   static final PdfReportService _instance = PdfReportService._internal();
   factory PdfReportService() => _instance;
   PdfReportService._internal();
 
-  /// Genera y comparte el estado de cuenta formal de gastos en formato PDF nativo
-  Future<void> generateAndShareExpensesReport({
+  /// Construye el documento PDF de gastos y su folio
+  Future<({pw.Document pdf, String folio})> _buildExpensesDocument({
     required String familyName,
     required List<Map<String, dynamic>> expenses,
     required Map<String, dynamic>? balance,
@@ -36,7 +39,7 @@ class PdfReportService {
     }).catchError((_) {
       return ByteData(0);
     });
-    
+
     final ttf = fontData.lengthInBytes > 0 ? pw.Font.ttf(fontData) : pw.Font.helvetica();
     final ttfBold = pw.Font.helveticaBold();
 
@@ -60,10 +63,92 @@ class PdfReportService {
       ),
     );
 
-    // Abrir menú nativo de compartir / imprimir PDF
+    return (pdf: pdf, folio: folio);
+  }
+
+  /// Genera y comparte el estado de cuenta informativo de gastos en formato PDF nativo
+  Future<void> generateAndShareExpensesReport({
+    required String familyName,
+    required List<Map<String, dynamic>> expenses,
+    required Map<String, dynamic>? balance,
+    required String childName,
+  }) async {
+    final doc = await _buildExpensesDocument(
+      familyName: familyName,
+      expenses: expenses,
+      balance: balance,
+      childName: childName,
+    );
+
     await Printing.sharePdf(
-      bytes: await pdf.save(),
-      filename: 'Estado_Cuenta_Gastos_$folio.pdf',
+      bytes: await doc.pdf.save(),
+      filename: 'Reporte_Gastos_${doc.folio}.pdf',
+    );
+  }
+
+  /// Guarda el reporte PDF en el almacenamiento local / carpeta de descargas del dispositivo
+  Future<String?> downloadExpensesReportToDevice({
+    required String familyName,
+    required List<Map<String, dynamic>> expenses,
+    required Map<String, dynamic>? balance,
+    required String childName,
+  }) async {
+    final doc = await _buildExpensesDocument(
+      familyName: familyName,
+      expenses: expenses,
+      balance: balance,
+      childName: childName,
+    );
+
+    final bytes = await doc.pdf.save();
+    final filename = 'Reporte_Gastos_${doc.folio}.pdf';
+
+    Directory? targetDir;
+    if (Platform.isAndroid) {
+      final publicDownloads = Directory('/storage/emulated/0/Download');
+      if (await publicDownloads.exists()) {
+        targetDir = publicDownloads;
+      }
+    }
+
+    targetDir ??= await getDownloadsDirectory();
+    targetDir ??= await getApplicationDocumentsDirectory();
+
+    final file = File('${targetDir.path}/$filename');
+    await file.writeAsBytes(bytes);
+    return file.path;
+  }
+
+  /// Genera el reporte y lo comparte por WhatsApp o mensajería con texto de apoyo cordial pre-redactado
+  Future<void> generateAndShareWithFormalMessage({
+    required String familyName,
+    required List<Map<String, dynamic>> expenses,
+    required Map<String, dynamic>? balance,
+    required String childName,
+    String? customNote,
+  }) async {
+    final doc = await _buildExpensesDocument(
+      familyName: familyName,
+      expenses: expenses,
+      balance: balance,
+      childName: childName,
+    );
+
+    final bytes = await doc.pdf.save();
+    final tempDir = await getTemporaryDirectory();
+    final file = File('${tempDir.path}/Reporte_Gastos_${doc.folio}.pdf');
+    await file.writeAsBytes(bytes);
+
+    final intro = 'Hola. Te comparto el reporte informativo de gastos de CoParenting MX para la familia $familyName correspondiente al menor $childName. Documento de apoyo familiar para revisión de saldos y cuentas claras.';
+    final fullText = customNote != null && customNote.trim().isNotEmpty
+        ? '$intro\n\nNota: $customNote'
+        : intro;
+
+    // ignore: deprecated_member_use
+    await Share.shareXFiles(
+      [XFile(file.path, name: 'Reporte_Gastos_${doc.folio}.pdf')],
+      text: fullText,
+      subject: 'Reporte de Gastos CoParenting MX - $familyName',
     );
   }
 
@@ -281,7 +366,7 @@ class PdfReportService {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            'CERTIFICACIÓN DE INMUTABILIDAD Y VALIDEZ PROBATORIA',
+            'DOCUMENTO INFORMATIVO DE APOYO Y TRANSPARENCIA FAMILIAR',
             style: pw.TextStyle(
               fontSize: 8.5,
               fontWeight: pw.FontWeight.bold,
@@ -290,7 +375,7 @@ class PdfReportService {
           ),
           pw.SizedBox(height: 4),
           pw.Text(
-            'Este documento es emitido automáticamente por la plataforma CoParenting MX y refleja la totalidad de las aportaciones y balances asentados por las partes bajo estricto principio de buena fe y rendición de cuentas compartida. Cada registro cuenta con marca temporal inmutable, firma digital del emisor y respaldos cotejables para su exhibición ante instancias judiciales o centros de mediación familiar.',
+            'Aviso de naturaleza y alcance: Este documento es emitido automáticamente por CoParenting MX exclusivamente como herramienta de apoyo, consulta y mediación familiar voluntaria. No constituye un documento oficial por ley ni sustituye resoluciones judiciales, acuerdos formalmente ratificados ni dictámenes periciales oficiales. Los datos aquí contenidos reflejan los registros capturados de buena fe por los progenitores para fines de orden, claridad y transparencia compartida.',
             style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800, lineSpacing: 1.3),
           ),
           pw.SizedBox(height: 12),
@@ -301,14 +386,14 @@ class PdfReportService {
                 children: [
                   pw.Container(width: 140, height: 1, color: PdfColors.grey500),
                   pw.SizedBox(height: 4),
-                  pw.Text('Firma Progenitor 1', style: const pw.TextStyle(fontSize: 7.5)),
+                  pw.Text('Firma de Conformidad Progenitor 1', style: const pw.TextStyle(fontSize: 7.5)),
                 ],
               ),
               pw.Column(
                 children: [
                   pw.Container(width: 140, height: 1, color: PdfColors.grey500),
                   pw.SizedBox(height: 4),
-                  pw.Text('Firma Progenitor 2', style: const pw.TextStyle(fontSize: 7.5)),
+                  pw.Text('Firma de Conformidad Progenitor 2', style: const pw.TextStyle(fontSize: 7.5)),
                 ],
               ),
             ],
@@ -318,8 +403,8 @@ class PdfReportService {
     );
   }
 
-  /// Genera y comparte la bitácora legal certificada de mensajes de chat en formato PDF nativo
-  Future<void> generateAndShareChatReport({
+  /// Construye el documento PDF nativo de las comunicaciones familiares
+  Future<({pw.Document pdf, String folio})> _buildChatDocument({
     required String familyName,
     required List<dynamic> messages,
     String? childName,
@@ -362,9 +447,55 @@ class PdfReportService {
       ),
     );
 
+    return (pdf: pdf, folio: folio);
+  }
+
+  /// Guarda el reporte de chat directamente en la carpeta de descargas del dispositivo
+  Future<String> downloadChatReportToDevice({
+    required String familyName,
+    required List<dynamic> messages,
+    String? childName,
+  }) async {
+    final doc = await _buildChatDocument(
+      familyName: familyName,
+      messages: messages,
+      childName: childName,
+    );
+    final bytes = await doc.pdf.save();
+
+    Directory targetDir;
+    if (Platform.isAndroid) {
+      targetDir = Directory('/storage/emulated/0/Download');
+      if (!await targetDir.exists()) {
+        targetDir = (await getExternalStorageDirectory()) ?? (await getApplicationDocumentsDirectory());
+      }
+    } else {
+      targetDir = (await getDownloadsDirectory()) ?? (await getApplicationDocumentsDirectory());
+    }
+
+    final filename = 'Reporte_Comunicaciones_${doc.folio}.pdf';
+    final filePath = '${targetDir.path}/$filename';
+    final file = File(filePath);
+    await file.writeAsBytes(bytes);
+
+    return filePath;
+  }
+
+  /// Genera y comparte la bitácora de mensajes de chat en formato PDF nativo
+  Future<void> generateAndShareChatReport({
+    required String familyName,
+    required List<dynamic> messages,
+    String? childName,
+  }) async {
+    final doc = await _buildChatDocument(
+      familyName: familyName,
+      messages: messages,
+      childName: childName,
+    );
+
     await Printing.sharePdf(
-      bytes: await pdf.save(),
-      filename: 'Expediente_Comunicaciones_$folio.pdf',
+      bytes: await doc.pdf.save(),
+      filename: 'Expediente_Comunicaciones_${doc.folio}.pdf',
     );
   }
 
@@ -391,8 +522,8 @@ class PdfReportService {
         pw.SizedBox(width: 8),
         pw.Expanded(
           child: _buildMetricBox(
-            'FIN LEGAL',
-            'Probatorio',
+            'CARÁCTER',
+            'Informativo Apoyo',
             PdfColors.blueGrey800,
             bold,
           ),
@@ -466,7 +597,7 @@ class PdfReportService {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            'CERTIFICACIÓN DE INMUTABILIDAD DE MENSAJES Y VALIDEZ PROBATORIA',
+            'DOCUMENTO INFORMATIVO DE REGISTRO Y COMUNICACIÓN FAMILIAR',
             style: pw.TextStyle(
               fontSize: 8.5,
               fontWeight: pw.FontWeight.bold,
@@ -475,7 +606,7 @@ class PdfReportService {
           ),
           pw.SizedBox(height: 4),
           pw.Text(
-            'Se certifica que la relación de mensajes expuesta en el presente instrumento constituye una transcripción fidedigna de las comunicaciones intercambiadas por las partes a través del canal cifrado de CoParenting MX. La plataforma impide técnicamente la edición o borrado unilateral posterior de mensajes enviados, conservando los registros cronológicos y firmas del remitente para su plena validez en audiencias familiares, convenios de coparentalidad y mediación.',
+            'Aviso de naturaleza y alcance: Este expediente es generado por CoParenting MX como documento de apoyo y registro informativo de las comunicaciones intercambiadas por las partes. CoParenting MX no funge como órgano judicial, notaría ni perito legal, por lo que este informe carece de validez oficial vinculante por ley y se emite como evidencia auxiliar y herramienta de mediación pacífica para favorecer el bienestar familiar.',
             style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800, lineSpacing: 1.3),
           ),
           pw.SizedBox(height: 12),

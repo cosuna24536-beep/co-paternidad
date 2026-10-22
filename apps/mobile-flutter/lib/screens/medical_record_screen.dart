@@ -486,10 +486,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       children: [
                         Text(
                           'Ficha de Emergencia — $childName',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF0F172A),
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
                         ),
                         const Text(
@@ -586,17 +586,28 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                          border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Contactos Familiares Registrados:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                            Text(
+                              'Contactos Familiares Registrados:',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: isDark ? Colors.white : Colors.black87,
+                              ),
+                            ),
                             const SizedBox(height: 4),
-                            Text('Familia vinculada en CoParenting MX. Registros compartidos y verificados con validez pericial.',
-                              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                            Text(
+                              'Familia vinculada en CoParenting MX. Registros médicos compartidos para consulta y apoyo del cuidado familiar.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark ? const Color(0xFF94A3B8) : Colors.grey[600],
+                              ),
                             ),
                           ],
                         ),
@@ -682,6 +693,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       );
     }
 
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -700,9 +713,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         ),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF0058BE),
-          unselectedLabelColor: const Color(0xFF9AA0AE),
-          indicatorColor: const Color(0xFF0058BE),
+          labelColor: isDark ? theme.colorScheme.primary : const Color(0xFF0058BE),
+          unselectedLabelColor: isDark ? const Color(0xFF94A3B8) : const Color(0xFF9AA0AE),
+          indicatorColor: isDark ? theme.colorScheme.primary : const Color(0xFF0058BE),
           tabs: const [
             Tab(
               icon: Icon(Icons.warning_amber_rounded, size: 18),
@@ -719,14 +732,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             onPressed: _showEmergencyMedicalCard,
           ),
           IconButton(
-            icon: const Icon(Icons.refresh, color: Color(0xFF424754)),
+            icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
             tooltip: 'Actualizar',
             onPressed: _loadMedical,
           ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_outlined,
-              color: Color(0xFF424754),
+              color: theme.colorScheme.onSurface,
             ),
             onPressed: () => openActivityCenter(context),
           ),
@@ -753,7 +766,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
         ],
       ),
-      backgroundColor: const Color(0xFFF8F9FF),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -792,6 +805,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   }
 
   Widget _buildStitchHeader(ThemeData theme) {
+    final isDark = theme.brightness == Brightness.dark;
     final child = _children.cast<Map<String, dynamic>>().where(
       (c) => c['id'] == _selectedChildId,
     );
@@ -808,31 +822,36 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     }).length;
 
     return Container(
-      color: const Color(0xFFF8F9FF),
+      color: theme.scaffoldBackgroundColor,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Expediente medico',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0B1C30),
+              color: theme.colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Centraliza vacunas, alergias, contactos y registros de salud.',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            style: TextStyle(
+              fontSize: 12,
+              color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+            ),
           ),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE8EBF4)),
+              border: Border.all(
+                color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE8EBF4),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -856,17 +875,18 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Información Vital',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
+                              color: theme.colorScheme.onSurface,
                             ),
                           ),
                           Text(
                             childName,
-                            style: const TextStyle(
-                              color: Color(0xFF424754),
+                            style: TextStyle(
+                              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
                               fontSize: 12,
                             ),
                           ),
@@ -899,8 +919,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       child: _buildMetricChip(
                         label: 'Alergias graves',
                         value: severeAllergies.toString(),
-                        color: const Color(0xFFBA1A1A),
-                        bg: const Color(0xFFFFE9E9),
+                        color: isDark ? const Color(0xFFF87171) : const Color(0xFFBA1A1A),
+                        bg: isDark ? const Color(0xFF451A1A).withValues(alpha: 0.5) : const Color(0xFFFFE9E9),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -908,8 +928,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       child: _buildMetricChip(
                         label: 'Próximas dosis',
                         value: nextVaccines.toString(),
-                        color: const Color(0xFF825100),
-                        bg: const Color(0xFFFFF1D6),
+                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF825100),
+                        bg: isDark ? const Color(0xFF452E0B).withValues(alpha: 0.5) : const Color(0xFFFFF1D6),
                       ),
                     ),
                   ],
@@ -927,6 +947,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   'Registros',
                   const Color(0xFF0058BE),
                   () => _tabController.animateTo(2),
+                  theme: theme,
+                  isDark: isDark,
                 ),
               ),
               const SizedBox(width: 10),
@@ -942,6 +964,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       builder: (_) => const LegalDocumentsScreen(),
                     ),
                   ),
+                  theme: theme,
+                  isDark: isDark,
                 ),
               ),
               const SizedBox(width: 10),
@@ -955,6 +979,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     context,
                     MaterialPageRoute(builder: (_) => const CalendarScreen()),
                   ),
+                  theme: theme,
+                  isDark: isDark,
                 ),
               ),
             ],
@@ -1007,10 +1033,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     String title,
     String subtitle,
     Color color,
-    VoidCallback onTap,
-  ) {
+    VoidCallback onTap, {
+    required ThemeData theme,
+    required bool isDark,
+  }) {
     return Material(
-      color: Colors.white,
+      color: theme.colorScheme.surface,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
@@ -1019,7 +1047,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE8EBF4)),
+            border: Border.all(
+              color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE8EBF4),
+            ),
           ),
           child: Column(
             children: [
@@ -1029,17 +1059,20 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF0B1C30),
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10, color: Color(0xFF727785)),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF727785),
+                ),
               ),
             ],
           ),
@@ -1049,6 +1082,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   }
 
   Widget _buildAllergyTab(ThemeData theme, double bottomInset) {
+    final isDark = theme.brightness == Brightness.dark;
     if (_allergies.isEmpty) {
       return _buildTabEmpty(
         'Sin alergias registradas',
@@ -1066,10 +1100,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           final (label, color) = _severityLabels[sev] ?? ('Leve', Colors.green);
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
-            color: Colors.white,
+            color: theme.colorScheme.surface,
             elevation: 1,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
+              side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
             ),
             child: ListTile(
               leading: CircleAvatar(
@@ -1078,14 +1113,22 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ),
               title: Text(
                 a['name'] as String? ?? '',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 4),
                   if ((a['notes'] as String?)?.isNotEmpty == true)
-                    Text(a['notes'] as String),
+                    Text(
+                      a['notes'] as String,
+                      style: TextStyle(
+                        color: isDark ? const Color(0xFFCBD5E1) : Colors.black87,
+                      ),
+                    ),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -1109,7 +1152,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ),
               isThreeLine: true,
               trailing: IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: isDark ? Colors.grey.shade400 : Colors.grey,
+                ),
                 onPressed: () => _deleteEntry('allergies', a['id'] as String),
               ),
             ),
@@ -1120,6 +1166,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   }
 
   Widget _buildVaccineTab(ThemeData theme, double bottomInset) {
+    final isDark = theme.brightness == Brightness.dark;
     if (_vaccines.isEmpty) {
       return _buildTabEmpty(
         'Sin vacunas registradas',
@@ -1137,10 +1184,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           final next = _formatDate(v['next_dose_date'] as String?);
           return Card(
             margin: const EdgeInsets.only(bottom: 12),
-            color: Colors.white,
+            color: theme.colorScheme.surface,
             elevation: 1,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
+              side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
             ),
             child: ListTile(
               leading: CircleAvatar(
@@ -1149,7 +1197,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ),
               title: Text(
                 v['vaccine_name'] as String? ?? '',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1166,7 +1217,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                         const SizedBox(width: 4),
                         Text(
                           'Aplicada: $applied',
-                          style: const TextStyle(fontSize: 12),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? const Color(0xFFCBD5E1) : Colors.black87,
+                          ),
                         ),
                       ],
                     ),
@@ -1181,20 +1235,29 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                         const SizedBox(width: 4),
                         Text(
                           'Próxima: $next',
-                          style: const TextStyle(fontSize: 12),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? const Color(0xFFCBD5E1) : Colors.black87,
+                          ),
                         ),
                       ],
                     ),
                   if ((v['notes'] as String?)?.isNotEmpty == true)
                     Text(
                       v['notes'] as String,
-                      style: const TextStyle(fontSize: 12),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? const Color(0xFFCBD5E1) : Colors.black87,
+                      ),
                     ),
                 ],
               ),
               isThreeLine: true,
               trailing: IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.grey),
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: isDark ? Colors.grey.shade400 : Colors.grey,
+                ),
                 onPressed: () => _deleteEntry('vaccines', v['id'] as String),
               ),
             ),
@@ -1205,6 +1268,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   }
 
   Widget _buildRecordsTab(ThemeData theme, double bottomInset) {
+    final isDark = theme.brightness == Brightness.dark;
     if (_records.isEmpty) {
       return _buildTabEmpty(
         'Sin registros médicos',
@@ -1224,10 +1288,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         final date = _formatDate(r['record_date'] as String?);
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
-          color: Colors.white,
+          color: theme.colorScheme.surface,
           elevation: 1,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
+            side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
           ),
           child: ListTile(
             leading: CircleAvatar(
@@ -1236,7 +1301,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
             title: Text(
               r['title'] as String? ?? '',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onSurface,
+              ),
             ),
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1244,34 +1312,46 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today,
                       size: 13,
-                      color: Colors.grey,
+                      color: isDark ? const Color(0xFF94A3B8) : Colors.grey,
                     ),
                     const SizedBox(width: 4),
-                    Text(date, style: const TextStyle(fontSize: 12)),
+                    Text(
+                      date,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade700,
+                      ),
+                    ),
                   ],
                 ),
                 if ((r['doctor_name'] as String?)?.isNotEmpty == true)
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.person_outline,
                         size: 13,
-                        color: Colors.grey,
+                        color: isDark ? const Color(0xFF94A3B8) : Colors.grey,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         r['doctor_name'] as String,
-                        style: const TextStyle(fontSize: 12),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark ? const Color(0xFFCBD5E1) : Colors.black87,
+                        ),
                       ),
                     ],
                   ),
                 if ((r['description'] as String?)?.isNotEmpty == true)
                   Text(
                     r['description'] as String,
-                    style: const TextStyle(fontSize: 12),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? const Color(0xFFCBD5E1) : Colors.black87,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1281,10 +1361,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     padding: const EdgeInsets.only(top: 4),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.attach_file,
                           size: 13,
-                          color: Color(0xFF0058BE),
+                          color: isDark ? theme.colorScheme.primary : const Color(0xFF0058BE),
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -1294,9 +1374,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                 .toString(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF0058BE),
+                              color: isDark ? theme.colorScheme.primary : const Color(0xFF0058BE),
                             ),
                           ),
                         ),
@@ -1307,7 +1387,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
             isThreeLine: true,
             trailing: IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.grey),
+              icon: Icon(
+                Icons.delete_outline,
+                color: isDark ? Colors.grey.shade400 : Colors.grey,
+              ),
               onPressed: () => _deleteEntry('records', r['id'] as String),
             ),
             onTap: () async {
@@ -1342,6 +1425,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 }
 
   Widget _buildTabEmpty(String title, String body) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(32.0, 16.0, 32.0, 84.0),
@@ -1349,22 +1433,36 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.folder_open, size: 60, color: Colors.grey.shade300),
+            Icon(
+              Icons.folder_open,
+              size: 60,
+              color: isDark ? Colors.grey.shade700 : Colors.grey.shade300,
+            ),
             const SizedBox(height: 16),
             Text(
               title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               body,
-              style: const TextStyle(color: Color(0xFF667085), fontSize: 13),
+              style: TextStyle(
+                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
+                fontSize: 13,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
             Text(
               'Toca + para añadir',
-              style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+              style: TextStyle(
+                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
+                fontSize: 12,
+              ),
             ),
           ],
         ),
@@ -1380,7 +1478,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     VoidCallback? onAction,
   }) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Row(
           children: [
@@ -1403,19 +1503,22 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 64, color: Colors.grey.shade300),
+              Icon(icon, size: 64, color: isDark ? Colors.grey.shade700 : Colors.grey.shade300),
               const SizedBox(height: 16),
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 body,
-                style: const TextStyle(color: Color(0xFF667085)),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
+                ),
                 textAlign: TextAlign.center,
               ),
               if (actionLabel != null && onAction != null) ...[
