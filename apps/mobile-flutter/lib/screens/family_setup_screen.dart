@@ -397,19 +397,6 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         // Formulario según pestaña
         if (_selectedTab == 0) _buildCreateFamilyForm(theme, isDark),
         if (_selectedTab == 1) _buildJoinFamilyForm(theme, isDark),
-
-        const SizedBox(height: 24),
-        Center(
-          child: TextButton.icon(
-            onPressed: _skipAndGoToApp,
-            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-            label: const Text('Omitir por ahora y explorar la app'),
-            style: TextButton.styleFrom(
-              foregroundColor: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-              textStyle: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 14),
-            ),
-          ),
-        ),
       ],
     );
   }

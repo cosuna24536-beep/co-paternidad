@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../main.dart';
 import '../screens/login_screen.dart';
 import '../services/auth_service.dart';
 
@@ -109,10 +110,16 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
     ),
   );
 
-  if (confirmed == true && context.mounted) {
+  if (confirmed == true) {
     HapticFeedback.mediumImpact();
     await authService.signOut();
-    if (context.mounted) {
+    final nav = rootNavigatorKey.currentState;
+    if (nav != null) {
+      nav.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    } else if (context.mounted) {
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const LoginScreen()),
         (route) => false,
