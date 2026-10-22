@@ -1,6 +1,6 @@
 # Guía Maestra de Lanzamiento a Google Play — CoParenting MX
 
-> **ESTADO ACTUAL:** Ningún cambio ha sido enviado a revisión ni promovido a producción. Todos los recursos, configuraciones y datos están preparados para que procedas únicamente cuando lo indiques.
+> **ESTADO ACTUAL:** Ningún cambio ha sido enviado a revisión ni promovido a producción. Todos los recursos, configuraciones y datos están preparados para que procedas únicamente cuando lo indiques. La versión compilada y cargada en el track interno es la `1.0.21+43`.
 
 ---
 
@@ -8,13 +8,15 @@
 
 Para el campo de **Notas de la versión** (*en la actualización de la versión o release notes*), redactado cumpliendo al 100% las políticas de Google Play (sin jergas técnicas, sin menciones a herramientas internas como Crashlytics, sin CTAs agresivos y centrado en la experiencia de las familias):
 
-### Texto para idioma Español (Latinoamérica / México - `es-419`):
+### Texto para idioma Español (Latinoamérica / México - `es-419`)
+
 ```text
 ¡Gracias por ser parte de CoParenting MX! En esta actualización nos enfocamos en brindarte una experiencia más cómoda, clara y fluida:
 
 • Navegación mejorada: Ajustamos las pantallas de Ajustes de Familia y Ficha de Emergencia para que todos los botones y datos se visualicen perfectamente sin interferir con la barra de navegación de tu teléfono.
 • Experiencia continua: Al consultar los planes y beneficios desde el Asistente IA, ahora regresas directamente a tu conversación manteniendo tu sesión activa en todo momento.
 • Calendario más claro: Optimizamos la visualización y programación de nuevos eventos familiares para que la información siempre se lea de forma nítida.
+• Mayor seguridad: Añadimos un flujo de confirmación al cerrar sesión para prevenir salidas accidentales de tu cuenta.
 • Mayor agilidad: Mejoramos la velocidad de sincronización al consultar acuerdos, eventos compartidos y notas familiares.
 
 Seguimos trabajando para hacer de la crianza compartida un proceso organizado y en armonía para tu familia.
@@ -27,20 +29,23 @@ Seguimos trabajando para hacer de la crianza compartida un proceso organizado y 
 Para la sección de **Ficha principal de Play Store** (*Crecimiento > Presencia en Google Play Store > Ficha principal*):
 
 ### A. Nombre de la app (máx. 30 caracteres)
+
 ```text
 CoParenting MX
 ```
 
 ### B. Descripción breve (máx. 80 caracteres)
+
 *Actual:* `Organiza la crianza compartida: gastos, calendario, salud y comunicación.` (77 caracteres)
 
-*Recomendada (más enfocada en valor y acuerdos):*
+Recomendada (más enfocada en valor y acuerdos, 78 caracteres):
+
 ```text
 Calendario, gastos compartidos y acuerdos claros para la crianza colaborativa.
 ```
-*(78 caracteres)*
 
 ### C. Descripción completa (máx. 4000 caracteres)
+
 ```text
 CoParenting MX es la plataforma integral diseñada para facilitar la coordinación, comunicación y administración familiar entre progenitores en esquemas de crianza compartida y custodia.
 
@@ -70,6 +75,7 @@ Descarga CoParenting MX y transforma la corresponsabilidad parental en un proces
 ```
 
 ### D. Enlace de Política de Privacidad Oficial
+
 ```text
 https://coparentingmx-legal.web.app/legal/privacy.html
 ```
