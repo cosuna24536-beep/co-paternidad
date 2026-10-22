@@ -12,13 +12,13 @@ import 'calendar_screen.dart';
 import 'diary_screen.dart';
 import 'expenses_screen.dart';
 import 'family_setup_screen.dart';
-import 'login_screen.dart';
 import 'medical_record_screen.dart';
 import 'messages_screen.dart';
 import 'school_screen.dart';
 import 'settings_screen.dart';
 import 'vault_screen.dart';
 import '../widgets/app_input_dialog.dart';
+import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/touchable_scale.dart';
 import '../services/theme_service.dart';
 import '../models/subscription.dart';
@@ -266,13 +266,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               foregroundColor: Colors.red,
             ),
             onPressed: () async {
-              await authService.signOut();
-              if (context.mounted) {
-                Navigator.of(context).pushAndRemoveUntil(
-                  MaterialPageRoute(builder: (context) => const LoginScreen()),
-                  (route) => false,
-                );
-              }
+              Navigator.of(context).pop();
+              await showLogoutConfirmationDialog(context);
             },
             child: const Text('Cerrar sesión'),
           ),
