@@ -425,12 +425,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   const SizedBox(width: 5),
-                  Text(
-                    'Familia sincronizada',
-                    style: GoogleFonts.inter(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                  Flexible(
+                    child: Text(
+                      'Familia sincronizada',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                      ),
                     ),
                   ),
                   FutureBuilder<Subscription?>(
@@ -468,6 +472,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         IconButton(
+          padding: const EdgeInsets.all(6),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+          visualDensity: VisualDensity.compact,
           onPressed: () {
             HapticFeedback.lightImpact();
             themeService.toggleTheme(context);
@@ -475,10 +482,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icon(
             isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
             color: isDark ? Colors.amber : const Color(0xFF5A6678),
+            size: 22,
           ),
           tooltip: 'Cambiar tema claro/oscuro',
         ),
         IconButton(
+          padding: const EdgeInsets.all(6),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+          visualDensity: VisualDensity.compact,
           onPressed: () {
             HapticFeedback.lightImpact();
             Navigator.push(
@@ -489,10 +500,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icon(
             Icons.notifications_outlined,
             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678),
+            size: 22,
           ),
           tooltip: 'Actividad familiar',
         ),
         IconButton(
+          padding: const EdgeInsets.all(6),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+          visualDensity: VisualDensity.compact,
           onPressed: () {
             HapticFeedback.lightImpact();
             _loadData();
@@ -500,6 +515,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icon(
             Icons.refresh_rounded,
             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678),
+            size: 22,
           ),
           tooltip: 'Actualizar datos',
         ),

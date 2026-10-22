@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_add_expense_short">+ Gasto</string>
+    <string name="shortcut_add_expense_long">Registrar nuevo gasto</string>
+    <string name="shortcut_calendar_short">Calendario</string>
+    <string name="shortcut_calendar_long">Ver calendario familiar</string>
+    <string name="shortcut_ai_short">Asistente IA</string>
+    <string name="shortcut_ai_long">Consultar Asistente IA</string>
+    <string name="shortcut_emergency_short">Emergencia</string>
+    <string name="shortcut_emergency_long">Ficha médica de emergencia</string>
+</resources>

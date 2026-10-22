@@ -1149,7 +1149,7 @@ app.get('/families/:familyId/reports/expenses', { preHandler: requireAuth }, asy
       settlementNotes: e.settlement_notes || null,
       evidenceFileName: e.evidence_file_name || null,
     })),
-    legalNotice: 'Documento generado automáticamente por CoParenting MX para fines de transparencia y rendición de cuentas entre progenitores. Contiene registro fidedigno de los gastos y acuerdos reportados en la plataforma conforme al principio de copaternidad responsable.'
+    legalNotice: 'Documento informativo generado por CoParenting MX para fines de apoyo, transparencia y conciliación voluntaria entre progenitores. No tiene validez oficial por ley ni sustituye resoluciones judiciales o convenios legalmente ratificados. Contiene el historial de registros asentados de buena fe por las partes para su mutua consulta.'
   };
 });
 

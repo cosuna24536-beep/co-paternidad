@@ -2,7 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
+import '../services/haptic_feedback_service.dart';
 import '../widgets/app_input_dialog.dart';
+import '../widgets/shimmer_loader.dart';
+import '../widgets/empty_state_card.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -163,7 +166,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             ? Theme.of(context).colorScheme.primary
                             : isCurrentMonth
                                 ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12)
-                                : Colors.grey.shade100,
+                                : (Theme.of(context).brightness == Brightness.dark
+                                    ? const Color(0xFF1E293B)
+                                    : Colors.grey.shade100),
                         borderRadius: BorderRadius.circular(8),
                         border: isCurrentMonth && !isSelected
                             ? Border.all(color: Theme.of(context).colorScheme.primary, width: 1)
@@ -175,7 +180,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? Colors.white : Colors.black87,
+                          color: isSelected
+                              ? (Theme.of(context).brightness == Brightness.dark
+                                  ? const Color(0xFF090D16)
+                                  : Colors.white)
+                              : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -222,13 +231,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     await showDialog(
       context: context,
-      barrierDismissible: false,
+      barrierDismissible: true,
       builder: (ctx) {
         bool isSubmitting = false;
         return StatefulBuilder(
           builder: (dialogCtx, setDialogState) {
-            final dateStr =
+            final dateApiStr =
                 '${eventDate.year}-${eventDate.month.toString().padLeft(2, '0')}-${eventDate.day.toString().padLeft(2, '0')}';
+            final dateDisplayStr =
+                '${eventDate.day.toString().padLeft(2, '0')}/${eventDate.month.toString().padLeft(2, '0')}/${eventDate.year}';
             final timeStr = eventTime != null
                 ? '${eventTime!.hour.toString().padLeft(2, '0')}:${eventTime!.minute.toString().padLeft(2, '0')}'
                 : 'Sin hora fija';
@@ -291,7 +302,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.calendar_today, color: Colors.blueAccent),
                       title: const Text('Fecha', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                      subtitle: Text(dateStr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      subtitle: Text(dateDisplayStr, style: const TextStyle(fontWeight: FontWeight.bold)),
                       trailing: TextButton(
                         onPressed: () async {
                           final picked = await showDatePicker(
@@ -366,7 +377,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           final success = await familyService.createEvent(
                             childId: selectedChildId!,
                             title: title,
-                            date: dateStr,
+                            date: dateApiStr,
                             time: timeFormatted,
                             location: locationController.text.trim().isNotEmpty
                                 ? locationController.text.trim()
@@ -582,11 +593,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final today = DateTime.now();
     final cells = _buildMonthDays(_focusedMonth);
     final selectedEvents = _selectedDay != null ? _eventsForDay(_selectedDay!) : [];
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -602,58 +613,96 @@ class _CalendarScreenState extends State<CalendarScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.today),
+            icon: Icon(Icons.today, color: theme.colorScheme.onSurface),
             tooltip: 'Hoy',
             onPressed: _goToToday,
           ),
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
             tooltip: 'Actualizar',
             onPressed: _loadEvents,
           ),
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: ListView(
+                physics: const NeverScrollableScrollPhysics(),
+                children: const [
+                  ShimmerListCard(),
+                  ShimmerListCard(),
+                  ShimmerListCard(),
+                ],
+              ),
+            )
           : Column(
               children: [
                 // ── Banner Régimen de Custodia Acordado ──
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    border: Border(bottom: BorderSide(color: Colors.blue.shade100)),
+                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: isDark ? const Color(0xFF334155) : Colors.blue.shade100,
+                      ),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.swap_horiz, size: 18, color: Color(0xFF0058BE)),
+                      Icon(
+                        Icons.swap_horiz,
+                        size: 18,
+                        color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF0058BE),
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Régimen Acordado: Semanas alternas (L-D)',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF0B1C30)),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                                color: isDark ? theme.colorScheme.onSurface : const Color(0xFF0B1C30),
+                              ),
                             ),
                             Text(
                               'Turno actual: Semana con ${_getCustodyTurnForDay(today)}',
-                              style: TextStyle(fontSize: 11, color: Colors.blue.shade800),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: isDark ? FontWeight.w500 : FontWeight.normal,
+                                color: isDark
+                                    ? const Color(0xFF93C5FD)
+                                    : Colors.blue.shade800,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       TextButton.icon(
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          backgroundColor: isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.25) : null,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                           minimumSize: Size.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         onPressed: _showCustodyChangeDialog,
-                        icon: const Icon(Icons.auto_awesome, size: 14, color: Color(0xFF7C3AED)),
-                        label: const Text(
+                        icon: Icon(
+                          Icons.auto_awesome,
+                          size: 14,
+                          color: isDark ? const Color(0xFFDDD6FE) : const Color(0xFF7C3AED),
+                        ),
+                        label: Text(
                           'Solicitar cambio',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF7C3AED)),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? const Color(0xFFDDD6FE) : const Color(0xFF7C3AED),
+                          ),
                         ),
                       ),
                     ],
@@ -662,12 +711,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                 // ── Cabecera mes/año con flechas ──
                 Container(
-                  color: Colors.white,
+                  color: theme.colorScheme.surface,
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                   child: Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.chevron_left),
+                        icon: Icon(Icons.chevron_left, color: theme.colorScheme.onSurface),
                         onPressed: _prevMonth,
                       ),
                       Expanded(
@@ -679,16 +728,23 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             children: [
                               Text(
                                 '${_monthNames[_focusedMonth.month - 1]} ${_focusedMonth.year}',
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: theme.colorScheme.onSurface,
+                                ),
                               ),
                               const SizedBox(width: 4),
-                              Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                              ),
                             ],
                           ),
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.chevron_right),
+                        icon: Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
                         onPressed: _nextMonth,
                       ),
                     ],
@@ -697,7 +753,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                 // ── Nombres de días ──
                 Container(
-                  color: Colors.white,
+                  color: theme.colorScheme.surface,
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
                     children: _weekDayNames.map((name) {
@@ -709,7 +765,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: isSun ? Colors.red.shade400 : Colors.grey.shade600,
+                            color: isSun
+                                ? (isDark ? const Color(0xFFF87171) : Colors.red.shade400)
+                                : (isDark ? Colors.grey.shade400 : Colors.grey.shade600),
                           ),
                         ),
                       );
@@ -719,7 +777,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                 // ── Grid del mes ──
                 Container(
-                  color: Colors.white,
+                  color: theme.colorScheme.surface,
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                   child: GridView.builder(
                     shrinkWrap: true,
@@ -745,7 +803,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                       return GestureDetector(
                         onTap: () {
-                          HapticFeedback.selectionClick();
+                          AppHaptics.selection();
                           setState(() => _selectedDay = day);
                         },
                         child: Container(
@@ -769,10 +827,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   color: isSelected
                                       ? Colors.white
                                       : isSunday
-                                          ? const Color(0xFFB42318)
+                                          ? (isDark ? const Color(0xFFF87171) : const Color(0xFFB42318))
                                           : isPast
-                                              ? const Color(0xFF667085)
-                                              : Colors.black87,
+                                              ? (isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085))
+                                              : theme.colorScheme.onSurface,
                                 ),
                               ),
                               if (hasEvents)
@@ -781,7 +839,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   height: 5,
                                   margin: const EdgeInsets.only(top: 2),
                                   decoration: BoxDecoration(
-                                    color: isSelected ? Colors.white : theme.colorScheme.secondary,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : theme.colorScheme.secondary,
                                     shape: BoxShape.circle,
                                   ),
                                 )
@@ -795,47 +855,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
 
-                const Divider(height: 1),
+                Divider(height: 1, color: isDark ? const Color(0xFF1F2937) : Colors.grey.shade200),
 
                 // ── Eventos del día seleccionado ──
                 Expanded(
                   child: _selectedDay == null
                       ? const SizedBox.shrink()
                       : selectedEvents.isEmpty
-                          ? Center(
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.fromLTRB(32, 12, 32, 92),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.event_available,
-                                      size: 48,
-                                      color: isDark ? const Color(0xFF334155) : Colors.grey.shade300,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(
-                                      'Sin eventos el ${_selectedDay!.day} de ${_monthNames[_selectedDay!.month - 1]}',
-                                      style: TextStyle(
-                                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475467),
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 14,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'El Mediador IA puede agendar eventos\ncuando lleguen a un acuerdo.',
-                                      style: TextStyle(
-                                        color: isDark ? const Color(0xFF64748B) : const Color(0xFF98A2B3),
-                                        fontSize: 12,
-                                        height: 1.35,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
+                          ? SingleChildScrollView(
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                              child: EmptyStateCard(
+                                isCompact: true,
+                                icon: Icons.event_available_outlined,
+                                title: 'Día libre de actividades',
+                                description: 'Sin eventos el ${_selectedDay!.day} de ${_monthNames[_selectedDay!.month - 1]}. Puedes programar una visita, cita médica o evento escolar.',
+                                actionLabel: 'Programar Evento',
+                                onActionPressed: _showAddEventDialog,
                               ),
                             )
                           : ListView.builder(
@@ -853,18 +888,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ],
             ),
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 4 : 4),
-        child: FloatingActionButton.extended(
-          icon: const Icon(Icons.add),
-          label: const Text('Nuevo Evento'),
-          onPressed: _showAddEventDialog,
-        ),
-      ),
+      floatingActionButton: selectedEvents.isEmpty
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 4 : 4),
+              child: FloatingActionButton.extended(
+                icon: const Icon(Icons.add),
+                label: const Text('Nuevo Evento'),
+                onPressed: _showAddEventDialog,
+              ),
+            ),
     );
   }
 
   Widget _buildEventCard(Map<String, dynamic> event, ThemeData theme) {
+    final isDark = theme.brightness == Brightness.dark;
     final title = event['title'] as String? ?? 'Evento';
     final time = event['eventTime'] ?? event['time'] ?? '';
     final location = event['location'] as String?;
@@ -891,17 +929,37 @@ class _CalendarScreenState extends State<CalendarScreen> {
               if (time.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Row(children: [
-                  Icon(Icons.access_time, size: 13, color: Colors.grey.shade600),
+                  Icon(
+                    Icons.access_time,
+                    size: 13,
+                    color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                  ),
                   const SizedBox(width: 4),
-                  Text(time, style: TextStyle(fontSize: 13, color: Colors.grey.shade600)),
+                  Text(
+                    time,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                    ),
+                  ),
                 ]),
               ],
               if (location != null && location.isNotEmpty) ...[
                 const SizedBox(height: 2),
                 Row(children: [
-                  Icon(Icons.location_on, size: 13, color: Colors.grey.shade600),
+                  Icon(
+                    Icons.location_on,
+                    size: 13,
+                    color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                  ),
                   const SizedBox(width: 4),
-                  Text(location, style: TextStyle(fontSize: 13, color: Colors.grey.shade600)),
+                  Text(
+                    location,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                    ),
+                  ),
                 ]),
               ],
             ],

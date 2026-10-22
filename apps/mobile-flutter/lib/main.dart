@@ -60,8 +60,11 @@ void main() async {
   await themeService.init();
   await notificationService.init();
 
-  // Comprobación de actualizaciones flexibles de Google Play en segundo plano
-  playServices.checkForFlexibleUpdate();
+  // Evitar que Flutter dibuje la franja o pantalla roja de error ante micro-glitches de layout en transiciones
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    debugPrint('[ErrorWidget] Excepción transitoria de render: ${details.exception}');
+    return const SizedBox.shrink();
+  };
 
   runApp(const MyApp());
 }
