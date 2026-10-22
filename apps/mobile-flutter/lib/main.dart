@@ -68,6 +68,8 @@ void main() async {
   runApp(const MyApp());
 }
 
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -77,6 +79,7 @@ class MyApp extends StatelessWidget {
       listenable: themeService,
       builder: (context, _) {
         return MaterialApp(
+          navigatorKey: rootNavigatorKey,
           title: 'CoParenting MX',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,

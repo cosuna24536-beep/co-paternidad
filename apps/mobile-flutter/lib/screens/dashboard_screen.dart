@@ -267,6 +267,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             onPressed: () async {
               Navigator.of(context).pop();
+              // Usar el context de la pantalla o rootNavigatorKey asegurará que no se pierda la sesión
               await showLogoutConfirmationDialog(context);
             },
             child: const Text('Cerrar sesión'),
@@ -414,21 +415,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Container(
                     width: 7,
                     height: 7,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF10B981),
+                    decoration: BoxDecoration(
+                      color: _hasFamily ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text(
-                      'Familia sincronizada',
+                      _hasFamily ? 'Familia sincronizada' : 'Sin familia configurada',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                        color: _hasFamily
+                            ? (isDark ? const Color(0xFF34D399) : const Color(0xFF059669))
+                            : (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706)),
                       ),
                     ),
                   ),
