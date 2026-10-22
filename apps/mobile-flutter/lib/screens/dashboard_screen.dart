@@ -133,10 +133,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 12),
               Text(
                 user?.displayName ?? 'Usuario',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
               ),
               const SizedBox(height: 2),
-              Text(user?.email ?? '', style: const TextStyle(color: Colors.grey, fontSize: 13)),
+              Text(
+                user?.email ?? '',
+                style: const TextStyle(color: Colors.grey, fontSize: 13),
+              ),
               const SizedBox(height: 10),
               FutureBuilder<Subscription?>(
                 future: familyService.fetchSubscription(),
@@ -147,7 +153,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   final hasPlus = sub?.hasAiAccess ?? false;
 
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: (hasPlus || isTrial)
                           ? const Color(0xFFF3E8FF)
@@ -194,9 +203,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
-                    themeService.isDarkMode ? Icons.dark_mode : Icons.light_mode,
+                    themeService.isDarkMode
+                        ? Icons.dark_mode
+                        : Icons.light_mode,
                     size: 16,
-                    color: themeService.isDarkMode ? Colors.amber : const Color(0xFF0058BE),
+                    color: themeService.isDarkMode
+                        ? Colors.amber
+                        : const Color(0xFF0058BE),
                   ),
                   const SizedBox(width: 8),
                   const Text(
@@ -239,10 +252,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     backgroundColor: const Color(0xFF0058BE),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   icon: const Icon(Icons.settings, size: 18),
-                  label: const Text('Ajustes de Familia', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: const Text(
+                    'Ajustes de Familia',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   onPressed: () {
                     Navigator.pop(context);
                     Navigator.push(
@@ -298,7 +316,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(18, 18, 18, bottomInset > 0 ? bottomInset + 100 : 100),
+                  padding: EdgeInsets.fromLTRB(
+                    18,
+                    18,
+                    18,
+                    bottomInset > 0 ? bottomInset + 100 : 100,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -416,22 +439,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     width: 7,
                     height: 7,
                     decoration: BoxDecoration(
-                      color: _hasFamily ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+                      color: _hasFamily
+                          ? const Color(0xFF10B981)
+                          : const Color(0xFFF59E0B),
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text(
-                      _hasFamily ? 'Familia sincronizada' : 'Sin familia configurada',
+                      _hasFamily
+                          ? 'Familia sincronizada'
+                          : 'Sin familia configurada',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                         color: _hasFamily
-                            ? (isDark ? const Color(0xFF34D399) : const Color(0xFF059669))
-                            : (isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706)),
+                            ? (isDark
+                                  ? const Color(0xFF34D399)
+                                  : const Color(0xFF059669))
+                            : (isDark
+                                  ? const Color(0xFFFBBF24)
+                                  : const Color(0xFFD97706)),
                       ),
                     ),
                   ),
@@ -444,11 +475,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       final isTrial = sub.isTrialing;
                       return Container(
                         margin: const EdgeInsets.only(left: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
                           color: (isPlus || isTrial)
-                              ? (isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.3) : const Color(0xFFF3E8FF))
-                              : (isDark ? const Color(0xFF0058BE).withValues(alpha: 0.3) : const Color(0xFFEBF3FF)),
+                              ? (isDark
+                                    ? const Color(
+                                        0xFF7C3AED,
+                                      ).withValues(alpha: 0.3)
+                                    : const Color(0xFFF3E8FF))
+                              : (isDark
+                                    ? const Color(
+                                        0xFF0058BE,
+                                      ).withValues(alpha: 0.3)
+                                    : const Color(0xFFEBF3FF)),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -457,8 +499,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             fontSize: 9,
                             fontWeight: FontWeight.bold,
                             color: (isPlus || isTrial)
-                                ? (isDark ? const Color(0xFFA78BFA) : const Color(0xFF7C3AED))
-                                : (isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE)),
+                                ? (isDark
+                                      ? const Color(0xFFA78BFA)
+                                      : const Color(0xFF7C3AED))
+                                : (isDark
+                                      ? const Color(0xFF60A5FA)
+                                      : const Color(0xFF0058BE)),
                           ),
                         ),
                       );
@@ -538,9 +584,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildHeroCard(BuildContext context, double theyOwe, double iOwe) {
-    final accent = _hasFamily
-        ? const Color(0xFF0E5CC9)
-        : Colors.white;
+    final accent = _hasFamily ? const Color(0xFF0E5CC9) : Colors.white;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
@@ -593,10 +637,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Text(
                       _hasFamily
                           ? (_children.isEmpty
-                              ? 'Sin hijos registrados aún'
-                              : _children.length == 1
-                                  ? '1 hijo registrado'
-                                  : '${_children.length} hijos registrados')
+                                ? 'Sin hijos registrados aún'
+                                : _children.length == 1
+                                ? '1 hijo registrado'
+                                : '${_children.length} hijos registrados')
                           : 'Aún falta crear o unirse a una familia',
                       style: GoogleFonts.inter(
                         fontSize: 13,
@@ -644,11 +688,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF75F0C4).withValues(alpha: 0.4)),
+                border: Border.all(
+                  color: const Color(0xFF75F0C4).withValues(alpha: 0.4),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.verified_user_rounded, color: Color(0xFF75F0C4), size: 18),
+                  const Icon(
+                    Icons.verified_user_rounded,
+                    color: Color(0xFF75F0C4),
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -673,12 +723,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   foregroundColor: const Color(0xFF7C2D12),
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 11),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
                 icon: const Icon(Icons.check_circle_outline, size: 18),
                 label: Text(
                   'Saldar deuda pendiente (\$${iOwe.toStringAsFixed(2)})',
-                  style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 13),
+                  style: GoogleFonts.inter(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
                 ),
                 onPressed: () {
                   Navigator.push(
@@ -715,7 +770,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   await Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const FamilySetupScreen(isDismissible: true),
+                      builder: (_) =>
+                          const FamilySetupScreen(isDismissible: true),
                     ),
                   );
                   _loadData();
@@ -799,7 +855,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         years--;
       }
       if (years <= 0) {
-        final months = (now.year - birthDate.year) * 12 + now.month - birthDate.month;
+        final months =
+            (now.year - birthDate.year) * 12 + now.month - birthDate.month;
         return months <= 1 ? '1 mes' : '$months meses';
       }
       return '$years años';
@@ -938,7 +995,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     backgroundColor: Color(0xFFEAF7F0),
                     child: Icon(Icons.receipt_long, color: Color(0xFF027A48)),
                   ),
-                  title: const Text('Registrar gasto asociado', style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: const Text(
+                    'Registrar gasto asociado',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text('Crear gasto para $name'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
@@ -953,16 +1013,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   contentPadding: EdgeInsets.zero,
                   leading: const CircleAvatar(
                     backgroundColor: Color(0xFFFFF6E6),
-                    child: Icon(Icons.medical_services_outlined, color: Color(0xFFB54708)),
+                    child: Icon(
+                      Icons.medical_services_outlined,
+                      color: Color(0xFFB54708),
+                    ),
                   ),
-                  title: const Text('Ficha Médica', style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: const Text(
+                    'Ficha Médica',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text('Alergias, vacunas y seguro de $name'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.pop(ctx);
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const MedicalRecordScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const MedicalRecordScreen(),
+                      ),
                     );
                   },
                 ),
@@ -972,7 +1040,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     backgroundColor: Color(0xFFE7EDF7),
                     child: Icon(Icons.event_outlined, color: Color(0xFF0E5CC9)),
                   ),
-                  title: const Text('Agenda y traslados', style: TextStyle(fontWeight: FontWeight.w600)),
+                  title: const Text(
+                    'Agenda y traslados',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   subtitle: Text('Ver eventos de $name en el calendario'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
@@ -1037,7 +1108,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               alignment: Alignment.center,
               child: icon != null
-                  ? Icon(icon, color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0E5CC9), size: 20)
+                  ? Icon(
+                      icon,
+                      color: isDark
+                          ? const Color(0xFF4D8EFF)
+                          : const Color(0xFF0E5CC9),
+                      size: 20,
+                    )
                   : Text(
                       initial,
                       style: GoogleFonts.inter(
@@ -1101,9 +1178,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           subtitle,
           style: GoogleFonts.inter(
             fontSize: 13,
-            color: isDark
-                ? const Color(0xFF94A3B8)
-                : const Color(0xFF667085),
+            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
           ),
         ),
       ],
@@ -1383,7 +1458,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                color: isDark ? const Color(0xFF64748B) : const Color(0xFF98A2B3),
+                color: isDark
+                    ? const Color(0xFF64748B)
+                    : const Color(0xFF98A2B3),
               ),
             ],
           ),
@@ -1505,7 +1582,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 child: Icon(
                   Icons.event_rounded,
-                  color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF315FD6),
+                  color: isDark
+                      ? const Color(0xFF60A5FA)
+                      : const Color(0xFF315FD6),
                 ),
               ),
               const SizedBox(width: 14),
@@ -1541,7 +1620,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF7F9FC),
+                color: isDark
+                    ? const Color(0xFF0F172A)
+                    : const Color(0xFFF7F9FC),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
@@ -1549,7 +1630,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Icon(
                     Icons.place_outlined,
                     size: 18,
-                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
+                    color: isDark
+                        ? const Color(0xFF94A3B8)
+                        : const Color(0xFF667085),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -1642,9 +1725,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: isDark
-                  ? const Color(0xFF94A3B8)
-                  : const Color(0xFF667085),
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
             ),
           ),
           const SizedBox(height: 6),
@@ -1662,9 +1743,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 12,
               height: 1.35,
-              color: isDark
-                  ? const Color(0xFF94A3B8)
-                  : const Color(0xFF667085),
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
             ),
           ),
         ],
