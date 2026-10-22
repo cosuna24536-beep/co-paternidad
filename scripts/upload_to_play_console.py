@@ -54,13 +54,13 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.0.22 (44)",
+                "name": "1.0.23 (45)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Opción de omitir la configuración inicial de familia para explorar la app, nuevo asistente de configuración en ajustes y confirmación de seguridad al cerrar sesión."
+                        "text": "Refinamiento del botón Saltar en configuración inicial, corrección en navegación de cierre de sesión y actualización de estado en cabecera cuando no hay familia activa."
                     }
                 ]
             }
