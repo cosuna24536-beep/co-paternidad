@@ -1,6 +1,6 @@
 # Guía Maestra de Lanzamiento a Google Play — CoParenting MX
 
-> **ESTADO ACTUAL:** Ningún cambio ha sido enviado a revisión ni promovido a producción. Todos los recursos, configuraciones y datos están preparados para que procedas únicamente cuando lo indiques. La versión compilada y cargada en el track interno es la `1.0.21+43`.
+> **ESTADO ACTUAL:** La versión `1.0.23+45` ha sido confirmada y **ENVIADA A REVISIÓN** ante Google Play Console (Track de Pruebas Cerradas / Revisión). La ficha de Play Store, textos, recursos gráficos en alta resolución y la base de datos limpia con la cuenta demo oficial del evaluador están 100% sincronizados.
 
 ---
 
