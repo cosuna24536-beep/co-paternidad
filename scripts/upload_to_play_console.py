@@ -54,13 +54,13 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.0.20 (42)",
+                "name": "1.0.22 (44)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Mejoras de contraste en modo oscuro del calendario, resolución de solapamiento de botones en Gastos y Calendario, y optimización de transiciones entre pantallas."
+                        "text": "Opción de omitir la configuración inicial de familia para explorar la app, nuevo asistente de configuración en ajustes y confirmación de seguridad al cerrar sesión."
                     }
                 ]
             }
@@ -77,8 +77,7 @@ try:
     print("Confirmando (committing) los cambios en Google Play Console...")
     commit_result = service.edits().commit(
         packageName=PACKAGE_NAME,
-        editId=edit_id,
-        changesNotSentForReview=False
+        editId=edit_id
     ).execute()
     print("COMPLETADO EXITOSAMENTE:")
     print(commit_result)
