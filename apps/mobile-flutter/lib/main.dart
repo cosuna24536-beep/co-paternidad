@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'screens/splash_screen.dart';
 import 'services/notification_service.dart';
-import 'services/play_services.dart';
 import 'services/theme_service.dart';
 import 'theme/app_theme.dart';
 
