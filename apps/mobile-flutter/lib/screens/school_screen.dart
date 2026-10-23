@@ -871,6 +871,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
               },
             ),
       floatingActionButton: FloatingActionButton(
+        heroTag: null,
         onPressed: _showAddDialog,
         child: const Icon(Icons.add),
       ),

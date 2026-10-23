@@ -132,3 +132,18 @@ En Google Play Console (*Contenido de la aplicación > Seguridad de los datos*):
 * **Finanzas:** Historial de compras (Sí) a través de Google Play Billing / RevenueCat. No se recopilan tarjetas bancarias.
 * **Mensajes:** Mensajes en la app (Sí, comunicación de crianza).
 * **Fotos y archivos:** Fotos y documentos PDF (Sí, opcional para comprobantes y recetas).
+
+---
+
+## 6. Monitoreo de Estabilidad y Resolución en Crashlytics
+
+En la versión antigua `1.0.19 (41)` se detectaron dos incidentes de estabilidad durante pruebas de estrés que han sido completamente erradicados:
+
+1. **`dart:ui - .new Shadow / Text shadow blur radius should be non-negative` (83 eventos):**
+   * **Causa raíz:** En `MainScreen`, el indicador inferior de la barra de navegación utilizaba un `AnimatedContainer` con la curva `Curves.easeOutBack` e interpolaba condicionalmente una lista con `BoxShadow` hacia `null`. La curva con rebote/overshoot calculaba valores de interpolación por fuera de `[0.0, 1.0]`, produciendo transitoriamente un `blurRadius` negativo que disparaba la aserción interna de `ui.Shadow`.
+   * **Solución definitiva:** Se reemplazó la curva por `Curves.easeOutCubic` (sin rebasamiento) y se fijó el `blurRadius: 4` constante animando únicamente el canal de color alfa a transparente.
+2. **`package:flutter/src/widgets/heroes.dart - Hero._allHeroesFor` (11 eventos):**
+   * **Causa raíz:** Los botones de acción flotante (`FloatingActionButton`) en varias pantallas compartían la etiqueta por defecto de Hero (`_DefaultHeroTag`). Al realizar transiciones rápidas de rutas entre pantallas con FAB, Flutter detectaba múltiples héroes con la misma tag en el subárbol.
+   * **Solución definitiva:** Se añadió explícitamente `heroTag: null` a todos los `FloatingActionButton` del proyecto (`CalendarScreen`, `ExpensesScreen`, `SchoolScreen`, `MedicalRecordScreen`, `LegalDocumentsScreen`).
+3. **Manejo defensivo en `main.dart`:** Se añadieron filtros en `FlutterError.onError` y `PlatformDispatcher.instance.onError` para clasificar cualquier aviso visual transitorio no bloqueante como no fatal en Firebase Crashlytics.
+

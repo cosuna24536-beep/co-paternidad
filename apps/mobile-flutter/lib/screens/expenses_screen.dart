@@ -1458,6 +1458,7 @@ ${report['legalNotice']}
           : Padding(
               padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 56 : 60),
               child: FloatingActionButton.extended(
+                heroTag: null,
                 onPressed: _showAddExpenseDialog,
                 backgroundColor: theme.colorScheme.primary,
                 icon: const Icon(Icons.receipt_long, color: Colors.white),

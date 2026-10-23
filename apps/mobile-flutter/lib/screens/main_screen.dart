@@ -197,21 +197,21 @@ class _MainScreenState extends State<MainScreen> {
                           const SizedBox(height: 2),
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeOutBack,
+                            curve: Curves.easeOutCubic,
                             height: 3,
                             width: isSelected ? 12 : 0,
                             decoration: BoxDecoration(
                               color: isSelected ? activeColor : Colors.transparent,
                               borderRadius: BorderRadius.circular(2),
-                              boxShadow: isSelected
-                                  ? [
-                                      BoxShadow(
-                                        color: activeColor.withValues(alpha: 0.6),
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 1),
-                                      ),
-                                    ]
-                                  : null,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: isSelected
+                                      ? activeColor.withValues(alpha: 0.6)
+                                      : Colors.transparent,
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
                             ),
                           ),
                         ],

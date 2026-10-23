@@ -893,6 +893,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           : Padding(
               padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 4 : 4),
               child: FloatingActionButton.extended(
+                heroTag: null,
                 icon: const Icon(Icons.add),
                 label: const Text('Nuevo Evento'),
                 onPressed: _showAddEventDialog,
