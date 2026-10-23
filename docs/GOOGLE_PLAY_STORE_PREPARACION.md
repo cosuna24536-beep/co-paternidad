@@ -146,4 +146,3 @@ En la versión antigua `1.0.19 (41)` se detectaron dos incidentes de estabilidad
    * **Causa raíz:** Los botones de acción flotante (`FloatingActionButton`) en varias pantallas compartían la etiqueta por defecto de Hero (`_DefaultHeroTag`). Al realizar transiciones rápidas de rutas entre pantallas con FAB, Flutter detectaba múltiples héroes con la misma tag en el subárbol.
    * **Solución definitiva:** Se añadió explícitamente `heroTag: null` a todos los `FloatingActionButton` del proyecto (`CalendarScreen`, `ExpensesScreen`, `SchoolScreen`, `MedicalRecordScreen`, `LegalDocumentsScreen`).
 3. **Manejo defensivo en `main.dart`:** Se añadieron filtros en `FlutterError.onError` y `PlatformDispatcher.instance.onError` para clasificar cualquier aviso visual transitorio no bloqueante como no fatal en Firebase Crashlytics.
-
