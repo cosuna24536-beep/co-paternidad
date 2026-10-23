@@ -787,6 +787,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 0),
         child: FloatingActionButton(
+          heroTag: null,
           onPressed: () {
             switch (_tabController.index) {
               case 0:

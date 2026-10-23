@@ -468,16 +468,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
             width: isSelected ? 2 : 1,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
-                        .withValues(alpha: isDark ? 0.2 : 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
+          boxShadow: [
+            BoxShadow(
+              color: isSelected
+                  ? (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
+                      .withValues(alpha: isDark ? 0.2 : 0.08)
+                  : Colors.transparent,
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

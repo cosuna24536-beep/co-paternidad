@@ -485,6 +485,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
       floatingActionButton: Padding(
         padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 0),
         child: FloatingActionButton(
+          heroTag: null,
           onPressed: _showAddDialog,
           child: const Icon(Icons.add),
         ),

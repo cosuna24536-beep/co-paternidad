@@ -54,13 +54,13 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.0.23 (45)",
+                "name": "1.0.24 (46)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Refinamiento del botón Saltar en configuración inicial, corrección en navegación de cierre de sesión y actualización de estado en cabecera cuando no hay familia activa."
+                        "text": "Mejoras de estabilidad en transiciones y navegación: resolución de conflictos de tags de Hero en botones de acción y optimización de curvas de animación de sombras."
                     }
                 ]
             }
