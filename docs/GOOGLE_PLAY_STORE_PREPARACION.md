@@ -1,6 +1,6 @@
 # Guía Maestra de Lanzamiento a Google Play — CoParenting MX
 
-> **ESTADO ACTUAL:** La versión `1.0.23+45` ha sido enviada y confirmada en el **TRACK DE PRODUCCIÓN** (con destino México) y se encuentra en despliegue. Todos los recursos gráficos, ficha oficial de la tienda y el backend de producción están 100% operativos.
+> **ESTADO ACTUAL:** La versión `1.0.24+46` ha sido liberada y confirmada en el **TRACK DE PRODUCCIÓN** (con destino México) y se encuentra activa. Todos los recursos gráficos, ficha oficial de la tienda, backend y estabilidad en Crashlytics están 100% operativos.
 
 ---
 
