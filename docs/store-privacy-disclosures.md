@@ -5,7 +5,17 @@ Data Safety. Keep it aligned with the actual Flutter build, public privacy
 policy, self-hosted API configuration, RevenueCat configuration and any future
 analytics, crash reporting, notifications or AI providers.
 
-Last local review: 2026-10-16.
+Last local review: 2026-10-26.
+
+## Current Verification Note (2026-10-26)
+
+- Play Console production currently reports version `1.0.24 (46)` at 100% rollout. This is the live Play status, not a claim that a local AAB was rebuilt during this review.
+- The public privacy notice now names the current backend provider, Groq Cloud AI. The AI request can include user-entered text and conversation context; users may include personal or sensitive information in that text.
+- Groq's documentation says Inference APIs ZDR prevents retaining inputs and outputs for reliability or abuse monitoring, while usage metadata is still collected and does not contain customer inputs/outputs. Inference APIs ZDR was enabled in Personal / Default Project on 2026-10-26, and the production API was deployed with a key from that project. Global ZDR remains disabled; Batch and Fine-tuning storage remain enabled. Do not describe retention as zero for all Groq services or features.
+- A Groq credential had been embedded in tracked development files. The working copies use `GROQ_API_KEY` from the environment, and the replacement key is now configured in the production API. The selected Groq project lists the replacement key; never commit credentials or print them in diagnostics. A pre-deployment API/configuration copy and PostgreSQL dump are stored on the server under `/home/cesar/coparenting/backups/pre-groq-switch-20261026/`.
+- The public privacy notice was deployed and verified at `https://coparentingmx-legal.web.app/legal/privacy.html`; it now identifies Groq and Firebase Crashlytics, and describes the documented retention terms for each provider.
+- Firebase Crashlytics is integrated and initialized in `apps/mobile-flutter/lib/main.dart`; it automatically reports fatal and non-fatal errors. The saved Play Console Data Safety draft now includes Crash logs and Device or other IDs, each marked collected, required, non-ephemeral, and for analytics/diagnostics. The changes have not been submitted because Play groups them with a production launch action.
+- Advertising remains planned only: no advertising SDK is present and the permanent free tier currently has no ads. Update this document, the public notice and Play Data Safety before introducing ad SDKs.
 
 ## Scope For V1 Submission
 
@@ -17,19 +27,24 @@ Last local review: 2026-10-16.
   planned for the permanent free tier; update this disclosure, the public
   privacy policy and Google Play Data Safety before integrating an ad SDK.
 - No analytics SDK declared in the current production build.
-- No crash reporting SDK declared in the current production build.
+- Firebase Crashlytics is integrated for crash and error reporting; disclose crash traces and associated installation identifiers. Firebase's published retention is 90 days before deletion begins.
 - The app schedules local notifications on the device (for example, expense,
   event, medical and diary reminders). The current app has no push messaging
   service or Firebase Messaging integration; local reminders do not by
   themselves transmit their contents to a push provider.
-- The AI chat sends user-entered messages to Groq Cloud AI (Groq, Inc.)
-  when the backend AI feature is enabled. The provider processes inference
-  securely under enterprise API terms without training on user prompt data.
-- The mobile app now displays an in-app disclosure and requires consent before
-  the first AI message is sent. Release AAB `1.0.9+31` contains this code; it
-  has not been uploaded to Play Console yet. The source at the internal release
-  commit `1.0.6+27` did not contain this consent flow. The exact Alpha AAB
-  `1.0.4+25` was not inspected, so do not assume it includes the flow either.
+- The AI chat sends user-entered messages and relevant conversation context to
+  Groq Cloud AI (Groq, Inc.) when the backend AI feature is enabled. Groq says
+  API data is not used to train models. Inference APIs ZDR is enabled for the
+  production project, preventing Groq from retaining inference inputs and
+  outputs for reliability or abuse monitoring. Usage metadata remains
+  collected and does not contain customer inputs or outputs. If the key or
+  project changes, verify the ZDR setting again; standard inference settings
+  may retain prompts and outputs for up to 30 days for those purposes.
+- A prior local note said the mobile app displays an in-app disclosure and
+  requires consent before the first AI message. Do not rely on its old AAB
+  version references below: Play Console now reports production `1.0.24 (46)`.
+  Reinspect the current release source/AAB before making claims about consent
+  behavior in the distributed build.
 - The Flutter client defaults the AI feature on; the backend has a separate
   runtime switch defaulting off in its example configuration. The local ignored
   deployment file `deploy/selfhost/.env.api` currently sets it to `true`. This

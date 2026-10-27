@@ -1,6 +1,23 @@
 # CoParenting MX — Estado de preparación para Google Play
 
-Última verificación: 2026-10-19.
+## Verificación actual — 2026-10-26
+
+- Producción: Play Console reporta `1.0.24 (46)` publicado al 100%.
+- Declaraciones de contenido: las 11 secciones aparecen completadas y sin alertas de “Necesita atención”.
+- Suscripciones: tres productos activos en México: Esencial mensual MXN 69 con prueba de 14 días; Plus mensual MXN 139 y anual MXN 999 con prueba de 10 días. La configuración de precio/trial revisada coincide con el plan comercial del repo.
+- Privacidad web: el aviso actualizado con Groq y Firebase Crashlytics está publicado y verificado en `https://coparentingmx-legal.web.app/legal/privacy.html`.
+- Seguridad de los datos: añadí a la declaración de Play los registros de fallas y los identificadores usados por Crashlytics, con propósito de estadísticas/diagnóstico. Quedó guardado en la descripción general, sin enviar. Play Console también muestra una acción de “Iniciar lanzamiento completo” de `1.0.24 (46)` en el paquete pendiente; no envié los cambios para evitar iniciar un lanzamiento.
+- Backend de IA: el 26 de octubre se desplegó la API actual de `apps/api` en el host `homeserver`. El contenedor usa `https://api.groq.com/openai/v1`, el modelo `qwen/qwen3.8-27b`, `AI_FEATURE_ENABLED=true` y una clave inyectada por entorno; no se imprimió ni versionó el secreto. La imagen responde HTTP 200 en `/health` y reporta conexión a PostgreSQL. Una consulta sintética directa desde el contenedor a Groq respondió HTTP 200 con el modelo esperado y consumió 19 tokens de entrada y 4 de salida. Esta prueba confirma la conectividad clave/modelo, pero no ejercitó la ruta autenticada de chat ni la cuota de suscripción de la app.
+- Migraciones del backend: se ejecutaron las migraciones 001–013 correctamente. Las 012–013 agregan columnas con `IF NOT EXISTS`. Antes del despliegue se guardó un dump PostgreSQL y una copia de API/configuración en `/home/cesar/coparenting/backups/pre-groq-switch-20261026/`.
+- Retención de IA: Inference APIs ZDR está habilitado en Personal / Default Project; Global ZDR sigue desactivado. La clave de producción pertenece a la lista de claves del proyecto donde se habilitó ZDR.
+- Rotación de credenciales: la clave Groq nueva está en uso en producción y el código ya toma `GROQ_API_KEY` del entorno. La página de claves del proyecto muestra la nueva clave `CoParenting MX 2` como la única clave listada; no se mostró la clave antigua. No guardar secretos en Git ni en documentación.
+- Construcción de imagen: el puente predeterminado `docker0` no estaba presente en el host, por lo que el build Compose falló sin afectar el contenedor. La imagen se construyó con `docker build --network=host`; no se reinició Docker ni se afectaron otros servicios.
+- Anuncios: siguen siendo una propuesta para Gratis. No se integró SDK publicitario; el nivel Gratis permanece sin anuncios. No se hicieron cambios de monetización.
+- No se compiló ni subió un AAB, ni se modificó Play Console durante esta revisión. El cambio fue únicamente del backend en producción.
+
+## Registro histórico
+
+La información siguiente refleja una verificación anterior (2026-10-19) y se conserva como historial; no representa el estado actual de Play Console.
 
 ## Fuente actual
 

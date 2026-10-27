@@ -7,7 +7,7 @@ providers:
   - id: "openai:chat:qwen/qwen3.8-27b"
     config:
       apiBaseUrl: "https://api.groq.com/openai/v1"
-      apiKey: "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"
+      apiKeyEnvar: GROQ_API_KEY
       temperature: 0.3
       max_tokens: 400
 
