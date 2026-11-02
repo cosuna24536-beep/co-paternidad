@@ -25,36 +25,61 @@ print(f"Sesión creada: Edit ID {edit_id}")
 
 try:
     # 1. Actualizar Textos de la Ficha
-    short_desc = "Calendario, gastos compartidos y acuerdos claros para la crianza colaborativa."
-    full_desc = """CoParenting MX es la plataforma integral diseñada para facilitar la coordinación, comunicación y administración familiar entre progenitores en esquemas de crianza compartida y custodia.
+    title = "CoParenting MX – Custodia Compartida"
+    short_desc = "Agenda de custodia, gastos y acuerdos entre dos hogares. Con asistente de IA."
+    full_desc = """Organiza la crianza compartida sin conflictos. CoParenting MX es la app para madres, padres y tutores que coordinan custodia, gastos y comunicación entre dos hogares.
 
-Nuestra misión es poner el bienestar de tus hijos en el centro, reduciendo la fricción y brindando transparencia en cada acuerdo, evento y gasto diario.
+Todo lo que tu familia necesita en un solo lugar, con trazabilidad verificable y privacidad total.
 
-CARACTERÍSTICAS PRINCIPALES:
+─────────────────────────────────────────
+📅 CALENDARIO DE CUSTODIA Y VISITAS
+─────────────────────────────────────────
+Agenda días de custodia, citas médicas, actividades escolares y extracurriculares. Sincronizado en tiempo real para ambos progenitores.
 
-• CALENDARIO FAMILIAR COMPARTIDO:
-Organiza días de custodia, visitas, citas médicas, eventos escolares y actividades extracurriculares en un calendario sincronizado en tiempo real.
+─────────────────────────────────────────
+💰 GASTOS COMPARTIDOS TRANSPARENTES
+─────────────────────────────────────────
+Registra cada gasto: escuela, médico, ropa, actividades. Adjunta comprobantes fotográficos o en PDF. Calcula saldos y liquidaciones 50/50 o proporcionales, sin discusiones.
 
-• CONTROL DE GASTOS Y FINANZAS CLARAS:
-Registra gastos escolares, médicos y del día a día con soporte para comprobantes fotográficos o en PDF. Calcula saldos y aportaciones de manera justa y transparente entre ambas partes.
+─────────────────────────────────────────
+🤖 ASISTENTE DE IA PARA LA CRIANZA
+─────────────────────────────────────────
+Redacta mensajes en tono neutral, recibe orientación para manejar situaciones difíciles y mantén la comunicación enfocada en el bienestar de tus hijos.
 
-• COMUNICACIÓN Y ACUERDOS ESTRUCTURADOS:
-Canaliza peticiones de cambios de horario, revisiones de gastos y permisos de forma ordenada, neutral y con trazabilidad verificable para ambas partes.
+─────────────────────────────────────────
+🩺 EXPEDIENTE MÉDICO FAMILIAR
+─────────────────────────────────────────
+Alergias, vacunas, tipo de sangre, contactos de pediatras y documentos escolares siempre disponibles para ambos padres en cualquier emergencia.
 
-• ASISTENTE INTELIGENTE DE CRIANZA:
-Orientación de comunicación neutral diseñada para ayudarte a redactar mensajes constructivos, libres de confrontación y enfocados 100% en el interés superior de los menores.
+─────────────────────────────────────────
+📖 DIARIO DE CRECIMIENTO COMPARTIDO
+─────────────────────────────────────────
+Guarda fotos, notas y momentos importantes. Comparte recuerdos del crecimiento de tus hijos con el otro progenitor.
 
-• EXPEDIENTE Y DATOS DE EMERGENCIA:
-Ten a la mano información médica crucial, alergias, contactos de pediatras y documentos escolares para actuar de inmediato ante cualquier eventualidad.
+─────────────────────────────────────────
+📄 REPORTES Y ACUERDOS EN PDF
+─────────────────────────────────────────
+Genera reportes de gastos y eventos con firma hash SHA-256. Documentación ordenada para mediaciones o juzgados familiares.
 
-• PRIVACIDAD Y SEGURIDAD FAMILIAR:
-Toda la información viaja protegida con cifrado seguro en tránsito. Tus documentos familiares y registros permanecen estrictamente confidenciales.
+─────────────────────────────────────────
+🔒 PRIVACIDAD Y SEGURIDAD
+─────────────────────────────────────────
+Toda la información viaja cifrada. Tus registros son estrictamente confidenciales. Sin anuncios en ningún plan.
 
-Descarga CoParenting MX y transforma la corresponsabilidad parental en un proceso organizado, armónico y seguro para tu familia."""
+─────────────────────────────────────────
+💳 PLANES FAMILIARES
+─────────────────────────────────────────
+• Gratis: Coordinación básica, sin anuncios.
+• Esencial ($69/mes): Herramientas completas + 10 consultas de IA al mes. Prueba 14 días.
+• Plus IA ($139/mes o $999/año): Hasta 25 consultas de IA al mes. Prueba 10 días.
+
+Una suscripción cubre a toda la familia.
+
+CoParenting MX no es un sustituto de asesoría legal, médica ni terapéutica."""
 
     print("Actualizando textos de la ficha (Listing)...")
     listing_body = {
-        "title": "CoParenting MX",
+        "title": title,
         "shortDescription": short_desc,
         "fullDescription": full_desc,
         "video": ""

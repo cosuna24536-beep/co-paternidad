@@ -1,6 +1,8 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -18,6 +20,7 @@ class NotificationService {
 
   bool _isInitialized = false;
 
+  static const int _weeklyReminderId = 1001;
   static const String channelId = 'coparenting_important';
   static const String channelName = 'Alertas CoParenting MX';
   static const String channelDescription =
@@ -27,6 +30,8 @@ class NotificationService {
     if (_isInitialized) return;
 
     try {
+      tzdata.initializeTimeZones();
+
       const androidInitSettings =
           AndroidInitializationSettings('@mipmap/ic_launcher');
       const darwinInitSettings = DarwinInitializationSettings(
@@ -195,6 +200,64 @@ class NotificationService {
       body: '$author compartió: $content',
       payload: 'diary',
     );
+  }
+
+  /// Programa un recordatorio semanal (lunes 9 am hora de México).
+  /// Llamar después de init(); usa ID fijo para que re-agendar reemplace el anterior.
+  Future<void> scheduleWeeklyReminder() async {
+    if (!_isInitialized) await init();
+
+    try {
+      final location = tz.getLocation('America/Mexico_City');
+      final now = tz.TZDateTime.now(location);
+
+      // Próximo lunes a las 9:00
+      final daysToMonday = (DateTime.monday - now.weekday + 7) % 7;
+      final nextMonday = tz.TZDateTime(
+        location,
+        now.year,
+        now.month,
+        now.day,
+        9,
+        0,
+        0,
+      ).add(Duration(days: daysToMonday == 0 ? 7 : daysToMonday));
+
+      const androidDetails = AndroidNotificationDetails(
+        channelId,
+        channelName,
+        channelDescription: channelDescription,
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        icon: '@mipmap/ic_launcher',
+      );
+
+      await _notificationsPlugin.zonedSchedule(
+        _weeklyReminderId,
+        '¿Todo coordinado esta semana?',
+        'Revisa el calendario familiar y los gastos pendientes.',
+        nextMonday,
+        const NotificationDetails(
+          android: androidDetails,
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: false,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        payload: 'weekly_reminder',
+      );
+      debugPrint('[Notifications] Recordatorio semanal agendado: $nextMonday');
+    } catch (e) {
+      debugPrint('[Notifications] Error agendando recordatorio semanal: $e');
+    }
+  }
+
+  Future<void> cancelWeeklyReminder() async {
+    await _notificationsPlugin.cancel(_weeklyReminderId);
+    debugPrint('[Notifications] Recordatorio semanal cancelado.');
   }
 }
 

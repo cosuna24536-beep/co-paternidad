@@ -61,6 +61,7 @@ void main() async {
 
   await themeService.init();
   await notificationService.init();
+  await notificationService.scheduleWeeklyReminder();
 
   // Evitar que Flutter dibuje la franja o pantalla roja de error ante micro-glitches de layout en transiciones
   ErrorWidget.builder = (FlutterErrorDetails details) {
