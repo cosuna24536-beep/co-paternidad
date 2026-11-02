@@ -24,6 +24,20 @@ class _PaywallScreenState extends State<PaywallScreen> {
   bool _restoring = false;
   SelectedPlan _selectedPlan = SelectedPlan.plusMonthly;
 
+  String get _selectedPlanKey => switch (_selectedPlan) {
+        SelectedPlan.essential => 'essential',
+        SelectedPlan.plusMonthly => 'plus_monthly',
+        SelectedPlan.plusYearly => 'plus_yearly',
+      };
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      purchasesService.logPaywallEvent('shown', plan: _selectedPlanKey);
+    });
+  }
+
   int get _selectedTrialDays =>
       _selectedPlan == SelectedPlan.essential ? 14 : 10;
 
@@ -89,6 +103,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
         planKey = 'plus_yearly';
       }
 
+      await purchasesService.logPaywallEvent('purchase_attempt', plan: planKey);
       final package = await purchasesService.getPackageForPlan(
         planKey: planKey,
       );
@@ -158,6 +173,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   void _handleBack() {
+    purchasesService.logPaywallEvent('dismissed', plan: _selectedPlanKey);
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
     } else {

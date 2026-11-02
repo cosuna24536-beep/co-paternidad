@@ -204,6 +204,22 @@ class PurchasesService {
     }
   }
 
+  /// Registra eventos de interacción con el paywall en atributos de RevenueCat.
+  /// Eventos: 'shown', 'dismissed', 'purchase_attempt'.
+  Future<void> logPaywallEvent(String event, {String? plan}) async {
+    if (!_initialized) return;
+    try {
+      await Purchases.setAttributes({
+        'paywall_last_event': event,
+        'paywall_last_event_ts': DateTime.now().toUtc().toIso8601String(),
+        if (plan != null) 'paywall_last_plan': plan,
+      });
+      debugPrint('[Purchases] Paywall: $event${plan != null ? " | plan=$plan" : ""}');
+    } catch (e) {
+      debugPrint('[Purchases] Error logging paywall event: $e');
+    }
+  }
+
   Future<bool> checkCurrentAccess() async {
     try {
       final customerInfo = await Purchases.getCustomerInfo();
