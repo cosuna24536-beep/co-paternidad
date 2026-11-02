@@ -14,8 +14,8 @@ Last local review: 2026-10-26.
 - Groq's documentation says Inference APIs ZDR prevents retaining inputs and outputs for reliability or abuse monitoring, while usage metadata is still collected and does not contain customer inputs/outputs. Inference APIs ZDR was enabled in Personal / Default Project on 2026-10-26, and the production API was deployed with a key from that project. Global ZDR remains disabled; Batch and Fine-tuning storage remain enabled. Do not describe retention as zero for all Groq services or features.
 - A Groq credential had been embedded in tracked development files. The working copies use `GROQ_API_KEY` from the environment, and the replacement key is now configured in the production API. The selected Groq project lists the replacement key; never commit credentials or print them in diagnostics. A pre-deployment API/configuration copy and PostgreSQL dump are stored on the server under `/home/cesar/coparenting/backups/pre-groq-switch-20261026/`.
 - The public privacy notice was deployed and verified at `https://coparentingmx-legal.web.app/legal/privacy.html`; it now identifies Groq and Firebase Crashlytics, and describes the documented retention terms for each provider.
-- Firebase Crashlytics is integrated and initialized in `apps/mobile-flutter/lib/main.dart`; it automatically reports fatal and non-fatal errors. The saved Play Console Data Safety draft now includes Crash logs and Device or other IDs, each marked collected, required, non-ephemeral, and for analytics/diagnostics. The changes have not been submitted because Play groups them with a production launch action.
-- Advertising remains planned only: no advertising SDK is present and the permanent free tier currently has no ads. Update this document, the public notice and Play Data Safety before introducing ad SDKs.
+- Firebase Crashlytics is integrated and initialized in `apps/mobile-flutter/lib/main.dart`; it automatically reports fatal and non-fatal errors. The Play Console Data Safety declaration includes Crash logs and Device or other IDs, each marked collected, required, non-ephemeral, and for analytics/diagnostics. The questionnaire was submitted to Google Play review on 2026-10-26; its review is pending.
+- Advertising integration was canceled. No advertising SDK is present and the permanent free tier has no ads. Reconsidering ads would require a new product decision and privacy/Data Safety review before adding an SDK.
 
 ## Scope For V1 Submission
 
@@ -23,9 +23,8 @@ Last local review: 2026-10-26.
   includes up to 10 AI consultations per family/month; Plus includes 25/month
   and up to 10 during its 10-day trial. The permanent Gratis tier has no AI.
 - Children are profiles/data only, not app users.
-- The current build has no ads or third-party advertising SDK. Discreet ads are
-  planned for the permanent free tier; update this disclosure, the public
-  privacy policy and Google Play Data Safety before integrating an ad SDK.
+- The current build has no ads or third-party advertising SDK. Advertising was
+  canceled and is not part of the current commercial plan.
 - No analytics SDK declared in the current production build.
 - Firebase Crashlytics is integrated for crash and error reporting; disclose crash traces and associated installation identifiers. Firebase's published retention is 90 days before deletion begins.
 - The app schedules local notifications on the device (for example, expense,

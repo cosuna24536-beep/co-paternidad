@@ -35,9 +35,9 @@ CoParenting MX está construida bajo una arquitectura cliente-servidor desacopla
 │  │   ├── /families/:id/expenses (Gastos 50/50, Balances y Liquidaciones)    │
 │  │   ├── /families/:id/diary (Fotos, Hitos, Reacciones)                     │
 │  │   ├── /families/:id/medical (Alergias, Vacunas, Pediatra, Contactos)     │
-│  │   ├── /families/:id/ai (Mediación con Gemini, Límite de 10 en Trial)     │
+│  │   ├── /families/:id/ai (Asistente Groq y cuotas por familia)              │
 │  │   └── /webhooks/revenuecat (Sincronización de eventos de suscripción)    │
-│  └── Integración IA: Google Generative AI (Gemini Flash / Pro)              │
+│  └── Integración IA: Groq Cloud (modelo por configuración GROQ_MODEL)       │
 └──────────────────────────────────────┬──────────────────────────────────────┘
                                        │ Conexión TCP / Pool de Clientes
                                        ▼
@@ -131,20 +131,22 @@ erDiagram
 - **`ai_access`**: Identifica Plus IA; Esencial también recibe un cupo de IA limitado por backend.
 
 ### Planes y límites de IA
-- Gratis: coordinación básica, sin IA; publicidad discreta está planeada, pero todavía no integrada.
-- Esencial: $69 MXN/mes, prueba comercial de 14 días; 10 consultas IA por familia/mes después de la prueba.
-- Plus mensual: $139 MXN/mes; Plus anual: $999 MXN/año; ambas pruebas son de 10 días y permiten 10 consultas IA.
-- Plus pagado: 25 consultas IA por familia y mes calendario UTC. Los límites se aplican en backend y se comparten entre adultos de la familia.
+- Gratis: $0 MXN, coordinación básica sin IA y sin anuncios; la integración publicitaria fue cancelada.
+- Esencial: $69 MXN/mes, prueba de 14 días y hasta 10 consultas de IA por familia y mes.
+- Plus mensual: $139 MXN/mes; Plus anual: $999 MXN/año. Ambos ofrecen 10 días de prueba con hasta 10 consultas durante la prueba y, en el plan pagado, hasta 25 consultas por familia y mes.
+- Las cuotas se comparten entre los adultos de la familia y se aplican en el backend. Las cuotas mensuales se restablecen al iniciar el siguiente mes calendario UTC. Al agotarlas, las demás funciones del plan siguen disponibles.
 - Crear una familia no inicia automáticamente una prueba ni una suscripción; la compra y elegibilidad de la prueba dependen de Google Play/RevenueCat.
 
 ---
 
-## 🤖 4. Integración de Inteligencia Artificial (Google Gemini)
+## 🤖 4. Integración de Inteligencia Artificial (Groq Cloud)
 
-- **SDK:** `@google/genai` conectado a Gemini 1.5 Flash.
-- **System Instructions:** Diseñado con salvaguardas éticas y psicológicas especializadas en bienestar infantil y mediación familiar.
-- **Filtro de Hostilidad:** Detecta palabras peyorativas o acusaciones en borradores de mensajes entre progenitores y sugiere reformulaciones amigables y asertivas.
-- **Garantía Legal:** El asistente no emite sentencias jurídicas, sino acuerdos de convivencia pacífica sugeridos.
+- **Proveedor:** Groq Cloud, llamado desde la API; la clave permanece en el servidor.
+- **Modelo:** se selecciona con `GROQ_MODEL`; el valor predeterminado es `qwen/qwen3.8-27b`.
+- **Cuotas:** el backend aplica 10 consultas mensuales por familia para Esencial, 25 para Plus y un máximo de 10 durante la prueba de Plus. El plan Gratis no tiene acceso a IA.
+- **Contador:** las consultas mensuales se comparten entre los miembros de la familia y se reinician por mes calendario UTC. Las consultas de prueba Plus usan un contador separado que limita el período de prueba.
+- **Al agotarse:** la API rechaza nuevas consultas de IA hasta el restablecimiento aplicable; el resto de las funciones del plan permanece disponible.
+- **Alcance:** el asistente apoya la redacción neutral y la organización; no proporciona asesoría legal, psicológica ni médica.
 
 ---
 

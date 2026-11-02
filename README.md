@@ -1,26 +1,26 @@
-# 🏠 CoParenting MX - Crianza Coordinada sin Conflictos
+# 🏠 CoParenting MX — Organización familiar entre dos hogares
 
-> **CoParenting MX** es la plataforma móvil oficial diseñada para que padres separados gestionen la crianza de sus hijos de forma organizada, pacífica, transparente y con validez legal, reduciendo la fricción y evitando confrontaciones innecesarias.
+> **CoParenting MX** ayuda a madres, padres y tutores a organizar calendario e información familiar entre dos hogares desde una app. Es una herramienta de organización y no sustituye asesoría legal, médica o terapéutica.
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)](https://flutter.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](https://www.docker.com/)
-[![Google Play](https://img.shields.io/badge/Google_Play-v1.0.6-34A853?logo=googleplay)](https://play.google.com/console)
+[![Google Play](https://img.shields.io/badge/Google_Play-v1.0.24-34A853?logo=googleplay)](https://play.google.com/console)
 [![RevenueCat](https://img.shields.io/badge/RevenueCat-In--App_Purchases-E75252)](https://www.revenuecat.com/)
 
 ---
 
 ## 🎯 ¿Qué es CoParenting MX?
 
-CoParenting MX resuelve los desafíos cotidianos de la paternidad compartida en México e Hispanoamérica. Centraliza el cuidado de los hijos en un entorno seguro donde ambos progenitores tienen acceso simétrico a la información escolar, médica y financiera sin necesidad de interacción hostil:
+CoParenting MX ofrece herramientas para que adultos responsables organicen y consulten información familiar compartida:
 
 - 📅 **Calendario de Custodia y Eventos:** Citas médicas, vacaciones, entregas escolares y actividades extracurriculares en tiempo real.
 - 💰 **Finanzas y Gastos Compartidos:** Registro contable 50/50 con subida de comprobantes/facturas y **liquidación formal de balances**.
 - 📖 **Diario de Crecimiento:** Fotos, notas y momentos importantes con reacciones en vivo.
 - 🩺 **Expediente Médico Pediátrico:** Alergias, cartilla de vacunación, tipo de sangre y contactos de emergencia siempre a la mano.
 - 🤖 **Asistente de IA (Qwen):** procesa los mensajes que la persona usuaria envía voluntariamente para recibir ayuda con la coordinación familiar.
-- ⚖️ **Reportes Certificados en PDF:** Generación de informes con sello de tiempo criptográfico y trazabilidad de auditoría válidos ante juzgados de lo familiar.
+- 📄 **Reportes en PDF:** Conserva y consulta registros familiares. La app no garantiza validez judicial ni ofrece asesoría legal.
 
 ---
 
@@ -61,12 +61,12 @@ CoParenting MX resuelve los desafíos cotidianos de la paternidad compartida en 
 
 La suscripción se cobra por familia: el pagador invita al otro progenitor sin
 que este compre una segunda suscripción. El plan Gratis ofrece coordinación
-básica sin IA; Esencial quita anuncios y agrega herramientas completas más 10
-consultas de IA al mes. Plus ofrece 25 consultas mensuales.
+básica sin IA y sin anuncios. Esencial ofrece herramientas completas y 10
+consultas de IA al mes; Plus ofrece 25 consultas mensuales.
 
 | Plan | Precio | Prueba | Incluye |
 | :--- | :--- | :--- | :--- |
-| Gratis | $0 MXN | Permanente | Coordinación básica, sin IA; anuncios discretos previstos |
+| Gratis | $0 MXN | Permanente | Coordinación básica, sin IA y sin anuncios |
 | Familiar Esencial | $69 MXN/mes | 14 días | Organización completa, sin anuncios y 10 consultas IA por familia/mes |
 | Familiar Plus IA (Mensual) | $139 MXN/mes | 10 días | Todo Esencial y 25 consultas IA por familia/mes |
 | Familiar Plus IA (Anual) | $999 MXN/año | 10 días | Todo Plus; 25 consultas IA por familia/mes |
@@ -74,8 +74,8 @@ consultas de IA al mes. Plus ofrece 25 consultas mensuales.
 Durante la prueba de Plus se permiten hasta 10 consultas de IA. Los $999/año
 equivalen a $83.25/mes (ahorro aproximado de 40% frente al precio mensual).
 Las ofertas, el cobro y la cancelación dependen de la configuración real de las
-tiendas. El SDK y las unidades publicitarias del plan Gratis aún deben
-configurarse; hasta entonces Gratis funciona sin anuncios. Consulta
+tiendas. La integración de anuncios fue cancelada; Gratis funciona sin
+anuncios. Consulta
 [`docs/plan-comercial.md`](docs/plan-comercial.md) para el alcance y pendientes.
 
 ---

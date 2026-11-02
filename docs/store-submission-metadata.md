@@ -15,8 +15,8 @@ service providers. Firebase Hosting serves the legal pages only.
 - Trade name: `C&A Solutions` (not a legal entity; do not identify it as the
   legal controller in the privacy notice).
 - Launch plans:
-  - `Gratis`: $0 permanente, coordinación básica sin IA; anuncios planeados,
-    todavía no integrados.
+  - `Gratis`: $0 permanente, coordinación básica sin IA y sin anuncios; la
+    integración publicitaria fue cancelada.
   - `Familiar Esencial`: $69.00 MXN / mes (14 días de prueba, 10 consultas IA por familia/mes después de la prueba).
   - `Familiar Plus IA (Mensual)`: $139.00 MXN / mes (10 días de prueba, 10 consultas IA en trial y 25 al mes después).
   - `Familiar Plus IA (Anual)`: $999.00 MXN / año (10 días de prueba, 10 consultas IA en trial y 25 al mes después).

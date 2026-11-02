@@ -45,8 +45,8 @@ questionnaires truthfully for the submitted build.
 ## Tracking / Ads
 
 - Current repository build: no ads or third-party advertising SDK.
-- Commercial proposal: discreet ads in the permanent free tier; this is not
-  implemented yet.
+- Ads in the free tier were a proposal and have since been canceled. The
+  current plan is no ads; do not declare or market advertising as present.
 - Before adding an ad SDK, update `docs/store-privacy-disclosures.md`, the public
   privacy policy and store console answers; assess consent, personalized ads and
   any tracking/attribution behavior for each release region.
