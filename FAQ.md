@@ -20,22 +20,21 @@ Sí. CoParenting MX soporta **Google Sign-In nativo** con un solo toque, además
 
 ## 💳 Planes, Precios y Prueba Gratuita
 
-### 5. ¿Cómo funciona la prueba gratuita de 15 días?
-Todos los usuarios nuevos disfrutan de **15 días de prueba completa** gestionados directamente por Google Play Store:
-- **Costo hoy:** **$0.00 MXN**.
-- Durante los 15 días tienes acceso completo a la plataforma.
-- Si decides cancelar antes del día 15, no se realiza ningún cobro.
-- Si decides continuar, tu plan se activará automáticamente a partir del día 16.
+### 5. ¿Cómo funciona el período de prueba?
+La oferta depende del plan que elijas y de la elegibilidad que muestre Google Play:
+- **Familiar Esencial:** 14 días de prueba.
+- **Familiar Plus IA mensual o anual:** 10 días de prueba y hasta 10 consultas de IA durante ese período.
+- Google Play muestra el precio y la fecha del primer cobro antes de confirmar. Si no cancelas antes de que termine la prueba, la suscripción se cobra según las condiciones mostradas por Google Play.
 
 ### 6. ¿Cuáles son los planes de suscripción disponibles?
-- **Familiar Esencial ($69.00 MXN/mes):** Incluye calendario compartido, control de gastos 50/50 con subida de tickets y liquidación de saldos, expediente médico pediátrico, diario de vida y generación ilimitada de reportes PDF certificados.
-- **Familiar Plus IA Mensual ($139.00 MXN/mes):** Incluye todo lo del plan Esencial + **Mediador IA ilimitado con Google Gemini**, asistente de redacción pacífica y filtro automático de hostilidad.
-- **Familiar Plus IA Anual ($999.00 MXN/año):** El mismo plan Plus IA con un **40% de descuento** comparado con el pago mes a mes (equivalente a $83.25 MXN/mes).
+- **Gratis ($0 MXN):** coordinación familiar básica, sin IA y sin anuncios.
+- **Familiar Esencial ($69 MXN/mes):** herramientas de organización y hasta 10 consultas de IA por familia al mes.
+- **Familiar Plus IA mensual ($139 MXN/mes) o anual ($999 MXN/año):** todo lo de Esencial y hasta 25 consultas de IA por familia al mes.
 
-### 7. ¿Qué pasa si agoto las 10 consultas de IA durante la prueba gratuita?
-Durante el período de prueba de 15 días se otorgan **10 consultas gratuitas de mediación con IA**. Al alcanzar la décima consulta:
-- El resto de la app (calendario, gastos, diario, expediente médico y reportes PDF) **continúa funcionando con normalidad**.
-- El asistente de IA mostrará un diálogo informando que el cupo de prueba se ha agotado y te invitará a pasar al plan **Familiar Plus IA** para desbloquear consultas ilimitadas.
+### 7. ¿Qué pasa cuando se agotan las consultas de IA?
+El límite se comparte entre las personas de la familia. En un plan pagado, la IA vuelve a estar disponible cuando se renueva el cupo al iniciar el siguiente mes calendario UTC. En la prueba de Plus, el máximo es de 10 consultas durante la prueba; si se agotan, la IA no vuelve a estar disponible durante ese período. Al terminar la prueba, aplica el cupo mensual del plan si la suscripción se activa.
+
+Al llegar al límite, la aplicación informa que se agotaron las consultas y permite ver los planes. Las demás funciones incluidas en tu plan siguen disponibles. El plan Gratis no incluye IA.
 
 ### 8. ¿Cómo puedo cancelar mi suscripción?
 Puedes cancelar en cualquier momento desde tu teléfono:

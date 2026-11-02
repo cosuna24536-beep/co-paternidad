@@ -1,8 +1,8 @@
 # Plan comercial de CoParenting MX
 
-Estado: propuesta comercial aprobada para preparar el siguiente lanzamiento.
-Los anuncios y productos reales de Google Play/RevenueCat todavía requieren
-configuración externa y revisión de privacidad antes de activarse.
+Estado: propuesta comercial para CoParenting MX.
+Los productos de suscripción están configurados en Google Play/RevenueCat. La
+integración de anuncios fue cancelada; el plan Gratis se ofrece sin anuncios.
 
 ## Posicionamiento
 
@@ -28,7 +28,7 @@ Precios en MXN por familia:
 
 | Plan | Precio | IA | Anuncios |
 | --- | ---: | --- | --- |
-| Gratis | $0 | Sin IA | Anuncios discretos, no personalizados con datos familiares |
+| Gratis | $0 | Sin IA | Sin anuncios; integración publicitaria cancelada |
 | Esencial | $69/mes | 10 consultas por familia y mes | Sin anuncios |
 | Plus mensual | $139/mes | 25 consultas por familia y mes | Sin anuncios |
 | Plus anual | $999/año | 25 consultas por familia y mes | Sin anuncios |
@@ -50,8 +50,7 @@ costos, conversión y retención antes de fijarlo permanentemente.
 - Perfiles de hijos y coordinación básica.
 - Calendario compartido y chat familiar básico.
 - Sin acceso a IA.
-- Anuncios solo en espacios generales de la app; nunca dentro de chats,
-  expedientes médicos, gastos, documentos o pantallas de pago.
+- Gratis funciona sin anuncios.
 
 ### Esencial
 
@@ -86,22 +85,13 @@ la cuota se restablece al iniciar el siguiente mes calendario UTC.
 - La suscripción y las cuotas se comparten a nivel de familia; no cobrar de
   nuevo al segundo progenitor.
 
-## Publicidad y privacidad
+## Publicidad
 
-La publicidad forma parte de la propuesta del plan Gratis, pero el SDK y las
-unidades de anuncios todavía no están integrados. Antes de activarlos:
-
-- Elegir proveedor y crear unidades reales; no publicar IDs de prueba en
-  producción.
-- Actualizar política de privacidad, Google Play Data Safety y declaraciones
-  de publicidad/seguimiento.
-- Evaluar consentimiento y personalización para México y cualquier país donde
-  se distribuya la app.
-- No usar nombres de hijos, expedientes, mensajes, gastos ni otros datos de
-  familia para segmentar anuncios.
-- No mostrar anuncios en flujos sensibles, paywall, compra o cancelación.
-
-Hasta completar esos requisitos, el plan Gratis funciona sin anuncios.
+La integración de anuncios fue cancelada. El plan Gratis opera sin anuncios y
+no se debe contratar, integrar ni promocionar un SDK publicitario como parte de
+este lanzamiento. Si se reconsidera en el futuro, será una nueva decisión de
+producto y requerirá revisión de privacidad, Google Play Data Safety,
+consentimiento y ubicación de anuncios antes de cualquier integración.
 
 ## Estrategia de lanzamiento
 
@@ -132,12 +122,10 @@ directa del mercado local.
 
 ## Pendientes antes del lanzamiento
 
-- Definir y desplegar anuncios reales para Gratis o decidir lanzar Gratis sin
-  anuncios inicialmente.
-- Configurar productos y ofertas: 14 días Esencial; 10 días Plus mensual y
-  anual.
-- Confirmar que los planes reales, el paywall, RevenueCat y Google Play muestran
-  los mismos precios y términos.
-- Hacer revisión de privacidad y Data Safety una vez elegido el SDK publicitario.
+- Anuncios: integración cancelada; Gratis permanece sin anuncios.
+- Antes de cada campaña, volver a cotejar los precios, ofertas y cuotas del
+  paywall con Google Play y RevenueCat.
+- Mantener la política de privacidad y Data Safety alineadas con los proveedores
+  realmente usados; no se agregará SDK de anuncios en esta etapa.
 - Definir el tratamiento de cuotas de IA, cancelaciones y acceso de lectura en
   términos públicos.

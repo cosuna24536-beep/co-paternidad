@@ -68,11 +68,12 @@ CoParenting MX fue concebida para transformar una relación de separación en un
 - **Pediatra y Contactos de Emergencia:** Teléfono del médico de cabecera y hospital preferido con botón de llamada directa.
 - **Tipo de Sangre y Póliza de Seguro:** Información siempre accesible en caso de incidentes imprevistos.
 
-### 🤖 E. Mediador IA (Asistente con Google Gemini)
-- **¿Cómo ayuda la IA?**
-  - **Filtro de Amabilidad:** Si necesitas solicitar un cambio de fin de semana o un ajuste de horario, la IA redacta el mensaje con tono neutral, respetuoso y enfocado en el bienestar del menor.
-  - **Resolución de Conflictos:** Analiza situaciones complejas (ej. *"¿Cómo dividir equitativamente los gastos de graduación?"*) y ofrece recomendaciones legales y éticas estándar.
-  - **Cupo de Uso:** Los usuarios en período de prueba cuentan con **10 consultas gratuitas**. Los suscriptores del plan **Familiar Plus IA** disfrutan de consultas ilimitadas.
+### 🤖 E. Asistente de IA
+- **Cómo ayuda:** Puede ayudarte a redactar mensajes neutrales y a organizar ideas para la coordinación familiar. No decide por la familia ni ofrece asesoría legal, psicológica o médica.
+- **Proveedor:** El texto que envías al asistente se procesa mediante Groq Cloud AI.
+- **Cuotas por familia:** Gratis no incluye IA; Esencial incluye hasta 10 consultas por mes; Plus incluye hasta 25 consultas por mes. Las cuotas de Esencial y Plus se renuevan al comenzar el siguiente mes calendario UTC.
+- **Pruebas:** Esencial ofrece 14 días de prueba. Plus ofrece 10 días y permite hasta 10 consultas durante la prueba. Google Play muestra la elegibilidad y condiciones aplicables.
+- **Al agotar el cupo:** La IA queda temporalmente indisponible; las demás funciones incluidas en el plan siguen disponibles. Durante la prueba de Plus, el cupo de prueba no se renueva antes de terminar ese período.
 
 ### ⚖️ F. Reportes Legales Certificados en PDF
 - Puedes descargar en cualquier momento un reporte en formato PDF que recopila:

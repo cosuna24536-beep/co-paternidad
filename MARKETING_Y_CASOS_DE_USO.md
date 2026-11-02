@@ -1,3 +1,11 @@
+# ARCHIVO HISTÓRICO — NO USAR COMO FUENTE PARA CAMPAÑAS
+
+Este documento contiene casos y propuestas antiguas que pueden contradecir el
+producto actual (precios, pruebas, proveedor/límites de IA y afirmaciones de
+validez legal). No reutilizar sus textos ni cifras para promocionar la app.
+Usar [`docs/plan-promocion-y-contenidos.md`](docs/plan-promocion-y-contenidos.md)
+y [`docs/plan-comercial.md`](docs/plan-comercial.md) como referencias vigentes.
+
 # 🎯 CoParenting - Casos de Uso y Estrategia de Marketing
 
 ## 🧑‍👨‍👧 Casos de Uso Reales

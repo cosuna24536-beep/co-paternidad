@@ -6,7 +6,7 @@ Estado actual: Aplicación móvil en Flutter (`apps/mobile-flutter`) con backend
 
 | Plan | Store product id | Precio propuesto | Prueba propuesta | Entitlements | Cupo IA |
 | :--- | :--- | ---: | ---: | :--- | :--- |
-| Gratis | No aplica | `$0 MXN` | Permanente | Ninguno | Sin IA; anuncios pendientes de integración |
+| Gratis | No aplica | `$0 MXN` | Permanente | Ninguno | Sin IA; sin anuncios (integración cancelada) |
 | **Familiar Esencial** | `essential_monthly` | `$69.00 MXN/mes` | 14 días | `essential_access` | 10 consultas por familia/mes |
 | **Familiar Plus IA (Mensual)** | `plus_ia_monthly` | `$139.00 MXN/mes` | 10 días | `essential_access`, `ai_access` | 25/mes; máximo 10 durante prueba |
 | **Familiar Plus IA (Anual)** | `plus_ia_yearly` | `$999.00 MXN/año` | 10 días | `essential_access`, `ai_access` | 25/mes; máximo 10 durante prueba |
