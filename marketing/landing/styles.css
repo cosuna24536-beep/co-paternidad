@@ -18,6 +18,8 @@
 /* ── Phone mockup ── */
 .phone-wrap{position:relative;display:flex;justify-content:center;align-items:center;height:100%}
 .phone-frame{width:246px;height:506px;background:#090D16;border-radius:42px;border:9px solid #1a2540;box-shadow:0 0 0 1px #253252,0 56px 100px rgba(9,13,22,.45),0 16px 32px rgba(9,13,22,.2);overflow:hidden;display:flex;flex-direction:column;position:relative;flex-shrink:0}
+.phone-frame--screenshot{height:auto;display:block}
+.phone-screenshot{display:block;width:100%;height:auto;border-radius:34px}
 .phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:82px;height:22px;background:#1a2540;border-radius:0 0 16px 16px;z-index:4}
 .phone-status-bar{display:flex;justify-content:space-between;align-items:center;padding:24px 16px 6px;font-size:9px;color:rgba(255,255,255,.4)}
 .phone-status-icons{letter-spacing:2px;font-size:7px}
