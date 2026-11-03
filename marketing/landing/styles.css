@@ -7,37 +7,41 @@
 .plans-ad-note{display:flex;align-items:center;gap:9px;width:fit-content;margin:-18px 0 25px;padding:8px 13px;border:1px solid rgba(47,107,229,.16);border-radius:99px;background:#edf3ff;color:#304c79;font-size:12px;font-weight:700}.plans-ad-note span{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#d7e5ff;color:var(--blue)}.plan-card{display:flex;flex-direction:column}.plan-card ul{margin-bottom:28px}.plan-card li{line-height:1.55}.plan-link{align-self:flex-start;margin-top:auto}.plan-alt-price{margin-top:4px}.privacy-mark img{width:78%;height:78%;object-fit:contain}
 @media(max-width:720px){.plans-ad-note{width:auto;border-radius:14px;margin:-5px 0 20px;font-size:11px}.plan-card{padding:26px 23px 24px}}
 
-/* ── Feature showcase ── */
-.features-showcase{padding:80px 0 100px;overflow:hidden}
-.features-showcase>.section-wrap{margin-bottom:64px}
-.features-showcase h2{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:10px}
-.features-showcase h2 em{font-style:italic;color:var(--blue)}
+/* ── Feature showcase — fan de teléfonos ── */
+.features-showcase{padding:100px 0 0;overflow:hidden;background:var(--surface)}
 
-.showcase-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:64px 80px;max-width:1120px;margin:0 auto 120px;padding:0 40px}
-.showcase-row--reverse .showcase-phone-wrap{order:2}
-.showcase-row--reverse .showcase-copy{order:1}
+.fsc-header{text-align:center;max-width:680px;margin:0 auto 72px}
+.fsc-header h2{font-size:clamp(34px,5vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:10px 0 18px}
+.fsc-header h2 em{font-style:italic;color:var(--blue)}
+.fsc-sub{font-size:17px;line-height:1.65;color:var(--muted)}
 
-.showcase-phone-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
-.showcase-phone-frame{width:280px;background:#f8f9fb;border-radius:46px;border:10px solid #1a2540;box-shadow:0 0 0 1px #253252,0 40px 80px rgba(9,13,22,.25),0 12px 28px rgba(9,13,22,.12);overflow:hidden;flex-shrink:0}
-.showcase-screenshot{display:block;width:100%;height:auto}
-.showcase-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:12px;font-weight:600;color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.06)}
+/* Abanico de teléfonos */
+.phones-fan{display:flex;justify-content:center;align-items:flex-end;gap:0;position:relative;padding:0 20px;margin-bottom:0}
 
-.showcase-copy{max-width:460px}
-.showcase-index{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);display:block;margin-bottom:14px}
-.showcase-copy h3{font-size:clamp(26px,3.5vw,36px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin-bottom:16px}
-.showcase-copy p{font-size:16px;line-height:1.65;color:var(--muted);margin-bottom:24px}
-.showcase-bullets{list-style:none;display:flex;flex-direction:column;gap:10px}
-.showcase-bullets li{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink)}
-.showcase-bullets li::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--blue);flex-shrink:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 10l3.5 3.5L15 7' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:cover}
+.fan-phone{position:relative;flex-shrink:0}
+.fan-frame{border-radius:44px;border:9px solid #1a2540;box-shadow:0 0 0 1px #253252,0 40px 90px rgba(9,13,22,.28),0 12px 28px rgba(9,13,22,.15);overflow:hidden;background:#090D16}
+.fan-img{display:block;width:100%;height:auto}
 
-@media(max-width:880px){
-  .showcase-row{grid-template-columns:1fr;gap:40px;margin-bottom:80px;padding:0 24px;text-align:center}
-  .showcase-row--reverse .showcase-phone-wrap{order:0}
-  .showcase-row--reverse .showcase-copy{order:0}
-  .showcase-phone-wrap{align-items:center}
-  .showcase-phone-frame{width:240px}
-  .showcase-bullets{align-items:center}
-  .showcase-copy{max-width:100%}
+.fan-phone--center{z-index:3;width:240px;transform:translateY(-24px)}
+.fan-phone--center .fan-frame{border-radius:44px}
+.fan-phone--left{z-index:2;width:200px;transform:rotate(-10deg) translateX(40px) translateY(20px)}
+.fan-phone--left .fan-frame{border-radius:40px}
+.fan-phone--right{z-index:2;width:200px;transform:rotate(10deg) translateX(-40px) translateY(20px)}
+.fan-phone--right .fan-frame{border-radius:40px}
+
+/* Barra CTA inferior */
+.fsc-cta-bar{background:var(--ink);padding:40px;display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;margin-top:0}
+.fsc-cta-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.fsc-pill{background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;letter-spacing:.01em}
+.fsc-cta-bar .button-light{font-size:16px;padding:14px 32px}
+
+@media(max-width:720px){
+  .fan-phone--center{width:180px;transform:translateY(-16px)}
+  .fan-phone--left,.fan-phone--right{width:150px}
+  .fan-phone--left{transform:rotate(-9deg) translateX(28px) translateY(14px)}
+  .fan-phone--right{transform:rotate(9deg) translateX(-28px) translateY(14px)}
+  .fsc-header{margin-bottom:48px}
+  .fsc-cta-bar{padding:32px 20px}
 }
 
 /* ── Hero chips ── */
