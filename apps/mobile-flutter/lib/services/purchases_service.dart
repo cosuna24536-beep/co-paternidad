@@ -135,6 +135,15 @@ class PurchasesService {
           id.contains('p1m');
     }
 
+    bool isEssential(Package package) {
+      final id = '${package.identifier} ${package.storeProduct.identifier}'
+          .toLowerCase();
+      return id.contains('essential');
+    }
+
+    if (planKey == 'essential_yearly') {
+      return packages.where(isEssential).where(isYearly).firstOrNull;
+    }
     if (planKey == 'plus_yearly') {
       return packages.where(isPlus).where(isYearly).firstOrNull;
     }

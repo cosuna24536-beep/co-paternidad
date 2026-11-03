@@ -72,6 +72,77 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (_) {}
   }
 
+  /// Precio de lista (MXN) del plan activo; null si no se puede determinar.
+  double? _currentPlanPrice() {
+    final id = (_subscription?.planId ?? '').toLowerCase();
+    final yearly = id.contains('year') || id.contains('annual');
+    if (id.contains('plus')) return yearly ? 899 : 119;
+    if (id.contains('essential') || id.contains('esencial')) {
+      return yearly ? 599 : 69;
+    }
+    return null;
+  }
+
+  /// Registra el costo de la suscripción como gasto compartido para que el
+  /// balance 50/50 existente haga el resto. No procesa pagos.
+  Future<void> _splitSubscriptionCost() async {
+    final price = _currentPlanPrice();
+    final messenger = ScaffoldMessenger.of(context);
+    if (price == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('No se pudo determinar el precio del plan.')),
+      );
+      return;
+    }
+    final planName = _subscription?.planDisplayName ?? 'CoParenting MX';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Dividir el costo 50/50'),
+        content: Text(
+          'Se registrará un gasto de \$${price.toStringAsFixed(0)} MXN ($planName) en tus Gastos. '
+          'El balance mostrará que el otro adulto te debe la mitad: '
+          '\$${(price / 2).toStringAsFixed(0)} MXN. La app no cobra ni mueve dinero.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Registrar gasto'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    final children = await familyService.fetchChildren();
+    if (children.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Registra primero un hijo en la familia para crear el gasto.'),
+        ),
+      );
+      return;
+    }
+    final ok = await familyService.createExpense(
+      childId: children.first['id'].toString(),
+      description: 'Suscripción CoParenting MX ($planName)',
+      amountMXN: price,
+    );
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Gasto registrado. Revísalo en Gastos.'
+              : 'No se pudo registrar el gasto.',
+        ),
+      ),
+    );
+  }
+
   Future<void> _openPlans() async {
     final subscription = await familyService.fetchSubscription();
     if (!mounted) return;
@@ -400,6 +471,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         children: [
           // Tarjeta de Plan y Suscripción Inteligente
           _buildSubscriptionCard(theme, isDark),
+          if (_subscription?.status == 'active') ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _splitSubscriptionCost,
+                icon: const Icon(Icons.call_split_rounded, size: 18),
+                label: const Text('Dividir el costo 50/50 con el otro adulto'),
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           const Text(
             'Administración de Familia',
@@ -1066,6 +1148,64 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       );
                     }
+                  }
+                },
+              ),
+              const Divider(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.indigo.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.gavel_rounded, color: Colors.indigo),
+                ),
+                title: const Text(
+                  'Expediente para abogado o mediador',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                ),
+                subtitle: const Text(
+                  'Plus · Gastos, acuerdos, eventos y chat con huella de integridad',
+                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                ),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final messenger = ScaffoldMessenger.of(context);
+                  final navigator = Navigator.of(context);
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Text('Generando expediente...'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                  try {
+                    final data = await familyService.fetchDossier();
+                    await PdfReportService().generateAndShareDossier(data);
+                  } catch (e) {
+                    if (!mounted) return;
+                    final needsPlus = e.toString().contains('plus_access_required');
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          needsPlus
+                              ? 'El expediente es parte del plan Plus.'
+                              : 'Error al generar expediente: $e',
+                        ),
+                        backgroundColor: needsPlus ? null : Colors.red,
+                        action: needsPlus
+                            ? SnackBarAction(
+                                label: 'Ver planes',
+                                onPressed: () => navigator.push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const PaywallScreen(),
+                                  ),
+                                ),
+                              )
+                            : null,
+                      ),
+                    );
                   }
                 },
               ),

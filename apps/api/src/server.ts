@@ -415,7 +415,7 @@ app.get('/families/:familyId', { preHandler: requireAuth }, async (request) => {
 
   await requireActiveMember(familyId, user.id);
 
-  const [children, members, subscription] = await Promise.all([
+  const [children, members, subscription, freeExpensesUsed] = await Promise.all([
     pool.query(
       `select id, display_name, birth_date, avatar_label, is_active
        from children where family_id = $1 order by created_at asc`,
@@ -426,13 +426,18 @@ app.get('/families/:familyId', { preHandler: requireAuth }, async (request) => {
        from family_members where family_id = $1 order by joined_at asc`,
       [familyId]
     ),
-    pool.query('select * from subscriptions where family_id = $1', [familyId])
+    pool.query('select * from subscriptions where family_id = $1', [familyId]),
+    countFamilyExpensesThisMonth(familyId)
   ]);
 
   return {
     children: children.rows.map(mapChild),
     members: members.rows.map(mapMember),
-    subscription: mapSubscription(familyId, subscription.rows[0])
+    subscription: {
+      ...mapSubscription(familyId, subscription.rows[0]),
+      freeExpenseLimit: env.FREE_MONTHLY_EXPENSES,
+      freeExpensesUsed: freeExpensesUsed
+    }
   };
 });
 
@@ -611,7 +616,7 @@ app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (req
   const { familyId } = familyParamsSchema.parse(request.params);
   const input = createExpenseSchema.parse(request.body);
 
-  await requireUsableEssentialAccess(familyId, user.id);
+  await requireExpenseCreationAccess(familyId, user.id);
   await requireActiveChild(familyId, input.childId);
 
   const result = await pool.query<{ id: string }>(
@@ -1153,6 +1158,182 @@ app.get('/families/:familyId/reports/expenses', { preHandler: requireAuth }, asy
   };
 });
 
+// ─── Expediente cronológico para abogado o mediador (solo Plus) ──────────────
+
+const dossierQuerySchema = z.object({
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  includeChat: z.enum(['true', 'false']).default('true')
+});
+
+const dossierChatLimit = 5000;
+const dossierAuditLimit = 2000;
+
+app.get('/families/:familyId/reports/dossier', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const query = dossierQuerySchema.parse(request.query ?? {});
+
+  await requireUsablePlusAccess(familyId, user.id);
+
+  const from = query.from ?? '1970-01-01';
+  const to = query.to ?? '2999-12-31';
+  const includeChat = query.includeChat === 'true';
+  const range = [familyId, from, to];
+
+  const [familyRes, membersRes, expensesRes, agreementsRes, eventsRes, chatRes, auditRes] = await Promise.all([
+    pool.query(`select id, name from families where id = $1`, [familyId]),
+    pool.query(
+      `select u.display_name, fm.role
+       from family_members fm
+       join users u on u.id = fm.user_id
+       where fm.family_id = $1 and fm.is_active = true`,
+      [familyId]
+    ),
+    pool.query(
+      `select e.id, e.description, e.amount_mxn, e.status, e.created_at, e.settled_at, e.settlement_notes,
+              u.display_name as paid_by_name, su.display_name as settled_by_name,
+              c.display_name as child_name, ff.display_name as evidence_file_name
+       from expenses e
+       join users u on u.id = e.paid_by_user_id
+       left join users su on su.id = e.settled_by_user_id
+       left join children c on c.id = e.child_id
+       left join family_files ff on ff.id = e.evidence_file_id
+       where e.family_id = $1 and e.created_at >= $2::date and e.created_at < ($3::date + interval '1 day')
+       order by e.created_at asc`,
+      range
+    ),
+    pool.query(
+      `select a.id, a.type, a.title, a.description, a.status, a.created_at, a.updated_at,
+              cu.display_name as created_by_name, au.display_name as assigned_to_name,
+              c.display_name as child_name
+       from agreement_requests a
+       join users cu on cu.id = a.created_by_user_id
+       join users au on au.id = a.assigned_to_user_id
+       left join children c on c.id = a.child_id
+       where a.family_id = $1 and a.created_at >= $2::date and a.created_at < ($3::date + interval '1 day')
+       order by a.created_at asc`,
+      range
+    ),
+    pool.query(
+      `select e.id, e.title, e.event_date, e.event_time, e.location, e.status, e.created_at,
+              u.display_name as created_by_name, c.display_name as child_name
+       from events e
+       join users u on u.id = e.created_by_user_id
+       left join children c on c.id = e.child_id
+       where e.family_id = $1 and e.event_date >= $2::date and e.event_date <= $3::date
+       order by e.event_date asc, e.event_time asc nulls last`,
+      range
+    ),
+    includeChat
+      ? pool.query(
+          `select cm.created_at, cm.content, u.display_name as sender_name
+           from chat_messages cm
+           join users u on u.id = cm.sender_user_id
+           where cm.family_id = $1 and cm.created_at >= $2::date and cm.created_at < ($3::date + interval '1 day')
+           order by cm.created_at asc
+           limit ${dossierChatLimit}`,
+          range
+        )
+      : Promise.resolve({ rows: [] as any[] }),
+    pool.query(
+      `select ae.created_at, ae.action, ae.resource_type, u.display_name as actor_name
+       from audit_entries ae
+       join users u on u.id = ae.actor_user_id
+       where ae.family_id = $1 and ae.created_at >= $2::date and ae.created_at < ($3::date + interval '1 day')
+       order by ae.created_at asc
+       limit ${dossierAuditLimit}`,
+      range
+    )
+  ]);
+
+  const iso = (value: unknown) => (value instanceof Date ? value.toISOString() : null);
+
+  const expenses = expensesRes.rows.map((e: any) => ({
+    id: String(e.id),
+    description: String(e.description),
+    amountMXN: parseFloat(e.amount_mxn),
+    childName: e.child_name || 'General',
+    paidByName: String(e.paid_by_name),
+    status: String(e.status),
+    createdAt: iso(e.created_at),
+    settledAt: iso(e.settled_at),
+    settledByName: e.settled_by_name || null,
+    settlementNotes: e.settlement_notes || null,
+    evidenceFileName: e.evidence_file_name || null
+  }));
+  const agreements = agreementsRes.rows.map((a: any) => ({
+    id: String(a.id),
+    type: String(a.type),
+    title: String(a.title),
+    description: String(a.description),
+    status: String(a.status),
+    childName: a.child_name || 'General',
+    createdByName: String(a.created_by_name),
+    assignedToName: String(a.assigned_to_name),
+    createdAt: iso(a.created_at),
+    updatedAt: iso(a.updated_at)
+  }));
+  const events = eventsRes.rows.map((e: any) => ({
+    id: String(e.id),
+    title: String(e.title),
+    date: e.event_date instanceof Date ? e.event_date.toISOString().slice(0, 10) : String(e.event_date),
+    time: e.event_time ?? null,
+    location: e.location ?? null,
+    status: String(e.status),
+    childName: e.child_name || 'General',
+    createdByName: String(e.created_by_name),
+    createdAt: iso(e.created_at)
+  }));
+  const messages = chatRes.rows.map((m: any) => ({
+    at: iso(m.created_at),
+    senderName: String(m.sender_name),
+    content: String(m.content)
+  }));
+  const activity = auditRes.rows.map((a: any) => ({
+    at: iso(a.created_at),
+    actorName: String(a.actor_name),
+    action: String(a.action),
+    resourceType: String(a.resource_type)
+  }));
+
+  const sections = { expenses, agreements, events, messages, activity };
+  const integrityHash = createHash('sha256').update(JSON.stringify(sections)).digest('hex');
+
+  const totalExpenses = expenses.reduce((sum, e) => sum + e.amountMXN, 0);
+  const totalSettled = expenses.filter((e) => e.status === 'settled').reduce((sum, e) => sum + e.amountMXN, 0);
+
+  const generatedAt = new Date().toISOString();
+  const folio = `CP-DOS-${familyId.slice(0, 8).toUpperCase()}-${Date.now().toString(36).toUpperCase()}`;
+
+  await writeAudit(pool, familyId, user.id, 'dossier.generated', 'reports', folio);
+
+  return {
+    folio,
+    generatedAt,
+    generatedBy: user.displayName,
+    period: { from: query.from ?? null, to: query.to ?? null },
+    family: { id: familyRes.rows[0]?.id, name: familyRes.rows[0]?.name || 'Espacio Familiar' },
+    members: membersRes.rows.map((m: any) => ({ name: m.display_name, role: m.role })),
+    summary: {
+      expenseCount: expenses.length,
+      totalExpenses,
+      totalSettled,
+      totalPending: totalExpenses - totalSettled,
+      agreementCount: agreements.length,
+      eventCount: events.length,
+      messageCount: messages.length,
+      chatIncluded: includeChat,
+      chatTruncated: messages.length >= dossierChatLimit,
+      activityTruncated: activity.length >= dossierAuditLimit
+    },
+    ...sections,
+    integrityHash,
+    legalNotice:
+      'Resumen ordenado de los registros asentados por las partes en CoParenting MX. No tiene validez oficial ni sustituye resoluciones judiciales, convenios ratificados ni asesoría legal. La huella de integridad permite comprobar que el contenido no cambió después de generarse; no certifica que los hechos registrados sean verdaderos.'
+  };
+});
+
 // ─── Chat P2P ────────────────────────────────────────────────────────────────
 
 app.get('/families/:familyId/chat', { preHandler: requireAuth }, async (request) => {
@@ -1217,9 +1398,9 @@ app.post('/families/:familyId/agreements', { preHandler: requireAuth }, async (r
   };
 });
 
-const MAX_ESSENTIAL_MONTHLY_CALLS = 10;
-const MAX_PLUS_MONTHLY_CALLS = 25;
-const MAX_PLUS_TRIAL_CALLS = 10;
+const MAX_ESSENTIAL_MONTHLY_CALLS = env.AI_ESSENTIAL_MONTHLY_CALLS;
+const MAX_PLUS_MONTHLY_CALLS = env.AI_PLUS_MONTHLY_CALLS;
+const MAX_PLUS_TRIAL_CALLS = env.AI_PLUS_TRIAL_CALLS;
 
 app.post('/families/:familyId/ai/chat', {
   config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
@@ -1235,56 +1416,95 @@ app.post('/families/:familyId/ai/chat', {
 
   const aiAccess = await requireUsableAiAccess(familyId, user.id);
 
-  if (!env.GROQ_API_KEY) {
-    throw app.httpErrors.serviceUnavailable('groq_api_not_configured');
+  if (!env.GROQ_API_KEY && !env.GEMINI_API_KEY) {
+    throw app.httpErrors.serviceUnavailable('ai_provider_not_configured');
   }
 
   const reservation = await reserveAiCall(familyId, aiAccess);
 
-  let upstreamResponse: Response;
-  try {
-    upstreamResponse = await fetch(
-      `${env.GROQ_BASE_URL.replace(/\/+$/, '')}/chat/completions`,
-      {
+  const aiMessages = [
+    { role: 'system', content: buildAgreementAiSystemPrompt() },
+    ...input.messages.map((message) => ({
+      role: message.role,
+      content: message.content
+    }))
+  ];
+
+  // Intenta Groq primero; si devuelve 429 (rate limit) cae a Gemini automáticamente
+  let upstreamResponse: Response | null = null;
+  let usedProvider: 'groq' | 'gemini' = 'groq';
+
+  if (env.GROQ_API_KEY) {
+    try {
+      upstreamResponse = await fetch(
+        `${env.GROQ_BASE_URL.replace(/\/+$/, '')}/chat/completions`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${env.GROQ_API_KEY}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            model: env.GROQ_MODEL,
+            messages: aiMessages,
+            temperature: 0.5,
+            max_tokens: 500
+          }),
+          signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
+        }
+      );
+      if (upstreamResponse.status === 429) {
+        request.log.warn('Groq rate limit (429); usando Gemini como fallback');
+        upstreamResponse = null; // señal para intentar Gemini
+      }
+    } catch (error) {
+      await releaseAiCall(familyId, reservation);
+      request.log.warn(
+        { errorName: error instanceof Error ? error.name : 'UnknownError' },
+        'Groq API request unavailable or timed out'
+      );
+      throw app.httpErrors.gatewayTimeout('groq_ai_timeout');
+    }
+  }
+
+  // Fallback a Gemini si Groq dio 429 o no está configurado
+  if (!upstreamResponse && env.GEMINI_API_KEY) {
+    usedProvider = 'gemini';
+    const geminiUrl =
+      `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions?key=${env.GEMINI_API_KEY}`;
+    try {
+      upstreamResponse = await fetch(geminiUrl, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${env.GROQ_API_KEY}`,
           'Content-Type': 'application/json',
           Accept: 'application/json'
         },
         body: JSON.stringify({
-          model: env.GROQ_MODEL,
-          messages: [
-            { role: 'system', content: buildAgreementAiSystemPrompt() },
-            ...input.messages.map((message) => ({
-              role: message.role,
-              content: message.content
-            }))
-          ],
+          model: env.GEMINI_MODEL,
+          messages: aiMessages,
           temperature: 0.5,
           max_tokens: 500
         }),
         signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
-      }
-    );
-  } catch (error) {
-    await releaseAiCall(familyId, reservation);
-    request.log.warn(
-      { errorName: error instanceof Error ? error.name : 'UnknownError' },
-      'Groq API request unavailable or timed out'
-    );
-    throw app.httpErrors.gatewayTimeout('groq_ai_timeout');
+      });
+    } catch (error) {
+      await releaseAiCall(familyId, reservation);
+      request.log.warn(
+        { errorName: error instanceof Error ? error.name : 'UnknownError' },
+        'Gemini API request unavailable or timed out'
+      );
+      throw app.httpErrors.gatewayTimeout('ai_timeout');
+    }
   }
 
-  if (!upstreamResponse.ok) {
+  if (!upstreamResponse || !upstreamResponse.ok) {
     await releaseAiCall(familyId, reservation);
     request.log.error(
-      {
-        statusCode: upstreamResponse.status
-      },
-      'Groq API request failed'
+      { statusCode: upstreamResponse?.status, provider: usedProvider },
+      'AI provider request failed'
     );
-    throw app.httpErrors.badGateway('groq_ai_error');
+    throw app.httpErrors.badGateway('ai_provider_error');
   }
 
   const upstreamBody = (await upstreamResponse.json()) as {
@@ -1638,7 +1858,7 @@ app.post('/webhooks/revenuecat', async (request, reply) => {
       validatedFamilyId,
       payerUserId,
       normalizePlanId(event.product_id),
-      normalizeSubscriptionStatus(event.type),
+      normalizeSubscriptionStatus(event.type, event.period_type),
       event.store ?? 'revenuecat',
       event.expiration_at_ms ? new Date(event.expiration_at_ms) : null,
       normalizeEntitlements(event.entitlement_ids),
@@ -1770,6 +1990,63 @@ async function requireUsableEssentialAccess(familyId: string, userId: string) {
 
   if (!hasAccess || !active) {
     throw app.httpErrors.paymentRequired('essential_access_required');
+  }
+
+  return role;
+}
+
+// Cuenta los gastos que la familia registró en el mes calendario actual (hora de Ciudad de México).
+async function countFamilyExpensesThisMonth(familyId: string) {
+  const result = await pool.query<{ total: string }>(
+    `select count(*)::text as total
+     from expenses
+     where family_id = $1
+       and created_at >= (date_trunc('month', now() at time zone 'America/Mexico_City') at time zone 'America/Mexico_City')`,
+    [familyId]
+  );
+
+  return Number(result.rows[0]?.total ?? 0);
+}
+
+// Registrar gastos: Esencial y Plus sin límite; Gratis hasta FREE_MONTHLY_EXPENSES al mes.
+async function requireExpenseCreationAccess(familyId: string, userId: string) {
+  try {
+    return await requireUsableEssentialAccess(familyId, userId);
+  } catch (error) {
+    const statusCode = (error as { statusCode?: number }).statusCode;
+    if (statusCode !== 402) {
+      throw error;
+    }
+  }
+
+  const role = await requireManager(familyId, userId);
+  const used = await countFamilyExpensesThisMonth(familyId);
+
+  if (used >= env.FREE_MONTHLY_EXPENSES) {
+    throw app.httpErrors.paymentRequired('free_expense_limit_reached');
+  }
+
+  return role;
+}
+
+// Funciones exclusivas de Plus (por ejemplo el expediente): requiere acceso vigente con ai_access.
+async function requireUsablePlusAccess(familyId: string, userId: string) {
+  const role = await requireActiveMember(familyId, userId);
+  const subscription = await pool.query(
+    `select status, entitlements, current_period_ends_at
+     from subscriptions where family_id = $1`,
+    [familyId]
+  );
+  const row = subscription.rows[0];
+  const entitlements = Array.isArray(row?.entitlements) ? row.entitlements : [];
+  const periodValid = (row?.current_period_ends_at?.getTime?.() ?? 0) > Date.now();
+  const active =
+    row?.status === 'active' ||
+    (row?.status === 'trialing' && periodValid) ||
+    (row?.status === 'canceled' && periodValid);
+
+  if (!active || !entitlements.includes('essential_access') || !entitlements.includes('ai_access')) {
+    throw app.httpErrors.paymentRequired('plus_access_required');
   }
 
   return role;
@@ -2113,6 +2390,10 @@ function normalizePlanId(productId: string | null | undefined) {
     return 'plus_ia_monthly';
   }
 
+  if (productId.includes('essential_yearly') || productId.includes('essential_annual')) {
+    return 'essential_yearly';
+  }
+
   if (productId.includes('essential_monthly') || productId.includes('essential')) {
     return 'essential_monthly';
   }
@@ -2120,9 +2401,10 @@ function normalizePlanId(productId: string | null | undefined) {
   return null;
 }
 
-function normalizeSubscriptionStatus(eventType: string) {
+function normalizeSubscriptionStatus(eventType: string, periodType?: string) {
   if (['INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION', 'NON_RENEWING_PURCHASE', 'PRODUCT_CHANGE'].includes(eventType)) {
-    return 'active';
+    // RevenueCat marca las pruebas gratis con period_type TRIAL.
+    return periodType?.toUpperCase() === 'TRIAL' ? 'trialing' : 'active';
   }
 
   if (eventType === 'BILLING_ISSUE') {
@@ -2256,6 +2538,7 @@ const revenueCatWebhookSchema = z.object({
     app_user_id: z.string().optional(),
     entitlement_ids: z.array(z.string()).nullable().optional(),
     expiration_at_ms: z.number().nullable().optional(),
+    period_type: z.string().optional(),
     product_id: z.string().optional(),
     store: z.string().optional(),
     subscriber_attributes: z.record(z.string(), z.object({ value: z.string().optional() })).optional(),

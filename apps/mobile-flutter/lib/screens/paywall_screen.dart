@@ -8,7 +8,7 @@ import '../services/purchases_service.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
-enum SelectedPlan { essential, plusMonthly, plusYearly }
+enum SelectedPlan { essential, essentialYearly, plusMonthly, plusYearly }
 
 class PaywallScreen extends StatefulWidget {
   final Subscription? subscription;
@@ -26,6 +26,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
   String get _selectedPlanKey => switch (_selectedPlan) {
         SelectedPlan.essential => 'essential',
+        SelectedPlan.essentialYearly => 'essential_yearly',
         SelectedPlan.plusMonthly => 'plus_monthly',
         SelectedPlan.plusYearly => 'plus_yearly',
       };
@@ -38,8 +39,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     });
   }
 
-  int get _selectedTrialDays =>
-      _selectedPlan == SelectedPlan.essential ? 14 : 10;
+  int get _selectedTrialDays => 7;
 
   Future<bool> _recheck({
     bool showFailure = true,
@@ -96,12 +96,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
     setState(() => _purchasing = true);
     try {
-      String planKey = 'essential';
-      if (_selectedPlan == SelectedPlan.plusMonthly) {
-        planKey = 'plus_monthly';
-      } else if (_selectedPlan == SelectedPlan.plusYearly) {
-        planKey = 'plus_yearly';
-      }
+      final planKey = _selectedPlanKey;
 
       await purchasesService.logPaywallEvent('purchase_attempt', plan: planKey);
       final package = await purchasesService.getPackageForPlan(
@@ -299,13 +294,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   plan: SelectedPlan.plusMonthly,
                   title: 'Familiar Plus IA',
                   badgeText: 'MÁS POPULAR',
-                  price: '\$139 MXN',
+                  price: '\$119 MXN',
                   period: '/ mes',
                   trialInfo:
-                      '10 días gratis · 10 consultas de IA en la prueba · 25 al mes después',
+                      '7 días gratis · 10 consultas de IA en la prueba · 40 al mes después',
                   features: const [
                     'Todo lo del Plan Esencial incluido',
-                    'Asistente de IA: hasta 25 consultas por familia al mes',
+                    'Expediente para abogado o mediador (PDF con huella de integridad)',
+                    'Asistente de IA: hasta 40 consultas por familia al mes',
                     'Hasta 10 consultas de IA durante la prueba',
                     'Redacción de mensajes en tono neutral',
                     'Toda la familia usa el mismo plan',
@@ -318,15 +314,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 _buildPlanCard(
                   plan: SelectedPlan.plusYearly,
                   title: 'Familiar Plus IA Anual',
-                  badgeText: 'AHORRA 40%',
-                  price: '\$999 MXN',
-                  period: '/ año (\$83/mes)',
+                  badgeText: 'AHORRA 37%',
+                  price: '\$899 MXN',
+                  period: '/ año (\$75/mes)',
                   trialInfo:
-                      '10 días gratis · 10 consultas de IA en la prueba · 25 al mes después',
+                      '7 días gratis · 10 consultas de IA en la prueba · 40 al mes después',
                   features: const [
                     'Todas las funciones Plus IA todo el año',
-                    'Hasta 25 consultas de IA por familia al mes',
-                    'Ahorro de \$669 MXN al año',
+                    'Expediente para abogado o mediador',
+                    'Hasta 40 consultas de IA por familia al mes',
+                    'Ahorro de \$529 MXN al año',
                   ],
                   isRecommended: false,
                 ),
@@ -340,7 +337,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   price: '\$69 MXN',
                   period: '/ mes',
                   trialInfo:
-                      '14 días gratis · hasta 10 consultas de IA por mes',
+                      '7 días gratis · hasta 10 consultas de IA por mes',
                   features: const [
                     'Calendario compartido de custodia y visitas',
                     'Finanzas y liquidación 50/50 o proporcional',
@@ -349,6 +346,24 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     '10 consultas de IA por familia al mes',
                     'Sin anuncios',
                     'Acceso para ambos progenitores',
+                  ],
+                  isRecommended: false,
+                ),
+                const SizedBox(height: 12),
+
+                // Card Plan 2 Anual: Esencial Anual
+                _buildPlanCard(
+                  plan: SelectedPlan.essentialYearly,
+                  title: 'Familiar Esencial Anual',
+                  badgeText: 'AHORRA 28%',
+                  price: '\$599 MXN',
+                  period: '/ año (\$50/mes)',
+                  trialInfo:
+                      '7 días gratis · hasta 10 consultas de IA por mes',
+                  features: const [
+                    'Todo lo del Plan Esencial todo el año',
+                    'Gastos ilimitados, liquidación y reportes PDF',
+                    'Ahorro de \$229 MXN al año',
                   ],
                   isRecommended: false,
                 ),
