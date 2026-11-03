@@ -35,3 +35,6 @@ phone-current.png
 window_dump.xml
 .codex-remote-attachments/
 .play_apks/
+.wrangler/
+apps/api/dist_deploy/
+marketing/video-drafts/
