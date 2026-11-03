@@ -147,7 +147,7 @@ const termsHtml = () => legalHtmlLayout(
   <p>El usuario se compromete a no utilizar la plataforma para hostigar, difamar o intimidar al otro progenitor. El asistente de mediación IA está diseñado con salvaguardas que bloquean lenguaje agresivo y promueven el diálogo constructivo.</p>
 
   <h2>3. Suscripciones y Pagos</h2>
-  <p>El plan Gratis ofrece coordinación básica. Las suscripciones Esencial y Plus IA se gestionan mediante Google Play Store. Esencial cuesta $69 MXN al mes después de una prueba de 14 días. Plus cuesta $139 MXN al mes o $999 MXN al año después de una prueba de 10 días. Las suscripciones se renuevan automáticamente si no se cancelan desde Google Play antes de que termine la prueba o el periodo vigente. Consulta la pantalla de compra para ver las condiciones aplicables a tu cuenta.</p>
+  <p>El plan Gratis ofrece coordinación básica. Las suscripciones se gestionan mediante Google Play Store. Esencial cuesta $69 MXN al mes o $599 MXN al año después de una prueba de 7 días. Plus IA cuesta $119 MXN al mes o $899 MXN al año después de una prueba de 7 días. Las suscripciones se renuevan automáticamente si no se cancelan desde Google Play antes de que termine la prueba o el periodo vigente. Consulta la pantalla de compra para ver las condiciones aplicables a tu cuenta.</p>
 
   <h2>4. Contacto y Soporte</h2>
   <p>Para aclaraciones o dudas sobre estos términos, contáctanos en <a href="mailto:soporte@coparenting.mx">soporte@coparenting.mx</a>.</p>`
@@ -161,7 +161,7 @@ const supportHtml = () => legalHtmlLayout(
   <h2>Preguntas Frecuentes</h2>
   <ul>
     <li><strong>¿Cómo vincular al otro padre?</strong> Comparte el Código de Invitación Familiar que aparece en tu pantalla de configuración.</li>
-    <li><strong>¿Cómo cancelar una prueba?</strong> En tu teléfono, abre Google Play Store &gt; Pagos y suscripciones &gt; Suscripciones &gt; CoParenting MX &gt; Cancelar. Esencial tiene 14 días de prueba y Plus 10 días, sujeto a elegibilidad de Google Play.</li>
+    <li><strong>¿Cómo cancelar una prueba?</strong> En tu teléfono, abre Google Play Store &gt; Pagos y suscripciones &gt; Suscripciones &gt; CoParenting MX &gt; Cancelar. Todos los planes tienen 7 días de prueba, sujeto a elegibilidad de Google Play.</li>
     <li><strong>¿Cómo exportar un reporte para el juzgado?</strong> Ve a la pestaña de Reportes y selecciona "Exportar Certificado PDF".</li>
   </ul>
 
