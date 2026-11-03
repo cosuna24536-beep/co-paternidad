@@ -70,8 +70,8 @@ Toda la información viaja cifrada. Tus registros son estrictamente confidencial
 💳 PLANES FAMILIARES
 ─────────────────────────────────────────
 • Gratis: Coordinación básica, sin anuncios.
-• Esencial ($69/mes): Herramientas completas + 10 consultas de IA al mes. Prueba 14 días.
-• Plus IA ($139/mes o $999/año): Hasta 25 consultas de IA al mes. Prueba 10 días.
+• Esencial ($69/mes o $599/año): Herramientas completas + 10 consultas de IA al mes. Prueba 7 días.
+• Plus IA ($119/mes o $899/año): Hasta 40 consultas de IA al mes. Prueba 7 días.
 
 Una suscripción cubre a toda la familia.
 
