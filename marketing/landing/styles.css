@@ -95,20 +95,14 @@
     radial-gradient(ellipse 130% 80% at 50% -20%, rgba(47,107,229,.38) 0%, transparent 55%),
     var(--ink);
 }
-.closing-ring{
-  position:absolute;border-radius:50%;pointer-events:none;z-index:0;
-}
-.closing-ring--1{
-  width:600px;height:600px;
+.closing-brandmark{
+  position:absolute;
+  /* 256px CSS = 512 device px en Retina 2× → mapeado 1:1, sin escalar */
+  width:256px;height:256px;
   top:50%;left:50%;transform:translate(-50%,-50%);
-  border:1px solid rgba(255,255,255,.1);
-  box-shadow:0 0 0 60px rgba(255,255,255,.04),0 0 0 120px rgba(255,255,255,.025);
-}
-.closing-ring--2{
-  width:320px;height:320px;
-  top:50%;left:50%;transform:translate(-50%,-50%);
-  border:1px solid rgba(233,135,127,.3);
-  box-shadow:0 0 0 30px rgba(233,135,127,.07);
+  opacity:.16;pointer-events:none;user-select:none;z-index:0;
+  image-rendering:-webkit-optimize-contrast;
+  image-rendering:crisp-edges;
 }
 .closing-cta .closing-eyebrow,
 .closing-cta h2,
