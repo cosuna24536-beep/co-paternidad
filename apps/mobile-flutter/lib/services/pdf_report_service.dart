@@ -152,6 +152,221 @@ class PdfReportService {
     );
   }
 
+  /// Expediente cronológico (Plus) para abogado o mediador.
+  /// [data] es la respuesta de GET /families/:id/reports/dossier.
+  Future<void> generateAndShareDossier(Map<String, dynamic> data) async {
+    final pdf = pw.Document();
+    final folio = data['folio']?.toString() ?? 'CP-DOS';
+    final generatedAt = DateTime.tryParse(data['generatedAt']?.toString() ?? '');
+    final dateStr = generatedAt == null
+        ? ''
+        : '${generatedAt.toLocal().day.toString().padLeft(2, '0')}/${generatedAt.toLocal().month.toString().padLeft(2, '0')}/${generatedAt.toLocal().year}';
+
+    final fontData = await rootBundle
+        .load('assets/fonts/Inter-Regular.ttf')
+        .catchError((_) => rootBundle.load('assets/fonts/Roboto-Regular.ttf'))
+        .catchError((_) => ByteData(0));
+    final ttf =
+        fontData.lengthInBytes > 0 ? pw.Font.ttf(fontData) : pw.Font.helvetica();
+    final ttfBold = pw.Font.helveticaBold();
+
+    List<Map<String, dynamic>> list(String key) =>
+        ((data[key] as List?) ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+
+    String shortDate(dynamic iso) {
+      final d = DateTime.tryParse(iso?.toString() ?? '');
+      if (d == null) return iso?.toString() ?? '';
+      final l = d.toLocal();
+      return '${l.day.toString().padLeft(2, '0')}/${l.month.toString().padLeft(2, '0')}/${l.year} ${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
+    }
+
+    pw.Widget sectionTitle(String t) => pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 14, bottom: 6),
+          child: pw.Text(
+            t,
+            style: pw.TextStyle(
+              fontSize: 13,
+              fontWeight: pw.FontWeight.bold,
+              color: PdfColors.blue900,
+            ),
+          ),
+        );
+
+    pw.Widget table(List<String> headers, List<List<String>> rows) {
+      if (rows.isEmpty) {
+        return pw.Text(
+          'Sin registros en el periodo.',
+          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+        );
+      }
+      return pw.TableHelper.fromTextArray(
+        headers: headers,
+        data: rows,
+        headerStyle: pw.TextStyle(
+          fontSize: 8,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.white,
+        ),
+        headerDecoration: const pw.BoxDecoration(color: PdfColors.blue900),
+        cellStyle: const pw.TextStyle(fontSize: 8),
+        cellPadding: const pw.EdgeInsets.all(4),
+        border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+      );
+    }
+
+    final summary = Map<String, dynamic>.from((data['summary'] as Map?) ?? {});
+    final family = Map<String, dynamic>.from((data['family'] as Map?) ?? {});
+    final period = Map<String, dynamic>.from((data['period'] as Map?) ?? {});
+    final members = list('members');
+    final periodText =
+        '${period['from'] ?? 'inicio'} a ${period['to'] ?? 'hoy'}';
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.letter,
+        margin: const pw.EdgeInsets.all(36),
+        theme: pw.ThemeData.withFont(base: ttf, bold: ttfBold),
+        header: (context) => _buildHeader(folio, dateStr, ttfBold),
+        footer: (context) => _buildFooter(context, ttf),
+        build: (context) => [
+          pw.SizedBox(height: 12),
+          pw.Text(
+            'Expediente familiar',
+            style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 4),
+          pw.Text(
+            '${family['name'] ?? 'Espacio Familiar'} · Periodo: $periodText',
+            style: const pw.TextStyle(fontSize: 10),
+          ),
+          pw.Text(
+            'Integrantes: ${members.map((m) => '${m['name']}').join(', ')}',
+            style: const pw.TextStyle(fontSize: 10),
+          ),
+          sectionTitle('Resumen'),
+          pw.Text(
+            'Gastos: ${summary['expenseCount'] ?? 0} (total \$${(summary['totalExpenses'] as num? ?? 0).toStringAsFixed(2)} MXN, '
+            'liquidado \$${(summary['totalSettled'] as num? ?? 0).toStringAsFixed(2)}, '
+            'pendiente \$${(summary['totalPending'] as num? ?? 0).toStringAsFixed(2)}). '
+            'Acuerdos: ${summary['agreementCount'] ?? 0}. '
+            'Eventos: ${summary['eventCount'] ?? 0}. '
+            'Mensajes: ${summary['chatIncluded'] == true ? summary['messageCount'] ?? 0 : 'no incluidos'}.',
+            style: const pw.TextStyle(fontSize: 10),
+          ),
+          if (summary['chatTruncated'] == true ||
+              summary['activityTruncated'] == true)
+            pw.Text(
+              'Nota: se alcanzó el límite de registros de chat o actividad; acota el periodo para ver todo.',
+              style: const pw.TextStyle(fontSize: 9, color: PdfColors.red800),
+            ),
+          sectionTitle('Gastos'),
+          table(
+            ['Fecha', 'Descripción', 'Hijo/a', 'Pagó', 'Monto', 'Estado'],
+            list('expenses')
+                .map((e) => [
+                      shortDate(e['createdAt']),
+                      '${e['description'] ?? ''}',
+                      '${e['childName'] ?? ''}',
+                      '${e['paidByName'] ?? ''}',
+                      '\$${(e['amountMXN'] as num? ?? 0).toStringAsFixed(2)}',
+                      e['status'] == 'settled' ? 'Liquidado' : 'Pendiente',
+                    ])
+                .toList(),
+          ),
+          sectionTitle('Acuerdos'),
+          table(
+            ['Fecha', 'Título', 'Propuso', 'Para', 'Estado'],
+            list('agreements')
+                .map((a) => [
+                      shortDate(a['createdAt']),
+                      '${a['title'] ?? ''}',
+                      '${a['createdByName'] ?? ''}',
+                      '${a['assignedToName'] ?? ''}',
+                      '${a['status'] ?? ''}',
+                    ])
+                .toList(),
+          ),
+          sectionTitle('Eventos de calendario'),
+          table(
+            ['Fecha', 'Hora', 'Evento', 'Lugar', 'Estado'],
+            list('events')
+                .map((e) => [
+                      '${e['date'] ?? ''}',
+                      '${e['time'] ?? ''}',
+                      '${e['title'] ?? ''}',
+                      '${e['location'] ?? ''}',
+                      '${e['status'] ?? ''}',
+                    ])
+                .toList(),
+          ),
+          if (summary['chatIncluded'] == true) ...[
+            sectionTitle('Mensajes'),
+            table(
+              ['Fecha', 'De', 'Mensaje'],
+              list('messages')
+                  .map((m) => [
+                        shortDate(m['at']),
+                        '${m['senderName'] ?? ''}',
+                        '${m['content'] ?? ''}',
+                      ])
+                  .toList(),
+            ),
+          ],
+          sectionTitle('Registro de actividad'),
+          table(
+            ['Fecha', 'Persona', 'Acción'],
+            list('activity')
+                .map((a) => [
+                      shortDate(a['at']),
+                      '${a['actorName'] ?? ''}',
+                      '${a['action'] ?? ''}',
+                    ])
+                .toList(),
+          ),
+          pw.SizedBox(height: 18),
+          pw.Container(
+            padding: const pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColors.grey500, width: 0.5),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text(
+                  'Huella de integridad (SHA-256)',
+                  style: pw.TextStyle(
+                    fontSize: 9,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
+                ),
+                pw.Text(
+                  '${data['integrityHash'] ?? ''}',
+                  style: const pw.TextStyle(fontSize: 8),
+                ),
+                pw.SizedBox(height: 6),
+                pw.Text(
+                  '${data['legalNotice'] ?? ''}',
+                  style: const pw.TextStyle(
+                    fontSize: 8,
+                    color: PdfColors.grey700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    await Printing.sharePdf(
+      bytes: await pdf.save(),
+      filename: 'Expediente_$folio.pdf',
+    );
+  }
+
   pw.Widget _buildHeader(String folio, String dateStr, pw.Font bold) {
     return pw.Container(
       padding: const pw.EdgeInsets.only(bottom: 12),

@@ -25,7 +25,7 @@ print(f"Sesión creada: Edit ID {edit_id}")
 
 try:
     # 1. Actualizar Textos de la Ficha
-    title = "CoParenting MX – Custodia Compartida"
+    title = "CoParenting MX - Custodia"
     short_desc = "Agenda de custodia, gastos y acuerdos entre dos hogares. Con asistente de IA."
     full_desc = """Organiza la crianza compartida sin conflictos. CoParenting MX es la app para madres, padres y tutores que coordinan custodia, gastos y comunicación entre dos hogares.
 
