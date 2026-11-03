@@ -14,6 +14,7 @@ import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/empty_state_card.dart';
+import 'paywall_screen.dart';
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -351,11 +352,29 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             );
                           } else {
                             if (context.mounted) {
+                              final limitReached =
+                                  (familyService.lastExpenseError ?? '')
+                                      .contains('free_expense_limit_reached');
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'Error al crear gasto (¿Falta registrar un hijo en la familia?)',
+                                    limitReached
+                                        ? 'Llegaste al límite de gastos del plan Gratis este mes. Con Esencial registras gastos sin límite y con 7 días de prueba.'
+                                        : 'Error al crear gasto (¿Falta registrar un hijo en la familia?)',
                                   ),
+                                  action: limitReached
+                                      ? SnackBarAction(
+                                          label: 'Ver planes',
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const PaywallScreen(),
+                                              ),
+                                            );
+                                          },
+                                        )
+                                      : null,
                                 ),
                               );
                             }

@@ -46,7 +46,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       _remainingTrialCalls = status['remaining'] as int?;
       _aiPlan = status['plan'] as String? ?? 'free';
       final rawMax = status['maxCalls'] as int? ?? 0;
-      _maxAiCalls = rawMax > 0 ? rawMax : (_aiPlan == 'plus' ? 25 : 10);
+      _maxAiCalls = rawMax > 0 ? rawMax : (_aiPlan == 'plus' ? 40 : 10);
       _hasAiAccess = status['hasAccess'] == true || (_remainingTrialCalls ?? 0) > 0;
     });
   }
@@ -222,7 +222,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
         ? 'IA disponible en planes de pago'
         : 'Límite de IA alcanzado';
     final message = _aiPlan == 'free'
-        ? 'El plan Gratis no incluye IA. Esencial incluye 10 consultas al mes y Plus incluye 25 por familia.'
+        ? 'El plan Gratis no incluye IA. Esencial incluye 10 consultas al mes y Plus incluye 40 por familia.'
         : _aiPlan == 'plus' && _maxAiCalls == 10
         ? 'Durante la prueba de Plus puedes usar hasta 10 consultas de IA.'
         : 'Usaste las $_maxAiCalls consultas de IA disponibles en tu plan este mes. El cupo se renueva al comenzar el siguiente mes.';
@@ -284,7 +284,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Esencial incluye 10 consultas IA al mes; Plus incluye 25 por familia al mes.',
+                      'Esencial incluye 10 consultas IA al mes; Plus incluye 40 por familia al mes.',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -513,7 +513,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                                 ? 'Prueba Plus'
                                 : _aiPlan == 'plus'
                                 ? 'Plus'
-                                : 'Esencial'}: ${_remainingTrialCalls ?? 0} de ${_maxAiCalls > 0 ? _maxAiCalls : (_aiPlan == 'plus' ? 25 : 10)} consultas disponibles'
+                                : 'Esencial'}: ${_remainingTrialCalls ?? 0} de ${_maxAiCalls > 0 ? _maxAiCalls : (_aiPlan == 'plus' ? 40 : 10)} consultas disponibles'
                           : _aiPlan == 'free'
                           ? 'La IA está incluida en Esencial y Plus'
                           : 'Alcanzaste el límite de IA de tu plan',

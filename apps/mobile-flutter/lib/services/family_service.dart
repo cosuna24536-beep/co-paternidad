@@ -94,12 +94,16 @@ class FamilyService {
     return [];
   }
 
+  /// Último error de createExpense (p. ej. 'free_expense_limit_reached').
+  String? lastExpenseError;
+
   Future<bool> createExpense({
     required String childId,
     required String description,
     required double amountMXN,
     String? evidenceFileId,
   }) async {
+    lastExpenseError = null;
     if (_familyId == null) return false;
     try {
       final body = <String, dynamic>{
@@ -116,6 +120,7 @@ class FamilyService {
       return response != null && response['expenseId'] != null;
     } catch (e) {
       debugPrint('Error creating expense: $e');
+      lastExpenseError = e.toString();
       return false;
     }
   }
@@ -715,6 +720,26 @@ class FamilyService {
       debugPrint('Error fetching activity: $e');
     }
     return [];
+  }
+
+  /// Expediente (solo Plus). Lanza Exception con el código del API
+  /// (p. ej. 'plus_access_required') si el plan no lo incluye.
+  Future<Map<String, dynamic>> fetchDossier({
+    String? from,
+    String? to,
+    bool includeChat = true,
+  }) async {
+    if (_familyId == null) throw Exception('Sin familia activa');
+    final params = <String, String>{
+      'from': ?from,
+      'to': ?to,
+      'includeChat': includeChat ? 'true' : 'false',
+    };
+    final query = Uri(queryParameters: params).query;
+    final response = await ApiClient.request(
+      '/families/$_familyId/reports/dossier?$query',
+    );
+    return Map<String, dynamic>.from(response as Map);
   }
 
   Future<Map<String, dynamic>?> fetchExpensesReport() async {

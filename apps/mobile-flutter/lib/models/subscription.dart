@@ -69,7 +69,8 @@ class Subscription {
       return 'Familiar Plus IA';
     }
     if (entitlements.contains('essential_access') ||
-        (planId?.contains('esencial') ?? false)) {
+        (planId?.contains('esencial') ?? false) ||
+        (planId?.contains('essential') ?? false)) {
       return 'Familiar Esencial';
     }
     if (isTrialing) {

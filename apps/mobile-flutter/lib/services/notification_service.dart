@@ -233,11 +233,11 @@ class NotificationService {
       );
 
       await _notificationsPlugin.zonedSchedule(
-        _weeklyReminderId,
-        '¿Todo coordinado esta semana?',
-        'Revisa el calendario familiar y los gastos pendientes.',
-        nextMonday,
-        const NotificationDetails(
+        id: _weeklyReminderId,
+        title: '¿Todo coordinado esta semana?',
+        body: 'Revisa el calendario familiar y los gastos pendientes.',
+        scheduledDate: nextMonday,
+        notificationDetails: const NotificationDetails(
           android: androidDetails,
           iOS: DarwinNotificationDetails(
             presentAlert: true,
@@ -256,7 +256,7 @@ class NotificationService {
   }
 
   Future<void> cancelWeeklyReminder() async {
-    await _notificationsPlugin.cancel(_weeklyReminderId);
+    await _notificationsPlugin.cancel(id: _weeklyReminderId);
     debugPrint('[Notifications] Recordatorio semanal cancelado.');
   }
 }

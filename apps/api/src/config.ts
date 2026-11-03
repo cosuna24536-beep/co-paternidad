@@ -9,6 +9,10 @@ const envSchema = z.object({
   AI_FEATURE_ENABLED: z.enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  AI_ESSENTIAL_MONTHLY_CALLS: z.coerce.number().int().min(0).max(1000).default(10),
+  AI_PLUS_MONTHLY_CALLS: z.coerce.number().int().min(0).max(1000).default(40),
+  AI_PLUS_TRIAL_CALLS: z.coerce.number().int().min(0).max(1000).default(10),
+  FREE_MONTHLY_EXPENSES: z.coerce.number().int().min(0).max(1000).default(5),
   GOOGLE_CLIENT_ID: z.string().min(10).optional(),
   HOST: z.string().default('0.0.0.0'),
   JWT_SECRET: z.string().min(32),
@@ -16,6 +20,8 @@ const envSchema = z.object({
   GROQ_API_KEY: z.string().min(20).optional(),
   GROQ_MODEL: z.string().min(3).default('qwen/qwen3.8-27b'),
   GROQ_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(1000).max(30000).default(15000),
+  GEMINI_API_KEY: z.string().min(20).optional(),
+  GEMINI_MODEL: z.string().min(3).default('gemini-2.5-flash'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(8080),
   PUBLIC_WEB_BASE_URL: z.string().url().default('https://coparentingmx.com'),

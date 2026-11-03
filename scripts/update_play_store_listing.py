@@ -25,7 +25,7 @@ print(f"Sesión creada: Edit ID {edit_id}")
 
 try:
     # 1. Actualizar Textos de la Ficha
-    title = "CoParenting MX – Custodia Compartida"
+    title = "CoParenting MX - Custodia"
     short_desc = "Agenda de custodia, gastos y acuerdos entre dos hogares. Con asistente de IA."
     full_desc = """Organiza la crianza compartida sin conflictos. CoParenting MX es la app para madres, padres y tutores que coordinan custodia, gastos y comunicación entre dos hogares.
 
@@ -70,8 +70,8 @@ Toda la información viaja cifrada. Tus registros son estrictamente confidencial
 💳 PLANES FAMILIARES
 ─────────────────────────────────────────
 • Gratis: Coordinación básica, sin anuncios.
-• Esencial ($69/mes): Herramientas completas + 10 consultas de IA al mes. Prueba 14 días.
-• Plus IA ($139/mes o $999/año): Hasta 25 consultas de IA al mes. Prueba 10 días.
+• Esencial ($69/mes o $599/año): Herramientas completas + 10 consultas de IA al mes. Prueba 7 días.
+• Plus IA ($119/mes o $899/año): Hasta 40 consultas de IA al mes. Prueba 7 días.
 
 Una suscripción cubre a toda la familia.
 
