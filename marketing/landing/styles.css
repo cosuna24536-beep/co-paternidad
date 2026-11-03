@@ -109,12 +109,16 @@
 .closing-cta .closing-btn{position:relative;z-index:1}
 .closing-cta h2{font-size:clamp(58px,7.2vw,96px);margin-bottom:38px}
 .closing-cta h2 em{color:var(--coral)}
-.closing-cta .closing-btn{
-  background:#fff;color:var(--ink);
-  font-size:15px;padding:16px 38px;min-height:58px;
-  box-shadow:0 20px 50px rgba(0,0,0,.28),0 6px 18px rgba(0,0,0,.16);
+.closing-play-badge{
+  position:relative;z-index:1;
+  display:inline-block;
+  transition:transform .2s ease,filter .2s ease;
+  filter:drop-shadow(0 14px 32px rgba(0,0,0,.35));
 }
-.closing-cta .closing-btn:hover{transform:translateY(-3px);box-shadow:0 28px 60px rgba(0,0,0,.32)}
+.closing-play-badge img{
+  width:200px;height:auto;display:block;
+}
+.closing-play-badge:hover{transform:translateY(-3px);filter:drop-shadow(0 20px 40px rgba(0,0,0,.42))}
 @media(max-width:720px){
   .closing-brandmark{width:320px;height:320px}
   .closing-cta h2{font-size:clamp(48px,12vw,72px)}
