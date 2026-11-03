@@ -8,7 +8,8 @@ import '../services/purchases_service.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
-enum SelectedPlan { essential, essentialYearly, plusMonthly, plusYearly }
+enum PlanType { essential, plus }
+enum BillingPeriod { monthly, yearly }
 
 class PaywallScreen extends StatefulWidget {
   final Subscription? subscription;
@@ -22,13 +23,19 @@ class _PaywallScreenState extends State<PaywallScreen> {
   bool _checking = false;
   bool _purchasing = false;
   bool _restoring = false;
-  SelectedPlan _selectedPlan = SelectedPlan.plusMonthly;
+  PlanType _planType = PlanType.plus;
+  BillingPeriod _billingPeriod = BillingPeriod.monthly;
 
-  String get _selectedPlanKey => switch (_selectedPlan) {
-        SelectedPlan.essential => 'essential',
-        SelectedPlan.essentialYearly => 'essential_yearly',
-        SelectedPlan.plusMonthly => 'plus_monthly',
-        SelectedPlan.plusYearly => 'plus_yearly',
+  String get _selectedPlanKey => switch ((_planType, _billingPeriod)) {
+        (PlanType.essential, BillingPeriod.monthly) => 'essential',
+        (PlanType.essential, BillingPeriod.yearly) => 'essential_yearly',
+        (PlanType.plus, BillingPeriod.monthly) => 'plus_monthly',
+        (PlanType.plus, BillingPeriod.yearly) => 'plus_yearly',
+      };
+
+  String get _planDisplayName => switch (_planType) {
+        PlanType.essential => 'Esencial',
+        PlanType.plus => 'Plus IA',
       };
 
   @override
@@ -289,20 +296,42 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
                 const SizedBox(height: 24),
 
-                // Card Plan 1: Plus IA (Recomendado)
+                // Billing period toggle
+                Container(
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  padding: const EdgeInsets.all(4),
+                  child: Row(
+                    children: [
+                      _buildPeriodToggleBtn(
+                        label: 'Mensual',
+                        period: BillingPeriod.monthly,
+                        isDark: isDark,
+                      ),
+                      _buildPeriodToggleBtn(
+                        label: 'Anual  ·  Ahorra hasta 37%',
+                        period: BillingPeriod.yearly,
+                        isDark: isDark,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Plan Plus IA
                 _buildPlanCard(
-                  plan: SelectedPlan.plusMonthly,
+                  planType: PlanType.plus,
                   title: 'Familiar Plus IA',
                   badgeText: 'MÁS POPULAR',
-                  price: '\$119 MXN',
-                  period: '/ mes',
-                  trialInfo:
-                      '7 días gratis · 10 consultas de IA en la prueba · 40 al mes después',
+                  price: _billingPeriod == BillingPeriod.monthly ? '\$119 MXN' : '\$899 MXN',
+                  period: _billingPeriod == BillingPeriod.monthly ? '/ mes' : '/ año (\$75/mes)',
+                  trialInfo: '7 días gratis · 40 consultas de IA al mes',
                   features: const [
                     'Todo lo del Plan Esencial incluido',
                     'Expediente para abogado o mediador (PDF con huella de integridad)',
                     'Asistente de IA: hasta 40 consultas por familia al mes',
-                    'Hasta 10 consultas de IA durante la prueba',
                     'Redacción de mensajes en tono neutral',
                     'Toda la familia usa el mismo plan',
                   ],
@@ -310,34 +339,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // Card Plan 1 Anual: Plus IA Anual
+                // Plan Esencial
                 _buildPlanCard(
-                  plan: SelectedPlan.plusYearly,
-                  title: 'Familiar Plus IA Anual',
-                  badgeText: 'AHORRA 37%',
-                  price: '\$899 MXN',
-                  period: '/ año (\$75/mes)',
-                  trialInfo:
-                      '7 días gratis · 10 consultas de IA en la prueba · 40 al mes después',
-                  features: const [
-                    'Todas las funciones Plus IA todo el año',
-                    'Expediente para abogado o mediador',
-                    'Hasta 40 consultas de IA por familia al mes',
-                    'Ahorro de \$529 MXN al año',
-                  ],
-                  isRecommended: false,
-                ),
-                const SizedBox(height: 12),
-
-                // Card Plan 2: Esencial
-                _buildPlanCard(
-                  plan: SelectedPlan.essential,
+                  planType: PlanType.essential,
                   title: 'Familiar Esencial',
                   badgeText: null,
-                  price: '\$69 MXN',
-                  period: '/ mes',
-                  trialInfo:
-                      '7 días gratis · hasta 10 consultas de IA por mes',
+                  price: _billingPeriod == BillingPeriod.monthly ? '\$69 MXN' : '\$599 MXN',
+                  period: _billingPeriod == BillingPeriod.monthly ? '/ mes' : '/ año (\$50/mes)',
+                  trialInfo: '7 días gratis · 10 consultas de IA al mes',
                   features: const [
                     'Calendario compartido de custodia y visitas',
                     'Finanzas y liquidación 50/50 o proporcional',
@@ -346,24 +355,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     '10 consultas de IA por familia al mes',
                     'Sin anuncios',
                     'Acceso para ambos progenitores',
-                  ],
-                  isRecommended: false,
-                ),
-                const SizedBox(height: 12),
-
-                // Card Plan 2 Anual: Esencial Anual
-                _buildPlanCard(
-                  plan: SelectedPlan.essentialYearly,
-                  title: 'Familiar Esencial Anual',
-                  badgeText: 'AHORRA 28%',
-                  price: '\$599 MXN',
-                  period: '/ año (\$50/mes)',
-                  trialInfo:
-                      '7 días gratis · hasta 10 consultas de IA por mes',
-                  features: const [
-                    'Todo lo del Plan Esencial todo el año',
-                    'Gastos ilimitados, liquidación y reportes PDF',
-                    'Ahorro de \$229 MXN al año',
                   ],
                   isRecommended: false,
                 ),
@@ -426,7 +417,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                             ),
                           )
                         : Text(
-                            'Continuar con prueba de $_selectedTrialDays días',
+                            'Comenzar $_selectedTrialDays días gratis · $_planDisplayName',
                             style: GoogleFonts.inter(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -466,8 +457,42 @@ class _PaywallScreenState extends State<PaywallScreen> {
     );
   }
 
+  Widget _buildPeriodToggleBtn({
+    required String label,
+    required BillingPeriod period,
+    required bool isDark,
+  }) {
+    final isActive = _billingPeriod == period;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _billingPeriod = period),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: isActive
+                ? (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: isActive
+                  ? (isDark ? const Color(0xFF090D16) : Colors.white)
+                  : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPlanCard({
-    required SelectedPlan plan,
+    required PlanType planType,
     required String title,
     required String? badgeText,
     required String price,
@@ -477,12 +502,12 @@ class _PaywallScreenState extends State<PaywallScreen> {
     required bool isRecommended,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isSelected = _selectedPlan == plan;
+    final isSelected = _planType == planType;
 
     return GestureDetector(
       onTap: () {
         setState(() {
-          _selectedPlan = plan;
+          _planType = planType;
         });
       },
       child: AnimatedContainer(
