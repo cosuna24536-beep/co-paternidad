@@ -29,9 +29,9 @@ familiar y una invitación, conectados en secuencia.
 
 **Texto:**
 
-Puedes empezar con Gratis, sin IA ni anuncios. Esencial cuesta $69 MXN al mes y
-Plus $139 MXN al mes o $999 MXN al año. Esencial incluye 10 consultas de IA por
-familia al mes; Plus, 25. Revisa precio, disponibilidad y términos vigentes en
+Puedes empezar con Gratis, sin IA ni anuncios. Esencial cuesta $69 MXN al mes
+($599/año) y Plus $119 MXN al mes ($899/año). Esencial incluye 10 consultas de IA
+por familia al mes; Plus, 40. Revisa precio, disponibilidad y términos vigentes en
 Google Play antes de contratar.
 
 **Texto alternativo:** Tarjetas gráficas muestran los planes Gratis, Esencial
