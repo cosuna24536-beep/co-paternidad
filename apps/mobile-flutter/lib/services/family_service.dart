@@ -7,6 +7,7 @@ import '../models/subscription.dart';
 class FamilyService {
   String? get _familyId => authService.activeFamilyId;
   String? get familyId => _familyId;
+  String? get currentUserId => authService.currentUser?.id;
 
   // Initialize service
   Future<void> init() async {
@@ -102,6 +103,7 @@ class FamilyService {
     required String description,
     required double amountMXN,
     String? evidenceFileId,
+    int? splitPctA,
   }) async {
     lastExpenseError = null;
     if (_familyId == null) return false;
@@ -112,6 +114,7 @@ class FamilyService {
         'amountMXN': amountMXN,
       };
       if (evidenceFileId != null) body['evidenceFileId'] = evidenceFileId;
+      if (splitPctA != null) body['splitPctA'] = splitPctA;
       final response = await ApiClient.request(
         '/families/$_familyId/expenses',
         method: 'POST',
@@ -750,6 +753,87 @@ class FamilyService {
       debugPrint('Error fetching expenses report: $e');
       return null;
     }
+  }
+
+  // ── Custody Arrangement ────────────────────────────────────────────────────
+
+  Future<Map<String, dynamic>?> fetchCustody() async {
+    if (_familyId == null) return null;
+    try {
+      final response = await ApiClient.request('/families/$_familyId/custody');
+      if (response != null) return Map<String, dynamic>.from(response);
+    } catch (e) {
+      debugPrint('Error fetching custody: $e');
+    }
+    return null;
+  }
+
+  /// Returns {tone, risk, suggestion} or null on error. risk: low|medium|high
+  Future<Map<String, dynamic>?> checkMessageTone(String message) async {
+    if (_familyId == null) return null;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/ai/tone-check',
+        method: 'POST',
+        body: {'message': message},
+      );
+      if (response != null) return Map<String, dynamic>.from(response);
+    } catch (e) {
+      debugPrint('Error checking tone: $e');
+    }
+    return null;
+  }
+
+  Future<void> proposeCustody({
+    required String arrangementType,
+    required Map<String, dynamic> config,
+    int expenseSplitPctA = 50,
+    String? legalBasis,
+    bool isChangeRequest = false,
+  }) async {
+    if (_familyId == null) throw Exception('no_family');
+    if (isChangeRequest) {
+      await ApiClient.request(
+        '/families/$_familyId/custody/change-request',
+        method: 'POST',
+        body: {
+          'new_arrangement_type': arrangementType,
+          'new_config': config,
+          'new_expense_split_pct_a': expenseSplitPctA,
+          'new_legal_basis': ?legalBasis,
+        },
+      );
+    } else {
+      await ApiClient.request(
+        '/families/$_familyId/custody',
+        method: 'POST',
+        body: {
+          'arrangement_type': arrangementType,
+          'config': config,
+          'expense_split_pct_a': expenseSplitPctA,
+          'legal_basis': ?legalBasis,
+        },
+      );
+    }
+  }
+
+  Future<void> confirmCustody() async {
+    if (_familyId == null) throw Exception('no_family');
+    await ApiClient.request('/families/$_familyId/custody/confirm', method: 'POST', body: {});
+  }
+
+  Future<void> cancelCustody() async {
+    if (_familyId == null) throw Exception('no_family');
+    await ApiClient.request('/families/$_familyId/custody/cancel', method: 'POST', body: {});
+  }
+
+  Future<void> respondToChangeRequest(String requestId, String action) async {
+    if (_familyId == null) throw Exception('no_family');
+    await ApiClient.request(
+      '/families/$_familyId/custody/change-request/$requestId',
+      method: 'PATCH',
+      body: {'action': action},
+    );
   }
 }
 

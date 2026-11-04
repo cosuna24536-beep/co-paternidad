@@ -17,6 +17,7 @@ class CalendarScreen extends StatefulWidget {
 class _CalendarScreenState extends State<CalendarScreen> {
   bool _isLoading = true;
   List<dynamic> _events = [];
+  Map<String, dynamic>? _custody;
   DateTime _focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime? _selectedDay;
   Timer? _autoRefreshTimer;
@@ -54,10 +55,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Future<void> _loadEvents() async {
     setState(() => _isLoading = true);
-    final events = await familyService.fetchEvents();
+    final results = await Future.wait([
+      familyService.fetchEvents(),
+      familyService.fetchCustody(),
+    ]);
     if (!mounted) return;
     setState(() {
-      _events = events;
+      _events = results[0] as List<dynamic>? ?? [];
+      _custody = results[1] as Map<String, dynamic>?;
       _isLoading = false;
     });
   }
@@ -419,10 +424,93 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  String _custodyArrangementLabel(String type) {
+    switch (type) {
+      case 'alternating_weeks': return 'Régimen: Semanas Alternas';
+      case 'fixed_days': return 'Régimen: Días Fijos';
+      case '5_2_2_5': return 'Régimen: 5-2-2-5';
+      case 'custom': return 'Régimen: Personalizado';
+      case 'flexible': return 'Régimen: Flexible';
+      default: return 'Régimen Acordado';
+    }
+  }
+
+  /// Returns true if `day` belongs to the proposer (parent A) based on the
+  /// custody arrangement, null when the arrangement is non-deterministic.
+  bool? _isParentADay(DateTime day) {
+    final arr = _custody;
+    if (arr == null || arr['status'] != 'active') return null;
+    final type = arr['arrangementType'] as String? ?? '';
+    final config = arr['config'] as Map<String, dynamic>? ?? {};
+    final myUserId = familyService.currentUserId;
+    final parentAUserId = config['parent_a_user_id'] as String?;
+
+    switch (type) {
+      case 'alternating_weeks':
+        final refStr = config['reference_date'] as String?;
+        if (refStr == null) return null;
+        try {
+          final ref = DateTime.parse(refStr);
+          final dayMidnight = DateTime(day.year, day.month, day.day);
+          final refMidnight = DateTime(ref.year, ref.month, ref.day);
+          final weeksSinceRef = dayMidnight.difference(refMidnight).inDays ~/ 7;
+          final parentAHasThisWeek = weeksSinceRef % 2 == 0;
+          if (parentAUserId == null) return parentAHasThisWeek;
+          return parentAUserId == myUserId ? parentAHasThisWeek : !parentAHasThisWeek;
+        } catch (_) {
+          return null;
+        }
+
+      case '5_2_2_5':
+        final refStr = config['reference_date'] as String?;
+        if (refStr == null) return null;
+        try {
+          final ref = DateTime.parse(refStr);
+          final dayMidnight = DateTime(day.year, day.month, day.day);
+          final refMidnight = DateTime(ref.year, ref.month, ref.day);
+          // Normalize negative differences
+          final diff = ((dayMidnight.difference(refMidnight).inDays) % 14 + 14) % 14;
+          // 5-2-2-5: 0-4=parentA, 5-6=parentB, 7-8=parentA, 9-13=parentB
+          final isParentA = diff < 5 || (diff >= 7 && diff < 9);
+          if (parentAUserId == null) return isParentA;
+          return parentAUserId == myUserId ? isParentA : !isParentA;
+        } catch (_) {
+          return null;
+        }
+
+      case 'fixed_days':
+        final parentADays = (config['parent_a_days'] as List<dynamic>?)
+            ?.map((e) => e as int)
+            .toList() ?? [];
+        final weekday = day.weekday; // 1=Mon, 7=Sun
+        final isParentA = parentADays.contains(weekday);
+        if (parentAUserId == null) return isParentA;
+        return parentAUserId == myUserId ? isParentA : !isParentA;
+
+      default:
+        return null;
+    }
+  }
+
+  /// Returns a subtle background tint for custody turn display, or null.
+  Color? _custodyColorForDay(DateTime day, bool isDark) {
+    final isMe = _isParentADay(day);
+    if (isMe == null) return null;
+    if (isMe) {
+      return isDark
+          ? const Color(0xFF1D4ED8).withValues(alpha: 0.22)
+          : const Color(0xFFDBEAFE);
+    } else {
+      return isDark
+          ? const Color(0xFF7C3AED).withValues(alpha: 0.18)
+          : const Color(0xFFEDE9FE);
+    }
+  }
+
   String _getCustodyTurnForDay(DateTime day) {
-    // Régimen acordado: semanas pares con Mamá, semanas impares con Papá
-    final weekNumber = ((day.difference(DateTime(day.year, 1, 1)).inDays) / 7).floor();
-    return weekNumber % 2 == 0 ? 'Mamá' : 'Papá';
+    final isMe = _isParentADay(day);
+    if (isMe == null) return 'acuerdo libre';
+    return isMe ? 'ti' : 'tu co-padre/madre';
   }
 
   Future<void> _showCustodyChangeDialog() async {
@@ -662,7 +750,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Régimen Acordado: Semanas alternas (L-D)',
+                              _custody != null && _custody!['status'] == 'active'
+                                  ? _custodyArrangementLabel(_custody!['arrangementType'] as String? ?? '')
+                                  : 'Sin régimen activo',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
@@ -670,7 +760,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               ),
                             ),
                             Text(
-                              'Turno actual: Semana con ${_getCustodyTurnForDay(today)}',
+                              'Turno actual: con ${_getCustodyTurnForDay(today)}',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: isDark ? FontWeight.w500 : FontWeight.normal,
@@ -813,7 +903,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 ? theme.colorScheme.primary
                                 : isToday
                                     ? theme.colorScheme.primary.withValues(alpha: 0.12)
-                                    : Colors.transparent,
+                                    : _custodyColorForDay(day, isDark),
                             shape: BoxShape.circle,
                           ),
                           child: Column(

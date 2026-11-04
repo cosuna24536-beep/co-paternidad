@@ -167,6 +167,7 @@ class AuthService {
           familyId: _activeFamilyId,
         );
         syncFcmToken();
+        notificationService.subscribeToFamilyTopic(_activeFamilyId);
         return _currentUser;
       }
     } catch (_) {
@@ -221,6 +222,7 @@ class AuthService {
         familyId: _activeFamilyId,
       );
       syncFcmToken();
+      notificationService.subscribeToFamilyTopic(_activeFamilyId);
     } else {
       throw Exception('Respuesta inválida del servidor');
     }

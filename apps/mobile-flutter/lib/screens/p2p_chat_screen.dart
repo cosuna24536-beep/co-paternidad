@@ -255,6 +255,73 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
 
+    if (text.length > 20) {
+      setState(() => _isSending = true);
+      final toneResult = await familyService.checkMessageTone(text);
+      setState(() => _isSending = false);
+
+      final risk = toneResult?['risk'] as String? ?? 'low';
+      if ((risk == 'medium' || risk == 'high') && mounted) {
+        final suggestion = toneResult?['suggestion'] as String?;
+        final shouldSend = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Row(
+              children: [
+                Icon(
+                  risk == 'high' ? Icons.warning_rounded : Icons.info_outline,
+                  color: risk == 'high' ? Colors.red.shade600 : Colors.orange.shade700,
+                  size: 24,
+                ),
+                const SizedBox(width: 8),
+                const Text('Revisa el tono', style: TextStyle(fontSize: 17)),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  risk == 'high'
+                      ? 'Este mensaje puede parecer agresivo o hiriente.'
+                      : 'Este mensaje podría generar tensión.',
+                  style: const TextStyle(fontSize: 14),
+                ),
+                if (suggestion != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      suggestion,
+                      style: TextStyle(fontSize: 13, color: Colors.blue.shade800),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Editar'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  'Enviar de todas formas',
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              ),
+            ],
+          ),
+        );
+        if (shouldSend != true) return;
+      }
+    }
+
     setState(() => _isSending = true);
     final success = await familyService.sendChatMessage(text);
     if (success) {

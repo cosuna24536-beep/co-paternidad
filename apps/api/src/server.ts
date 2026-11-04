@@ -65,6 +65,15 @@ app.get('/health', async () => {
   };
 });
 
+app.get('/app/version', async () => {
+  return {
+    android: {
+      min_version: env.APP_ANDROID_MIN_VERSION,
+      store_url: 'https://play.google.com/store/apps/details?id=com.coparentingmx.app',
+    }
+  };
+});
+
 const legalHtmlLayout = (title: string, content: string) => `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -619,11 +628,24 @@ app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (req
   await requireExpenseCreationAccess(familyId, user.id);
   await requireActiveChild(familyId, input.childId);
 
+  // Resolve split: use caller's override or fall back to active custody arrangement
+  let splitPctA = input.splitPctA ?? 50;
+  if (input.splitPctA === undefined) {
+    const custodyRow = await pool.query<{ expense_split_pct_a: number }>(
+      `select expense_split_pct_a from custody_arrangements
+       where family_id = $1 and status = 'active' limit 1`,
+      [familyId]
+    );
+    if (custodyRow.rows[0]) {
+      splitPctA = custodyRow.rows[0].expense_split_pct_a;
+    }
+  }
+
   const result = await pool.query<{ id: string }>(
-    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id, evidence_file_id)
-     values ($1, $2, $3, $4, $5, $6)
+    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id, evidence_file_id, split_pct_a)
+     values ($1, $2, $3, $4, $5, $6, $7)
      returning id`,
-    [familyId, input.childId, input.description, input.amountMXN, user.id, input.evidenceFileId ?? null]
+    [familyId, input.childId, input.description, input.amountMXN, user.id, input.evidenceFileId ?? null, splitPctA]
   );
   await writeAudit(pool, familyId, user.id, 'expense.created', 'expenses', result.rows[0].id);
 
@@ -1580,6 +1602,152 @@ app.post('/families/:familyId/ai/chat', {
   };
 });
 
+app.post('/families/:familyId/ai/tone-check', {
+  config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
+  preHandler: requireAuth
+}, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = toneCheckSchema.parse(request.body);
+
+  if (!env.AI_FEATURE_ENABLED) {
+    throw app.httpErrors.serviceUnavailable('ai_feature_disabled');
+  }
+
+  const aiAccess = await requireUsableAiAccess(familyId, user.id);
+
+  if (!env.GROQ_API_KEY && !env.GEMINI_API_KEY) {
+    throw app.httpErrors.serviceUnavailable('ai_provider_not_configured');
+  }
+
+  const reservation = await reserveAiCall(familyId, aiAccess);
+
+  const toneSystemPrompt = [
+    'Eres un analizador de tono para mensajes de co-padres.',
+    'Tu tarea es analizar el tono emocional del mensaje y responder ÚNICAMENTE con JSON válido, sin texto adicional.',
+    'Clasifica el tono en una de estas categorías: "constructive" (constructivo y positivo), "neutral" (informativo sin carga emocional), "tense" (tenso o potencialmente conflictivo), "aggressive" (agresivo, hiriente u hostil).',
+    'Clasifica el riesgo: "low" (constructive/neutral), "medium" (tense), "high" (aggressive).',
+    'Si el riesgo es medium o high, proporciona una sugerencia breve (máximo 100 caracteres) de cómo reformular el mensaje de forma más constructiva.',
+    'Formato de respuesta requerido (JSON puro, sin markdown):',
+    '{"tone":"neutral","risk":"low","suggestion":null}',
+    'Otro ejemplo:',
+    '{"tone":"tense","risk":"medium","suggestion":"Podrías decir: Preferiría que habláramos de esto con calma."}'
+  ].join('\n');
+
+  const aiMessages = [
+    { role: 'system', content: toneSystemPrompt },
+    { role: 'user', content: `Analiza el tono de este mensaje:\n"${input.message}"` }
+  ];
+
+  let upstreamResponse: Response | null = null;
+  let usedProvider: 'groq' | 'gemini' = 'groq';
+
+  if (env.GROQ_API_KEY) {
+    try {
+      upstreamResponse = await fetch(
+        `${env.GROQ_BASE_URL.replace(/\/+$/, '')}/chat/completions`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${env.GROQ_API_KEY}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            model: env.GROQ_MODEL,
+            messages: aiMessages,
+            temperature: 0.1,
+            max_tokens: 150
+          }),
+          signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
+        }
+      );
+      if (upstreamResponse.status === 429) {
+        request.log.warn('Groq rate limit (429); usando Gemini como fallback para tone-check');
+        upstreamResponse = null;
+      }
+    } catch (error) {
+      await releaseAiCall(familyId, reservation);
+      request.log.warn(
+        { errorName: error instanceof Error ? error.name : 'UnknownError' },
+        'Groq API request unavailable or timed out (tone-check)'
+      );
+      throw app.httpErrors.gatewayTimeout('groq_ai_timeout');
+    }
+  }
+
+  if (!upstreamResponse && env.GEMINI_API_KEY) {
+    usedProvider = 'gemini';
+    const geminiUrl =
+      `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions?key=${env.GEMINI_API_KEY}`;
+    try {
+      upstreamResponse = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          model: env.GEMINI_MODEL,
+          messages: aiMessages,
+          temperature: 0.1,
+          max_tokens: 150
+        }),
+        signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
+      });
+    } catch (error) {
+      await releaseAiCall(familyId, reservation);
+      request.log.warn(
+        { errorName: error instanceof Error ? error.name : 'UnknownError' },
+        'Gemini API request unavailable or timed out (tone-check)'
+      );
+      throw app.httpErrors.gatewayTimeout('ai_timeout');
+    }
+  }
+
+  if (!upstreamResponse || !upstreamResponse.ok) {
+    await releaseAiCall(familyId, reservation);
+    request.log.error(
+      { statusCode: upstreamResponse?.status, provider: usedProvider },
+      'AI provider request failed (tone-check)'
+    );
+    throw app.httpErrors.badGateway('ai_provider_error');
+  }
+
+  const upstreamBody = (await upstreamResponse.json()) as {
+    choices?: Array<{ message?: { content?: string | Array<{ text?: string; type?: string }> } }>;
+  };
+
+  const rawContent = normalizeAssistantContent(upstreamBody.choices?.[0]?.message?.content);
+
+  if (!rawContent) {
+    await releaseAiCall(familyId, reservation);
+    throw app.httpErrors.badGateway('ai_empty_response');
+  }
+
+  let tone: 'constructive' | 'neutral' | 'tense' | 'aggressive' = 'neutral';
+  let risk: 'low' | 'medium' | 'high' = 'low';
+  let suggestion: string | null = null;
+
+  try {
+    const jsonStr = rawContent.replace(/```json\s*|\s*```/g, '').trim();
+    const parsed = JSON.parse(jsonStr);
+    if (['constructive', 'neutral', 'tense', 'aggressive'].includes(parsed.tone)) {
+      tone = parsed.tone;
+    }
+    if (['low', 'medium', 'high'].includes(parsed.risk)) {
+      risk = parsed.risk;
+    }
+    if (typeof parsed.suggestion === 'string' && parsed.suggestion.length > 0) {
+      suggestion = parsed.suggestion.slice(0, 150);
+    }
+  } catch (_) {
+    request.log.warn({ rawContent }, 'tone-check: AI returned non-JSON; using neutral defaults');
+  }
+
+  return { tone, risk, suggestion };
+});
+
 app.get('/families/:familyId/ai/status', { preHandler: requireAuth }, async (request) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
@@ -1871,6 +2039,267 @@ app.post('/webhooks/revenuecat', async (request, reply) => {
     received: true
   };
 });
+
+// ─── CUSTODY ARRANGEMENT ROUTES ───────────────────────────────────────────────
+
+app.get('/families/:familyId/custody', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+
+  const arrResult = await pool.query<{
+    id: string; arrangement_type: string; config: Record<string, unknown>;
+    expense_split_pct_a: number; legal_basis: string | null; status: string;
+    proposed_by_user_id: string; confirmed_by_user_id: string | null;
+    proposed_at: Date; confirmed_at: Date | null;
+  }>(
+    `select id, arrangement_type, config, expense_split_pct_a, legal_basis, status,
+            proposed_by_user_id, confirmed_by_user_id, proposed_at, confirmed_at
+     from custody_arrangements
+     where family_id = $1 and status in ('active','pending')
+     order by proposed_at desc limit 1`,
+    [familyId]
+  );
+  const arr = arrResult.rows[0] ?? null;
+
+  let todayTurno: { parent_user_id: string; display_name: string } | null = null;
+  if (arr && arr.status === 'active') {
+    const turno = calcTurno(arr.arrangement_type, arr.config, new Date());
+    if (turno) {
+      const nameResult = await pool.query<{ display_name: string }>(
+        `select display_name from users where id = $1`,
+        [turno.parentUserId]
+      );
+      todayTurno = {
+        parent_user_id: turno.parentUserId,
+        display_name: nameResult.rows[0]?.display_name ?? 'Progenitor'
+      };
+    }
+  }
+
+  let pendingCR: Record<string, unknown> | null = null;
+  if (arr) {
+    const crResult = await pool.query<{ id: string; requested_by_user_id: string; new_arrangement_type: string; new_config: Record<string, unknown>; new_expense_split_pct_a: number | null; created_at: Date }>(
+      `select id, requested_by_user_id, new_arrangement_type, new_config, new_expense_split_pct_a, created_at
+       from custody_change_requests
+       where family_id = $1 and status = 'pending'
+       order by created_at desc limit 1`,
+      [familyId]
+    );
+    if (crResult.rows[0]) {
+      pendingCR = { ...crResult.rows[0] };
+    }
+  }
+
+  return reply.send({
+    arrangement: arr ? { ...arr, today_turno: todayTurno } : null,
+    pending_change_request: pendingCR
+  });
+});
+
+// --- Broadcast ---
+
+const broadcastSchema = z.object({
+  title: z.string().min(1).max(100),
+  body: z.string().min(1).max(500),
+});
+
+app.post('/families/:familyId/broadcast', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { title, body } = broadcastSchema.parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+
+  // Fire-and-forget — topic send must not fail the request
+  sendFcmTopicNotification(familyId, { title, body }).catch((err) => {
+    console.error('[broadcast] FCM topic error:', err);
+  });
+
+  return reply.status(200).send({ sent: true });
+});
+
+// --- Custody ---
+
+app.post('/families/:familyId/custody', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const coParents = await getCustodyCoParents(familyId, user.id);
+  const body = proposeCustodySchema.parse(request.body);
+
+  const existing = await pool.query(
+    `select id from custody_arrangements where family_id = $1 and status in ('active','pending') limit 1`,
+    [familyId]
+  );
+  if (existing.rows.length > 0) {
+    throw app.httpErrors.conflict('arrangement_already_exists');
+  }
+
+  const result = await pool.query<{ id: string }>(
+    `insert into custody_arrangements
+       (family_id, arrangement_type, config, expense_split_pct_a, legal_basis, proposed_by_user_id)
+     values ($1,$2,$3,$4,$5,$6)
+     returning id`,
+    [familyId, body.arrangement_type, body.config, body.expense_split_pct_a ?? 50, body.legal_basis ?? null, user.id]
+  );
+  const id = result.rows[0].id;
+
+  await writeAudit(pool, familyId, user.id, 'custody_proposed', 'custody_arrangement', id);
+
+  sendFcmNotification(coParents.other.fcmToken, {
+    title: 'Nuevo acuerdo de custodia',
+    body: `${coParents.self.displayName} propuso un régimen de custodia. Revísalo.`
+  }).catch(() => {});
+
+  return reply.code(201).send({ id, status: 'pending' });
+});
+
+app.post('/families/:familyId/custody/confirm', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+
+  const arrResult = await pool.query<{ id: string; proposed_by_user_id: string }>(
+    `select id, proposed_by_user_id from custody_arrangements
+     where family_id = $1 and status = 'pending' limit 1`,
+    [familyId]
+  );
+  const arr = arrResult.rows[0];
+  if (!arr) throw app.httpErrors.notFound('no_pending_arrangement');
+  if (arr.proposed_by_user_id === user.id) throw app.httpErrors.forbidden('cannot_self_confirm');
+
+  await pool.query(
+    `update custody_arrangements
+     set status='active', confirmed_by_user_id=$1, confirmed_at=now()
+     where id=$2`,
+    [user.id, arr.id]
+  );
+  await writeAudit(pool, familyId, user.id, 'custody_confirmed', 'custody_arrangement', arr.id);
+
+  return reply.send({ id: arr.id, status: 'active' });
+});
+
+app.post('/families/:familyId/custody/cancel', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+
+  const arrResult = await pool.query<{ id: string; proposed_by_user_id: string }>(
+    `select id, proposed_by_user_id from custody_arrangements
+     where family_id = $1 and status = 'pending' limit 1`,
+    [familyId]
+  );
+  const arr = arrResult.rows[0];
+  if (!arr) throw app.httpErrors.notFound('no_pending_arrangement');
+  if (arr.proposed_by_user_id !== user.id) throw app.httpErrors.forbidden('only_proposer_can_cancel');
+
+  await pool.query(
+    `update custody_arrangements set status='archived', archived_at=now() where id=$1`,
+    [arr.id]
+  );
+  await writeAudit(pool, familyId, user.id, 'custody_cancelled', 'custody_arrangement', arr.id);
+
+  return reply.send({ cancelled: true });
+});
+
+app.post('/families/:familyId/custody/change-request', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const coParents = await getCustodyCoParents(familyId, user.id);
+  const body = changeRequestSchema.parse(request.body);
+
+  const activeArr = await pool.query<{ id: string }>(
+    `select id from custody_arrangements where family_id=$1 and status='active' limit 1`,
+    [familyId]
+  );
+  if (!activeArr.rows[0]) throw app.httpErrors.notFound('no_active_arrangement');
+
+  const crId = await withTransaction(async (client) => {
+    await client.query(
+      `update custody_change_requests set status='cancelled' where family_id=$1 and status='pending'`,
+      [familyId]
+    );
+    const ins = await client.query<{ id: string }>(
+      `insert into custody_change_requests
+         (family_id, requested_by_user_id, new_arrangement_type, new_config, new_expense_split_pct_a, new_legal_basis)
+       values ($1,$2,$3,$4,$5,$6)
+       returning id`,
+      [familyId, user.id, body.new_arrangement_type, body.new_config, body.new_expense_split_pct_a ?? null, body.new_legal_basis ?? null]
+    );
+    return ins.rows[0].id;
+  });
+
+  await writeAudit(pool, familyId, user.id, 'custody_change_requested', 'custody_change_request', crId);
+
+  sendFcmNotification(coParents.other.fcmToken, {
+    title: 'Solicitud de cambio de custodia',
+    body: `${coParents.self.displayName} solicita cambiar el régimen de custodia.`
+  }).catch(() => {});
+
+  return reply.code(201).send({ id: crId, status: 'pending' });
+});
+
+app.patch('/families/:familyId/custody/change-request/:requestId', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { requestId } = changeRequestParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+  const body = changeRequestActionSchema.parse(request.body);
+
+  const crResult = await pool.query<{
+    id: string; requested_by_user_id: string; new_arrangement_type: string;
+    new_config: Record<string, unknown>; new_expense_split_pct_a: number | null; new_legal_basis: string | null;
+  }>(
+    `select id, requested_by_user_id, new_arrangement_type, new_config, new_expense_split_pct_a, new_legal_basis
+     from custody_change_requests where id=$1 and family_id=$2 and status='pending'`,
+    [requestId, familyId]
+  );
+  const cr = crResult.rows[0];
+  if (!cr) throw app.httpErrors.notFound('change_request_not_found');
+  if (cr.requested_by_user_id === user.id) throw app.httpErrors.forbidden('cannot_self_respond');
+
+  if (body.action === 'reject') {
+    await pool.query(
+      `update custody_change_requests set status='rejected', responded_by_user_id=$1, responded_at=now() where id=$2`,
+      [user.id, cr.id]
+    );
+    await writeAudit(pool, familyId, user.id, 'custody_change_rejected', 'custody_change_request', cr.id);
+    return reply.send({ request_id: cr.id, status: 'rejected' });
+  }
+
+  // approve: archive old arrangement, create new active one
+  const newArrId = await withTransaction(async (client) => {
+    const oldArr = await client.query<{ id: string; expense_split_pct_a: number; legal_basis: string | null }>(
+      `select id, expense_split_pct_a, legal_basis from custody_arrangements where family_id=$1 and status='active' limit 1`,
+      [familyId]
+    );
+    if (oldArr.rows[0]) {
+      await client.query(
+        `update custody_arrangements set status='archived', archived_at=now() where id=$1`,
+        [oldArr.rows[0].id]
+      );
+    }
+    const splitPct = cr.new_expense_split_pct_a ?? oldArr.rows[0]?.expense_split_pct_a ?? 50;
+    const legalBasis = cr.new_legal_basis ?? oldArr.rows[0]?.legal_basis ?? null;
+    const ins = await client.query<{ id: string }>(
+      `insert into custody_arrangements
+         (family_id, arrangement_type, config, expense_split_pct_a, legal_basis, status, proposed_by_user_id, confirmed_by_user_id, confirmed_at)
+       values ($1,$2,$3,$4,$5,'active',$6,$7,now())
+       returning id`,
+      [familyId, cr.new_arrangement_type, cr.new_config, splitPct, legalBasis, cr.requested_by_user_id, user.id]
+    );
+    await client.query(
+      `update custody_change_requests set status='approved', responded_by_user_id=$1, responded_at=now() where id=$2`,
+      [user.id, cr.id]
+    );
+    return ins.rows[0].id;
+  });
+
+  await writeAudit(pool, familyId, user.id, 'custody_change_approved', 'custody_change_request', cr.id);
+  return reply.send({ request_id: cr.id, status: 'approved', new_arrangement_id: newArrId });
+});
+
+// ──────────────────────────────────────────────────────────────────────────────
 
 app.setErrorHandler((error, request, reply) => {
   if (error instanceof z.ZodError) {
@@ -2300,6 +2729,7 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       id: row.id,
       paidByUserId: row.paid_by_user_id,
       evidenceFileId: row.evidence_file_id ?? null,
+      splitPctA: Number(row.split_pct_a ?? 50),
       status: row.status,
       settledByUserId: row.settled_by_user_id ?? null,
       settledAt: row.settled_at instanceof Date ? row.settled_at.toISOString() : (row.settled_at ? String(row.settled_at) : null),
@@ -2504,7 +2934,8 @@ const createExpenseSchema = z.object({
   amountMXN: z.number().nonnegative().max(1000000),
   childId: uuidSchema,
   description: z.string().trim().min(1).max(240),
-  evidenceFileId: uuidSchema.optional()
+  evidenceFileId: uuidSchema.optional(),
+  splitPctA: z.number().int().min(1).max(99).optional()
 });
 const settleExpenseSchema = z.object({
   settlementEvidenceFileId: uuidSchema.optional(),
@@ -2532,6 +2963,9 @@ const aiChatSchema = z.object({
       path: ['messages']
     });
   }
+});
+const toneCheckSchema = z.object({
+  message: z.string().trim().min(1).max(2000)
 });
 const revenueCatWebhookSchema = z.object({
   event: z.object({
@@ -2576,4 +3010,154 @@ function normalizeAssistantContent(
   }
 
   return '';
+}
+
+// ─── CUSTODY SCHEMAS ──────────────────────────────────────────────────────────
+
+const custodyArrangementTypeEnum = z.enum(['alternating_weeks', 'fixed_days', '5_2_2_5', 'custom', 'flexible']);
+const custodyLegalBasisEnum = z.enum(['judicial', 'voluntary', 'informal']).nullable().optional();
+
+const custodyConfigSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('alternating_weeks'), reference_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), parent_a_user_id: uuidSchema }),
+  z.object({ type: z.literal('5_2_2_5'), reference_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), parent_a_user_id: uuidSchema }),
+  z.object({
+    type: z.literal('fixed_days'),
+    parent_a_days: z.array(z.number().int().min(1).max(7)).min(0).max(7),
+    parent_b_days: z.array(z.number().int().min(1).max(7)).min(0).max(7)
+  }).superRefine((val, ctx) => {
+    const aSet = new Set(val.parent_a_days);
+    for (const d of val.parent_b_days) {
+      if (aSet.has(d)) {
+        ctx.addIssue({ code: 'custom', message: `Day ${d} appears in both parent_a_days and parent_b_days`, path: ['parent_b_days'] });
+      }
+    }
+  }),
+  z.object({ type: z.literal('custom'), description: z.string().trim().max(500).optional() }),
+  z.object({ type: z.literal('flexible') })
+]);
+
+const proposeCustodySchema = z.object({
+  arrangement_type: custodyArrangementTypeEnum,
+  config: z.record(z.string(), z.unknown()).default({}),
+  expense_split_pct_a: z.number().int().min(1).max(99).optional(),
+  legal_basis: custodyLegalBasisEnum
+}).superRefine((val, ctx) => {
+  const result = custodyConfigSchema.safeParse({ type: val.arrangement_type, ...val.config });
+  if (!result.success) {
+    result.error.issues.forEach(issue => ctx.addIssue({ ...issue, path: ['config', ...issue.path] }));
+  }
+});
+
+const changeRequestSchema = z.object({
+  new_arrangement_type: custodyArrangementTypeEnum,
+  new_config: z.record(z.string(), z.unknown()).default({}),
+  new_expense_split_pct_a: z.number().int().min(1).max(99).nullable().optional(),
+  new_legal_basis: custodyLegalBasisEnum
+}).superRefine((val, ctx) => {
+  const result = custodyConfigSchema.safeParse({ type: val.new_arrangement_type, ...val.new_config });
+  if (!result.success) {
+    result.error.issues.forEach(issue => ctx.addIssue({ ...issue, path: ['new_config', ...issue.path] }));
+  }
+});
+
+const changeRequestActionSchema = z.object({
+  action: z.enum(['approve', 'reject'])
+});
+
+const changeRequestParamsSchema = z.object({
+  familyId: uuidSchema,
+  requestId: uuidSchema
+});
+
+// ─── CUSTODY HELPERS ──────────────────────────────────────────────────────────
+
+async function getCustodyCoParents(familyId: string, userId: string) {
+  const result = await pool.query<{
+    user_id: string; display_name: string; role: FamilyRole; fcm_token: string | null;
+  }>(
+    `select fm.user_id, u.display_name, fm.role, u.fcm_token
+     from family_members fm
+     join users u on u.id = fm.user_id
+     where fm.family_id = $1 and fm.role = 'coParent' and fm.is_active = true`,
+    [familyId]
+  );
+
+  const self = result.rows.find(r => r.user_id === userId);
+  if (!self) throw app.httpErrors.forbidden('coParent_role_required');
+
+  const other = result.rows.find(r => r.user_id !== userId);
+
+  return {
+    self: { userId: self.user_id, displayName: self.display_name, fcmToken: self.fcm_token },
+    other: { userId: other?.user_id ?? null, displayName: other?.display_name ?? 'Co-progenitor/a', fcmToken: other?.fcm_token ?? null }
+  };
+}
+
+function calcTurno(type: string, config: Record<string, unknown>, date: Date): { parentUserId: string } | null {
+  if (type === 'custom' || type === 'flexible') return null;
+
+  if (type === 'fixed_days') {
+    const dow = date.getDay(); // 0=Sun
+    const dayNum = dow === 0 ? 7 : dow; // convert to 1=Mon...7=Sun
+    const aDays = (config.parent_a_days as number[]) ?? [];
+    const bDays = (config.parent_b_days as number[]) ?? [];
+    if (aDays.includes(dayNum)) return { parentUserId: config.parent_a_user_id as string };
+    if (bDays.includes(dayNum)) return { parentUserId: config.parent_b_user_id as string };
+    return null;
+  }
+
+  const refDateStr = config.reference_date as string;
+  const parentAId = config.parent_a_user_id as string;
+  if (!refDateStr || !parentAId) return null;
+
+  const refDate = new Date(refDateStr + 'T00:00:00Z');
+  const targetDate = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const diffDays = Math.floor((targetDate.getTime() - refDate.getTime()) / 86400000);
+
+  if (type === 'alternating_weeks') {
+    const cycleWeek = Math.floor(diffDays / 7);
+    const isParentA = ((cycleWeek % 2) + 2) % 2 === 0;
+    return { parentUserId: isParentA ? parentAId : (config.parent_b_user_id as string ?? '') };
+  }
+
+  if (type === '5_2_2_5') {
+    const dayInCycle = ((diffDays % 14) + 14) % 14;
+    // Days 0-4 → A(5), Days 5-6 → B(2), Days 7-8 → A(2), Days 9-13 → B(5)
+    const isParentA = dayInCycle <= 4 || (dayInCycle >= 7 && dayInCycle <= 8);
+    return { parentUserId: isParentA ? parentAId : (config.parent_b_user_id as string ?? '') };
+  }
+
+  return null;
+}
+
+async function sendFcmNotification(fcmToken: string | null, payload: { title: string; body: string }): Promise<void> {
+  if (!fcmToken || !env.FIREBASE_SERVER_KEY) return;
+
+  await fetch('https://fcm.googleapis.com/fcm/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `key=${env.FIREBASE_SERVER_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      to: fcmToken,
+      notification: { title: payload.title, body: payload.body }
+    })
+  });
+}
+
+async function sendFcmTopicNotification(familyId: string, payload: { title: string; body: string }): Promise<void> {
+  if (!env.FIREBASE_SERVER_KEY) return;
+
+  await fetch('https://fcm.googleapis.com/fcm/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `key=${env.FIREBASE_SERVER_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      to: `/topics/family_${familyId}`,
+      notification: { title: payload.title, body: payload.body }
+    })
+  });
 }

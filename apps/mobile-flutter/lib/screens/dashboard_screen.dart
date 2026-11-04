@@ -18,6 +18,7 @@ import 'school_screen.dart';
 import 'settings_screen.dart';
 import 'vault_screen.dart';
 import '../widgets/app_input_dialog.dart';
+import '../widgets/custody_banner.dart';
 import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/touchable_scale.dart';
 import '../services/theme_service.dart';
@@ -34,6 +35,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _nextEvents = [];
   List<Map<String, dynamic>> _children = [];
   Map<String, dynamic>? _balance;
+  Map<String, dynamic>? _custodyData;
   bool _hasFamily = false;
   bool _isLoading = true;
   Timer? _autoRefreshTimer;
@@ -61,12 +63,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchEvents(),
         familyService.fetchChildren(),
         familyService.fetchExpensesBalance(),
+        familyService.fetchCustody(),
       ]);
       if (!mounted) return;
       setState(() {
         _nextEvents = results[0] as List<dynamic>? ?? [];
         _children = results[1] as List<Map<String, dynamic>>? ?? [];
         _balance = results[2] as Map<String, dynamic>?;
+        _custodyData = results[3] as Map<String, dynamic>?;
       });
     } catch (_) {}
   }
@@ -83,6 +87,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _nextEvents = [];
         _children = [];
         _balance = null;
+        _custodyData = null;
         _isLoading = false;
       });
       return;
@@ -92,6 +97,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       familyService.fetchEvents(),
       familyService.fetchChildren(),
       familyService.fetchExpensesBalance(),
+      familyService.fetchCustody(),
     ]);
 
     if (!mounted) return;
@@ -99,6 +105,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _nextEvents = results[0] as List<dynamic>? ?? [];
       _children = results[1] as List<Map<String, dynamic>>? ?? [];
       _balance = results[2] as Map<String, dynamic>?;
+      _custodyData = results[3] as Map<String, dynamic>?;
       _isLoading = false;
     });
   }
@@ -350,6 +357,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 20),
                       _buildHeroCard(context, theyOwe, iOwe),
+                      if (_hasFamily)
+                        CustodyBanner(
+                          arrangement: _custodyData?['arrangement'] as Map<String, dynamic>?,
+                          onRefresh: _loadData,
+                        ),
                       const SizedBox(height: 18),
                       _buildChildrenRow(),
                       const SizedBox(height: 28),

@@ -29,6 +29,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   List<dynamic> _expenses = [];
   List<Map<String, dynamic>> _children = [];
   Map<String, dynamic>? _balance;
+  // Split % for party A from active custody arrangement (default 50)
+  int _custodySplitPctA = 50;
   Timer? _autoRefreshTimer;
 
   @override
@@ -69,12 +71,17 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       familyService.fetchExpensesBalance(),
       familyService.fetchExpenses(),
       familyService.fetchChildren(),
+      familyService.fetchCustody(),
     ]);
     if (!mounted) return;
+    final custody = results[3] as Map<String, dynamic>?;
     setState(() {
       _balance = results[0] as Map<String, dynamic>?;
       _expenses = results[1] as List<dynamic>? ?? [];
       _children = results[2] as List<Map<String, dynamic>>? ?? [];
+      if (custody != null && custody['expenseSplitPctA'] != null) {
+        _custodySplitPctA = (custody['expenseSplitPctA'] as num).toInt();
+      }
       _isLoading = false;
     });
   }
@@ -88,6 +95,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     String? selectedChildId = _children.isNotEmpty
         ? _children.first['id'] as String?
         : null;
+    int splitPctA = _custodySplitPctA; // pre-fill from custody arrangement
 
     showDialog(
       context: context,
@@ -200,7 +208,27 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         decimal: true,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'División del gasto: $splitPctA% / ${100 - splitPctA}%',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ),
+                    Slider(
+                      value: splitPctA.toDouble(),
+                      min: 1,
+                      max: 99,
+                      divisions: 98,
+                      label: '$splitPctA%',
+                      onChanged: (v) => setStateDialog(() => splitPctA = v.round()),
+                    ),
+                    const SizedBox(height: 8),
                     const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -338,6 +366,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             description: description,
                             amountMXN: amount,
                             evidenceFileId: uploadedFileId,
+                            splitPctA: splitPctA,
                           );
                           setStateDialog(() => isSubmitting = false);
 

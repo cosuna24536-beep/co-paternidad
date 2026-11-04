@@ -26,6 +26,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
   bool _hasAiAccess = false;
   bool _isUnlimited = false;
   static const _aiDisclosureKey = 'ai_external_processing_disclosure_v1';
+
+  static const _quickSuggestions = [
+    ('Proponer cambio de horario', '¿Podrías ayudarme a redactar un mensaje neutral para proponer un cambio de horario de visita?'),
+    ('Pedir intercambio de día', '¿Podrías ayudarme a redactar un mensaje respetuoso para pedir intercambiar un día de custodia?'),
+    ('Comunicar gasto importante', '¿Podrías ayudarme a redactar un mensaje para comunicar un gasto importante relacionado con nuestro hijo/hija?'),
+    ('Responder con calma', '¿Podrías ayudarme a reformular un mensaje de forma calmada y constructiva?'),
+    ('Proponer actividad escolar', '¿Podrías ayudarme a redactar un mensaje para coordinar una actividad escolar importante?'),
+  ];
   static const _privacyPolicyUrl =
       'https://coparentingmx-legal.web.app/legal/privacy.html';
 
@@ -478,6 +486,17 @@ class _AiChatScreenState extends State<AiChatScreen> {
               themeService.toggleTheme();
             },
           ),
+          if (_messages.length > 1)
+            IconButton(
+              icon: const Icon(Icons.restart_alt_rounded, color: Color(0xFF424754)),
+              tooltip: 'Nueva conversación',
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                setState(() {
+                  _messages.removeRange(1, _messages.length);
+                });
+              },
+            ),
           IconButton(
             icon: const Icon(
               Icons.notifications_outlined,
@@ -624,7 +643,52 @@ class _AiChatScreenState extends State<AiChatScreen> {
               ],
             ),
             child: SafeArea(
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_messages.length <= 1) ...[
+                    SizedBox(
+                      height: 36,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        itemCount: _quickSuggestions.length,
+                        separatorBuilder: (ctx, idx) => const SizedBox(width: 8),
+                        itemBuilder: (_, i) {
+                          final (label, prompt) = _quickSuggestions[i];
+                          return ActionChip(
+                            label: Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? const Color(0xFF93C5FD)
+                                    : const Color(0xFF1D4ED8),
+                              ),
+                            ),
+                            backgroundColor: isDark
+                                ? const Color(0xFF1E3A5F)
+                                : const Color(0xFFEFF6FF),
+                            side: BorderSide(
+                              color: isDark
+                                  ? const Color(0xFF3B82F6).withValues(alpha: 0.4)
+                                  : const Color(0xFFBFDBFE),
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            onPressed: () {
+                              HapticFeedback.selectionClick();
+                              _messageController.text = prompt;
+                              _messageController.selection = TextSelection.fromPosition(
+                                TextPosition(offset: prompt.length),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  Row(
                 children: [
                   Expanded(
                     child: TextField(
@@ -669,6 +733,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       ),
                     ),
                   ),
+                ],
+              ),
                 ],
               ),
             ),

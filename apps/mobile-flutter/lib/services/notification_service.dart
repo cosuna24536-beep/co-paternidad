@@ -102,6 +102,27 @@ class NotificationService {
     }
   }
 
+  /// Suscribe este dispositivo al topic de la familia para recibir broadcasts
+  Future<void> subscribeToFamilyTopic(String? familyId) async {
+    if (familyId == null || familyId.isEmpty) return;
+    try {
+      await _fcm.subscribeToTopic('family_$familyId');
+      debugPrint('[FCM] Suscrito al topic family_$familyId');
+    } catch (e) {
+      debugPrint('[FCM] Error suscribiendo al topic: $e');
+    }
+  }
+
+  Future<void> unsubscribeFromFamilyTopic(String? familyId) async {
+    if (familyId == null || familyId.isEmpty) return;
+    try {
+      await _fcm.unsubscribeFromTopic('family_$familyId');
+      debugPrint('[FCM] Desuscrito del topic family_$familyId');
+    } catch (e) {
+      debugPrint('[FCM] Error desuscribiendo del topic: $e');
+    }
+  }
+
   /// Obtiene el token FCM actual del dispositivo
   Future<String?> getFcmToken() async {
     try {

@@ -221,7 +221,7 @@ class PurchasesService {
       await Purchases.setAttributes({
         'paywall_last_event': event,
         'paywall_last_event_ts': DateTime.now().toUtc().toIso8601String(),
-        if (plan != null) 'paywall_last_plan': plan,
+        if (plan != null) 'paywall_last_plan': plan, // ignore: use_null_aware_elements
       });
       debugPrint('[Purchases] Paywall: $event${plan != null ? " | plan=$plan" : ""}');
     } catch (e) {

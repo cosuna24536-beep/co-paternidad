@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/auth_service.dart';
+import '../services/update_service.dart';
 import '../widgets/coparenting_logo.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
@@ -74,6 +75,9 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _checkAuthAndNavigate() async {
+    // Android-only forced update check (no-op on iOS or debug builds)
+    await updateService.checkAndEnforce();
+
     User? user;
     try {
       user = await authService.hydrateCurrentUser();
