@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --prefix apps/api run typecheck:*)",
+      "Bash(npm --prefix apps/api run build:*)",
+      "Bash(flutter analyze:*)",
+      "Bash(powershell -File scripts/deploy_and_test.ps1:*)"
+    ],
+    "deny": []
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -Command \"$f = $env:CLAUDE_FILE_PATHS; $blocked = @('.env', 'google-services.json', 'keystore', 'upload_to_play_console.py', 'GoogleService-Info.plist'); foreach ($b in $blocked) { if ($f -match [regex]::Escape($b)) { Write-Error \"Archivo protegido: $b — edita manualmente si es necesario\"; exit 2 } }\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -Command \"$f = $env:CLAUDE_FILE_PATHS; if ($f -match 'apps[/\\\\]api[/\\\\].*\\.ts$') { Write-Host 'Verificando tipos TypeScript...'; $result = npm --prefix apps/api run typecheck 2>&1; if ($LASTEXITCODE -ne 0) { Write-Error $result; exit 2 } else { Write-Host 'TypeScript OK' } }\""
+          }
+        ]
+      }
+    ]
+  }
+}
