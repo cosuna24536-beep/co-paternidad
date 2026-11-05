@@ -255,11 +255,187 @@ app.post('/auth/login', async (request, reply) => {
   }
 
   const user = mapUser(row);
+  const deviceId = input.deviceId;
+
+  if (deviceId) {
+    const trustedDevicesResult = await pool.query<{
+      id: string;
+      device_id: string;
+      fcm_token: string | null;
+    }>(
+      'select id, device_id, fcm_token from user_devices where user_id = $1 and is_trusted = true',
+      [user.id]
+    );
+
+    const isCurrentDeviceTrusted = trustedDevicesResult.rows.some(
+      (d) => d.device_id === deviceId
+    );
+
+    if (trustedDevicesResult.rows.length === 0) {
+      // Primer dispositivo de la cuenta: se registra automáticamente como de confianza
+      await pool.query(
+        `insert into user_devices (user_id, device_id, device_name, platform, fcm_token, is_trusted, last_active_at)
+         values ($1, $2, $3, $4, $5, true, now())
+         on conflict (user_id, device_id)
+         do update set device_name = $3, platform = $4, fcm_token = coalesce($5, user_devices.fcm_token), is_trusted = true, last_active_at = now()`,
+        [user.id, deviceId, input.deviceName || 'Dispositivo principal', input.platform || 'android', input.fcmToken || null]
+      );
+    } else if (!isCurrentDeviceTrusted) {
+      // Dispositivo nuevo: generar desafío push out-of-band
+      const challengeCode = Math.floor(10 + Math.random() * 90).toString(); // Número de 2 dígitos
+      const expiresAt = new Date(Date.now() + 3 * 60 * 1000); // 3 minutos
+
+      const challengeRes = await pool.query<{ id: string }>(
+        `insert into device_auth_challenges (user_id, target_device_id, target_device_name, challenge_code, status, ip_address, expires_at)
+         values ($1, $2, $3, $4, 'pending', $5, $6)
+         returning id`,
+        [user.id, deviceId, input.deviceName || 'Nuevo dispositivo', challengeCode, request.ip, expiresAt]
+      );
+
+      const challengeId = challengeRes.rows[0].id;
+      const targetDeviceName = input.deviceName || 'Dispositivo no reconocido';
+
+      // Enviar push a los dispositivos de confianza con FCM
+      for (const trustedDev of trustedDevicesResult.rows) {
+        if (trustedDev.fcm_token) {
+          sendFcmNotification(trustedDev.fcm_token, {
+            title: '🔒 ¿Intentas iniciar sesión?',
+            body: `Acceso desde ${targetDeviceName}. Confirma el código: ${challengeCode}`,
+            data: {
+              type: 'DEVICE_AUTH_CHALLENGE',
+              challengeId,
+              challengeCode,
+              deviceName: targetDeviceName
+            }
+          }).catch((err) => console.error('[2fa-push] Error enviando push:', err));
+        }
+      }
+
+      return reply.code(200).send({
+        requiresDeviceApproval: true,
+        challengeId,
+        challengeCode,
+        deviceName: targetDeviceName,
+        expiresInSeconds: 180
+      });
+    } else {
+      // Dispositivo existente de confianza: actualizar última actividad
+      await pool.query(
+        `update user_devices
+         set last_active_at = now(),
+             fcm_token = coalesce($3, fcm_token)
+         where user_id = $1 and device_id = $2`,
+        [user.id, deviceId, input.fcmToken || null]
+      );
+    }
+  }
 
   return {
     token: signToken(user),
     user
   };
+});
+
+app.get('/auth/device-challenges/:challengeId/status', async (request, reply) => {
+  const { challengeId } = z.object({ challengeId: uuidSchema }).parse(request.params);
+  const result = await pool.query<{
+    id: string;
+    user_id: string;
+    target_device_id: string;
+    target_device_name: string;
+    status: 'pending' | 'approved' | 'rejected' | 'expired';
+    expires_at: Date;
+  }>(
+    'select id, user_id, target_device_id, target_device_name, status, expires_at from device_auth_challenges where id = $1',
+    [challengeId]
+  );
+  const challenge = result.rows[0];
+  if (!challenge) {
+    return reply.code(404).send({ error: 'challenge_not_found' });
+  }
+
+  if (challenge.status === 'pending' && new Date() > challenge.expires_at) {
+    await pool.query("update device_auth_challenges set status = 'expired' where id = $1", [challengeId]);
+    return { status: 'expired', error: 'La solicitud de autorización ha expirado.' };
+  }
+
+  if (challenge.status === 'approved') {
+    // Registrar el dispositivo como de confianza
+    await pool.query(
+      `insert into user_devices (user_id, device_id, device_name, is_trusted, last_active_at)
+       values ($1, $2, $3, true, now())
+       on conflict (user_id, device_id)
+       do update set is_trusted = true, last_active_at = now()`,
+      [challenge.user_id, challenge.target_device_id, challenge.target_device_name]
+    );
+
+    const userRes = await pool.query<{ id: string; email: string; display_name: string }>(
+      'select id, email, display_name from users where id = $1',
+      [challenge.user_id]
+    );
+    const user = mapUser(userRes.rows[0]);
+    return {
+      status: 'approved',
+      token: signToken(user),
+      user
+    };
+  }
+
+  return {
+    status: challenge.status
+  };
+});
+
+app.post('/auth/device-challenges/:challengeId/respond', { preHandler: requireAuth }, async (request, reply) => {
+  const { challengeId } = z.object({ challengeId: uuidSchema }).parse(request.params);
+  const { action } = z.object({ action: z.enum(['approve', 'reject']) }).parse(request.body);
+  const user = request.user!;
+
+  const result = await pool.query<{ id: string; status: string; expires_at: Date }>(
+    'select id, status, expires_at from device_auth_challenges where id = $1 and user_id = $2',
+    [challengeId, user.id]
+  );
+  const challenge = result.rows[0];
+  if (!challenge) {
+    return reply.code(404).send({ error: 'challenge_not_found' });
+  }
+
+  if (challenge.status !== 'pending' || new Date() > challenge.expires_at) {
+    return reply.code(400).send({ error: 'challenge_no_longer_valid' });
+  }
+
+  const newStatus = action === 'approve' ? 'approved' : 'rejected';
+  await pool.query('update device_auth_challenges set status = $1 where id = $2', [newStatus, challengeId]);
+
+  return { ok: true, status: newStatus };
+});
+
+app.get('/users/devices', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const result = await pool.query<{
+    id: string;
+    device_id: string;
+    device_name: string;
+    platform: string;
+    is_trusted: boolean;
+    last_active_at: string;
+    created_at: string;
+  }>(
+    `select id, device_id, device_name, platform, is_trusted, last_active_at, created_at
+     from user_devices
+     where user_id = $1
+     order by last_active_at desc`,
+    [user.id]
+  );
+  return { devices: result.rows };
+});
+
+app.delete('/users/devices/:deviceId', { preHandler: requireAuth }, async (request) => {
+  const { deviceId } = z.object({ deviceId: z.string().min(1) }).parse(request.params);
+  const user = request.user!;
+
+  await pool.query('delete from user_devices where user_id = $1 and device_id = $2', [user.id, deviceId]);
+  return { ok: true };
 });
 
 app.post('/auth/google', async (request, reply) => {
@@ -2936,7 +3112,11 @@ const registerSchema = z.object({
 });
 const loginSchema = z.object({
   email: z.string().trim().email(),
-  password: z.string().min(1).max(200)
+  password: z.string().min(1).max(200),
+  deviceId: z.string().trim().max(100).optional(),
+  deviceName: z.string().trim().max(100).optional(),
+  platform: z.enum(['android', 'ios', 'web']).optional(),
+  fcmToken: z.string().trim().optional()
 });
 const loginEmailSchema = z.object({
   email: z.string().trim().email()
@@ -3180,7 +3360,7 @@ function calcTurno(type: string, config: Record<string, unknown>, date: Date): {
   return null;
 }
 
-async function sendFcmNotification(fcmToken: string | null, payload: { title: string; body: string }): Promise<void> {
+async function sendFcmNotification(fcmToken: string | null, payload: { title: string; body: string; data?: Record<string, string> }): Promise<void> {
   if (!fcmToken || !env.FIREBASE_SERVER_KEY) return;
 
   await fetch('https://fcm.googleapis.com/fcm/send', {
@@ -3191,7 +3371,9 @@ async function sendFcmNotification(fcmToken: string | null, payload: { title: st
     },
     body: JSON.stringify({
       to: fcmToken,
-      notification: { title: payload.title, body: payload.body }
+      priority: 'high',
+      notification: { title: payload.title, body: payload.body },
+      data: payload.data ?? {}
     })
   });
 }

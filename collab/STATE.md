@@ -11,16 +11,16 @@ _Última actualización: 2026-11-05 · AG_
 
 ## Locks
 
-_(vacío)_
+_(ninguno activo — trabajo completado por AG)_
 
 ## Haciendo
 
-_(nada activo)_
+- Libre. Suite de autenticación y seguridad de acceso (Pasos 1 al 5) completada, desplegada y validada en vivo en Samsung Galaxy A55.
 
 ## Siguiente
 
-- Monitorear procesamiento de la versión 1.1.1 (51) en Google Play Console.
-- Continuar con el roadmap funcional y nuevas características solicitadas por el usuario.
+- Esperar autorización explícita del usuario antes de compilar AAB o publicar en Play Console.
+- Continuar con las siguientes prioridades del proyecto.
 
 ## Bloqueado / en espera
 

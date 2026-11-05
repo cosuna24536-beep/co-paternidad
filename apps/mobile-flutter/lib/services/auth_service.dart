@@ -2,8 +2,27 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'api_client.dart';
+import 'biometric_auth_service.dart';
 import 'notification_service.dart';
 import 'purchases_service.dart';
+
+class LoginResult {
+  final User? user;
+  final bool requiresDeviceApproval;
+  final String? challengeId;
+  final String? challengeCode;
+  final String? deviceName;
+  final int? expiresInSeconds;
+
+  LoginResult({
+    this.user,
+    this.requiresDeviceApproval = false,
+    this.challengeId,
+    this.challengeCode,
+    this.deviceName,
+    this.expiresInSeconds,
+  });
+}
 
 class User {
   final String id;
@@ -67,16 +86,58 @@ class AuthService {
     return _currentUser!;
   }
 
-  Future<User> signInWithEmail(String email, String password) async {
+  Future<LoginResult> signInWithEmail(String email, String password) async {
+    final deviceId = await biometricAuthService.getOrCreateDeviceId();
+    final fcmToken = await notificationService.getFcmToken();
+    final deviceName = biometricAuthService.getDeviceModelName();
+
     final response = await ApiClient.request(
       '/auth/login',
       method: 'POST',
       authenticated: false,
-      body: {'email': email.trim(), 'password': password},
+      body: {
+        'email': email.trim(),
+        'password': password,
+        'deviceId': deviceId,
+        'deviceName': deviceName,
+        'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
+        if (fcmToken != null && fcmToken.isNotEmpty) 'fcmToken': fcmToken,
+      },
     );
 
+    if (response != null && response['requiresDeviceApproval'] == true) {
+      return LoginResult(
+        requiresDeviceApproval: true,
+        challengeId: response['challengeId'] as String?,
+        challengeCode: response['challengeCode'] as String?,
+        deviceName: response['deviceName'] as String?,
+        expiresInSeconds: response['expiresInSeconds'] as int?,
+      );
+    }
+
     await _applyAuthResult(response);
-    return _currentUser!;
+    return LoginResult(user: _currentUser);
+  }
+
+  Future<bool> checkDeviceChallenge(String challengeId) async {
+    final response = await ApiClient.request(
+      '/auth/device-challenges/$challengeId/status',
+      authenticated: false,
+    );
+
+    if (response != null && response['status'] == 'approved' && response['token'] != null) {
+      await _applyAuthResult(response);
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> respondToDeviceChallenge(String challengeId, bool approve) async {
+    await ApiClient.request(
+      '/auth/device-challenges/$challengeId/respond',
+      method: 'POST',
+      body: {'action': approve ? 'approve' : 'reject'},
+    );
   }
 
   Future<User> signInWithGoogle() async {
@@ -192,6 +253,21 @@ class AuthService {
     } catch (e) {
       debugPrint('[AuthService] Sincronización pasiva de FCM Token omitida: $e');
     }
+  }
+
+  Future<List<Map<String, dynamic>>> getTrustedDevices() async {
+    final response = await ApiClient.request('/users/devices');
+    if (response is List) {
+      return response.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+    }
+    return [];
+  }
+
+  Future<void> revokeDevice(String deviceId) async {
+    await ApiClient.request(
+      '/users/devices/$deviceId',
+      method: 'DELETE',
+    );
   }
 
   Future<void> refreshActiveFamilyId() async {

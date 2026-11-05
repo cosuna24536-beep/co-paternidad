@@ -15,6 +15,9 @@ import '../models/subscription.dart';
 import '../services/pdf_report_service.dart';
 import 'package:open_filex/open_filex.dart';
 import 'family_setup_screen.dart';
+import 'trusted_devices_screen.dart';
+import '../services/biometric_auth_service.dart';
+import '../widgets/pin_auth_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -27,6 +30,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final _codeController = TextEditingController();
   Subscription? _subscription;
   bool _isLoadingSub = true;
+  bool _canBiometrics = false;
+  bool _biometricEnabled = false;
+  bool _hasPin = false;
 
   static final _privacyPolicyUri = Uri.parse(
     'https://coparentingmx-legal.web.app/legal/privacy.html',
@@ -42,6 +48,96 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _loadSubscription();
+    _loadSecurityState();
+  }
+
+  Future<void> _loadSecurityState() async {
+    try {
+      final canBio = await biometricAuthService.canCheckBiometrics();
+      final bioOn = await biometricAuthService.isBiometricEnabled();
+      final pinOn = await biometricAuthService.hasConfiguredPin();
+      if (mounted) {
+        setState(() {
+          _canBiometrics = canBio;
+          _biometricEnabled = bioOn;
+          _hasPin = pinOn;
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _toggleBiometrics(bool value) async {
+    if (value) {
+      final authenticated = await biometricAuthService.authenticateBiometric();
+      if (!authenticated) {
+        if (mounted) setState(() => _biometricEnabled = false);
+        return;
+      }
+    }
+    await biometricAuthService.setBiometricEnabled(value);
+    if (mounted) {
+      setState(() => _biometricEnabled = value);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            value
+                ? 'Acceso biométrico habilitado'
+                : 'Acceso biométrico deshabilitado',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _setupOrChangePin() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final success = await showDialog<bool>(
+      context: context,
+      builder: (_) => const PinAuthDialog(isCreatingNewPin: true),
+    );
+    if (success == true && mounted) {
+      final hasPinNow = await biometricAuthService.hasConfiguredPin();
+      setState(() => _hasPin = hasPinNow);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('PIN de 4 dígitos guardado correctamente')),
+      );
+    }
+  }
+
+  Future<void> _removePin() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Eliminar PIN de seguridad?'),
+        content: const Text(
+          'Al eliminar el PIN, deberás ingresar siempre con tu contraseña o huella.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar PIN'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    await biometricAuthService.clearPin();
+    setState(() => _hasPin = false);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('PIN eliminado')),
+      );
+    }
   }
 
   Future<void> _loadSubscription() async {
@@ -727,6 +823,106 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               trailing: const Icon(Icons.download_rounded),
               onTap: _exportCertifiedReport,
+            ),
+          ),
+          const SizedBox(height: 28),
+          const Divider(),
+          const SizedBox(height: 8),
+          const Text(
+            'Seguridad y Acceso',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0058BE).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.fingerprint_rounded, color: Color(0xFF0058BE)),
+                  ),
+                  title: const Text(
+                    'Acceso biométrico',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    _canBiometrics
+                        ? 'Iniciar sesión rápido con huella o reconocimiento facial'
+                        : 'No disponible en el hardware de este equipo',
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                  value: _canBiometrics && _biometricEnabled,
+                  onChanged: _canBiometrics ? (val) => _toggleBiometrics(val) : null,
+                ),
+                const Divider(height: 1, indent: 64),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0D9488).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.pin_outlined, color: Color(0xFF0D9488)),
+                  ),
+                  title: const Text(
+                    'PIN de 4 dígitos',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    _hasPin
+                        ? 'PIN configurado y activo como acceso rápido'
+                        : 'Configura un PIN alternativo si no usas biometría',
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton(
+                        onPressed: _setupOrChangePin,
+                        child: Text(_hasPin ? 'Cambiar' : 'Configurar'),
+                      ),
+                      if (_hasPin)
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626), size: 20),
+                          tooltip: 'Eliminar PIN',
+                          onPressed: _removePin,
+                        ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, indent: 64),
+                ListTile(
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.devices_rounded, color: Color(0xFF8B5CF6)),
+                  ),
+                  title: const Text(
+                    'Dispositivos de confianza',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Administra qué teléfonos o equipos pueden entrar a tu cuenta',
+                    style: TextStyle(fontSize: 12.5),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const TrustedDevicesScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 28),

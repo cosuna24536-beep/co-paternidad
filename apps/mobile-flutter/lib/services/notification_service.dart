@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import '../main.dart';
+import '../widgets/device_approval_dialog.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -50,6 +53,14 @@ class NotificationService {
         settings: initSettings,
         onDidReceiveNotificationResponse: (response) {
           debugPrint('Notificación tocada: ${response.payload}');
+          if (response.payload != null && response.payload!.contains('DEVICE_AUTH_CHALLENGE')) {
+            try {
+              final data = jsonDecode(response.payload!);
+              if (data is Map<String, dynamic>) {
+                handleDeviceChallengePayload(data);
+              }
+            } catch (_) {}
+          }
         },
       );
 
@@ -85,6 +96,17 @@ class NotificationService {
 
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('[FCM] Mensaje recibido en primer plano: ${message.data}');
+        final type = message.data['type']?.toString();
+        if (type == 'DEVICE_AUTH_CHALLENGE') {
+          handleDeviceChallengePayload(message.data);
+          showNotification(
+            title: '¿Eres tú iniciando sesión?',
+            body: 'Confirma el intento de acceso desde ${message.data['deviceName'] ?? 'un nuevo dispositivo'}.',
+            payload: jsonEncode(message.data),
+          );
+          return;
+        }
+
         final notification = message.notification;
         if (notification != null) {
           showNotification(
@@ -95,10 +117,41 @@ class NotificationService {
         }
       });
 
+      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        final type = message.data['type']?.toString();
+        if (type == 'DEVICE_AUTH_CHALLENGE') {
+          handleDeviceChallengePayload(message.data);
+        }
+      });
+
       _isInitialized = true;
       debugPrint('NotificationService y FCM inicializados correctamente.');
     } catch (e) {
       debugPrint('Error inicializando NotificationService: $e');
+    }
+  }
+
+  void handleDeviceChallengePayload(Map<String, dynamic> data) {
+    try {
+      final challengeId = data['challengeId']?.toString();
+      final challengeCode = data['challengeCode']?.toString();
+      final deviceName = data['deviceName']?.toString() ?? 'Dispositivo desconocido';
+      final platform = data['platform']?.toString();
+
+      if (challengeId == null || challengeCode == null) return;
+
+      final navContext = rootNavigatorKey.currentContext;
+      if (navContext != null) {
+        DeviceApprovalDialog.show(
+          navContext,
+          challengeId: challengeId,
+          challengeCode: challengeCode,
+          deviceName: deviceName,
+          platform: platform,
+        );
+      }
+    } catch (e) {
+      debugPrint('[NotificationService] Error abriendo diálogo de desafío: $e');
     }
   }
 

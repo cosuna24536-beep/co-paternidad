@@ -1,0 +1,275 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../services/auth_service.dart';
+import '../services/biometric_auth_service.dart';
+
+class TrustedDevicesScreen extends StatefulWidget {
+  const TrustedDevicesScreen({super.key});
+
+  @override
+  State<TrustedDevicesScreen> createState() => _TrustedDevicesScreenState();
+}
+
+class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
+  bool _isLoading = true;
+  String? _currentDeviceId;
+  List<Map<String, dynamic>> _devices = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDevices();
+  }
+
+  Future<void> _loadDevices() async {
+    setState(() => _isLoading = true);
+    try {
+      final currentId = await biometricAuthService.getOrCreateDeviceId();
+      final list = await authService.getTrustedDevices();
+      if (mounted) {
+        setState(() {
+          _currentDeviceId = currentId;
+          _devices = list;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al cargar dispositivos: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _revokeDevice(Map<String, dynamic> device) async {
+    final name = device['deviceName'] ?? 'Dispositivo';
+    final deviceId = device['deviceId']?.toString();
+    if (deviceId == null) return;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Eliminar dispositivo de confianza?'),
+        content: Text(
+          'Si eliminas "$name", para volver a acceder desde él se requerirá una confirmación de seguridad.\n\n¿Deseas continuar?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+
+    try {
+      await authService.revokeDevice(deviceId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Dispositivo eliminado de la lista de confianza')),
+        );
+        _loadDevices();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al eliminar: $e')),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Dispositivos de Confianza'),
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : RefreshIndicator(
+              onRefresh: _loadDevices,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF334155) : const Color(0xFFBFDBFE),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.security_rounded,
+                          color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
+                          size: 24,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Estos son los dispositivos autorizados para acceder a tu cuenta sin requerir confirmación externa.',
+                            style: GoogleFonts.inter(
+                              fontSize: 12.5,
+                              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF1E40AF),
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (_devices.isEmpty)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 40),
+                        child: Text(
+                          'No hay dispositivos registrados aún.',
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    ..._devices.map((d) {
+                      final deviceId = d['deviceId']?.toString();
+                      final isCurrent = deviceId != null && deviceId == _currentDeviceId;
+                      final name = d['deviceName'] ?? 'Dispositivo desconocido';
+                      final platform = d['platform'] ?? 'Móvil';
+                      final lastUsed = d['lastUsedAt']?.toString() ?? d['createdAt']?.toString();
+
+                      String formattedDate = '';
+                      if (lastUsed != null) {
+                        try {
+                          final parsed = DateTime.parse(lastUsed).toLocal();
+                          formattedDate = 'Último acceso: ${parsed.day}/${parsed.month}/${parsed.year}';
+                        } catch (_) {
+                          formattedDate = 'Último acceso reciente';
+                        }
+                      }
+
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(
+                            color: isCurrent
+                                ? const Color(0xFF0058BE).withValues(alpha: 0.4)
+                                : (isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0)),
+                            width: isCurrent ? 1.5 : 1,
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: isCurrent
+                                      ? const Color(0xFF0058BE).withValues(alpha: 0.12)
+                                      : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9)),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  platform.toString().toLowerCase().contains('ios') ||
+                                          platform.toString().toLowerCase().contains('android')
+                                      ? Icons.smartphone_rounded
+                                      : Icons.laptop_rounded,
+                                  color: isCurrent
+                                      ? const Color(0xFF0058BE)
+                                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            name,
+                                            style: GoogleFonts.inter(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 14.5,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        if (isCurrent) ...[
+                                          const SizedBox(width: 8),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF16A34A).withValues(alpha: 0.15),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              'Este equipo',
+                                              style: GoogleFonts.inter(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                                color: const Color(0xFF16A34A),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      formattedDate.isNotEmpty ? formattedDate : platform,
+                                      style: GoogleFonts.inter(
+                                        fontSize: 12,
+                                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (!isCurrent)
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+                                  tooltip: 'Eliminar dispositivo',
+                                  onPressed: () => _revokeDevice(d),
+                                ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
