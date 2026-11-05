@@ -36,7 +36,13 @@ const maxUploadBytes = 10 * 1024 * 1024;
 const app = fastify({
   logger: {
     level: env.NODE_ENV === 'production' ? 'info' : 'debug',
-    redact: ['req.headers.authorization']
+    redact: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'req.body.password',
+      'req.body.idToken',
+      'req.body.token'
+    ]
   }
 });
 

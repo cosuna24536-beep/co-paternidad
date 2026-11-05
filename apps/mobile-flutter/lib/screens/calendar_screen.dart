@@ -33,8 +33,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.initState();
     _selectedDay = DateTime.now();
     _loadEvents();
-    // Auto-refresh en segundo plano cada 10 segundos
-    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+    // Auto-refresh pasivo en segundo plano optimizado para batería (60 segundos)
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       if (mounted) _silentReloadEvents();
     });
   }
@@ -728,71 +728,69 @@ class _CalendarScreenState extends State<CalendarScreen> {
               children: [
                 // ── Banner Régimen de Custodia Acordado ──
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
+                    color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
                     border: Border(
                       bottom: BorderSide(
-                        color: isDark ? const Color(0xFF334155) : Colors.blue.shade100,
+                        color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
                       ),
                     ),
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.swap_horiz,
-                        size: 18,
-                        color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF0058BE),
+                      Container(
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          Icons.swap_horiz_rounded,
+                          size: 18,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               _custody != null && _custody!['status'] == 'active'
-                                  ? _custodyArrangementLabel(_custody!['arrangementType'] as String? ?? '')
+                                  ? _custodyArrangementLabel((_custody!['arrangementType'] ?? _custody!['arrangement_type']) as String? ?? '')
                                   : 'Sin régimen activo',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12,
-                                color: isDark ? theme.colorScheme.onSurface : const Color(0xFF0B1C30),
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                             Text(
                               'Turno actual: con ${_getCustodyTurnForDay(today)}',
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: isDark ? FontWeight.w500 : FontWeight.normal,
-                                color: isDark
-                                    ? const Color(0xFF93C5FD)
-                                    : Colors.blue.shade800,
+                                fontWeight: FontWeight.w500,
+                                color: theme.colorScheme.primary,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          backgroundColor: isDark ? const Color(0xFF7C3AED).withValues(alpha: 0.25) : null,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          minimumSize: const Size(0, 36),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
-                        onPressed: _showCustodyChangeDialog,
-                        icon: Icon(
-                          Icons.auto_awesome,
-                          size: 14,
-                          color: isDark ? const Color(0xFFDDD6FE) : const Color(0xFF7C3AED),
-                        ),
-                        label: Text(
-                          'Solicitar cambio',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? const Color(0xFFDDD6FE) : const Color(0xFF7C3AED),
-                          ),
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          _showCustodyChangeDialog();
+                        },
+                        icon: const Icon(Icons.edit_calendar_rounded, size: 14),
+                        label: const Text(
+                          'Cambiar',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                         ),
                       ),
                     ],

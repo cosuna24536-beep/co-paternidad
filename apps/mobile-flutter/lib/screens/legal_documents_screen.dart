@@ -70,7 +70,8 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
     String? selectedChildId;
     FamilyAttachment? attachment;
 
-    await showDialog(
+    try {
+      await showDialog(
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, setS) => AlertDialog(
@@ -233,6 +234,11 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
         ),
       ),
     );
+    } finally {
+      titleCtrl.dispose();
+      descCtrl.dispose();
+      dateCtrl.dispose();
+    }
   }
 
   Future<void> _delete(String id) async {

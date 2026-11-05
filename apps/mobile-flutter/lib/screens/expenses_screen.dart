@@ -37,8 +37,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   void initState() {
     super.initState();
     _loadExpenses();
-    // Auto-refresh silencioso de gastos cada 10 segundos
-    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+    // Auto-refresh pasivo en segundo plano optimizado para batería (60 segundos)
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
       if (mounted) _silentReloadExpenses();
     });
   }
@@ -106,7 +106,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           builder: (context, setStateDialog) {
             Future<void> pickImage(ImageSource source) async {
               final picker = ImagePicker();
-              final pickedFile = await picker.pickImage(source: source);
+              final pickedFile = await picker.pickImage(
+                source: source,
+                imageQuality: 85,
+                maxWidth: 1920,
+                maxHeight: 1920,
+              );
               if (pickedFile != null) {
                 final bytes = await pickedFile.readAsBytes();
                 setStateDialog(() {
@@ -932,7 +937,12 @@ ${report['legalNotice']}
           builder: (context, setStateDialog) {
             Future<void> pickEvidenceImage(ImageSource source) async {
               final picker = ImagePicker();
-              final picked = await picker.pickImage(source: source);
+              final picked = await picker.pickImage(
+                source: source,
+                imageQuality: 85,
+                maxWidth: 1920,
+                maxHeight: 1920,
+              );
               if (picked != null) {
                 final bytes = await picked.readAsBytes();
                 setStateDialog(() {

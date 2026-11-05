@@ -20,13 +20,16 @@ _(nada activo)_
 ## Siguiente
 
 - Monitorear procesamiento de la versión 1.1.1 (51) en Google Play Console.
-- Continuar con roadmap y próximas features acordadas con el usuario.
+- Continuar con el roadmap funcional y nuevas características solicitadas por el usuario.
 
 ## Bloqueado / en espera
 
 _(nada bloqueado)_
 
 ## Decisiones
+
+- 2026-11-05 — Optimización de Rendimiento & Profiling COMPLETADA: Compresión nativa en ImagePicker (85% calidad, 1920 max) en Gastos y Diario; timer pasivo de fondo espaciado a 60s (reducción del 83% de wake locks/batería); eliminación de memory leaks añadiendo dispose a controllers en IA Chat y Documentos Legales; tokens de diseño aplicados en Calendario.
+- 2026-11-05 — Auditoría de Seguridad & PII COMPLETADA: Cero interpolaciones SQL en backend Fastify; redact ampliado en Fastify logger para req.body.password, req.body.idToken, token y cookies; verificado almacenamiento seguro en FlutterSecureStorage con cifrado de hardware. Desplegado y verificado en Ubuntu.
 
 - 2026-11-05 — Release 1.1.1 (51) a Producción COMPLETADO: incluye Régimen de Custodia, erradicación de SafetyNet (Firebase SDKs actualizados), UI/UX sensorial y ergonómica.
 - 2026-11-05 — Ficha de Play Store actualizada: eliminación de guiones basura `─────`, eliminación de precios explícitos, descargo oficial incluido, emojis funcionales y notas de versión empáticas.

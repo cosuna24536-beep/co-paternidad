@@ -12,3 +12,4 @@
 2026-11-05 · AG · Creadas e integradas 4 skills estratégicas en .claude/skills/: flutter-uiux-polish, flutter-performance-profiling, security-pii-auditor y play-console-devops; registradas en CLAUDE.md.
 2026-11-05 · AG · UI/UX polish aplicado en Régimen de Custodia y CustodyBanner (haptics, selección animada, split visual, chips y ergonomía ≥48dp); verificado en vivo en Galaxy A55 y flutter analyze 0 issues.
 2026-11-05 · AG · Release v1.1.1 (51) compilado y publicado directamente a PRODUCCIÓN en Google Play Console con notas de versión empáticas; ficha de tienda actualizada cumpliendo directrices estrictas ASO.
+2026-11-05 · AG · Aplicadas optimizaciones de rendimiento y seguridad PII: compresión nativa de imágenes (1920/85%) en Gastos/Diario, auto-refresh pasivo a 60s, eliminación de fugas en dispose (IA Chat/Legal), redacción de logs en Fastify y desplegado en Ubuntu. flutter analyze 0 issues.

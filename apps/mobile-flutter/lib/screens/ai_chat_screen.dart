@@ -46,6 +46,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
     _loadAiStatus();
   }
 
+  @override
+  void dispose() {
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadAiStatus() async {
     final status = await familyService.getAiStatus();
     if (!mounted) return;

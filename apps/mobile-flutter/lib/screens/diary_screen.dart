@@ -1126,7 +1126,12 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
     if (isVideo) {
       file = await _picker.pickVideo(source: source);
     } else {
-      file = await _picker.pickImage(source: source);
+      file = await _picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
     }
     if (file != null) {
       setState(() {
