@@ -6,3 +6,5 @@
 2026-11-05 · CC · Confirmado: feature custodia 100% completa (migrations 014+015, API 7 rutas, Flutter 3 archivos). Store-settings no tiene campo TOS de app (es footer de Google). Árbol limpio, cambios sin commit son de AG.
 2026-11-05 · AG · Verificado flutter analyze (0 issues), typecheck API (0 issues) y actualizado spec.md de custodia a "Done".
 
+2026-11-05 · AG · Desplegado APK debug con feature de Régimen de Custodia en Samsung Galaxy A55 (RZCXB1WK7MR). Onboarding cargado exitosamente.
+2026-11-05 · AG · Fix getCustodyCoParents (role in 'payer','coParent'), proxy Caddy configurado, y validado E2E en Samsung Galaxy A55 el flujo completo de Régimen de Custodia y banner en Dashboard.

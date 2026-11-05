@@ -3122,7 +3122,7 @@ async function getCustodyCoParents(familyId: string, userId: string) {
     `select fm.user_id, u.display_name, fm.role, u.fcm_token
      from family_members fm
      join users u on u.id = fm.user_id
-     where fm.family_id = $1 and fm.role = 'coParent' and fm.is_active = true`,
+     where fm.family_id = $1 and fm.role in ('payer', 'coParent') and fm.is_active = true`,
     [familyId]
   );
 

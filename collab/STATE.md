@@ -19,8 +19,8 @@ _(nada activo)_
 
 ## Siguiente
 
-- [Usuario/CC] Ejecutar `git push` para sincronizar los commits locales con `origin/main`.
-- [Investigar] Campo TOS cerrado: aclarado que era el footer de Google en `store-settings`, no aplica campo editable.
+- [Paso 2] Actualización preventiva de Firebase (resolver aviso SafetyNet de play-services-safetynet).
+- [Paso 3] Preparar versión v1.1.1+51 para Google Play (bump de versión y compilación AAB bajo autorización).
 
 ## Bloqueado / en espera
 
