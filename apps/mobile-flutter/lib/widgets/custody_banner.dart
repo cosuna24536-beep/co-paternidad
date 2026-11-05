@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../screens/custody_setup_screen.dart';
 import '../services/family_service.dart';
 
@@ -12,31 +13,53 @@ class CustodyBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      child: _buildBannerContent(theme, context),
+    );
+  }
+
+  Widget _buildBannerContent(ThemeData theme, BuildContext context) {
     if (arrangement == null) {
-      return _buildSetupPrompt(theme, context);
+      return _buildSetupPrompt(theme, context, key: const ValueKey('custody_setup'));
     }
 
     final status = arrangement!['status'] as String? ?? '';
     if (status == 'active') {
-      return _buildActiveBanner(theme, context);
+      return _buildActiveBanner(theme, context, key: const ValueKey('custody_active'));
     }
     if (status == 'pending') {
-      return _buildPendingBanner(theme, context);
+      return _buildPendingBanner(theme, context, key: const ValueKey('custody_pending'));
     }
-    return const SizedBox.shrink();
+    return const SizedBox.shrink(key: ValueKey('custody_empty'));
   }
 
-  Widget _buildSetupPrompt(ThemeData theme, BuildContext context) {
+  Widget _buildSetupPrompt(ThemeData theme, BuildContext context, {Key? key}) {
     return Card(
+      key: key,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35)),
+      ),
       color: theme.colorScheme.surfaceContainerLow,
+      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(Icons.balance, color: theme.colorScheme.primary, size: 32),
-            const SizedBox(width: 12),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.balance, color: theme.colorScheme.primary, size: 26),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,8 +70,11 @@ class CustodyBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Define el régimen de custodia con tu co-progenitor/a.',
-                    style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    'Define el régimen para dar certeza y tranquilidad a tus hijos.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      height: 1.3,
+                    ),
                   ),
                 ],
               ),
@@ -56,13 +82,18 @@ class CustodyBanner extends StatelessWidget {
             const SizedBox(width: 8),
             FilledButton.tonal(
               onPressed: () async {
+                HapticFeedback.lightImpact();
                 final result = await Navigator.of(context).push<bool>(
                   MaterialPageRoute(builder: (_) => const CustodySetupScreen()),
                 );
                 if (result == true) onRefresh?.call();
               },
-              style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-              child: const Text('Configurar', style: TextStyle(fontSize: 13)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(90, 44),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              ),
+              child: const Text('Configurar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ],
         ),
@@ -70,51 +101,85 @@ class CustodyBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildActiveBanner(ThemeData theme, BuildContext context) {
+  Widget _buildActiveBanner(ThemeData theme, BuildContext context, {Key? key}) {
     final typeLabel = _typeLabel(arrangement!['arrangement_type'] as String? ?? '');
     final todayTurno = arrangement!['today_turno'] as Map<String, dynamic>?;
     final turnoName = todayTurno?['display_name'] as String?;
     final isFlexible = arrangement!['arrangement_type'] == 'flexible' || arrangement!['arrangement_type'] == 'custom';
 
     return Card(
+      key: key,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: theme.colorScheme.primaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
+      ),
+      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+      elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
-            Icon(Icons.supervisor_account, color: theme.colorScheme.onPrimaryContainer, size: 28),
-            const SizedBox(width: 12),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.calendar_month_rounded,
+                color: theme.colorScheme.primary,
+                size: 26,
+              ),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    typeLabel,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onPrimaryContainer.withValues(alpha: 0.7),
-                      letterSpacing: 0.5,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      typeLabel.toUpperCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
+                  const SizedBox(height: 4),
                   Text(
-                    isFlexible || turnoName == null ? 'Sin turno fijo hoy' : 'Turno de $turnoName',
+                    isFlexible || turnoName == null ? 'Sin turno fijo programado hoy' : 'Turno de $turnoName',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      color: theme.colorScheme.onPrimaryContainer,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                 ],
               ),
             ),
-            TextButton(
+            const SizedBox(width: 8),
+            OutlinedButton(
               onPressed: () async {
+                HapticFeedback.lightImpact();
                 final result = await Navigator.of(context).push<bool>(
                   MaterialPageRoute(builder: (_) => const CustodySetupScreen(isChangeRequest: true)),
                 );
                 if (result == true) onRefresh?.call();
               },
-              style: TextButton.styleFrom(foregroundColor: theme.colorScheme.onPrimaryContainer),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(78, 44),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
               child: const Text('Cambiar', style: TextStyle(fontSize: 13)),
             ),
           ],
@@ -123,14 +188,19 @@ class CustodyBanner extends StatelessWidget {
     );
   }
 
-  Widget _buildPendingBanner(ThemeData theme, BuildContext context) {
+  Widget _buildPendingBanner(ThemeData theme, BuildContext context, {Key? key}) {
     final proposedByMe = arrangement!['proposed_by_user_id'] == familyService.currentUserId;
     final pendingCR = arrangement!['pending_change_request'] as Map<String, dynamic>?;
 
     return Card(
+      key: key,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: theme.colorScheme.secondaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: theme.colorScheme.secondary.withValues(alpha: 0.3)),
+      ),
+      color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.45),
+      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -138,29 +208,64 @@ class CustodyBanner extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.hourglass_top, color: theme.colorScheme.onSecondaryContainer, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  proposedByMe ? 'Esperando confirmación' : 'Acuerdo pendiente de confirmar',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.onSecondaryContainer,
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.hourglass_top_rounded, color: theme.colorScheme.secondary, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        proposedByMe ? 'Esperando confirmación' : 'Propuesta de custodia recibida',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        proposedByMe
+                            ? 'Tu co-progenitor/a puede revisar y aceptar la propuesta.'
+                            : 'Revisa y confirma el régimen acordado para tu familia.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
             if (!proposedByMe) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton(
-                    onPressed: () => _cancelArrangement(context),
+                    onPressed: () => _confirmCancelDialog(context),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(90, 44),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
                     child: const Text('Rechazar'),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   FilledButton(
-                    onPressed: () => _confirmArrangement(context),
+                    onPressed: () {
+                      HapticFeedback.mediumImpact();
+                      _confirmArrangement(context);
+                    },
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(100, 44),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
                     child: const Text('Confirmar'),
                   ),
                 ],
@@ -176,6 +281,32 @@ class CustodyBanner extends StatelessWidget {
     );
   }
 
+  Future<void> _confirmCancelDialog(BuildContext context) async {
+    HapticFeedback.lightImpact();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Rechazar propuesta?'),
+        content: const Text(
+          'Recomendamos dialogar con tu co-progenitor/a para encontrar un régimen que brinde estabilidad y paz a sus hijos.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Regresar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Rechazar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      await _cancelArrangement(context);
+    }
+  }
+
   Widget _buildChangeRequestRow(ThemeData theme, BuildContext context, Map<String, dynamic> cr) {
     final requestedByMe = cr['requested_by_user_id'] == familyService.currentUserId;
     final newType = _typeLabel(cr['new_arrangement_type'] as String? ?? '');
@@ -188,25 +319,39 @@ class CustodyBanner extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         if (!requestedByMe) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               OutlinedButton(
-                onPressed: () => _respondToChangeRequest(context, cr['id'] as String, 'reject'),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  _respondToChangeRequest(context, cr['id'] as String, 'reject');
+                },
+                style: OutlinedButton.styleFrom(minimumSize: const Size(80, 42)),
                 child: const Text('Rechazar'),
               ),
               const SizedBox(width: 8),
               FilledButton(
-                onPressed: () => _respondToChangeRequest(context, cr['id'] as String, 'approve'),
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  _respondToChangeRequest(context, cr['id'] as String, 'approve');
+                },
+                style: FilledButton.styleFrom(minimumSize: const Size(90, 42)),
                 child: const Text('Aprobar'),
               ),
             ],
           ),
         ] else
-          Text('Esperando respuesta...', style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          )),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'Esperando respuesta...',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
       ],
     );
   }

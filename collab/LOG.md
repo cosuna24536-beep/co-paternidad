@@ -10,3 +10,4 @@
 2026-11-05 · AG · Fix getCustodyCoParents (role in 'payer','coParent'), proxy Caddy configurado, y validado E2E en Samsung Galaxy A55 el flujo completo de Régimen de Custodia y banner en Dashboard.
 2026-11-05 · AG · Actualizadas dependencias Firebase (core ^5.1, app_check ^0.5.1, crashlytics ^6.0.1, messaging ^17.0.1); erradicado play-services-safetynet y verificado en Samsung A55.
 2026-11-05 · AG · Creadas e integradas 4 skills estratégicas en .claude/skills/: flutter-uiux-polish, flutter-performance-profiling, security-pii-auditor y play-console-devops; registradas en CLAUDE.md.
+2026-11-05 · AG · UI/UX polish aplicado en Régimen de Custodia y CustodyBanner (haptics, selección animada, split visual, chips y ergonomía ≥48dp); verificado en vivo en Galaxy A55 y flutter analyze 0 issues.

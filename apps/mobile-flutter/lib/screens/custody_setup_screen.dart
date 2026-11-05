@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/family_service.dart';
 
 class CustodySetupScreen extends StatefulWidget {
@@ -81,12 +82,14 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
       final aDays = _parentADays.where((d) => d).length;
       final bDays = _parentBDays.where((d) => d).length;
       if (aDays == 0 && bDays == 0) {
+        HapticFeedback.selectionClick();
         setState(() => _error = 'Selecciona al menos un día para cada progenitor');
         return false;
       }
       // check no overlap
       for (int i = 0; i < 7; i++) {
         if (_parentADays[i] && _parentBDays[i]) {
+          HapticFeedback.selectionClick();
           setState(() => _error = 'Un día no puede pertenecer a ambos progenitores');
           return false;
         }
@@ -98,6 +101,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
 
   Future<void> _submit() async {
     if (!_validateConfig()) return;
+    HapticFeedback.lightImpact();
     setState(() { _isSubmitting = true; _error = null; });
     try {
       final config = _buildConfig();
@@ -108,8 +112,10 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
         legalBasis: _legalBasis,
         isChangeRequest: widget.isChangeRequest,
       );
+      HapticFeedback.mediumImpact();
       setState(() { _submitted = true; _isSubmitting = false; });
     } catch (e) {
+      HapticFeedback.selectionClick();
       final msg = e.toString().contains('already_exists')
           ? 'Ya existe un acuerdo activo o pendiente'
           : 'Error al enviar. Intenta de nuevo.';
@@ -122,38 +128,70 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isChangeRequest ? 'Solicitar Cambio' : 'Configurar Custodia'),
+        title: Text(widget.isChangeRequest ? 'Solicitar Cambio' : 'Régimen de Custodia'),
         centerTitle: true,
       ),
-      body: _submitted ? _buildSuccess(theme) : _buildStepper(theme),
+      body: SafeArea(
+        child: _submitted ? _buildSuccess(theme) : _buildStepper(theme),
+      ),
     );
   }
 
   Widget _buildSuccess(ThemeData theme) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.check_circle_outline, color: theme.colorScheme.primary, size: 72),
-            const SizedBox(height: 24),
-            Text(
-              widget.isChangeRequest ? 'Cambio solicitado' : 'Propuesta enviada',
-              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Esperando confirmación de tu co-progenitor/a.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 32),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Volver al inicio'),
-            ),
-          ],
+      child: TweenAnimationBuilder<double>(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+        tween: Tween(begin: 0.85, end: 1.0),
+        builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.verified_rounded,
+                  color: theme.colorScheme.primary,
+                  size: 56,
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                widget.isChangeRequest ? 'Cambio solicitado' : 'Propuesta enviada',
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Paz mental y certidumbre familiar: tu co-progenitor/a recibirá la notificación para revisar los términos acordados.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 32),
+              FilledButton.icon(
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  Navigator.of(context).pop(true);
+                },
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(200, 48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.home_outlined),
+                label: const Text('Volver al inicio'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -164,6 +202,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
       currentStep: _currentStep,
       onStepContinue: () {
         if (_currentStep == 1 && !_validateConfig()) return;
+        HapticFeedback.lightImpact();
         if (_currentStep < 2) {
           setState(() => _currentStep++);
         } else {
@@ -171,6 +210,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
         }
       },
       onStepCancel: () {
+        HapticFeedback.lightImpact();
         if (_currentStep > 0) {
           setState(() => _currentStep--);
         } else {
@@ -203,24 +243,56 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   Widget _buildStepControls(BuildContext context, ControlsDetails details, ThemeData theme) {
     final isLast = _currentStep == 2;
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: 20),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_error != null) ...[
-            Text(_error!, style: TextStyle(color: theme.colorScheme.error, fontSize: 13)),
-            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.errorContainer.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: theme.colorScheme.error.withValues(alpha: 0.5)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, size: 18, color: theme.colorScheme.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: TextStyle(color: theme.colorScheme.error, fontSize: 13, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
           Row(
             children: [
-              FilledButton(
-                onPressed: _isSubmitting ? null : details.onStepContinue,
-                child: _isSubmitting
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text(isLast ? 'Enviar propuesta' : 'Continuar'),
+              Expanded(
+                child: FilledButton(
+                  onPressed: _isSubmitting ? null : details.onStepContinue,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                      : Text(isLast ? 'Enviar propuesta' : 'Continuar'),
+                ),
               ),
               const SizedBox(width: 12),
-              TextButton(onPressed: details.onStepCancel, child: const Text('Atrás')),
+              OutlinedButton(
+                onPressed: details.onStepCancel,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(80, 48),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                child: const Text('Atrás'),
+              ),
             ],
           ),
         ],
@@ -233,21 +305,82 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
       children: _types.map((t) {
         final val = t['value'] as String;
         final isSelected = _selectedType == val;
-        return Card(
-          margin: const EdgeInsets.only(bottom: 8),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: isSelected ? theme.colorScheme.primary : Colors.transparent,
-              width: 2,
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                setState(() { _selectedType = val; });
+              },
+              borderRadius: BorderRadius.circular(14),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? theme.colorScheme.primaryContainer.withValues(alpha: 0.22)
+                      : theme.colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: isSelected
+                        ? theme.colorScheme.primary
+                        : theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+                    width: isSelected ? 1.8 : 1.0,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? theme.colorScheme.primary.withValues(alpha: 0.15)
+                            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        t['icon'] as IconData,
+                        color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            t['label'] as String,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: isSelected ? theme.colorScheme.primary : null,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            t['desc'] as String,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(
+                      isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                      color: isSelected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
+                      size: 22,
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-          child: ListTile(
-            leading: Icon(t['icon'] as IconData, color: isSelected ? theme.colorScheme.primary : null),
-            title: Text(t['label'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text(t['desc'] as String, style: const TextStyle(fontSize: 12)),
-            selected: isSelected,
-            onTap: () => setState(() { _selectedType = val; }),
           ),
         );
       }).toList(),
@@ -321,13 +454,17 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   Widget _buildDaySelector(List<bool> days, Color color) {
     return Wrap(
       spacing: 8,
+      runSpacing: 8,
       children: List.generate(7, (i) {
         return FilterChip(
           label: Text(_weekDayLabels[i]),
           selected: days[i],
-          selectedColor: color.withValues(alpha: 0.2),
+          selectedColor: color.withValues(alpha: 0.22),
           checkmarkColor: color,
+          visualDensity: const VisualDensity(horizontal: 1, vertical: 1),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           onSelected: (val) {
+            HapticFeedback.selectionClick();
             setState(() => days[i] = val);
           },
         );
@@ -345,9 +482,9 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           controller: _descriptionController,
           maxLines: 4,
           maxLength: 500,
-          decoration: const InputDecoration(
-            hintText: 'Describe el acuerdo de custodia...',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            hintText: 'Describe el acuerdo o particularidades acordadas...',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
       ],
@@ -359,42 +496,154 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSummaryRow('Tipo', typeLabel, theme),
-        const SizedBox(height: 16),
-        Text('Base legal', style: theme.textTheme.labelLarge),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35)),
+          ),
+          child: Column(
+            children: [
+              _buildSummaryRow('Tipo de acuerdo', typeLabel, theme),
+              const SizedBox(height: 8),
+              _buildSummaryRow('Paz familiar', 'Notificación sin hostilidad', theme),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text('Base legal del acuerdo', style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         DropdownButtonFormField<String?>(
           initialValue: _legalBasis,
-          decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+          decoration: InputDecoration(
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          ),
           items: _legalBasisOptions.map((opt) => DropdownMenuItem<String?>(
             value: opt['value'],
             child: Text(opt['label']!),
           )).toList(),
-          onChanged: (val) => setState(() => _legalBasis = val),
+          onChanged: (val) {
+            HapticFeedback.selectionClick();
+            setState(() => _legalBasis = val);
+          },
         ),
-        const SizedBox(height: 16),
-        Text('División de gastos', style: theme.textTheme.labelLarge),
-        const SizedBox(height: 4),
-        Text(
-          '$_expenseSplitPctA% tú — ${100 - _expenseSplitPctA}% co-progenitor/a',
-          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
+        const SizedBox(height: 20),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('División de gastos', style: theme.textTheme.labelLarge),
+            Text(
+              '$_expenseSplitPctA% tú · ${100 - _expenseSplitPctA}% co-progenitor',
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
         ),
-        Slider(
-          value: _expenseSplitPctA.toDouble(),
-          min: 1,
-          max: 99,
-          divisions: 98,
-          label: '$_expenseSplitPctA%',
-          onChanged: (val) => setState(() => _expenseSplitPctA = val.round()),
+        const SizedBox(height: 10),
+        // Barra visual proporcional de división de gastos
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: SizedBox(
+            height: 12,
+            child: Row(
+              children: [
+                Expanded(
+                  flex: _expenseSplitPctA,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                Expanded(
+                  flex: 100 - _expenseSplitPctA,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    color: theme.colorScheme.secondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        // Accesos rápidos (presets)
+        Row(
+          children: [
+            _buildSplitChip(50, '50/50 Equitativo', theme),
+            const SizedBox(width: 8),
+            _buildSplitChip(60, '60/40', theme),
+            const SizedBox(width: 8),
+            _buildSplitChip(70, '70/30', theme),
+          ],
         ),
         const SizedBox(height: 8),
-        Text(
-          widget.isChangeRequest
-              ? 'Tu co-progenitor/a recibirá una notificación para aprobar o rechazar este cambio.'
-              : 'Tu co-progenitor/a recibirá una notificación para confirmar este acuerdo.',
-          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: 4,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
+          ),
+          child: Slider(
+            value: _expenseSplitPctA.toDouble(),
+            min: 1,
+            max: 99,
+            divisions: 98,
+            label: '$_expenseSplitPctA%',
+            onChanged: (val) {
+              final rounded = val.round();
+              if (rounded != _expenseSplitPctA) {
+                if (rounded % 5 == 0) HapticFeedback.selectionClick();
+                setState(() => _expenseSplitPctA = rounded);
+              }
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.shield_outlined, size: 18, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  widget.isChangeRequest
+                      ? 'Tu co-progenitor/a recibirá una notificación clara para aprobar o revisar este cambio.'
+                      : 'Tu co-progenitor/a recibirá una notificación para validar el acuerdo y coordinar sin fricción.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSplitChip(int pctA, String label, ThemeData theme) {
+    final isSelected = _expenseSplitPctA == pctA;
+    return ChoiceChip(
+      label: Text(label, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      selected: isSelected,
+      onSelected: (selected) {
+        if (selected) {
+          HapticFeedback.selectionClick();
+          setState(() => _expenseSplitPctA = pctA);
+        }
+      },
+      visualDensity: const VisualDensity(horizontal: -2, vertical: -2),
     );
   }
 
