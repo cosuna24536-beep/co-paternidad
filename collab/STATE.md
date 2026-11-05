@@ -34,6 +34,7 @@ _(nada bloqueado)_
 
 ## Hecho recientemente
 
+- Creadas e integradas 4 skills clave en `.claude/skills/`: `flutter-uiux-polish`, `flutter-performance-profiling`, `security-pii-auditor` y `play-console-devops`.
 - Régimen de Custodia E2E probado en Galaxy A55 y desplegado en backend Ubuntu (`codex-servidor`).
 - Actualizado Firebase eliminando aviso SafetyNet. `flutter analyze` 0 issues.
 

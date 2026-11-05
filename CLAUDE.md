@@ -77,6 +77,10 @@ marketing/          # Landing page, videos, campañas
 |-------|-----|
 | `/deploy-local` | Build APK debug + instalar en S22 y A55 |
 | `/flutter-screen` | Nueva pantalla siguiendo convenciones del proyecto |
+| `/flutter-uiux-polish` | Directrices de UI/UX, tokens de diseño, háptica y empty states |
+| `/flutter-performance-profiling` | Optimización de jank, memoria y framerate (A55 / Oppo A38) |
+| `/security-pii-auditor` | Blindaje de seguridad en Fastify/Postgres y privacidad de menores |
+| `/play-console-devops` | Pipeline estricto de incremento de versión, build AAB y release |
 
 ## Subagentes disponibles
 

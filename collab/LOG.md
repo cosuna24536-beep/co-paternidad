@@ -9,3 +9,4 @@
 2026-11-05 · AG · Desplegado APK debug con feature de Régimen de Custodia en Samsung Galaxy A55 (RZCXB1WK7MR). Onboarding cargado exitosamente.
 2026-11-05 · AG · Fix getCustodyCoParents (role in 'payer','coParent'), proxy Caddy configurado, y validado E2E en Samsung Galaxy A55 el flujo completo de Régimen de Custodia y banner en Dashboard.
 2026-11-05 · AG · Actualizadas dependencias Firebase (core ^5.1, app_check ^0.5.1, crashlytics ^6.0.1, messaging ^17.0.1); erradicado play-services-safetynet y verificado en Samsung A55.
+2026-11-05 · AG · Creadas e integradas 4 skills estratégicas en .claude/skills/: flutter-uiux-polish, flutter-performance-profiling, security-pii-auditor y play-console-devops; registradas en CLAUDE.md.
