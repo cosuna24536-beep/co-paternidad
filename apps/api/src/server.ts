@@ -438,6 +438,41 @@ app.delete('/users/devices/:deviceId', { preHandler: requireAuth }, async (reque
   return { ok: true };
 });
 
+app.post('/auth/change-password', { preHandler: requireAuth }, async (request, reply) => {
+  const input = z.object({
+    currentPassword: z.string().min(1, 'current_password_required'),
+    newPassword: z.string().min(6, 'new_password_min_6'),
+  }).parse(request.body);
+
+  const user = request.user!;
+
+  const result = await pool.query<{ password_hash: string | null }>(
+    'select password_hash from users where id = $1',
+    [user.id]
+  );
+
+  const row = result.rows[0];
+  if (!row || !row.password_hash) {
+    return reply.code(400).send({
+      error: 'password_not_set',
+      message: 'Esta cuenta fue creada con Google y no tiene una contraseña directa asignada.',
+    });
+  }
+
+  const matches = await bcrypt.compare(input.currentPassword, row.password_hash);
+  if (!matches) {
+    return reply.code(400).send({
+      error: 'invalid_current_password',
+      message: 'La contraseña actual no es correcta.',
+    });
+  }
+
+  const newHash = await bcrypt.hash(input.newPassword, 12);
+  await pool.query('update users set password_hash = $1 where id = $2', [newHash, user.id]);
+
+  return { ok: true, message: 'Contraseña actualizada correctamente.' };
+});
+
 app.post('/auth/google', async (request, reply) => {
   const input = z.object({ idToken: z.string() }).parse(request.body);
 

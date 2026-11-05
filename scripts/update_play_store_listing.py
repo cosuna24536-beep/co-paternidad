@@ -110,10 +110,12 @@ Nota: CoParenting MX no sustituye la asesoría legal, médica o terapéutica."""
 
     # 4. Actualizar Capturas de Pantalla (Phone Screenshots)
     screenshots = [
+        "01_screenshot_custodia_home.png",
         "03_screenshot_calendario.png",
-        "04_screenshot_chat_ia.png",
         "05_screenshot_gastos.png",
-        "06_screenshot_actividades.png"
+        "04_screenshot_chat_ia.png",
+        "06_screenshot_actividades.png",
+        "06_screenshot_seguridad_completa.png"
     ]
     
     print("Eliminando capturas viejas...")

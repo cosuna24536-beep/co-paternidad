@@ -140,6 +140,23 @@ class AuthService {
     );
   }
 
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final response = await ApiClient.request(
+      '/auth/change-password',
+      method: 'POST',
+      body: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+      },
+    );
+    if (response != null && response['error'] != null) {
+      throw Exception(response['message'] ?? response['error']);
+    }
+  }
+
   Future<User> signInWithGoogle() async {
     try {
       await _ensureGoogleInitialized();

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../main.dart';
@@ -333,6 +334,87 @@ class NotificationService {
   Future<void> cancelWeeklyReminder() async {
     await _notificationsPlugin.cancel(id: _weeklyReminderId);
     debugPrint('[Notifications] Recordatorio semanal cancelado.');
+  }
+
+  static const int _custodyReminderId = 1002;
+  static const String _keyCustodyReminderEnabled = 'coparentingmx.notifications.custody_reminder_enabled';
+
+  Future<bool> isCustodyReminderEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_keyCustodyReminderEnabled) ?? true;
+  }
+
+  Future<void> setCustodyReminderEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyCustodyReminderEnabled, enabled);
+    if (enabled) {
+      await scheduleCustodyChangeReminder();
+    } else {
+      await cancelCustodyChangeReminder();
+    }
+  }
+
+  /// Programa un recordatorio de cambio de custodia:
+  /// Se ejecuta cada domingo a las 18:00 (hora de México) anticipando el inicio del régimen semanal.
+  Future<void> scheduleCustodyChangeReminder({String? nextTurnMessage}) async {
+    if (!_isInitialized) await init();
+
+    try {
+      final enabled = await isCustodyReminderEnabled();
+      if (!enabled) return;
+
+      final location = tz.getLocation('America/Mexico_City');
+      final now = tz.TZDateTime.now(location);
+
+      // Próximo domingo a las 18:00
+      final daysToSunday = (DateTime.sunday - now.weekday + 7) % 7;
+      final nextSunday = tz.TZDateTime(
+        location,
+        now.year,
+        now.month,
+        now.day,
+        18,
+        0,
+        0,
+      ).add(Duration(days: daysToSunday == 0 ? 7 : daysToSunday));
+
+      const androidDetails = AndroidNotificationDetails(
+        channelId,
+        channelName,
+        channelDescription: channelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        icon: '@mipmap/ic_launcher',
+      );
+
+      final body = nextTurnMessage ?? 'Revisa el calendario para coordinar los traslados y el régimen de la semana.';
+
+      await _notificationsPlugin.zonedSchedule(
+        id: _custodyReminderId,
+        title: '🗓️ Recordatorio de Régimen de Custodia',
+        body: body,
+        scheduledDate: nextSunday,
+        notificationDetails: const NotificationDetails(
+          android: androidDetails,
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: true,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        payload: 'calendar',
+      );
+      debugPrint('[Notifications] Recordatorio de custodia agendado para: $nextSunday');
+    } catch (e) {
+      debugPrint('[Notifications] Error agendando recordatorio de custodia: $e');
+    }
+  }
+
+  Future<void> cancelCustodyChangeReminder() async {
+    await _notificationsPlugin.cancel(id: _custodyReminderId);
+    debugPrint('[Notifications] Recordatorio de custodia cancelado.');
   }
 }
 

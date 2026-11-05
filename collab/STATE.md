@@ -11,11 +11,11 @@ _Última actualización: 2026-11-05 · AG_
 
 ## Locks
 
-_(ninguno activo — trabajo completado por AG)_
+_(ninguno activo — AG liberó apps/api/, apps/mobile-flutter/ y marketing/)_
 
 ## Haciendo
 
-- Libre. Suite de autenticación y seguridad de acceso (Pasos 1 al 5) completada, desplegada y validada en vivo en Samsung Galaxy A55.
+- AG: Tareas completadas: 1) Cambio de contraseña en Ajustes (API + UI), 2) Notificación programada de cambio de turno de custodia (semanal domingos 18:00), 3) Actualización de capturas para Play Store en marketing/ y docs/store_assets/.
 
 ## Siguiente
 
@@ -27,6 +27,12 @@ _(ninguno activo — trabajo completado por AG)_
 _(nada bloqueado)_
 
 ## Decisiones
+
+- 2026-11-05 — Implementación de Suite de Seguridad & Ajustes COMPLETADA:
+  1. Cambio de contraseña: nuevo endpoint `POST /auth/change-password` en Fastify con validación Zod y bcrypt (cost 12), integrado en `auth_service.dart`, `ChangePasswordDialog` y en Ajustes de la app móvil. Desplegado y verificado en contenedor remoto `coparenting-api`.
+  2. Recordatorio semanal de custodia: soporte de agendamiento local en `notification_service.dart` (domingos a las 18:00) y switch persistente en Ajustes.
+  3. Capturas de Play Store actualizadas: capturas reales a 1080x2340 en Samsung Galaxy A55 incorporando el Régimen de Custodia activo (`01_screenshot_custodia_home.png`), suite de seguridad y biometría (`06_screenshot_seguridad_completa.png`) y login con recordar correo (`04_screenshot_seguridad_login.png`).
+  4. Actualizado script `update_play_store_listing.py` para sincronizar las nuevas capturas. No ejecutado sin confirmación.
 
 - 2026-11-05 — Optimización de Rendimiento & Profiling COMPLETADA: Compresión nativa en ImagePicker (85% calidad, 1920 max) en Gastos y Diario; timer pasivo de fondo espaciado a 60s (reducción del 83% de wake locks/batería); eliminación de memory leaks añadiendo dispose a controllers en IA Chat y Documentos Legales; tokens de diseño aplicados en Calendario.
 - 2026-11-05 — Auditoría de Seguridad & PII COMPLETADA: Cero interpolaciones SQL en backend Fastify; redact ampliado en Fastify logger para req.body.password, req.body.idToken, token y cookies; verificado almacenamiento seguro en FlutterSecureStorage con cifrado de hardware. Desplegado y verificado en Ubuntu.
