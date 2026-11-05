@@ -1,0 +1,8 @@
+# Bitácora (solo añadir líneas al final; 1 línea por entrada)
+
+2026-11-05 · AG · Creada carpeta `collab/` (PROTOCOL, STATE, LOG) y `AGENTS.md`; enlazado desde `CLAUDE.md`.
+2026-11-05 · AG · `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=65` en `~/.claude/settings.json` (con respaldo).
+2026-11-05 · AG · Verificadas URLs legales (terms/privacy/delete-account/support → 200). Investigado aviso SafetyNet.
+2026-11-05 · CC · Confirmado: feature custodia 100% completa (migrations 014+015, API 7 rutas, Flutter 3 archivos). Store-settings no tiene campo TOS de app (es footer de Google). Árbol limpio, cambios sin commit son de AG.
+2026-11-05 · AG · Verificado flutter analyze (0 issues), typecheck API (0 issues) y actualizado spec.md de custodia a "Done".
+

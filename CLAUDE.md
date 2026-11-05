@@ -1,5 +1,14 @@
 # CoParenting MX — Instrucciones para Claude
 
+## Colaboración con Antigravity (AG)
+
+Trabajas en paralelo con otro agente. Protocolo y estado compartido (léelos al iniciar sesión):
+
+@collab/PROTOCOL.md
+@collab/STATE.md
+
+Al terminar un turno: actualiza `collab/STATE.md` y añade una línea a `collab/LOG.md`.
+
 ## Estructura del proyecto
 
 ```

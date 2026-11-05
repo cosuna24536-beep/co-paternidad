@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-04
 
-**Status**: Draft
+**Status**: Done
 
 **Input**: User description: "Feature 0: Custody Arrangement Configuration — sistema que permite a co-padres definir, proponer, confirmar y modificar su régimen de custodia (semanas alternas, días fijos, 5-2-2-5, personalizado o sin régimen fijo). La app ya tiene: familias, hijos, miembros con roles, gastos y calendario. No existe ninguna tabla ni lógica de custodia. El nuevo régimen debe: (1) mostrarse como banner en el dashboard con el turno actual, (2) requerir confirmación de ambos padres para activarse, (3) permitir solicitar cambios via flujo de propuesta/aceptación, (4) definir el % de split de gastos."
 
