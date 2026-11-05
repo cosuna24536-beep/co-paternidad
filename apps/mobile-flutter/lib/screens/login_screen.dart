@@ -371,6 +371,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           TextField(
                             controller: _passwordController,
                             obscureText: true,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _handleLogin(),
                             cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
                             style: GoogleFonts.inter(
                               fontSize: 15,
