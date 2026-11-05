@@ -126,6 +126,7 @@ class NotificationService {
   /// Obtiene el token FCM actual del dispositivo
   Future<String?> getFcmToken() async {
     try {
+      // ignore: deprecated_member_use
       final token = await _fcm.getToken();
       debugPrint('[FCM] Token obtenido: $token');
       return token;

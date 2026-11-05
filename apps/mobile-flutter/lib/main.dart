@@ -19,8 +19,8 @@ void main() async {
   try {
     await Firebase.initializeApp();
     await FirebaseAppCheck.instance.activate(
-      androidProvider: AndroidProvider.playIntegrity,
-      appleProvider: AppleProvider.deviceCheck,
+      providerAndroid: const AndroidPlayIntegrityProvider(),
+      providerApple: const AppleDeviceCheckProvider(),
     );
     // Captura de excepciones en Crashlytics filtrando advertencias no fatales de UI/fuentes
     FlutterError.onError = (FlutterErrorDetails details) {
