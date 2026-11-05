@@ -11,7 +11,7 @@ socket.setdefaulttimeout(300)
 CREDENTIALS_FILE = r"C:\Users\Cesar\.config\gcloud\play-console-mcp-co-paternidad.json"
 AAB_PATH = r"D:\03_Proyectos\co-paternidad\apps\mobile-flutter\build\app\outputs\bundle\release\app-release.aab"
 PACKAGE_NAME = "com.coparentingmx.app"
-TRACK = "internal"  # Subir a Pruebas Internas para verificar de inmediato
+TRACK = "production"
 
 print("Iniciando autenticación con Google Play Developer API...")
 creds, _ = google.auth.load_credentials_from_file(
@@ -54,13 +54,13 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.0.24 (46)",
+                "name": "1.1.0 (49)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Mejoras de estabilidad en transiciones y navegación: resolución de conflictos de tags de Hero en botones de acción y optimización de curvas de animación de sombras."
+                        "text": "Corrección de errores: el teclado ahora envía el formulario de inicio de sesión correctamente. Mejora de estabilidad al abrir campos de texto en dispositivos de baja densidad."
                     }
                 ]
             }
