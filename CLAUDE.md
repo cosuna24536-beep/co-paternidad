@@ -60,6 +60,7 @@ marketing/          # Landing page, videos, campañas
 
 - Samsung Galaxy S22 · ADB ID: `R5CTA0VZZ8B`
 - Samsung Galaxy A55 · ADB ID: `RZCXB1WK7MR` (también referencia visual para marketing)
+- Oppo A38 (CPH2579) · ADB ID: `PVS8DIOBGEYPCQ8T` · 4GB RAM · Android 15 · density 272
 
 ## Skills disponibles
 
