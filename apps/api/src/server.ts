@@ -1614,6 +1614,50 @@ app.post('/families/:familyId/ai/tone-check', {
     throw app.httpErrors.serviceUnavailable('ai_feature_disabled');
   }
 
+  // Google Natural Language API: análisis de sentimiento nativo sin consumir cuota del usuario.
+  // Cuando está configurado, el tone-check es gratuito y más rápido que el path LLM.
+  if (env.GOOGLE_NL_API_KEY) {
+    try {
+      const nlRes = await fetch(
+        `https://language.googleapis.com/v1/documents:analyzeSentiment?key=${env.GOOGLE_NL_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            document: { type: 'PLAIN_TEXT', language: 'es', content: input.message },
+            encodingType: 'UTF8'
+          }),
+          signal: AbortSignal.timeout(5000)
+        }
+      );
+      if (nlRes.ok) {
+        const nlData = await nlRes.json() as { documentSentiment: { score: number; magnitude: number } };
+        const { score, magnitude } = nlData.documentSentiment;
+        let tone: 'constructive' | 'neutral' | 'tense' | 'aggressive';
+        let risk: 'low' | 'medium' | 'high';
+        let suggestion: string | null = null;
+        if (score < -0.4) {
+          tone = 'aggressive'; risk = 'high';
+          suggestion = 'Intenta expresar lo que necesitas sin ataques. Ej: "Necesito que resolvamos esto con calma."';
+        } else if (score < -0.1 || magnitude > 2.5) {
+          tone = 'tense'; risk = 'medium';
+          suggestion = 'El mensaje puede percibirse como tenso. Considera iniciar con un reconocimiento antes de tu punto.';
+        } else if (score > 0.3) {
+          tone = 'constructive'; risk = 'low';
+        } else {
+          tone = 'neutral'; risk = 'low';
+        }
+        return { tone, risk, suggestion };
+      }
+      request.log.warn({ status: nlRes.status }, 'Google NL API tone-check failed; cayendo a LLM');
+    } catch (nlError) {
+      request.log.warn(
+        { errorName: nlError instanceof Error ? nlError.name : 'UnknownError' },
+        'Google NL API no disponible para tone-check; cayendo a LLM'
+      );
+    }
+  }
+
   const aiAccess = await requireUsableAiAccess(familyId, user.id);
 
   if (!env.GROQ_API_KEY && !env.GEMINI_API_KEY) {

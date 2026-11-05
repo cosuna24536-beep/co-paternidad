@@ -26,6 +26,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8080),
   PUBLIC_WEB_BASE_URL: z.string().url().default('https://coparentingmx.com'),
   FIREBASE_SERVER_KEY: z.string().min(10).optional(),
+  GOOGLE_NL_API_KEY: z.string().min(10).optional(),
   REVENUECAT_WEBHOOK_AUTH_HEADER: z.string().min(16),
   UPLOAD_ROOT: z.string().default('./uploads'),
   APP_ANDROID_MIN_VERSION: z.string().regex(/^\d+\.\d+\.\d+$/).default('1.0.0'),

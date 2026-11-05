@@ -182,16 +182,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       child: CoParentingLogo(size: 170, showGlow: true),
                                     ),
                                   )
-                                : ClipRRect(
-                                    borderRadius: BorderRadius.circular(28),
-                                    child: Image.asset(
-                                      data['image'] as String,
-                                      height: 260,
-                                      width: 260,
-                                      fit: BoxFit.contain,
-                                      filterQuality: FilterQuality.high,
-                                    ),
-                                  ),
+                                : (data['image'] != null
+                                    ? ClipRRect(
+                                        borderRadius: BorderRadius.circular(28),
+                                        child: Image.asset(
+                                          data['image'] as String,
+                                          height: 260,
+                                          width: 260,
+                                          fit: BoxFit.contain,
+                                          filterQuality: FilterQuality.high,
+                                        ),
+                                      )
+                                    : Icon(
+                                        data['icon'] as IconData,
+                                        size: 110,
+                                        color: data['iconColor'] as Color,
+                                      )),
                           ),
                         ),
                         const SizedBox(height: 48),

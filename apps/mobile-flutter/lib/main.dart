@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,10 @@ void main() async {
   // Inicializar Firebase Core y Crashlytics con manejo de errores no bloqueante
   try {
     await Firebase.initializeApp();
+    await FirebaseAppCheck.instance.activate(
+      androidProvider: AndroidProvider.playIntegrity,
+      appleProvider: AppleProvider.deviceCheck,
+    );
     // Captura de excepciones en Crashlytics filtrando advertencias no fatales de UI/fuentes
     FlutterError.onError = (FlutterErrorDetails details) {
       final errorString = details.exception.toString();
