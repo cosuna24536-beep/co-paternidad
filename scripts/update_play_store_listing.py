@@ -31,51 +31,35 @@ try:
 
 Todo lo que tu familia necesita en un solo lugar, con trazabilidad verificable y privacidad total.
 
-─────────────────────────────────────────
-📅 CALENDARIO DE CUSTODIA Y VISITAS
-─────────────────────────────────────────
+📅 Calendario de custodia y visitas
 Agenda días de custodia, citas médicas, actividades escolares y extracurriculares. Sincronizado en tiempo real para ambos progenitores.
 
-─────────────────────────────────────────
-💰 GASTOS COMPARTIDOS TRANSPARENTES
-─────────────────────────────────────────
-Registra cada gasto: escuela, médico, ropa, actividades. Adjunta comprobantes fotográficos o en PDF. Calcula saldos y liquidaciones 50/50 o proporcionales, sin discusiones.
+💰 Gastos compartidos transparentes
+Registra cada gasto: educación, salud, ropa y actividades. Adjunta comprobantes fotográficos o en PDF. Calcula saldos y acuerdos 50/50 o proporcionales, sin discusiones.
 
-─────────────────────────────────────────
-🤖 ASISTENTE DE IA PARA LA CRIANZA
-─────────────────────────────────────────
+🤖 Asistente de IA para la crianza
 Redacta mensajes en tono neutral, recibe orientación para manejar situaciones difíciles y mantén la comunicación enfocada en el bienestar de tus hijos.
 
-─────────────────────────────────────────
-🩺 EXPEDIENTE MÉDICO FAMILIAR
-─────────────────────────────────────────
+🩺 Expediente médico familiar
 Alergias, vacunas, tipo de sangre, contactos de pediatras y documentos escolares siempre disponibles para ambos padres en cualquier emergencia.
 
-─────────────────────────────────────────
-📖 DIARIO DE CRECIMIENTO COMPARTIDO
-─────────────────────────────────────────
-Guarda fotos, notas y momentos importantes. Comparte recuerdos del crecimiento de tus hijos con el otro progenitor.
+📖 Diario de crecimiento compartido
+Guarda notas y momentos importantes. Comparte el desarrollo de tus hijos con el otro progenitor con armonía.
 
-─────────────────────────────────────────
-📄 REPORTES Y ACUERDOS EN PDF
-─────────────────────────────────────────
-Genera reportes de gastos y eventos con firma hash SHA-256. Documentación ordenada para mediaciones o juzgados familiares.
+📄 Reportes PDF y acuerdos verificables
+Genera reportes de gastos y eventos con firma criptográfica SHA-256. Documentación clara y ordenada para mediaciones o acuerdos formales.
 
-─────────────────────────────────────────
-🔒 PRIVACIDAD Y SEGURIDAD
-─────────────────────────────────────────
-Toda la información viaja cifrada. Tus registros son estrictamente confidenciales. Sin anuncios en ningún plan.
+🔒 Privacidad y seguridad
+Toda la información viaja cifrada. Tus registros familiares son estrictamente confidenciales. Sin anuncios en ningún plan.
 
-─────────────────────────────────────────
-💳 PLANES FAMILIARES
-─────────────────────────────────────────
+💳 Planes familiares flexibles
 • Gratis: Coordinación básica, sin anuncios.
-• Esencial ($69/mes o $599/año): Herramientas completas + 10 consultas de IA al mes. Prueba 7 días.
-• Plus IA ($119/mes o $899/año): Hasta 40 consultas de IA al mes. Prueba 7 días.
+• Esencial: Herramientas completas y consultas mensuales de orientación familiar con IA. Incluye prueba gratuita.
+• Plus IA: Máxima cobertura con consultas ampliadas de IA para toda la familia. Incluye prueba gratuita.
 
-Una suscripción cubre a toda la familia.
+Una suscripción cubre a ambos hogares.
 
-CoParenting MX no es un sustituto de asesoría legal, médica ni terapéutica."""
+Nota: CoParenting MX no sustituye la asesoría legal, médica o terapéutica."""
 
     print("Actualizando textos de la ficha (Listing)...")
     listing_body = {

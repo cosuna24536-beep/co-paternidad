@@ -54,13 +54,19 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.1.0 (49)",
+                "name": "1.1.1 (51)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
-                        "text": "Corrección de errores: el teclado ahora envía el formulario de inicio de sesión correctamente. Mejora de estabilidad al abrir campos de texto en dispositivos de baja densidad."
+                        "text": (
+                            "• Nuevo Régimen de Custodia: Acuerda esquemas como semanas alternas, 5-2-2-5 o días fijos con total claridad.\n"
+                            "• División visual de gastos: Simula y acuerda porcentajes compartidos de manera justa y transparente.\n"
+                            "• Turnos en tu pantalla de inicio: Visualiza al instante a quién le corresponde el cuidado hoy.\n"
+                            "• Mejoras en la fluidez táctil y mayor rapidez al coordinar acuerdos familiares.\n"
+                            "• ¿Tienes dudas o sugerencias? Escríbenos a contacto@caalisolutions.com o déjanos tu valoración."
+                        )
                     }
                 ]
             }

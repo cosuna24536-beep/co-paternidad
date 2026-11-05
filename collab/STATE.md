@@ -1,11 +1,11 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-_Última actualización: 2026-11-05 · CC_
+_Última actualización: 2026-11-05 · AG_
 
 ## Snapshot
 
-- Rama `main`, árbol limpio. 3 commits locales sin `push` a `origin` (`5ec3f94`, `76c3067`, `0745413`).
-- App `1.1.0+50` en producción (Play Console, bundle 50). Internal: 49. Alpha: 45.
+- Rama `main`, árbol limpio sincronizado con `origin/main`.
+- App `1.1.1+51` en producción (Play Console, bundle 51 `completed`). Internal: 49. Alpha: 45.
 - Dispositivos de prueba: ver `CLAUDE.md`.
 - Config Claude Code: `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=65` (respaldo `settings.json.bak-2026-11-05`).
 
@@ -19,8 +19,8 @@ _(nada activo)_
 
 ## Siguiente
 
-- [Paso 3] Incrementar versión a `1.1.1+51` en `pubspec.yaml`.
-- [Paso 3] Con autorización explícita del usuario: compilar AAB y publicar a Play Console (Internal / Producción).
+- Monitorear procesamiento de la versión 1.1.1 (51) en Google Play Console.
+- Continuar con roadmap y próximas features acordadas con el usuario.
 
 ## Bloqueado / en espera
 
@@ -28,6 +28,8 @@ _(nada bloqueado)_
 
 ## Decisiones
 
+- 2026-11-05 — Release 1.1.1 (51) a Producción COMPLETADO: incluye Régimen de Custodia, erradicación de SafetyNet (Firebase SDKs actualizados), UI/UX sensorial y ergonómica.
+- 2026-11-05 — Ficha de Play Store actualizada: eliminación de guiones basura `─────`, eliminación de precios explícitos, descargo oficial incluido, emojis funcionales y notas de versión empáticas.
 - 2026-11-05 — UI/UX Polish completado: Feedback háptico, selección animada, barra gráfica interactiva de gastos, accesos rápidos (50/50, 60/40, 70/30) y áreas táctiles ergonómicas en Régimen de Custodia verificadas en Galaxy A55.
 - 2026-11-05 — SafetyNet RESUELTO: dependencias Firebase actualizadas (core ^5.1, app_check ^0.5.1, crashlytics ^6.0.1, messaging ^17.0.1); `play-services-safetynet` erradicado del release classpath y verificado en vivo en Galaxy A55.
 - 2026-11-05 — URL de Términos: `https://coparentingmx-legal.web.app/legal/terms.html` (200 OK, verificada). `coparentingmx.com` NO existe.
@@ -35,6 +37,7 @@ _(nada bloqueado)_
 
 ## Hecho recientemente
 
+- Compilado AAB v1.1.1+51 y publicado directamente a Producción en Google Play Console (bundle 51, estado completed). Ficha de tienda actualizada.
 - Aplicadas mejoras de UI/UX según `/flutter-uiux-polish` en `custody_setup_screen.dart` y `custody_banner.dart` (haptics, animated transitions, split visual, botones ergonómicos). `flutter analyze` 0 issues y probado en Galaxy A55.
 - Creadas e integradas 4 skills clave en `.claude/skills/`: `flutter-uiux-polish`, `flutter-performance-profiling`, `security-pii-auditor` y `play-console-devops`.
 - Régimen de Custodia E2E probado en Galaxy A55 y desplegado en backend Ubuntu (`codex-servidor`).
