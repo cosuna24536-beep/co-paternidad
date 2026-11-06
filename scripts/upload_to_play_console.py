@@ -54,18 +54,18 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.1.1 (51)",
+                "name": "1.1.2 (52)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Nuevo Régimen de Custodia: Acuerda esquemas como semanas alternas, 5-2-2-5 o días fijos con total claridad.\n"
-                            "• División visual de gastos: Simula y acuerda porcentajes compartidos de manera justa y transparente.\n"
-                            "• Turnos en tu pantalla de inicio: Visualiza al instante a quién le corresponde el cuidado hoy.\n"
-                            "• Mejoras en la fluidez táctil y mayor rapidez al coordinar acuerdos familiares.\n"
-                            "• ¿Tienes dudas o sugerencias? Escríbenos a contacto@caalisolutions.com o déjanos tu valoración."
+                            "• Suite de Seguridad: Acceso con biometría (huella/rostro), PIN de 4 dígitos y cambio de contraseña.\n"
+                            "• Dispositivos Autorizados: Visualiza y gestiona tus sesiones activas.\n"
+                            "• Custodia en Inicio: Consulta turnos y recibe recordatorios semanales automáticos.\n"
+                            "• Notificaciones Push V1: Alertas instantáneas y confiables en tiempo real.\n"
+                            "• Mayor velocidad, correcciones visuales y optimización de batería."
                         )
                     }
                 ]

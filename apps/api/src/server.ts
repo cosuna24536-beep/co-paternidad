@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { createReadStream } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { basename, join, normalize } from 'node:path';
 
@@ -12,9 +12,23 @@ import fastify, { type FastifyRequest } from 'fastify';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
-import { OAuth2Client } from 'google-auth-library';
+import { GoogleAuth, OAuth2Client } from 'google-auth-library';
 
 const googleClient = new OAuth2Client();
+const fcmAuth = new GoogleAuth({
+  scopes: ['https://www.googleapis.com/auth/firebase.messaging'],
+  keyFilename: env.GOOGLE_APPLICATION_CREDENTIALS || (existsSync('/app/service-account.json') ? '/app/service-account.json' : undefined)
+});
+
+async function getFcmAccessToken(): Promise<string | null> {
+  try {
+    const client = await fcmAuth.getClient();
+    const tokenResponse = await client.getAccessToken();
+    return tokenResponse.token ?? null;
+  } catch {
+    return null;
+  }
+}
 
 import { env } from './config.js';
 import { pool, withTransaction } from './db.js';
@@ -3396,35 +3410,101 @@ function calcTurno(type: string, config: Record<string, unknown>, date: Date): {
 }
 
 async function sendFcmNotification(fcmToken: string | null, payload: { title: string; body: string; data?: Record<string, string> }): Promise<void> {
-  if (!fcmToken || !env.FIREBASE_SERVER_KEY) return;
+  if (!fcmToken) return;
 
-  await fetch('https://fcm.googleapis.com/fcm/send', {
-    method: 'POST',
-    headers: {
-      Authorization: `key=${env.FIREBASE_SERVER_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      to: fcmToken,
-      priority: 'high',
-      notification: { title: payload.title, body: payload.body },
-      data: payload.data ?? {}
-    })
-  });
+  const accessToken = await getFcmAccessToken();
+  if (accessToken) {
+    try {
+      await fetch(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: {
+            token: fcmToken,
+            notification: {
+              title: payload.title,
+              body: payload.body
+            },
+            data: payload.data ?? {},
+            android: {
+              priority: 'high',
+              notification: {
+                channel_id: 'coparenting_alerts',
+                priority: 'high',
+                default_sound: true
+              }
+            }
+          }
+        })
+      });
+      return;
+    } catch (err) {
+      console.error('[fcm-v1] Error enviando notificación:', err);
+    }
+  }
+
+  // Fallback a Legacy si hay clave de servidor configurada
+  if (env.FIREBASE_SERVER_KEY) {
+    try {
+      await fetch('https://fcm.googleapis.com/fcm/send', {
+        method: 'POST',
+        headers: {
+          Authorization: `key=${env.FIREBASE_SERVER_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          to: fcmToken,
+          priority: 'high',
+          notification: { title: payload.title, body: payload.body },
+          data: payload.data ?? {}
+        })
+      });
+    } catch {}
+  }
 }
 
 async function sendFcmTopicNotification(familyId: string, payload: { title: string; body: string }): Promise<void> {
-  if (!env.FIREBASE_SERVER_KEY) return;
+  const accessToken = await getFcmAccessToken();
+  if (accessToken) {
+    try {
+      await fetch(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: {
+            topic: `family_${familyId}`,
+            notification: {
+              title: payload.title,
+              body: payload.body
+            }
+          }
+        })
+      });
+      return;
+    } catch (err) {
+      console.error('[fcm-v1-topic] Error enviando notificación:', err);
+    }
+  }
 
-  await fetch('https://fcm.googleapis.com/fcm/send', {
-    method: 'POST',
-    headers: {
-      Authorization: `key=${env.FIREBASE_SERVER_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      to: `/topics/family_${familyId}`,
-      notification: { title: payload.title, body: payload.body }
-    })
-  });
+  if (env.FIREBASE_SERVER_KEY) {
+    try {
+      await fetch('https://fcm.googleapis.com/fcm/send', {
+        method: 'POST',
+        headers: {
+          Authorization: `key=${env.FIREBASE_SERVER_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          to: `/topics/family_${familyId}`,
+          notification: { title: payload.title, body: payload.body }
+        })
+      });
+    } catch {}
+  }
 }
