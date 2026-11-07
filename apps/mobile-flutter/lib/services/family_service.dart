@@ -962,6 +962,78 @@ class FamilyService {
       body: {},
     );
   }
+
+  // ── Custody Holidays & Special Periods (Vacaciones y Festivos) ───────────
+
+  Future<List<Map<String, dynamic>>> fetchCustodyHolidays() async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId/custody/holidays');
+      if (response != null && response['holidays'] is List) {
+        return List<Map<String, dynamic>>.from(
+          (response['holidays'] as List).map((x) => Map<String, dynamic>.from(x)),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error fetching custody holidays: $e');
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>> createCustodyHoliday({
+    required String name,
+    required String startDate,
+    required String endDate,
+    String assignedTo = 'parentA',
+    String? notes,
+  }) async {
+    if (_familyId == null) throw Exception('no_family');
+    final body = <String, dynamic>{
+      'name': name,
+      'start_date': startDate,
+      'end_date': endDate,
+      'assigned_to': assignedTo,
+    };
+    if (notes != null && notes.isNotEmpty) body['notes'] = notes;
+
+    final response = await ApiClient.request(
+      '/families/$_familyId/custody/holidays',
+      method: 'POST',
+      body: body,
+    );
+    return Map<String, dynamic>.from(response);
+  }
+
+  Future<void> deleteCustodyHoliday(String holidayId) async {
+    if (_familyId == null) throw Exception('no_family');
+    await ApiClient.request(
+      '/families/$_familyId/custody/holidays/$holidayId',
+      method: 'DELETE',
+      body: {},
+    );
+  }
+
+  // ── AI BIFF Mediator (Optimizador de Solicitud de Turno) ─────────────────
+
+  Future<Map<String, dynamic>> refineSwapWithBiff({
+    required String message,
+    String? originalDate,
+    String? proposedDate,
+    String? childName,
+  }) async {
+    if (_familyId == null) throw Exception('no_family');
+    final body = <String, dynamic>{'message': message};
+    if (originalDate != null) body['original_date'] = originalDate;
+    if (proposedDate != null) body['proposed_date'] = proposedDate;
+    if (childName != null) body['child_name'] = childName;
+
+    final response = await ApiClient.request(
+      '/families/$_familyId/ai/biff-swap',
+      method: 'POST',
+      body: body,
+    );
+    return Map<String, dynamic>.from(response);
+  }
 }
 
 final familyService = FamilyService();

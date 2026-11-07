@@ -2939,6 +2939,194 @@ app.post('/families/:familyId/custody/checkins/:checkinId/confirm', { preHandler
   return reply.send({ id: checkinId, status: 'confirmed' });
 });
 
+// ─── CUSTODY HOLIDAYS & VACATIONS (PERIODOS ESPECIALES) ────────────────────────
+
+app.get('/families/:familyId/custody/holidays', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+
+  const result = await pool.query(
+    `select id, family_id, name,
+            to_char(start_date, 'YYYY-MM-DD') as start_date,
+            to_char(end_date, 'YYYY-MM-DD') as end_date,
+            assigned_to, notes, created_at
+     from custody_holiday_periods
+     where family_id = $1
+     order by start_date asc`,
+    [familyId]
+  );
+
+  return reply.send({ holidays: result.rows });
+});
+
+app.post('/families/:familyId/custody/holidays', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = custodyHolidayCreateSchema.parse(request.body);
+  const coParents = await getCustodyCoParents(familyId, user.id);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into custody_holiday_periods
+       (family_id, name, start_date, end_date, assigned_to, notes)
+     values ($1, $2, $3, $4, $5, $6)
+     returning id`,
+    [familyId, input.name, input.start_date, input.end_date, input.assigned_to, input.notes ?? null]
+  );
+
+  const holidayId = result.rows[0].id;
+  await writeAudit(pool, familyId, user.id, 'custody_holiday_created', 'custody_holiday_period', holidayId);
+
+  if (coParents.other.fcmToken) {
+    sendFcmNotification(coParents.other.fcmToken, {
+      title: 'Período especial registrado',
+      body: `${coParents.self.displayName} registró: ${input.name} (${input.start_date} al ${input.end_date})`,
+      data: { type: 'custody_holiday', holiday_id: holidayId }
+    });
+  }
+
+  return reply.code(201).send({
+    id: holidayId,
+    name: input.name,
+    start_date: input.start_date,
+    end_date: input.end_date,
+    assigned_to: input.assigned_to,
+    notes: input.notes ?? null
+  });
+});
+
+app.delete('/families/:familyId/custody/holidays/:holidayId', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, holidayId } = custodyHolidayParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+
+  const del = await pool.query(
+    `delete from custody_holiday_periods where id = $1 and family_id = $2 returning id`,
+    [holidayId, familyId]
+  );
+
+  if (del.rows.length === 0) {
+    return reply.code(404).send({ error: 'holiday_not_found', message: 'Período no encontrado' });
+  }
+
+  await writeAudit(pool, familyId, user.id, 'custody_holiday_deleted', 'custody_holiday_period', holidayId);
+  return reply.send({ id: holidayId, deleted: true });
+});
+
+// ─── AI BIFF MEDIATOR FOR CUSTODY SWAPS ────────────────────────────────────────
+
+app.post('/families/:familyId/ai/biff-swap', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = biffSwapSchema.parse(request.body);
+  await getCustodyCoParents(familyId, user.id);
+
+  // Fallback rápido si no hay llaves de IA configuradas
+  const child = input.child_name ? ` para la convivencia con ${input.child_name}` : '';
+  const altText = input.proposed_date ? ` y ofrezco a cambio el ${input.proposed_date}` : '';
+  const fallbackMessage = input.original_date
+    ? `Hola. Por motivos de ${input.message.trim()}, solicito amablemente intercambiar el turno del ${input.original_date}${altText}${child}. Quedo atento(a) a tu respuesta para coordinarnos.`
+    : `Hola. Debido a ${input.message.trim()}, propongo coordinar un ajuste en el turno de custodia${child}. Quedo atento(a) a tus comentarios.`;
+
+  if (!env.GROQ_API_KEY && !env.GEMINI_API_KEY) {
+    return reply.send({
+      refined_message: fallbackMessage,
+      tone: 'constructive',
+      tips: ['Mensaje conciso y sin juicios de valor', 'Fechas y motivos claros']
+    });
+  }
+
+  const biffSystemPrompt = [
+    'Eres un mediador familiar experto en el método BIFF (Breve, Informativo, Firme y Amigable).',
+    'Tu misión es transformar el motivo o borrador del usuario para un intercambio de turno de custodia en un mensaje cordial, constructivo, neutral y libre de reproches o confrontación.',
+    'Responde ÚNICAMENTE en JSON válido con el siguiente formato exacto, sin markdown ni backticks:',
+    '{"refined_message": "texto de la propuesta redactada en primera persona, formal y amable", "tone": "constructive", "tips": ["consejo 1 breve", "consejo 2 breve"]}'
+  ].join('\n');
+
+  const userPrompt = [
+    `Borrador del motivo: "${input.message}"`,
+    input.original_date ? `Día a cambiar: ${input.original_date}` : null,
+    input.proposed_date ? `Día ofrecido a cambio: ${input.proposed_date}` : 'Sin fecha fija a cambio',
+    input.child_name ? `Hijo/a: ${input.child_name}` : null
+  ].filter(Boolean).join('\n');
+
+  const aiMessages = [
+    { role: 'system', content: biffSystemPrompt },
+    { role: 'user', content: userPrompt }
+  ];
+
+  try {
+    let rawContent: string | null = null;
+
+    if (env.GROQ_API_KEY) {
+      try {
+        const resp = await fetch(`${env.GROQ_BASE_URL.replace(/\/+$/, '')}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${env.GROQ_API_KEY}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            model: env.GROQ_MODEL,
+            messages: aiMessages,
+            temperature: 0.2,
+            max_tokens: 300
+          }),
+          signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
+        });
+
+        if (resp.ok) {
+          const data = await resp.json() as any;
+          rawContent = data.choices?.[0]?.message?.content;
+        }
+      } catch {}
+    }
+
+    if (!rawContent && env.GEMINI_API_KEY) {
+      try {
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions?key=${env.GEMINI_API_KEY}`;
+        const resp = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            model: env.GEMINI_MODEL,
+            messages: aiMessages,
+            temperature: 0.2,
+            max_tokens: 300
+          }),
+          signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
+        });
+        if (resp.ok) {
+          const data = await resp.json() as any;
+          rawContent = data.choices?.[0]?.message?.content;
+        }
+      } catch {}
+    }
+
+    if (rawContent) {
+      // Limpiar posibles bloques markdown ```json ... ```
+      const cleaned = rawContent.replace(/```json/g, '').replace(/```/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (parsed.refined_message) {
+        return reply.send({
+          refined_message: parsed.refined_message,
+          tone: parsed.tone ?? 'constructive',
+          tips: Array.isArray(parsed.tips) ? parsed.tips : ['Redacción neutral y sin reproches']
+        });
+      }
+    }
+  } catch (err) {
+    request.log.warn({ err }, 'Error en AI BIFF mediator, devolviendo fallback estructurado');
+  }
+
+  return reply.send({
+    refined_message: fallbackMessage,
+    tone: 'constructive',
+    tips: ['Mensaje conciso y sin juicios de valor', 'Fechas y motivos claros']
+  });
+});
+
 // ──────────────────────────────────────────────────────────────────────────────
 
 app.setErrorHandler((error, request, reply) => {
@@ -3742,6 +3930,26 @@ const custodyCheckinSettingsSchema = z.object({
 const custodyCheckinCreateSchema = z.object({
   checkin_type: z.enum(['arrival', 'departure', 'handover']).default('arrival'),
   note: z.string().max(500).nullable().optional()
+});
+
+const custodyHolidayCreateSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  assigned_to: z.enum(['parentA', 'parentB', 'even_a_odd_b', 'even_b_odd_a']).default('parentA'),
+  notes: z.string().trim().max(300).nullable().optional()
+});
+
+const custodyHolidayParamsSchema = z.object({
+  familyId: uuidSchema,
+  holidayId: uuidSchema
+});
+
+const biffSwapSchema = z.object({
+  message: z.string().trim().min(1).max(500),
+  original_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  proposed_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  child_name: z.string().trim().max(80).optional()
 });
 
 // ─── CUSTODY HELPERS ──────────────────────────────────────────────────────────

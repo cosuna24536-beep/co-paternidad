@@ -18,6 +18,7 @@ import 'package:open_filex/open_filex.dart';
 import 'family_setup_screen.dart';
 import 'trusted_devices_screen.dart';
 import 'custody_history_screen.dart';
+import 'custody_holidays_screen.dart';
 import '../services/biometric_auth_service.dart';
 import '../widgets/pin_auth_dialog.dart';
 import '../widgets/change_password_dialog.dart';
@@ -912,6 +913,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => const CustodyHistoryScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.beach_access_rounded,
+                color: Color(0xFFF59E0B),
+              ),
+              title: const Text('Vacaciones y Días Festivos'),
+              subtitle: const Text(
+                'Define turnos especiales para Navidad, Año Nuevo, Semana Santa o vacaciones escolares',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const CustodyHolidaysScreen(),
                   ),
                 );
               },

@@ -5,12 +5,13 @@ _Última actualización: 2026-11-07 · AG_
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Fases 1 y 2 completadas: Swaps, Check-in, Reporte Pericial PDF y Pantalla de Bitácora.
-- Base de datos en `codex-servidor`: migración 017 activa en `coparenting-postgres`.
-- Backend Fastify en `codex-servidor`: `coparenting-api` con FCM v1, Zod y endpoints de turnos operativos.
-- App Flutter: `CustodyHistoryScreen`, `RequestSwapDialog`, `CustodySwapCard`, `CustodyCheckinCard`, `PdfReportService`.
-- Pruebas automatizadas: 5 tests pasando en `flutter test`. `flutter analyze` con 0 issues.
-- Dispositivo físico: APK compilado e instalado en Samsung Galaxy A55 (`RZCXB1WK7MR`) con verificación en vivo.
+- Fases 1, 2, y Opciones A y B completadas.
+- Base de datos en `codex-servidor`: migración 018 (`custody_holiday_periods`) activa en `coparenting-postgres`.
+- Backend Fastify en `codex-servidor`: `coparenting-api` con endpoints de vacaciones/festivos y mediador BIFF con IA operativo.
+- App Flutter: `CustodyHolidaysScreen`, botón "Pulir con IA" en `RequestSwapDialog`, badges y prioridad en `CalendarScreen`, accesos en `SettingsScreen`.
+- Pruebas automatizadas: 7 tests pasando en `flutter test`. `flutter analyze` con 0 issues.
+- Dispositivo físico: APK compilado e instalado en Samsung Galaxy A55 (`RZCXB1WK7MR`) con verificación en vivo sin desbordamientos de UI.
+- Opción C (Release v1.2.0 / Play Console) en espera de aprobación explícita del usuario.
 
 ## Locks
 
@@ -18,29 +19,29 @@ _(ninguno activo — AG liberó apps/api/ y apps/mobile-flutter/)_
 
 ## Haciendo
 
-- AG: /goal cumplido al 100%. Fase 1 y Fase 2 implementadas, probadas en emulador/físico y testeadas.
+- AG: Opciones A y B completadas al 100%. En espera de confirmación para Opción C (Release en Google Play).
 
 ## Siguiente
 
-- Monitorear experiencia en el Galaxy A55 y retroalimentación de usuario.
-- Diseñar y abordar Fase 3 según hoja de ruta acordada con CC.
+- Opción C: Cuando el usuario lo indique, preparar y compilar AAB v1.2.0 (53) y publicar en Google Play Console.
 
 ## Bloqueado / en espera
 
-_(nada bloqueado)_
+- Opción C pausada deliberadamente por petición del usuario hasta su autorización explícita.
 
 ## Decisiones
 
-- 2026-11-07 — Fase 2 (Reporte Pericial & Bitácora de Custodia) COMPLETADA:
-  1. Generador Pericial de Reporte en PDF (`PdfReportService`): documento legal con formato pericial, folios oficiales (`CPMX-CUST-...`), tablas de swaps con hashes criptográficos SHA-256 de acuerdos, bitácora de puntualidad de entregas y certificación para procesos judiciales.
-  2. Pantalla de Bitácora e Historial (`CustodyHistoryScreen`): pestañas para intercambios y entregas, filtros por chip (Aceptados, Pendientes, Rechazados), copia de hash SHA-256 al portapapeles y botón de exportar reporte PDF.
-  3. Integraciones de Acceso: botón dedicado en `CalendarScreen` (AppBar) y tarjeta en `SettingsScreen` (Reportes y Documentación de Apoyo).
-  4. Suite de Tests: 5 pruebas automatizadas pasando (`custody_widgets_test.dart`, `custody_pdf_report_test.dart`, `widget_test.dart`).
+- 2026-11-07 — Opción A (Vacaciones y Días Festivos) y Opción B (Mediador BIFF con IA) COMPLETADAS:
+  1. Base de datos: migración 018 (`custody_holiday_periods`) con índices por familia y rango de fechas.
+  2. Backend: endpoints CRUD de festivos con notificaciones FCM v1 y endpoint `/ai/biff-swap` implementando el estándar BIFF (Bill Eddy) con orquestación Groq + Gemini + fallback algorítmico.
+  3. App móvil: `CustodyHolidaysScreen`, prioridad visual de festivos en calendario (bordes ámbar y banner de prioridad), botón "Pulir con IA" en diálogo de swap.
+  4. Suite de pruebas: 7 tests automatizados pasando en `flutter test` (0 warnings, 0 errores en `flutter analyze`).
+  5. Verificación física: validado visualmente en Samsung Galaxy A55 (`RZCXB1WK7MR`).
 
 ## Hecho recientemente
 
-- Implementada pantalla `CustodyHistoryScreen` con filtrado dinámico y vista de firmas SHA-256.
-- Implementado generador `generateAndShareCustodyReport` y `previewCustodyReport` en `PdfReportService`.
+- Creada pantalla `CustodyHolidaysScreen` y agregada a `CalendarScreen` y `SettingsScreen`.
+- Integrado asistente BIFF con IA en `RequestSwapDialog` para transformar mensajes en comunicados asertivos y desescalar conflictos.
 - Verificación estática limpia: `flutter analyze` 0 issues.
-- Verificación dinámica completa: 5/5 pruebas unitarias y de widgets pasadas con `flutter test`.
-- APK debug compilado e instalado con éxito en Samsung Galaxy A55 vía ADB; validado visualmente en pantalla.
+- Verificación dinámica completa: 7/7 pruebas unitarias y de widgets pasadas con `flutter test`.
+- Desplegado y verificado en Samsung Galaxy A55.

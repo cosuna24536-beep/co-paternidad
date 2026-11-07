@@ -1,0 +1,429 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../services/family_service.dart';
+import '../services/haptic_feedback_service.dart';
+import '../widgets/empty_state_card.dart';
+import '../widgets/shimmer_loader.dart';
+
+class CustodyHolidaysScreen extends StatefulWidget {
+  const CustodyHolidaysScreen({super.key});
+
+  @override
+  State<CustodyHolidaysScreen> createState() => _CustodyHolidaysScreenState();
+}
+
+class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
+  bool _isLoading = true;
+  List<Map<String, dynamic>> _holidays = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHolidays();
+  }
+
+  Future<void> _loadHolidays() async {
+    setState(() => _isLoading = true);
+    try {
+      final list = await familyService.fetchCustodyHolidays();
+      if (!mounted) return;
+      setState(() {
+        _holidays = list;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _showAddHolidayDialog() async {
+    AppHaptics.selection();
+    final nameCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+    DateTime startDate = DateTime.now().add(const Duration(days: 7));
+    DateTime endDate = startDate.add(const Duration(days: 5));
+    String assignedTo = 'parentA';
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final startStr = '${startDate.day}/${startDate.month}/${startDate.year}';
+          final endStr = '${endDate.day}/${endDate.month}/${endDate.year}';
+
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.beach_access_rounded, color: Color(0xFFF59E0B), size: 20),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'Período Especial',
+                  style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Registra temporadas vacacionales o días festivos que tienen prioridad sobre el régimen ordinario.',
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre del período',
+                      hintText: 'Ej. Vacaciones de Verano, Navidad',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          onTap: () async {
+                            final picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: startDate,
+                              firstDate: DateTime.now().subtract(const Duration(days: 30)),
+                              lastDate: DateTime.now().add(const Duration(days: 730)),
+                            );
+                            if (picked != null) {
+                              setDialogState(() {
+                                startDate = picked;
+                                if (endDate.isBefore(startDate)) endDate = startDate;
+                              });
+                            }
+                          },
+                          child: InputDecorator(
+                            decoration: const InputDecoration(labelText: 'Inicio', border: OutlineInputBorder()),
+                            child: Text(startStr, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: InkWell(
+                          onTap: () async {
+                            final picked = await showDatePicker(
+                              context: ctx,
+                              initialDate: endDate,
+                              firstDate: startDate,
+                              lastDate: DateTime.now().add(const Duration(days: 730)),
+                            );
+                            if (picked != null) {
+                              setDialogState(() => endDate = picked);
+                            }
+                          },
+                          child: InputDecorator(
+                            decoration: const InputDecoration(labelText: 'Fin', border: OutlineInputBorder()),
+                            child: Text(endStr, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: assignedTo,
+                    decoration: const InputDecoration(labelText: 'Asignación de turno', border: OutlineInputBorder()),
+                    items: const [
+                      DropdownMenuItem(value: 'parentA', child: Text('Asignar a mí')),
+                      DropdownMenuItem(value: 'parentB', child: Text('Asignar a co-padre')),
+                      DropdownMenuItem(value: 'even_a_odd_b', child: Text('Años pares a mí / impares co-padre')),
+                      DropdownMenuItem(value: 'even_b_odd_a', child: Text('Años impares a mí / pares co-padre')),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) setDialogState(() => assignedTo = val);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: notesCtrl,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Notas o acuerdos (opcional)',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Cancelar'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (nameCtrl.text.trim().isEmpty) return;
+                  Navigator.of(ctx).pop(true);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1E3A8A),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Guardar'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (result == true) {
+      AppHaptics.light();
+      final startApi = '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
+      final endApi = '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
+
+      try {
+        await familyService.createCustodyHoliday(
+          name: nameCtrl.text.trim(),
+          startDate: startApi,
+          endDate: endApi,
+          assignedTo: assignedTo,
+          notes: notesCtrl.text.trim().isNotEmpty ? notesCtrl.text.trim() : null,
+        );
+        AppHaptics.success();
+        await _loadHolidays();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Período vacacional registrado con éxito'),
+            backgroundColor: Color(0xFF10B981),
+          ),
+        );
+      } catch (e) {
+        AppHaptics.warning();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  Future<void> _deleteHoliday(String id) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Eliminar período'),
+        content: const Text('¿Deseas eliminar este período especial de convivencia?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
+          ElevatedButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      AppHaptics.selection();
+      try {
+        await familyService.deleteCustodyHoliday(id);
+        AppHaptics.success();
+        await _loadHolidays();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Período eliminado')),
+        );
+      } catch (e) {
+        AppHaptics.warning();
+      }
+    }
+  }
+
+  String _formatDateShort(String? str) {
+    if (str == null) return '';
+    try {
+      final p = str.split('-');
+      if (p.length == 3) {
+        const m = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        return '${int.parse(p[2])} ${m[int.parse(p[1]) - 1]} ${p[0]}';
+      }
+    } catch (_) {}
+    return str;
+  }
+
+  String _assignmentLabel(String assignedTo) {
+    switch (assignedTo) {
+      case 'parentA':
+        return 'Tú';
+      case 'parentB':
+        return 'Co-padre';
+      case 'even_a_odd_b':
+        return 'Años pares: Tú / Impares: Co-padre';
+      case 'even_b_odd_a':
+        return 'Años impares: Tú / Pares: Co-padre';
+      default:
+        return 'Compartido';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text(
+          'Vacaciones y Festivos',
+          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: _loadHolidays,
+          ),
+        ],
+      ),
+      body: _isLoading
+          ? const Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  ShimmerListCard(),
+                  SizedBox(height: 12),
+                  ShimmerListCard(),
+                ],
+              ),
+            )
+          : _holidays.isEmpty
+              ? Center(
+                  child: EmptyStateCard(
+                    icon: Icons.beach_access_rounded,
+                    title: 'Sin períodos vacacionales',
+                    description: 'Agrega temporadas de vacaciones, Semana Santa o Navidad para definir turnos prioritarios de convivencia.',
+                    actionLabel: 'Agregar Período Especial',
+                    onActionPressed: _showAddHolidayDialog,
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+                  itemCount: _holidays.length,
+                  itemBuilder: (ctx, i) {
+                    final item = _holidays[i];
+                    final name = item['name'] as String? ?? 'Período';
+                    final start = _formatDateShort(item['start_date'] as String?);
+                    final end = _formatDateShort(item['end_date'] as String?);
+                    final assignedTo = item['assigned_to'] as String? ?? 'parentA';
+                    final notes = item['notes'] as String?;
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.03),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Icon(Icons.beach_access_rounded, size: 18, color: Color(0xFFF59E0B)),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      name,
+                                      style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
+                                    ),
+                                    Text(
+                                      '$start  al  $end',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.grey),
+                                onPressed: () => _deleteHoliday(item['id']),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFFEF3C7),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.person_pin_circle_rounded, size: 15, color: Color(0xFFD97706)),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Asignación: ${_assignmentLabel(assignedTo)}',
+                                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (notes != null && notes.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Nota: "$notes"',
+                              style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _showAddHolidayDialog,
+        backgroundColor: const Color(0xFF1E3A8A),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add_rounded),
+        label: Text(
+          'Nuevo Período',
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+}
+

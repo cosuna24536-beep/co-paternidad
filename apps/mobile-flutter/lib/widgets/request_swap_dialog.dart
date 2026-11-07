@@ -17,6 +17,8 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
   DateTime? _proposedDate;
   final _reasonController = TextEditingController();
   bool _isLoading = false;
+  bool _isAiPolishing = false;
+  List<String> _aiTips = [];
 
   @override
   void initState() {
@@ -71,6 +73,35 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
           _proposedDate = picked;
         }
       });
+    }
+  }
+
+  Future<void> _polishWithBiff() async {
+    final currentText = _reasonController.text.trim();
+    final draft = currentText.isNotEmpty ? currentText : 'Compromiso laboral imprevisto';
+
+    AppHaptics.selection();
+    setState(() => _isAiPolishing = true);
+
+    try {
+      final res = await familyService.refineSwapWithBiff(
+        message: draft,
+        originalDate: _formatDateApi(_originalDate),
+        proposedDate: _proposedDate != null ? _formatDateApi(_proposedDate!) : null,
+      );
+
+      if (!mounted) return;
+      if (res['refined_message'] != null) {
+        AppHaptics.success();
+        setState(() {
+          _reasonController.text = res['refined_message'] as String;
+          _aiTips = List<String>.from(res['tips'] ?? []);
+        });
+      }
+    } catch (_) {
+      AppHaptics.warning();
+    } finally {
+      if (mounted) setState(() => _isAiPolishing = false);
     }
   }
 
@@ -249,15 +280,50 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
               ),
               const SizedBox(height: 16),
 
-              // 3. Motivo o nota
-              Text(
-                'MOTIVO O MENSAJE PARA TU CO-PADRE',
-                style: GoogleFonts.inter(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                  color: Colors.grey.shade600,
-                ),
+              // 3. Motivo o mensaje
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'MOTIVO O MENSAJE',
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: _isAiPolishing ? null : _polishWithBiff,
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _isAiPolishing
+                              ? const SizedBox(
+                                  width: 12,
+                                  height: 12,
+                                  child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFF7C3AED)),
+                                )
+                              : const Icon(Icons.auto_awesome, size: 13, color: Color(0xFF7C3AED)),
+                          const SizedBox(width: 4),
+                          Text(
+                            _isAiPolishing ? 'Mejorando...' : 'Pulir con IA',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF7C3AED),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 6),
               TextField(
@@ -275,6 +341,29 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                 ),
                 style: const TextStyle(fontSize: 13),
               ),
+              if (_aiTips.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFAF5FF),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFE9D5FF)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.check_circle_outline, size: 14, color: Color(0xFF7C3AED)),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'Tono BIFF: ${_aiTips.join(" · ")}',
+                          style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B21A8), fontStyle: FontStyle.italic),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 6),
 
               // Expiración informativa

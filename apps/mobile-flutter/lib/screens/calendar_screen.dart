@@ -9,6 +9,7 @@ import '../widgets/empty_state_card.dart';
 import '../widgets/request_swap_dialog.dart';
 import '../widgets/custody_swap_card.dart';
 import 'custody_history_screen.dart';
+import 'custody_holidays_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -21,6 +22,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool _isLoading = true;
   List<dynamic> _events = [];
   List<dynamic> _custodySwaps = [];
+  List<Map<String, dynamic>> _holidays = [];
   Map<String, dynamic>? _custody;
   DateTime _focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime? _selectedDay;
@@ -54,11 +56,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
       final results = await Future.wait([
         familyService.fetchEvents(),
         familyService.fetchCustodySwaps(),
+        familyService.fetchCustodyHolidays(),
       ]);
       if (!mounted) return;
       setState(() {
         _events = results[0] as List<dynamic>? ?? [];
         _custodySwaps = results[1] as List<dynamic>? ?? [];
+        _holidays = results[2] as List<Map<String, dynamic>>? ?? [];
       });
     } catch (_) {}
   }
@@ -69,12 +73,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
       familyService.fetchEvents(),
       familyService.fetchCustody(),
       familyService.fetchCustodySwaps(),
+      familyService.fetchCustodyHolidays(),
     ]);
     if (!mounted) return;
     setState(() {
       _events = results[0] as List<dynamic>? ?? [];
       _custody = results[1] as Map<String, dynamic>?;
       _custodySwaps = results[2] as List<dynamic>? ?? [];
+      _holidays = results[3] as List<Map<String, dynamic>>? ?? [];
       _isLoading = false;
     });
   }
@@ -519,7 +525,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
   }
 
+  Map<String, dynamic>? _getHolidayForDay(DateTime day) {
+    final dayStr =
+        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    for (final h in _holidays) {
+      final start = h['start_date'] as String?;
+      final end = h['end_date'] as String?;
+      if (start != null && end != null) {
+        if (dayStr.compareTo(start) >= 0 && dayStr.compareTo(end) <= 0) {
+          return h;
+        }
+      }
+    }
+    return null;
+  }
+
   String _getCustodyTurnForDay(DateTime day) {
+    final holiday = _getHolidayForDay(day);
+    if (holiday != null) {
+      final name = holiday['name'] ?? 'Período Especial';
+      final assignedTo = holiday['assigned_to'] as String? ?? 'parentA';
+      final who = (assignedTo == 'parentA') ? 'ti' : 'tu co-padre/madre';
+      return '$who (Prioridad Festivo: $name)';
+    }
+
     final isMe = _isParentADay(day);
     if (isMe == null) return 'acuerdo libre';
     return isMe ? 'ti' : 'tu co-padre/madre';
@@ -557,6 +586,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.beach_access_rounded, color: Color(0xFFF59E0B)),
+            tooltip: 'Vacaciones y Festivos',
+            onPressed: () {
+              AppHaptics.selection();
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CustodyHolidaysScreen()),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.history_edu_rounded, color: Color(0xFF10B981)),
             tooltip: 'Bitácora y Reporte Legal',
@@ -781,6 +820,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       final hasEvents = dayEvents.isNotEmpty;
                       final isSunday = day.weekday == DateTime.sunday;
                       final isPast = day.isBefore(DateTime(today.year, today.month, today.day));
+                      final holiday = _getHolidayForDay(day);
+                      final isHoliday = holiday != null;
 
                       return GestureDetector(
                         onTap: () {
@@ -794,8 +835,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 ? theme.colorScheme.primary
                                 : isToday
                                     ? theme.colorScheme.primary.withValues(alpha: 0.12)
-                                    : _custodyColorForDay(day, isDark),
+                                    : isHoliday
+                                        ? const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.3 : 0.2)
+                                        : _custodyColorForDay(day, isDark),
                             shape: BoxShape.circle,
+                            border: isHoliday && !isSelected
+                                ? Border.all(color: const Color(0xFFF59E0B), width: 1.2)
+                                : null,
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
