@@ -27,3 +27,4 @@
 2026-11-07 · AG · Tipado seguro en server.ts:3579 (.map(String) sin casting inseguro) y reubicación de imports dinámicos dentro de beforeAll en security_owasp_audit.test.ts:L9-10; 0 problemas en TypeScript y desplegado en codex-servidor.
 2026-11-07 · AG · Fix mapSubscription con guarda temprana if (!row), estrechado estricto de tipos, 0 problemas en VS Code/tsc, contenedor coparenting-api actualizado y tests pasando (Vitest 7/7, Flutter 7/7).
 2026-11-07 · AG · Creado flyer publicitario oficial de alta resolución (1080x1350) con mockup 3D dual (tema claro y oscuro), pilares de funcionalidad, insignia Google Play y guardado en marketing/coparenting_promotional_flyer.png.
+2026-11-07 · AG · Generado Kit publicitario completo de Meta Ads (3 ángulos en formatos 1:1 y 9:16) y Carrusel Educativo de 5 láminas (1080x1350) con copys persuasivos en marketing/campaign/creatives.
