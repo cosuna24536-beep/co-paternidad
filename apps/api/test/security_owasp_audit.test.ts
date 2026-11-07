@@ -1,16 +1,23 @@
 import { describe, expect, it, vi, beforeAll } from 'vitest';
 import jwt from 'jsonwebtoken';
+import type { FastifyInstance } from 'fastify';
+import type pg from 'pg';
 
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5433/coparenting_audit';
 process.env.JWT_SECRET = process.env.JWT_SECRET || '223eb96bee9ff08e274ec0d46fa55f4824299ef264d978dc00bf3d1cf8249a92';
 process.env.REVENUECAT_WEBHOOK_AUTH_HEADER = process.env.REVENUECAT_WEBHOOK_AUTH_HEADER || 'Bearer test-secret';
 
-const { app } = await import('../src/server.js');
-const { pool } = await import('../src/db.js');
+let app: FastifyInstance;
+let pool: pg.Pool;
 
 describe('OWASP API Security Top 10 - Auditoría Defensiva Automatizada', () => {
   beforeAll(async () => {
+    const serverMod = await import('../src/server.js');
+    const dbMod = await import('../src/db.js');
+    app = serverMod.app;
+    pool = dbMod.pool;
+
     // Mockear pool.query para pruebas aisladas sin requerir BD activa
     vi.spyOn(pool, 'query').mockImplementation(async (queryText: any) => {
       const text = typeof queryText === 'string' ? queryText : queryText.text || '';

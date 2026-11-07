@@ -3576,7 +3576,7 @@ function mapMember(row: Record<string, unknown>) {
 function mapSubscription(familyId: string, row: Record<string, unknown> | undefined) {
   let entitlements: string[] = [];
   if (Array.isArray(row?.entitlements)) {
-    entitlements = row.entitlements as string[];
+    entitlements = row.entitlements.map(String);
   } else if (typeof row?.entitlements === 'string') {
     entitlements = row.entitlements.replace(/^\{|\}$/g, '').split(',').map((s) => s.trim()).filter(Boolean);
   }
