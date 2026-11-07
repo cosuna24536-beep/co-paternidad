@@ -11,7 +11,7 @@ Guía de ingeniería y mejores prácticas para el desarrollo de aplicaciones mó
 
 Toda pantalla o feature móvil debe respetar una separación estricta de responsabilidades:
 
-```
+```text
 apps/mobile-flutter/lib/
   ├── screens/         # Capa de Presentación (Stateful/Stateless Widgets, navegación)
   ├── widgets/         # Componentes visuales reutilizables, aislados de llamadas de red
