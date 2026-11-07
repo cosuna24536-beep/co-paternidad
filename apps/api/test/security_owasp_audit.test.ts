@@ -154,4 +154,66 @@ describe('OWASP API Security Top 10 - Auditoría Defensiva Automatizada', () => 
 
     expect(triggeredRateLimit).toBe(true);
   });
+
+  it('7. Resiliencia de Serialización: birthDate en formato string de PostgreSQL y entitlements parseados correctamente', async () => {
+    // Mockear pertenencia activa y retorno de hijos/suscripción con tipos mixtos (string y Date)
+    vi.spyOn(pool, 'query').mockImplementation(async (queryText: any) => {
+      const text = typeof queryText === 'string' ? queryText : queryText.text || '';
+      if (text.includes('family_members')) {
+        return { rows: [{ role: 'payer' }], rowCount: 1 } as any;
+      }
+      if (text.includes('from children')) {
+        return {
+          rows: [
+            { id: 'c1', display_name: 'Mateo', birth_date: '2018-05-12', avatar_label: 'M', is_active: true },
+            { id: 'c2', display_name: 'Sofia', birth_date: new Date('2020-10-01T00:00:00Z'), avatar_label: 'S', is_active: true }
+          ],
+          rowCount: 2
+        } as any;
+      }
+      if (text.includes('from subscriptions')) {
+        return {
+          rows: [
+            {
+              family_id: 'b0000000-0000-4000-8000-000000000002',
+              status: 'active',
+              current_period_ends_at: '2027-01-01T00:00:00.000Z',
+              entitlements: '{essential_access,ai_access}'
+            }
+          ],
+          rowCount: 1
+        } as any;
+      }
+      return { rows: [], rowCount: 0 } as any;
+    });
+
+    const validUserToken = jwt.sign(
+      { id: 'a0000000-0000-4000-8000-000000000001', email: 'legit@coparenting.mx', displayName: 'Legit User' },
+      process.env.JWT_SECRET!,
+      {
+        algorithm: 'HS256',
+        audience: 'coparentingmx-mobile',
+        issuer: 'coparentingmx-api',
+        expiresIn: '1h'
+      }
+    );
+
+    const res = await app.inject({
+      method: 'GET',
+      url: '/families/b0000000-0000-4000-8000-000000000002',
+      headers: {
+        authorization: `Bearer ${validUserToken}`
+      }
+    });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    // Mateo con birth_date string de PG debe mapearse a '2018-05-12' (no null)
+    expect(body.children[0].birthDate).toBe('2018-05-12');
+    // Sofia con birth_date Date object debe mapearse a '2020-10-01'
+    expect(body.children[1].birthDate).toBe('2020-10-01');
+    // entitlements en formato PG array string '{...}' debe parsearse a array
+    expect(body.subscription.entitlements).toEqual(['essential_access', 'ai_access']);
+    expect(body.subscription.currentPeriodEndsAt).toBe('2027-01-01T00:00:00.000Z');
+  });
 });

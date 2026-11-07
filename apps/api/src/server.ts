@@ -1520,7 +1520,7 @@ app.get('/families/:familyId/reports/dossier', { preHandler: requireAuth }, asyn
     )
   ]);
 
-  const iso = (value: unknown) => (value instanceof Date ? value.toISOString() : null);
+  const iso = (value: unknown) => (value instanceof Date ? value.toISOString() : (value ? String(value) : null));
 
   const expenses = expensesRes.rows.map((e: any) => ({
     id: String(e.id),
@@ -2234,7 +2234,7 @@ app.get('/families/:familyId/activity', { preHandler: requireAuth }, async (requ
       resourceType: String(row.resource_type),
       resourceId: String(row.resource_id),
       metadata: row.metadata ?? {},
-      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : null,
+      createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : (row.created_at ? String(row.created_at) : null),
       actorName: String(row.actor_name ?? 'Miembro')
     }))
   };
@@ -3516,6 +3516,31 @@ async function createPrivacyRequest(
   };
 }
 
+function safeIsoString(value: unknown): string | null {
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === 'string' && value.trim()) {
+    const trimmed = value.trim();
+    const parsed = new Date(trimmed);
+    if (!isNaN(parsed.getTime())) {
+      return parsed.toISOString();
+    }
+    return trimmed;
+  }
+  return null;
+}
+
+function safeDateString(value: unknown): string | null {
+  if (value instanceof Date) {
+    return value.toISOString().slice(0, 10);
+  }
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim().slice(0, 10);
+  }
+  return null;
+}
+
 function mapUser(row: { id: string; email: string; display_name: string }): AuthUser {
   return {
     displayName: row.display_name,
@@ -3529,7 +3554,7 @@ function mapChild(row: Record<string, unknown>) {
 
   return {
     avatarLabel: String(row.avatar_label ?? displayName.slice(0, 1).toUpperCase()),
-    birthDate: row.birth_date instanceof Date ? row.birth_date.toISOString().slice(0, 10) : null,
+    birthDate: safeDateString(row.birth_date),
     displayName,
     id: String(row.id),
     isActive: row.is_active === true
@@ -3542,18 +3567,23 @@ function mapMember(row: Record<string, unknown>) {
     id: String(row.user_id),
     invitedByUserId: row.invited_by_user_id ? String(row.invited_by_user_id) : null,
     isActive: row.is_active === true,
-    joinedAt: row.joined_at instanceof Date ? row.joined_at.toISOString() : null,
+    joinedAt: safeIsoString(row.joined_at),
     role: row.role,
     userId: String(row.user_id)
   };
 }
 
 function mapSubscription(familyId: string, row: Record<string, unknown> | undefined) {
+  let entitlements: string[] = [];
+  if (Array.isArray(row?.entitlements)) {
+    entitlements = row.entitlements as string[];
+  } else if (typeof row?.entitlements === 'string') {
+    entitlements = row.entitlements.replace(/^\{|\}$/g, '').split(',').map((s) => s.trim()).filter(Boolean);
+  }
+
   return {
-    currentPeriodEndsAt: row?.current_period_ends_at instanceof Date
-      ? row.current_period_ends_at.toISOString()
-      : null,
-    entitlements: Array.isArray(row?.entitlements) ? row.entitlements : [],
+    currentPeriodEndsAt: safeIsoString(row?.current_period_ends_at),
+    entitlements,
     familyId,
     payerUserId: row?.payer_user_id ? String(row.payer_user_id) : null,
     planId: row?.plan_id ? String(row.plan_id) : null,
@@ -3567,7 +3597,7 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
     return {
       childId: row.child_id,
       createdByUserId: row.created_by_user_id,
-      date: row.event_date instanceof Date ? row.event_date.toISOString().slice(0, 10) : '',
+      date: safeDateString(row.event_date) ?? '',
       id: row.id,
       location: row.location ?? null,
       status: row.status,
@@ -3587,7 +3617,7 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       splitPctA: Number(row.split_pct_a ?? 50),
       status: row.status,
       settledByUserId: row.settled_by_user_id ?? null,
-      settledAt: row.settled_at instanceof Date ? row.settled_at.toISOString() : (row.settled_at ? String(row.settled_at) : null),
+      settledAt: safeIsoString(row.settled_at),
       settlementEvidenceFileId: row.settlement_evidence_file_id ?? null,
       settlementNotes: row.settlement_notes ?? null
     };
@@ -3608,7 +3638,7 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
 function mapFamilyFile(row: Record<string, unknown>) {
   return {
     contentType: String(row.content_type),
-    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : null,
+    createdAt: safeIsoString(row.created_at),
     createdByUserId: String(row.created_by_user_id),
     displayName: String(row.display_name),
     familyId: String(row.family_id),
