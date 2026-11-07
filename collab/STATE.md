@@ -7,6 +7,8 @@ _Última actualización: 2026-11-07 · AG_
 - Rama `main`, árbol sincronizado con `origin/main`.
 - Release 1.2.0 (53) en Producción Google Play.
 - Hardening y Auditoría OWASP API Top 10 completados y desplegados en `codex-servidor`.
+- Landing page oficial rediseñada con mockup 3D dual, comparativa WhatsApp, pestañas de features y desplegada en Cloudflare Pages (`coparentingmx.caalisolutions.com`).
+- Catálogo de skills (90 skills globales + 5 locales) verificado: 0 errores de frontmatter y BOM normalizado.
 
 ## Locks
 
