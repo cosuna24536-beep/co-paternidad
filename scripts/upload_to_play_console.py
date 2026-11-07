@@ -54,18 +54,18 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.1.2 (52)",
+                "name": "1.2.0 (53)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Suite de Seguridad: Acceso con biometría (huella/rostro), PIN de 4 dígitos y cambio de contraseña.\n"
-                            "• Dispositivos Autorizados: Visualiza y gestiona tus sesiones activas.\n"
-                            "• Custodia en Inicio: Consulta turnos y recibe recordatorios semanales automáticos.\n"
-                            "• Notificaciones Push V1: Alertas instantáneas y confiables en tiempo real.\n"
-                            "• Mayor velocidad, correcciones visuales y optimización de batería."
+                            "• Vacaciones y Festivos: Turnos especiales con prioridad en calendario.\n"
+                            "• Asistente IA (BIFF): Redacción empática para desescalar conflictos.\n"
+                            "• Bitácora Pericial PDF: Reportes certificados con sellado SHA-256.\n"
+                            "• Swaps y Check-in: Solicitud de cambios y entregas con alertas push.\n"
+                            "• Mejoras de rendimiento, estabilidad y correcciones visuales."
                         )
                     }
                 ]

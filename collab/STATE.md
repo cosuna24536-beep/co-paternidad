@@ -5,13 +5,13 @@ _Última actualización: 2026-11-07 · AG_
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Fases 1, 2, y Opciones A y B completadas.
+- Fases 1, 2, Opciones A, B y C COMPLETADAS AL 100%.
 - Base de datos en `codex-servidor`: migración 018 (`custody_holiday_periods`) activa en `coparenting-postgres`.
-- Backend Fastify en `codex-servidor`: `coparenting-api` con endpoints de vacaciones/festivos y mediador BIFF con IA operativo.
-- App Flutter: `CustodyHolidaysScreen`, botón "Pulir con IA" en `RequestSwapDialog`, badges y prioridad en `CalendarScreen`, accesos en `SettingsScreen`.
-- Pruebas automatizadas: 7 tests pasando en `flutter test`. `flutter analyze` con 0 issues.
-- Dispositivo físico: APK compilado e instalado en Samsung Galaxy A55 (`RZCXB1WK7MR`) con verificación en vivo sin desbordamientos de UI.
-- Opción C (Release v1.2.0 / Play Console) en espera de aprobación explícita del usuario.
+- Backend Fastify en `codex-servidor`: `coparenting-api` desplegado con vacaciones/festivos y mediador BIFF con IA.
+- App Flutter: v1.2.0 (53) compilada en release y publicada en Google Play Console.
+- Ficha de tienda Google Play: Feature Graphic 1024x500 con mockup 3D dual y 6 capturas HD (1080x2340) actualizadas y confirmadas.
+- Figma: Archivo "CoParenting MX - Mockups Oficiales" creado con frames de todas las pantallas y mockup 3D.
+- Producción Play Store: Track `production` activo en versión 1.2.0 (53) con status `completed`.
 
 ## Locks
 
@@ -19,29 +19,27 @@ _(ninguno activo — AG liberó apps/api/ y apps/mobile-flutter/)_
 
 ## Haciendo
 
-- AG: Opciones A y B completadas al 100%. En espera de confirmación para Opción C (Release en Google Play).
+- AG: Release 1.2.0 (53) publicado a Producción en Google Play Console con éxito total.
 
 ## Siguiente
 
-- Opción C: Cuando el usuario lo indique, preparar y compilar AAB v1.2.0 (53) y publicar en Google Play Console.
+- Monitorear aprobación y distribución de la actualización en Google Play Store.
 
 ## Bloqueado / en espera
 
-- Opción C pausada deliberadamente por petición del usuario hasta su autorización explícita.
+_(nada bloqueado)_
 
 ## Decisiones
 
-- 2026-11-07 — Opción A (Vacaciones y Días Festivos) y Opción B (Mediador BIFF con IA) COMPLETADAS:
-  1. Base de datos: migración 018 (`custody_holiday_periods`) con índices por familia y rango de fechas.
-  2. Backend: endpoints CRUD de festivos con notificaciones FCM v1 y endpoint `/ai/biff-swap` implementando el estándar BIFF (Bill Eddy) con orquestación Groq + Gemini + fallback algorítmico.
-  3. App móvil: `CustodyHolidaysScreen`, prioridad visual de festivos en calendario (bordes ámbar y banner de prioridad), botón "Pulir con IA" en diálogo de swap.
-  4. Suite de pruebas: 7 tests automatizados pasando en `flutter test` (0 warnings, 0 errores en `flutter analyze`).
-  5. Verificación física: validado visualmente en Samsung Galaxy A55 (`RZCXB1WK7MR`).
+- 2026-11-07 — Release v1.2.0 (Build 53) PUBLICADO DIRECTO A PRODUCCIÓN en Google Play Console:
+  1. Compilado Android App Bundle (`app-release.aab` 72.5MB) con flutter analyze 0 issues y 7/7 tests pasando.
+  2. Subido y comiteado con éxito en track `production` de Google Play Console (Bundle 53 SHA1: `ea905666...`).
+  3. Ficha gráfica actualizada: Feature Graphic 1024x500 con el nuevo mockup 3D dual y 6 capturas de pantalla de 1080x2340.
+  4. Figma MCP integrado: cuenta autenticada y archivo oficial de diseño creado y estructurado.
 
 ## Hecho recientemente
 
-- Creada pantalla `CustodyHolidaysScreen` y agregada a `CalendarScreen` y `SettingsScreen`.
-- Integrado asistente BIFF con IA en `RequestSwapDialog` para transformar mensajes en comunicados asertivos y desescalar conflictos.
-- Verificación estática limpia: `flutter analyze` 0 issues.
-- Verificación dinámica completa: 7/7 pruebas unitarias y de widgets pasadas con `flutter test`.
-- Desplegado y verificado en Samsung Galaxy A55.
+- Creado y subido Feature Graphic 1024x500 con mockup 3D en perspectiva a Play Store.
+- Actualizadas las 6 capturas de pantalla de la ficha de Google Play Store en resolución 1080x2340.
+- Incrementada versión a `1.2.0+53` en `pubspec.yaml` y compilado AAB release.
+- Publicada la versión 1.2.0 (53) en Producción con notas de versión detalladas sobre Vacaciones/Festivos, Mediador BIFF y Reportes PDF.
