@@ -20,15 +20,18 @@ apps/mobile-flutter/lib/
   └── theme/           # Tokens tipográficos y de color oficiales del proyecto
 ```
 
-### Reglas Críticas de Implementación:
+### Reglas Críticas de Implementación
+
 1. **Nunca realizar llamadas HTTP directamente en un Widget:**
    * La lógica de red debe vivir en `services/` (ej. `ApiService`, `CustodyService`, `ExpensesService`).
 2. **Serialización Segura de Fechas y Números:**
    * Al mapear JSON, nunca asumir tipos estrictos sin parseo seguro:
+
      ```dart
      DateTime? parseDate(dynamic v) => v == null ? null : DateTime.tryParse(v.toString());
      double parseDouble(dynamic v) => double.tryParse(v.toString()) ?? 0.0;
      ```
+
 3. **Manejo Resiliente de Estados:**
    * Toda vista que consume datos asíncronos debe manejar explícitamente 4 estados:
      * **Cargando:** Shimmer skeleton sutil o spinner centrado.
@@ -43,6 +46,7 @@ apps/mobile-flutter/lib/
 Las aplicaciones que permanecen en segundo plano sufren bloqueos si no liberan recursos. Reglas obligatorias en `dispose()`:
 
 * **Controladores:** Cancelar y liberar siempre `TextEditingController`, `ScrollController`, `TabController` y `AnimationController`.
+
   ```dart
   @override
   void dispose() {
@@ -51,6 +55,7 @@ Las aplicaciones que permanecen en segundo plano sufren bloqueos si no liberan r
     super.dispose();
   }
   ```
+
 * **Suscripciones a Streams:** Cancelar `StreamSubscription` (`_subscription?.cancel()`).
 * **Timers:** Detener temporizadores periódicos (`_timer?.cancel()`).
 
