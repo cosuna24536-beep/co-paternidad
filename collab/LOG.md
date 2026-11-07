@@ -18,3 +18,4 @@
 2026-11-05 · AG · Release v1.1.2 (52) compilado y publicado a PRODUCCIÓN en Google Play Console (bundle 52 completed); ficha gráfica actualizada (6 capturas HD + textos); backend migrado a FCM HTTP v1 con GoogleAuth y verificado en vivo.
 2026-11-05 · AG · Pulidas las 6 capturas de Play Store: removidas barras superior e inferior del SO y reemplazado Reviewer por Carlos; subidas y confirmadas en Play Console.
 2026-11-07 · AG · Implementada Fase 1 completa: migración 017 (swaps y checkins), endpoints Fastify con Zod y FCM v1, widgets RequestSwapDialog, CustodySwapCard y CustodyCheckinCard integrados en Calendario y Dashboard, toggle en Ajustes; tsc 0 errores, flutter analyze 0 issues.
+2026-11-07 · AG · Implementada Fase 2 completa + 3 opciones: reporte pericial PDF con folios y SHA-256 en PdfReportService, pantalla CustodyHistoryScreen con filtros y exportación, 5 tests automatizados pasando en flutter test, APK instalado y verificado en vivo en Galaxy A55.

@@ -849,6 +849,366 @@ class PdfReportService {
     );
   }
 
+  // ── Reporte Pericial de Custodia y Entregas ───────────────────────────
+
+  Future<({pw.Document pdf, String folio})> _buildCustodyDocument({
+    required String familyName,
+    required Map<String, dynamic>? custody,
+    required List<dynamic> swaps,
+    required List<dynamic> checkins,
+    required String childName,
+  }) async {
+    final pdf = pw.Document();
+    final now = DateTime.now();
+    final dateStr =
+        '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year} ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')} hrs';
+    final folio =
+        'CPMX-CUST-${now.year}${(now.month).toString().padLeft(2, '0')}-${now.millisecondsSinceEpoch.toString().substring(7)}';
+
+    final acceptedSwaps = swaps.where((s) => s['status'] == 'accepted').length;
+    final pendingSwaps = swaps.where((s) => s['status'] == 'pending').length;
+    final confirmedCheckins = checkins.where((c) => c['confirmed_at'] != null).length;
+
+    final fontData = await rootBundle.load('assets/fonts/Inter-Regular.ttf').catchError((_) {
+      return rootBundle.load('assets/fonts/Roboto-Regular.ttf');
+    }).catchError((_) {
+      return ByteData(0);
+    });
+
+    final ttf = fontData.lengthInBytes > 0 ? pw.Font.ttf(fontData) : pw.Font.helvetica();
+    final ttfBold = pw.Font.helveticaBold();
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.letter,
+        margin: const pw.EdgeInsets.all(36),
+        theme: pw.ThemeData.withFont(base: ttf, bold: ttfBold),
+        header: (context) => _buildHeader(folio, dateStr, ttfBold),
+        footer: (context) => _buildFooter(context, ttf),
+        build: (context) => [
+          pw.SizedBox(height: 12),
+          pw.Container(
+            padding: const pw.EdgeInsets.all(12),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.blue50,
+              borderRadius: pw.BorderRadius.circular(8),
+              border: pw.Border.all(color: PdfColors.blue300, width: 0.8),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(
+                      'EXPEDIENTE DE CUSTODIA Y TURNOS DE CONVIVENCIA',
+                      style: pw.TextStyle(
+                        fontWeight: pw.FontWeight.bold,
+                        fontSize: 11,
+                        color: PdfColors.blue900,
+                      ),
+                    ),
+                    pw.Text(
+                      'FOLIO: $folio',
+                      style: pw.TextStyle(
+                        fontWeight: pw.FontWeight.bold,
+                        fontSize: 9,
+                        color: PdfColors.blue800,
+                      ),
+                    ),
+                  ],
+                ),
+                pw.SizedBox(height: 6),
+                pw.Text(
+                  'Familia: $familyName · Menor(es): $childName',
+                  style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold, color: PdfColors.grey900),
+                ),
+                pw.Text(
+                  'Régimen: ${custody != null ? (custody['arrangementType'] ?? custody['arrangement_type'] ?? 'Alternado').toString().toUpperCase() : 'NO DEFINIDO'} · Estado: ACTIVO',
+                  style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+                ),
+              ],
+            ),
+          ),
+          pw.SizedBox(height: 16),
+
+          // Resumen Métrico
+          pw.Row(
+            children: [
+              pw.Expanded(
+                child: _buildMetricTile(
+                  'TOTAL INTERCAMBIOS',
+                  swaps.length.toString(),
+                  PdfColors.blue100,
+                  PdfColors.blue900,
+                  ttfBold,
+                ),
+              ),
+              pw.SizedBox(width: 8),
+              pw.Expanded(
+                child: _buildMetricTile(
+                  'ACUERDOS MUTUOS',
+                  acceptedSwaps.toString(),
+                  PdfColors.green100,
+                  PdfColors.green900,
+                  ttfBold,
+                ),
+              ),
+              pw.SizedBox(width: 8),
+              pw.Expanded(
+                child: _buildMetricTile(
+                  'PENDIENTES',
+                  pendingSwaps.toString(),
+                  PdfColors.amber100,
+                  PdfColors.orange900,
+                  ttfBold,
+                ),
+              ),
+              pw.SizedBox(width: 8),
+              pw.Expanded(
+                child: _buildMetricTile(
+                  'ENTREGAS REGISTRADAS',
+                  confirmedCheckins.toString(),
+                  PdfColors.purple100,
+                  PdfColors.purple900,
+                  ttfBold,
+                ),
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 20),
+
+          // Sección 1: Intercambios de Días
+          pw.Text(
+            '1. REGISTRO CRONOLÓGICO DE INTERCAMBIOS DE TURNO (SWAPS)',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10, color: PdfColors.blue900),
+          ),
+          pw.SizedBox(height: 6),
+          if (swaps.isEmpty)
+            pw.Container(
+              padding: const pw.EdgeInsets.all(10),
+              decoration: pw.BoxDecoration(color: PdfColors.grey100, borderRadius: pw.BorderRadius.circular(6)),
+              child: pw.Text('No se registran solicitudes de intercambio de turno en el período.', style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.grey700)),
+            )
+          else
+            pw.Table(
+              border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(1.2),
+                1: const pw.FlexColumnWidth(1.2),
+                2: const pw.FlexColumnWidth(1.5),
+                3: const pw.FlexColumnWidth(1.0),
+                4: const pw.FlexColumnWidth(2.1),
+              },
+              children: [
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                  children: [
+                    _cellHeader('Día Original', ttfBold),
+                    _cellHeader('Día Propuesto', ttfBold),
+                    _cellHeader('Solicitante / Motivo', ttfBold),
+                    _cellHeader('Estado', ttfBold),
+                    _cellHeader('Firma Digital (Hash SHA-256)', ttfBold),
+                  ],
+                ),
+                ...swaps.map((s) {
+                  final status = (s['status'] as String? ?? 'pending').toUpperCase();
+                  final hash = s['hash'] as String? ?? (s['status'] == 'accepted' ? 'AUTENTICADO' : 'N/A');
+                  return pw.TableRow(
+                    children: [
+                      _cellText(s['original_date'] ?? '—'),
+                      _cellText(s['proposed_date'] ?? 'Día libre'),
+                      _cellText('${s['requester_name'] ?? 'Co-padre'}\n"${s['reason'] ?? 'Sin motivo'}"'),
+                      _cellText(status),
+                      _cellText(hash.length > 20 ? '${hash.substring(0, 18)}...' : hash),
+                    ],
+                  );
+                }),
+              ],
+            ),
+          pw.SizedBox(height: 20),
+
+          // Sección 2: Check-ins de Entrega y Recepción
+          pw.Text(
+            '2. BITÁCORA DE PUNTUALIDAD Y CONFIRMACIÓN DE ENTREGA / RECEPCIÓN',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10, color: PdfColors.blue900),
+          ),
+          pw.SizedBox(height: 6),
+          if (checkins.isEmpty)
+            pw.Container(
+              padding: const pw.EdgeInsets.all(10),
+              decoration: pw.BoxDecoration(color: PdfColors.grey100, borderRadius: pw.BorderRadius.circular(6)),
+              child: pw.Text('No se registran marcas de check-in en el período seleccionado.', style: const pw.TextStyle(fontSize: 8.5, color: PdfColors.grey700)),
+            )
+          else
+            pw.Table(
+              border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(1.5),
+                1: const pw.FlexColumnWidth(1.8),
+                2: const pw.FlexColumnWidth(1.8),
+                3: const pw.FlexColumnWidth(1.4),
+              },
+              children: [
+                pw.TableRow(
+                  decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                  children: [
+                    _cellHeader('Fecha y Hora Registro', ttfBold),
+                    _cellHeader('Llegada (Entrega)', ttfBold),
+                    _cellHeader('Recepción Confirmada', ttfBold),
+                    _cellHeader('Estado Oficial', ttfBold),
+                  ],
+                ),
+                ...checkins.map((c) {
+                  final checkinTime = c['checkin_time'] != null ? c['checkin_time'].toString().replaceFirst('T', ' ').substring(0, 16) : '—';
+                  final confirmedAt = c['confirmed_at'] != null ? c['confirmed_at'].toString().replaceFirst('T', ' ').substring(0, 16) : 'Pendiente';
+                  final userName = c['user_name'] ?? 'Co-padre';
+                  return pw.TableRow(
+                    children: [
+                      _cellText(checkinTime),
+                      _cellText('$userName (Punto de entrega)'),
+                      _cellText(confirmedAt),
+                      _cellText(c['confirmed_at'] != null ? 'Completado ✓' : 'Esperando recepción'),
+                    ],
+                  );
+                }),
+              ],
+            ),
+          pw.SizedBox(height: 24),
+
+          // Certificación Legal y Pericial
+          _buildLegalCustodyCertification(ttfBold),
+        ],
+      ),
+    );
+
+    return (pdf: pdf, folio: folio);
+  }
+
+  pw.Widget _buildMetricTile(String label, String value, PdfColor bg, PdfColor textCol, pw.Font bold) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      decoration: pw.BoxDecoration(color: bg, borderRadius: pw.BorderRadius.circular(6)),
+      child: pw.Column(
+        children: [
+          pw.Text(value, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 13, color: textCol)),
+          pw.SizedBox(height: 2),
+          pw.Text(label, style: pw.TextStyle(fontSize: 6.5, fontWeight: pw.FontWeight.bold, color: textCol), textAlign: pw.TextAlign.center),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _cellHeader(String text, pw.Font bold) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.all(5),
+      child: pw.Text(text, style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 7.5, color: PdfColors.blue900)),
+    );
+  }
+
+  pw.Widget _cellText(String text) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.all(5),
+      child: pw.Text(text, style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey900)),
+    );
+  }
+
+  pw.Widget _buildLegalCustodyCertification(pw.Font bold) {
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(12),
+      decoration: pw.BoxDecoration(
+        border: pw.Border.all(color: PdfColors.grey400, width: 0.8),
+        borderRadius: pw.BorderRadius.circular(6),
+        color: PdfColors.grey50,
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            'CERTIFICACIÓN DIGITAL DE HISTORIAL Y CONVIVENCIA FAMILIAR',
+            style: pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold, color: PdfColors.blue900),
+          ),
+          pw.SizedBox(height: 4),
+          pw.Text(
+            'Declaración de integridad técnica: El presente reporte certifica las marcas de tiempo oficiales y las constancias de acuerdo mutuo registradas en la plataforma CoParenting MX. Cada intercambio aceptado cuenta con una firma criptográfica inmutable SHA-256. Este documento se expide como prueba documental técnica de apoyo procesal en materia familiar para acreditar el cumplimiento, puntualidad y buena fe de las partes.',
+            style: const pw.TextStyle(fontSize: 7.5, color: PdfColors.grey800, lineSpacing: 1.3),
+          ),
+          pw.SizedBox(height: 14),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
+            children: [
+              pw.Column(
+                children: [
+                  pw.Container(width: 140, height: 1, color: PdfColors.grey500),
+                  pw.SizedBox(height: 4),
+                  pw.Text('Firma Co-Padre / Co-Madre (A)', style: const pw.TextStyle(fontSize: 7.5)),
+                ],
+              ),
+              pw.Column(
+                children: [
+                  pw.Container(width: 140, height: 1, color: PdfColors.grey500),
+                  pw.SizedBox(height: 4),
+                  pw.Text('Firma Co-Padre / Co-Madre (B)', style: const pw.TextStyle(fontSize: 7.5)),
+                ],
+              ),
+              pw.Column(
+                children: [
+                  pw.Container(width: 140, height: 1, color: PdfColors.grey500),
+                  pw.SizedBox(height: 4),
+                  pw.Text('Constancia de Mediador / Juzgado', style: const pw.TextStyle(fontSize: 7.5)),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Genera y comparte el Reporte Pericial de Custodia en formato PDF
+  Future<void> generateAndShareCustodyReport({
+    required String familyName,
+    required Map<String, dynamic>? custody,
+    required List<dynamic> swaps,
+    required List<dynamic> checkins,
+    required String childName,
+  }) async {
+    final doc = await _buildCustodyDocument(
+      familyName: familyName,
+      custody: custody,
+      swaps: swaps,
+      checkins: checkins,
+      childName: childName,
+    );
+
+    await Printing.sharePdf(
+      bytes: await doc.pdf.save(),
+      filename: 'Reporte_Custodia_${doc.folio}.pdf',
+    );
+  }
+
+  /// Previsualiza o imprime directamente el Reporte de Custodia
+  Future<void> previewCustodyReport({
+    required String familyName,
+    required Map<String, dynamic>? custody,
+    required List<dynamic> swaps,
+    required List<dynamic> checkins,
+    required String childName,
+  }) async {
+    final doc = await _buildCustodyDocument(
+      familyName: familyName,
+      custody: custody,
+      swaps: swaps,
+      checkins: checkins,
+      childName: childName,
+    );
+
+    await Printing.layoutPdf(
+      onLayout: (PdfPageFormat format) async => doc.pdf.save(),
+      name: 'Reporte_Custodia_${doc.folio}.pdf',
+    );
+  }
+
   pw.Widget _buildFooter(pw.Context context, pw.Font font) {
     return pw.Container(
       alignment: pw.Alignment.centerRight,

@@ -10,5 +10,9 @@ void main() {
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(find.byType(Scaffold), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
+
+    // Drenar timers de navegación de SplashScreen
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
   });
 }

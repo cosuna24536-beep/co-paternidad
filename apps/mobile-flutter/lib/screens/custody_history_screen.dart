@@ -1,0 +1,540 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../services/family_service.dart';
+import '../services/haptic_feedback_service.dart';
+import '../services/pdf_report_service.dart';
+import '../widgets/empty_state_card.dart';
+import '../widgets/shimmer_loader.dart';
+
+class CustodyHistoryScreen extends StatefulWidget {
+  const CustodyHistoryScreen({super.key});
+
+  @override
+  State<CustodyHistoryScreen> createState() => _CustodyHistoryScreenState();
+}
+
+class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  bool _isLoading = true;
+  bool _isExporting = false;
+
+  List<dynamic> _swaps = [];
+  List<dynamic> _checkins = [];
+  Map<String, dynamic>? _custody;
+  List<Map<String, dynamic>> _children = [];
+
+  String _swapFilter = 'all'; // 'all', 'accepted', 'pending', 'rejected'
+  String _checkinFilter = 'all'; // 'all', 'confirmed', 'pending'
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+    _loadHistory();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadHistory() async {
+    setState(() => _isLoading = true);
+    try {
+      final results = await Future.wait([
+        familyService.fetchCustodySwaps(),
+        familyService.fetchCheckins(),
+        familyService.fetchCustody(),
+        familyService.fetchChildren(),
+      ]);
+
+      if (!mounted) return;
+      setState(() {
+        _swaps = results[0] as List<dynamic>? ?? [];
+        _checkins = results[1] as List<dynamic>? ?? [];
+        _custody = results[2] as Map<String, dynamic>?;
+        _children = results[3] as List<Map<String, dynamic>>? ?? [];
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _exportPdfReport() async {
+    AppHaptics.selection();
+    setState(() => _isExporting = true);
+
+    try {
+      final familyName = 'Familia';
+      final childNames = _children.isNotEmpty
+          ? _children.map((c) => c['name'] ?? 'Hijo').join(', ')
+          : 'Hijos';
+
+      await pdfReportService.previewCustodyReport(
+        familyName: familyName,
+        custody: _custody,
+        swaps: _swaps,
+        checkins: _checkins,
+        childName: childNames,
+      );
+      AppHaptics.success();
+    } catch (e) {
+      AppHaptics.warning();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error al exportar reporte: $e'),
+          backgroundColor: Colors.red.shade800,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isExporting = false);
+    }
+  }
+
+  List<dynamic> get _filteredSwaps {
+    if (_swapFilter == 'all') return _swaps;
+    if (_swapFilter == 'accepted') return _swaps.where((s) => s['status'] == 'accepted').toList();
+    if (_swapFilter == 'pending') return _swaps.where((s) => s['status'] == 'pending' || s['status'] == 'counter_proposed').toList();
+    if (_swapFilter == 'rejected') return _swaps.where((s) => s['status'] == 'rejected' || s['status'] == 'expired' || s['status'] == 'cancelled').toList();
+    return _swaps;
+  }
+
+  List<dynamic> get _filteredCheckins {
+    if (_checkinFilter == 'all') return _checkins;
+    if (_checkinFilter == 'confirmed') return _checkins.where((c) => c['confirmed_at'] != null).toList();
+    if (_checkinFilter == 'pending') return _checkins.where((c) => c['confirmed_at'] == null).toList();
+    return _checkins;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text(
+          'Bitácora y Reportes',
+          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 18),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Exportar Reporte Pericial PDF',
+            icon: _isExporting
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFF10B981)),
+            onPressed: _isExporting ? null : _exportPdfReport,
+          ),
+          IconButton(
+            tooltip: 'Actualizar',
+            icon: const Icon(Icons.refresh_rounded),
+            onPressed: _loadHistory,
+          ),
+        ],
+        bottom: TabBar(
+          controller: _tabController,
+          labelStyle: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13),
+          indicatorColor: theme.colorScheme.primary,
+          tabs: const [
+            Tab(icon: Icon(Icons.swap_horiz_rounded, size: 20), text: 'Intercambios'),
+            Tab(icon: Icon(Icons.pin_drop_rounded, size: 20), text: 'Entregas'),
+          ],
+        ),
+      ),
+      body: _isLoading
+          ? const Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  ShimmerListCard(),
+                  SizedBox(height: 12),
+                  ShimmerListCard(),
+                  SizedBox(height: 12),
+                  ShimmerListCard(),
+                ],
+              ),
+            )
+          : Column(
+              children: [
+                _buildMetricsBanner(isDark),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildSwapsTab(isDark),
+                      _buildCheckinsTab(isDark),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _isExporting ? null : _exportPdfReport,
+        backgroundColor: const Color(0xFF1E3A8A),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.description_rounded, size: 20),
+        label: Text(
+          _isExporting ? 'Generando...' : 'Exportar Expediente PDF',
+          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMetricsBanner(bool isDark) {
+    final acceptedCount = _swaps.where((s) => s['status'] == 'accepted').length;
+    final confirmedCheckins = _checkins.where((c) => c['confirmed_at'] != null).length;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildMetricStat('Acuerdos', '$acceptedCount', const Color(0xFF10B981), isDark),
+          Container(width: 1, height: 32, color: isDark ? Colors.grey.shade700 : Colors.grey.shade300),
+          _buildMetricStat('Solicitudes', '${_swaps.length}', const Color(0xFF3B82F6), isDark),
+          Container(width: 1, height: 32, color: isDark ? Colors.grey.shade700 : Colors.grey.shade300),
+          _buildMetricStat('Entregas', '$confirmedCheckins', const Color(0xFF8B5CF6), isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMetricStat(String label, String value, Color color, bool isDark) {
+    return Column(
+      children: [
+        Text(
+          value,
+          style: GoogleFonts.inter(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            color: color,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: GoogleFonts.inter(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSwapsTab(bool isDark) {
+    final list = _filteredSwaps;
+
+    return Column(
+      children: [
+        // Filtros de chips
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              _buildFilterChip('Todos (${_swaps.length})', 'all', _swapFilter, (v) => setState(() => _swapFilter = v)),
+              const SizedBox(width: 8),
+              _buildFilterChip('Aceptados', 'accepted', _swapFilter, (v) => setState(() => _swapFilter = v)),
+              const SizedBox(width: 8),
+              _buildFilterChip('Pendientes', 'pending', _swapFilter, (v) => setState(() => _swapFilter = v)),
+              const SizedBox(width: 8),
+              _buildFilterChip('Rechazados/Expirados', 'rejected', _swapFilter, (v) => setState(() => _swapFilter = v)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: list.isEmpty
+              ? const Center(
+                  child: EmptyStateCard(
+                    icon: Icons.swap_horiz_rounded,
+                    title: 'Sin intercambios registrados',
+                    description: 'No hay solicitudes de intercambio que coincidan con el filtro seleccionado.',
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+                  itemCount: list.length,
+                  itemBuilder: (ctx, i) => _buildSwapHistoryItem(list[i] as Map<String, dynamic>, isDark),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCheckinsTab(bool isDark) {
+    final list = _filteredCheckins;
+
+    return Column(
+      children: [
+        // Filtros de chips
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              _buildFilterChip('Todos (${_checkins.length})', 'all', _checkinFilter, (v) => setState(() => _checkinFilter = v)),
+              const SizedBox(width: 8),
+              _buildFilterChip('Confirmados', 'confirmed', _checkinFilter, (v) => setState(() => _checkinFilter = v)),
+              const SizedBox(width: 8),
+              _buildFilterChip('Pendientes', 'pending', _checkinFilter, (v) => setState(() => _checkinFilter = v)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: list.isEmpty
+              ? const Center(
+                  child: EmptyStateCard(
+                    icon: Icons.pin_drop_rounded,
+                    title: 'Sin registros de entrega',
+                    description: 'No hay marcas de llegada o recepción registradas con el filtro actual.',
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+                  itemCount: list.length,
+                  itemBuilder: (ctx, i) => _buildCheckinHistoryItem(list[i] as Map<String, dynamic>, isDark),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterChip(String label, String value, String current, ValueChanged<String> onSelected) {
+    final isSelected = current == value;
+    return ChoiceChip(
+      label: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      selected: isSelected,
+      onSelected: (_) {
+        AppHaptics.selection();
+        onSelected(value);
+      },
+    );
+  }
+
+  Widget _buildSwapHistoryItem(Map<String, dynamic> item, bool isDark) {
+    final status = item['status'] as String? ?? 'pending';
+    final original = item['original_date'] ?? '—';
+    final proposed = item['proposed_date'] ?? 'Día libre';
+    final requester = item['requester_name'] ?? 'Co-padre';
+    final reason = item['reason'] as String?;
+    final hash = item['hash'] as String?;
+
+    Color badgeColor;
+    String badgeText;
+    switch (status) {
+      case 'accepted':
+        badgeColor = const Color(0xFF10B981);
+        badgeText = 'Aceptado';
+        break;
+      case 'rejected':
+        badgeColor = const Color(0xFFEF4444);
+        badgeText = 'Rechazado';
+        break;
+      case 'counter_proposed':
+        badgeColor = const Color(0xFFF59E0B);
+        badgeText = 'Contrapropuesta';
+        break;
+      case 'expired':
+        badgeColor = Colors.grey;
+        badgeText = 'Expirado';
+        break;
+      case 'cancelled':
+        badgeColor = Colors.grey;
+        badgeText = 'Cancelado';
+        break;
+      default:
+        badgeColor = const Color(0xFF3B82F6);
+        badgeText = 'Pendiente';
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: badgeColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  badgeText,
+                  style: TextStyle(color: badgeColor, fontSize: 11, fontWeight: FontWeight.bold),
+                ),
+              ),
+              Text(
+                'Solicitó: $requester',
+                style: TextStyle(fontSize: 11.5, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Text(
+                '$original  ➔  $proposed',
+                style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          if (reason != null && reason.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Motivo: "$reason"',
+              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+            ),
+          ],
+          if (hash != null && hash.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: hash));
+                AppHaptics.selection();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Hash SHA-256 copiado al portapapeles')),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.verified_outlined, size: 12, color: Color(0xFF10B981)),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Firma SHA-256: ${hash.substring(0, 14)}...',
+                      style: GoogleFonts.jetBrainsMono(fontSize: 9.5, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.copy_rounded, size: 11, color: Colors.grey),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCheckinHistoryItem(Map<String, dynamic> item, bool isDark) {
+    final checkinTime = item['checkin_time'] as String?;
+    final confirmedAt = item['confirmed_at'] as String?;
+    final userName = item['user_name'] ?? 'Co-padre';
+    final isConfirmed = confirmedAt != null;
+
+    String formatDt(String? raw) {
+      if (raw == null) return '—';
+      try {
+        final dt = DateTime.parse(raw).toLocal();
+        return '${dt.day}/${dt.month}/${dt.year} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} hrs';
+      } catch (_) {
+        return raw;
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: isConfirmed
+                      ? const Color(0xFF10B981).withValues(alpha: 0.12)
+                      : const Color(0xFF3B82F6).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  isConfirmed ? 'Entrega Confirmada' : 'En espera de recepción',
+                  style: TextStyle(
+                    color: isConfirmed ? const Color(0xFF10B981) : const Color(0xFF3B82F6),
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Text(
+                'Por: $userName',
+                style: TextStyle(fontSize: 11.5, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Icon(Icons.pin_drop_rounded, size: 16, color: Color(0xFF1E3A8A)),
+              const SizedBox(width: 6),
+              Text('Llegada: ${formatDt(checkinTime)}', style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Icon(
+                isConfirmed ? Icons.check_circle_rounded : Icons.schedule_rounded,
+                size: 16,
+                color: isConfirmed ? const Color(0xFF10B981) : Colors.grey,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'Recepción: ${formatDt(confirmedAt)}',
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  color: isConfirmed ? (isDark ? Colors.grey.shade300 : Colors.grey.shade800) : Colors.grey,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+

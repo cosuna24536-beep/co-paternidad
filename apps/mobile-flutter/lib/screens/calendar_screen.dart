@@ -8,6 +8,7 @@ import '../widgets/shimmer_loader.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/request_swap_dialog.dart';
 import '../widgets/custody_swap_card.dart';
+import 'custody_history_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -556,6 +557,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.history_edu_rounded, color: Color(0xFF10B981)),
+            tooltip: 'Bitácora y Reporte Legal',
+            onPressed: () {
+              AppHaptics.selection();
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CustodyHistoryScreen()),
+              );
+            },
+          ),
           IconButton(
             icon: Icon(Icons.swap_horiz_rounded, color: theme.colorScheme.primary),
             tooltip: 'Solicitar cambio de día',

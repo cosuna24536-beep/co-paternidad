@@ -17,6 +17,7 @@ import '../services/notification_service.dart';
 import 'package:open_filex/open_filex.dart';
 import 'family_setup_screen.dart';
 import 'trusted_devices_screen.dart';
+import 'custody_history_screen.dart';
 import '../services/biometric_auth_service.dart';
 import '../widgets/pin_auth_dialog.dart';
 import '../widgets/change_password_dialog.dart';
@@ -893,6 +894,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               trailing: const Icon(Icons.download_rounded),
               onTap: _exportCertifiedReport,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.history_edu_rounded,
+                color: Color(0xFF10B981),
+              ),
+              title: const Text('Expediente de Custodia y Turnos (PDF)'),
+              subtitle: const Text(
+                'Bitácora oficial de puntualidad, entregas y acuerdos mutuos con sellos de tiempo y hashes SHA-256',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const CustodyHistoryScreen(),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 28),
