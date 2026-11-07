@@ -123,3 +123,32 @@
   .closing-brandmark{width:320px;height:320px}
   .closing-cta h2{font-size:clamp(48px,12vw,72px)}
 }
+
+/* ── Dual Showcase Section (Mockup 3D + v1.2.0) ── */
+.dual-showcase-section{padding-top:110px;padding-bottom:110px;background:linear-gradient(180deg,var(--paper) 0%,#f0ece3 100%);position:relative;overflow:hidden}
+.dual-showcase-grid{display:grid;grid-template-columns:1.05fr 0.95fr;align-items:center;gap:60px}
+.dual-mockup-wrapper{position:relative;display:flex;justify-content:center;align-items:center}
+.dual-mockup-glow{position:absolute;width:80%;height:80%;background:radial-gradient(circle,rgba(47,107,229,.22) 0%,rgba(233,135,127,.12) 50%,transparent 75%);filter:blur(48px);z-index:0;pointer-events:none}
+.dual-mockup-img{position:relative;z-index:1;width:100%;max-width:540px;height:auto;filter:drop-shadow(0 32px 64px rgba(28,43,64,.22));transition:transform .4s ease}
+.dual-mockup-img:hover{transform:translateY(-4px) scale(1.015)}
+.badge-version-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(47,107,229,.09);color:var(--blue-dark);border:1px solid rgba(47,107,229,.2);padding:6px 14px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.02em;margin-bottom:16px}
+.badge-version-pill span{width:6px;height:6px;border-radius:50%;background:#10b981;display:inline-block}
+.dual-showcase-content h2{font-size:clamp(38px,4.4vw,56px);margin-bottom:18px}
+.dual-showcase-lede{color:#596678;font-size:16px;line-height:1.7;margin-bottom:34px;max-width:520px}
+.dual-features-list{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:34px}
+.dual-feature-item{background:rgba(255,255,255,.78);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:18px;transition:transform .2s ease,box-shadow .2s ease}
+.dual-feature-item:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(28,43,64,.06);background:#fff}
+.dual-feature-icon{font-size:22px;margin-bottom:8px;display:block}
+.dual-feature-title{font-weight:700;font-size:14px;color:var(--ink);margin-bottom:4px}
+.dual-feature-desc{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+@media(max-width:960px){
+  .dual-showcase-grid{grid-template-columns:1fr;gap:40px;text-align:center}
+  .dual-showcase-content .badge-version-pill{margin-left:auto;margin-right:auto}
+  .dual-showcase-lede{margin-left:auto;margin-right:auto}
+  .dual-features-list{text-align:left}
+  .dual-mockup-wrapper{order:-1}
+}
+@media(max-width:720px){
+  .dual-showcase-section{padding-top:70px;padding-bottom:70px}
+  .dual-features-list{grid-template-columns:1fr;gap:14px}
+}
