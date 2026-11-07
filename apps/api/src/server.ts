@@ -3574,21 +3574,33 @@ function mapMember(row: Record<string, unknown>) {
 }
 
 function mapSubscription(familyId: string, row: Record<string, unknown> | undefined) {
+  if (!row) {
+    return {
+      currentPeriodEndsAt: null,
+      entitlements: [] as string[],
+      familyId,
+      payerUserId: null,
+      planId: null,
+      status: 'none',
+      store: null
+    };
+  }
+
   let entitlements: string[] = [];
-  if (Array.isArray(row?.entitlements)) {
+  if (Array.isArray(row.entitlements)) {
     entitlements = row.entitlements.map(String);
-  } else if (typeof row?.entitlements === 'string') {
+  } else if (typeof row.entitlements === 'string') {
     entitlements = row.entitlements.replace(/^\{|\}$/g, '').split(',').map((s) => s.trim()).filter(Boolean);
   }
 
   return {
-    currentPeriodEndsAt: safeIsoString(row?.current_period_ends_at),
+    currentPeriodEndsAt: safeIsoString(row.current_period_ends_at),
     entitlements,
     familyId,
-    payerUserId: row?.payer_user_id ? String(row.payer_user_id) : null,
-    planId: row?.plan_id ? String(row.plan_id) : null,
-    status: row?.status ? String(row.status) : 'none',
-    store: row?.store ? String(row.store) : null
+    payerUserId: row.payer_user_id ? String(row.payer_user_id) : null,
+    planId: row.plan_id ? String(row.plan_id) : null,
+    status: row.status ? String(row.status) : 'none',
+    store: row.store ? String(row.store) : null
   };
 }
 
