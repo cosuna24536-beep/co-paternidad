@@ -28,3 +28,4 @@
 2026-11-07 · AG · Fix mapSubscription con guarda temprana if (!row), estrechado estricto de tipos, 0 problemas en VS Code/tsc, contenedor coparenting-api actualizado y tests pasando (Vitest 7/7, Flutter 7/7).
 2026-11-07 · AG · Creado flyer publicitario oficial de alta resolución (1080x1350) con mockup 3D dual (tema claro y oscuro), pilares de funcionalidad, insignia Google Play y guardado en marketing/coparenting_promotional_flyer.png.
 2026-11-07 · AG · Generado Kit publicitario completo de Meta Ads (3 ángulos en formatos 1:1 y 9:16) y Carrusel Educativo de 5 láminas (1080x1350) con copys persuasivos en marketing/campaign/creatives.
+2026-11-07 · AG · Integradas 5 skills maestras (ad-creative, email-systems, uiux-designer, mobile-developer, sql-optimization) tanto en la configuración global de Antigravity como en scripts/skills/catalog y registradas en CLAUDE.md.

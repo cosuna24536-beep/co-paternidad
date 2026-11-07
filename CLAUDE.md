@@ -81,6 +81,11 @@ marketing/          # Landing page, videos, campañas
 | `/flutter-performance-profiling` | Optimización de jank, memoria y framerate (A55 / Oppo A38) |
 | `/security-pii-auditor` | Blindaje de seguridad en Fastify/Postgres y privacidad de menores |
 | `/play-console-devops` | Pipeline estricto de incremento de versión, build AAB y release |
+| `ad-creative` | Performance marketing, ganchos de conversión y creativos publicitarios Meta/Google |
+| `email-systems` | Arquitectura de correos transaccionales, entregabilidad (SPF/DKIM) y plantillas |
+| `uiux-designer` | Tokens visuales, diseño no-adversarial, contraste WCAG y paletas claro/oscuro |
+| `mobile-developer` | Patrones de producción Flutter, arquitectura en capas y prevención de fugas |
+| `sql-optimization` | Análisis EXPLAIN, diseño de índices compuestos/parciales y transacciones concurrentes |
 
 ## Subagentes disponibles
 
