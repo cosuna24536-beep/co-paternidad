@@ -14,6 +14,16 @@ import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { GoogleAuth, OAuth2Client } from 'google-auth-library';
 
+import { env } from './config.js';
+import { pool, withTransaction } from './db.js';
+import type { AuthUser, FamilyRole } from './types.js';
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    user?: AuthUser;
+  }
+}
+
 const googleClient = new OAuth2Client();
 const fcmAuth = new GoogleAuth({
   scopes: ['https://www.googleapis.com/auth/firebase.messaging'],
@@ -27,16 +37,6 @@ async function getFcmAccessToken(): Promise<string | null> {
     return tokenResponse.token ?? null;
   } catch {
     return null;
-  }
-}
-
-import { env } from './config.js';
-import { pool, withTransaction } from './db.js';
-import type { AuthUser, FamilyRole } from './types.js';
-
-declare module 'fastify' {
-  interface FastifyRequest {
-    user?: AuthUser;
   }
 }
 
