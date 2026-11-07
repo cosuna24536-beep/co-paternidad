@@ -19,6 +19,8 @@ import 'settings_screen.dart';
 import 'vault_screen.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/custody_banner.dart';
+import '../widgets/custody_swap_card.dart';
+import '../widgets/custody_checkin_card.dart';
 import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/touchable_scale.dart';
 import '../services/theme_service.dart';
@@ -36,6 +38,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<Map<String, dynamic>> _children = [];
   Map<String, dynamic>? _balance;
   Map<String, dynamic>? _custodyData;
+  List<dynamic> _custodySwaps = [];
+  bool _checkinEnabled = false;
   bool _hasFamily = false;
   bool _isLoading = true;
   Timer? _autoRefreshTimer;
@@ -64,6 +68,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchChildren(),
         familyService.fetchExpensesBalance(),
         familyService.fetchCustody(),
+        familyService.fetchCustodySwaps(),
+        familyService.fetchCheckinSettings(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -71,6 +77,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _children = results[1] as List<Map<String, dynamic>>? ?? [];
         _balance = results[2] as Map<String, dynamic>?;
         _custodyData = results[3] as Map<String, dynamic>?;
+        _custodySwaps = results[4] as List<dynamic>? ?? [];
+        _checkinEnabled = (results[5] as Map<String, dynamic>?)?['enabled'] == true;
       });
     } catch (_) {}
   }
@@ -88,6 +96,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _children = [];
         _balance = null;
         _custodyData = null;
+        _custodySwaps = [];
+        _checkinEnabled = false;
         _isLoading = false;
       });
       return;
@@ -98,6 +108,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       familyService.fetchChildren(),
       familyService.fetchExpensesBalance(),
       familyService.fetchCustody(),
+      familyService.fetchCustodySwaps(),
+      familyService.fetchCheckinSettings(),
     ]);
 
     if (!mounted) return;
@@ -106,6 +118,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _children = results[1] as List<Map<String, dynamic>>? ?? [];
       _balance = results[2] as Map<String, dynamic>?;
       _custodyData = results[3] as Map<String, dynamic>?;
+      _custodySwaps = results[4] as List<dynamic>? ?? [];
+      _checkinEnabled = (results[5] as Map<String, dynamic>?)?['enabled'] == true;
       _isLoading = false;
     });
   }
@@ -357,11 +371,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 20),
                       _buildHeroCard(context, theyOwe, iOwe),
-                      if (_hasFamily)
+                      if (_hasFamily) ...[
                         CustodyBanner(
                           arrangement: _custodyData?['arrangement'] as Map<String, dynamic>?,
                           onRefresh: _loadData,
                         ),
+                        if (_custodySwaps.any((s) => s['status'] == 'pending')) ...[
+                          const SizedBox(height: 14),
+                          _buildSectionHeader(
+                            'Intercambio de días pendiente',
+                            'Responde o revisa los cambios de turno propuestos',
+                          ),
+                          const SizedBox(height: 8),
+                          ..._custodySwaps
+                              .where((s) => s['status'] == 'pending')
+                              .map((swap) => CustodySwapCard(
+                                    swap: swap as Map<String, dynamic>,
+                                    currentUserId: familyService.currentUserId,
+                                    onActionCompleted: _loadData,
+                                  )),
+                        ],
+                        if (_checkinEnabled) ...[
+                          const SizedBox(height: 14),
+                          CustodyCheckinCard(
+                            currentUserId: familyService.currentUserId,
+                            onCheckinUpdated: _loadData,
+                          ),
+                        ],
+                      ],
                       const SizedBox(height: 18),
                       _buildChildrenRow(),
                       const SizedBox(height: 28),

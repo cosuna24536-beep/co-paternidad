@@ -2574,6 +2574,371 @@ app.patch('/families/:familyId/custody/change-request/:requestId', { preHandler:
   return reply.send({ request_id: cr.id, status: 'approved', new_arrangement_id: newArrId });
 });
 
+// ─── CUSTODY SWAPS (INTERCAMBIO DE DÍAS) ──────────────────────────────────────
+
+app.post('/families/:familyId/custody/swaps', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = custodySwapCreateSchema.parse(request.body);
+  const coParents = await getCustodyCoParents(familyId, user.id);
+
+  const originalDateObj = new Date(`${input.original_date}T00:00:00Z`);
+  const now = new Date();
+  let expiresAt = new Date(originalDateObj.getTime() - 24 * 60 * 60 * 1000);
+
+  if (expiresAt <= now) {
+    if (originalDateObj < new Date(now.toISOString().slice(0, 10) + 'T00:00:00Z')) {
+      return reply.code(400).send({ error: 'cannot_swap_past_date', message: 'No se puede solicitar cambio para una fecha pasada' });
+    }
+    expiresAt = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+  }
+
+  const result = await pool.query<{ id: string }>(
+    `insert into custody_swap_requests
+       (family_id, requester_id, original_date, proposed_date, reason, status, expires_at)
+     values ($1, $2, $3, $4, $5, 'pending', $6)
+     returning id`,
+    [familyId, user.id, input.original_date, input.proposed_date ?? null, input.reason ?? null, expiresAt]
+  );
+
+  const swapId = result.rows[0].id;
+  await writeAudit(pool, familyId, user.id, 'custody_swap_requested', 'custody_swap_request', swapId);
+
+  if (coParents.other.fcmToken) {
+    sendFcmNotification(coParents.other.fcmToken, {
+      title: 'Solicitud de cambio de custodia',
+      body: `${coParents.self.displayName} solicitó intercambiar el día ${input.original_date}`,
+      data: { type: 'custody_swap', swap_id: swapId, family_id: familyId }
+    });
+  }
+
+  return reply.code(201).send({
+    id: swapId,
+    status: 'pending',
+    original_date: input.original_date,
+    proposed_date: input.proposed_date ?? null,
+    expires_at: expiresAt.toISOString()
+  });
+});
+
+app.get('/families/:familyId/custody/swaps', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+
+  await pool.query(
+    `update custody_swap_requests
+     set status = 'expired', updated_at = now()
+     where family_id = $1 and status in ('pending', 'counter_proposed') and expires_at < now()`,
+    [familyId]
+  );
+
+  const result = await pool.query(
+    `select csr.id, csr.family_id, csr.requester_id, csr.original_date::text, csr.proposed_date::text,
+            csr.reason, csr.status, csr.counter_date::text, csr.counter_reason,
+            csr.responded_by_id, csr.responded_at, csr.expires_at, csr.agreement_hash,
+            csr.created_at, csr.updated_at,
+            ur.display_name as requester_name,
+            ub.display_name as responded_by_name
+     from custody_swap_requests csr
+     left join users ur on ur.id = csr.requester_id
+     left join users ub on ub.id = csr.responded_by_id
+     where csr.family_id = $1
+     order by csr.created_at desc
+     limit 50`,
+    [familyId]
+  );
+
+  return reply.send({ swaps: result.rows });
+});
+
+app.post('/families/:familyId/custody/swaps/:swapId/respond', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, swapId } = custodySwapParamsSchema.parse(request.params);
+  const input = custodySwapRespondSchema.parse(request.body);
+  const coParents = await getCustodyCoParents(familyId, user.id);
+
+  const swapResult = await pool.query<{
+    id: string; family_id: string; requester_id: string; original_date: string; proposed_date: string | null; status: string; expires_at: Date;
+  }>(
+    `select id, family_id, requester_id, original_date::text, proposed_date::text, status, expires_at
+     from custody_swap_requests
+     where id = $1 and family_id = $2`,
+    [swapId, familyId]
+  );
+
+  if (swapResult.rows.length === 0) {
+    return reply.code(404).send({ error: 'swap_not_found', message: 'Solicitud no encontrada' });
+  }
+
+  const swap = swapResult.rows[0];
+
+  if (swap.status !== 'pending' && swap.status !== 'counter_proposed') {
+    return reply.code(409).send({ error: 'swap_already_resolved', message: `La solicitud ya está en estado ${swap.status}` });
+  }
+
+  if (new Date(swap.expires_at) < new Date()) {
+    await pool.query(`update custody_swap_requests set status = 'expired', updated_at = now() where id = $1`, [swapId]);
+    return reply.code(410).send({ error: 'swap_expired', message: 'La solicitud ha expirado' });
+  }
+
+  if (input.action === 'accept') {
+    const agreementHash = createHash('sha256')
+      .update(`${swap.id}:${swap.family_id}:${swap.requester_id}:${user.id}:${swap.original_date}:${swap.proposed_date ?? ''}:${new Date().toISOString()}`)
+      .digest('hex');
+
+    await withTransaction(async (client) => {
+      await client.query(
+        `update custody_swap_requests
+         set status = 'accepted', responded_by_id = $1, responded_at = now(),
+             agreement_hash = $2, updated_at = now()
+         where id = $3`,
+        [user.id, agreementHash, swapId]
+      );
+
+      await client.query(
+        `insert into events
+           (family_id, created_by_user_id, title, description, start_time, end_time, event_type, is_all_day)
+         values
+           ($1, $2, $3, $4, $5, $6, 'custody', true)`,
+        [
+          familyId,
+          user.id,
+          `Custodia intercambiada (${coParents.self.displayName} / ${coParents.other.displayName})`,
+          `Acuerdo mutuo de intercambio para el día ${swap.original_date}${swap.proposed_date ? ' por el ' + swap.proposed_date : ''}. Verificado SHA-256: ${agreementHash.slice(0, 16)}...`,
+          `${swap.original_date}T00:00:00Z`,
+          `${swap.original_date}T23:59:59Z`
+        ]
+      );
+    });
+
+    await writeAudit(pool, familyId, user.id, 'custody_swap_accepted', 'custody_swap_request', swapId);
+
+    if (coParents.other.fcmToken) {
+      sendFcmNotification(coParents.other.fcmToken, {
+        title: 'Cambio de custodia aceptado',
+        body: `${coParents.self.displayName} aceptó el cambio para el día ${swap.original_date}`,
+        data: { type: 'custody_swap', swap_id: swapId, status: 'accepted' }
+      });
+    }
+
+    return reply.send({ id: swapId, status: 'accepted', agreement_hash: agreementHash });
+  }
+
+  if (input.action === 'reject') {
+    await pool.query(
+      `update custody_swap_requests
+       set status = 'rejected', responded_by_id = $1, responded_at = now(), updated_at = now()
+       where id = $2`,
+      [user.id, swapId]
+    );
+
+    await writeAudit(pool, familyId, user.id, 'custody_swap_rejected', 'custody_swap_request', swapId);
+
+    if (coParents.other.fcmToken) {
+      sendFcmNotification(coParents.other.fcmToken, {
+        title: 'Solicitud de custodia rechazada',
+        body: `${coParents.self.displayName} no pudo aceptar el cambio para el día ${swap.original_date}`,
+        data: { type: 'custody_swap', swap_id: swapId, status: 'rejected' }
+      });
+    }
+
+    return reply.send({ id: swapId, status: 'rejected' });
+  }
+
+  if (input.action === 'counter_propose') {
+    if (!input.counter_date) {
+      return reply.code(400).send({ error: 'counter_date_required', message: 'Se requiere una fecha para la contrapropuesta' });
+    }
+
+    await pool.query(
+      `update custody_swap_requests
+       set status = 'counter_proposed', counter_date = $1, counter_reason = $2,
+           responded_by_id = $3, responded_at = now(), updated_at = now()
+       where id = $4`,
+      [input.counter_date, input.counter_reason ?? null, user.id, swapId]
+    );
+
+    await writeAudit(pool, familyId, user.id, 'custody_swap_counter_proposed', 'custody_swap_request', swapId);
+
+    if (coParents.other.fcmToken) {
+      sendFcmNotification(coParents.other.fcmToken, {
+        title: 'Contrapropuesta de custodia recibida',
+        body: `${coParents.self.displayName} propone cambiar por el día ${input.counter_date}`,
+        data: { type: 'custody_swap', swap_id: swapId, status: 'counter_proposed' }
+      });
+    }
+
+    return reply.send({ id: swapId, status: 'counter_proposed', counter_date: input.counter_date });
+  }
+});
+
+app.post('/families/:familyId/custody/swaps/:swapId/cancel', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, swapId } = custodySwapParamsSchema.parse(request.params);
+
+  const swap = await pool.query<{ id: string; requester_id: string; status: string }>(
+    `select id, requester_id, status from custody_swap_requests where id = $1 and family_id = $2`,
+    [swapId, familyId]
+  );
+
+  if (swap.rows.length === 0) {
+    return reply.code(404).send({ error: 'swap_not_found', message: 'Solicitud no encontrada' });
+  }
+
+  if (swap.rows[0].requester_id !== user.id) {
+    return reply.code(403).send({ error: 'only_requester_can_cancel', message: 'Solo el solicitante puede cancelar' });
+  }
+
+  if (swap.rows[0].status !== 'pending' && swap.rows[0].status !== 'counter_proposed') {
+    return reply.code(409).send({ error: 'cannot_cancel_resolved', message: 'No se puede cancelar una solicitud resuelta' });
+  }
+
+  await pool.query(
+    `update custody_swap_requests set status = 'cancelled', updated_at = now() where id = $1`,
+    [swapId]
+  );
+
+  await writeAudit(pool, familyId, user.id, 'custody_swap_cancelled', 'custody_swap_request', swapId);
+  return reply.send({ id: swapId, status: 'cancelled' });
+});
+
+// ─── CUSTODY CHECK-INS (ENTREGA Y RECEPCIÓN) ──────────────────────────────────
+
+app.get('/families/:familyId/custody/checkin-settings', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+
+  const result = await pool.query<{ custody_checkin_enabled: boolean }>(
+    `select custody_checkin_enabled from families where id = $1`,
+    [familyId]
+  );
+
+  return reply.send({
+    family_id: familyId,
+    custody_checkin_enabled: result.rows[0]?.custody_checkin_enabled ?? false
+  });
+});
+
+app.patch('/families/:familyId/custody/checkin-settings', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = custodyCheckinSettingsSchema.parse(request.body);
+  await getCustodyCoParents(familyId, user.id);
+
+  await pool.query(
+    `update families set custody_checkin_enabled = $1 where id = $2`,
+    [input.enabled, familyId]
+  );
+
+  await writeAudit(pool, familyId, user.id, 'custody_checkin_settings_updated', 'family', familyId);
+  return reply.send({
+    family_id: familyId,
+    custody_checkin_enabled: input.enabled
+  });
+});
+
+app.post('/families/:familyId/custody/checkins', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = custodyCheckinCreateSchema.parse(request.body);
+  const coParents = await getCustodyCoParents(familyId, user.id);
+
+  const result = await pool.query<{ id: string; checkin_time: Date }>(
+    `insert into custody_checkins
+       (family_id, user_id, checkin_type, checkin_time, note)
+     values ($1, $2, $3, now(), $4)
+     returning id, checkin_time`,
+    [familyId, user.id, input.checkin_type, input.note ?? null]
+  );
+
+  const checkinId = result.rows[0].id;
+  const checkinTime = result.rows[0].checkin_time;
+  await writeAudit(pool, familyId, user.id, 'custody_checkin_registered', 'custody_checkin', checkinId);
+
+  const timeStr = checkinTime.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' });
+
+  if (coParents.other.fcmToken) {
+    sendFcmNotification(coParents.other.fcmToken, {
+      title: 'Punto de entrega alcanzado',
+      body: `${coParents.self.displayName} llegó al punto de entrega (${timeStr})`,
+      data: { type: 'custody_checkin', checkin_id: checkinId, family_id: familyId }
+    });
+  }
+
+  return reply.code(201).send({
+    id: checkinId,
+    checkin_type: input.checkin_type,
+    checkin_time: checkinTime.toISOString(),
+    status: 'pending_confirmation'
+  });
+});
+
+app.get('/families/:familyId/custody/checkins', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await getCustodyCoParents(familyId, user.id);
+
+  const result = await pool.query(
+    `select cc.id, cc.family_id, cc.user_id, cc.checkin_type, cc.checkin_time, cc.note,
+            cc.confirmed_by_id, cc.confirmed_at, cc.created_at,
+            u.display_name as user_name,
+            uc.display_name as confirmed_by_name
+     from custody_checkins cc
+     join users u on u.id = cc.user_id
+     left join users uc on uc.id = cc.confirmed_by_id
+     where cc.family_id = $1
+     order by cc.checkin_time desc
+     limit 30`,
+    [familyId]
+  );
+
+  return reply.send({ checkins: result.rows });
+});
+
+app.post('/families/:familyId/custody/checkins/:checkinId/confirm', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, checkinId } = custodyCheckinParamsSchema.parse(request.params);
+  const coParents = await getCustodyCoParents(familyId, user.id);
+
+  const checkin = await pool.query<{ id: string; user_id: string; confirmed_at: Date | null }>(
+    `select id, user_id, confirmed_at from custody_checkins where id = $1 and family_id = $2`,
+    [checkinId, familyId]
+  );
+
+  if (checkin.rows.length === 0) {
+    return reply.code(404).send({ error: 'checkin_not_found', message: 'Check-in no encontrado' });
+  }
+
+  if (checkin.rows[0].confirmed_at) {
+    return reply.code(409).send({ error: 'already_confirmed', message: 'Este check-in ya fue confirmado' });
+  }
+
+  if (checkin.rows[0].user_id === user.id) {
+    return reply.code(400).send({ error: 'cannot_confirm_own_checkin', message: 'La confirmación debe hacerla el otro co-padre' });
+  }
+
+  await pool.query(
+    `update custody_checkins
+     set confirmed_by_id = $1, confirmed_at = now()
+     where id = $2`,
+    [user.id, checkinId]
+  );
+
+  await writeAudit(pool, familyId, user.id, 'custody_checkin_confirmed', 'custody_checkin', checkinId);
+
+  if (coParents.other.fcmToken) {
+    sendFcmNotification(coParents.other.fcmToken, {
+      title: 'Entrega confirmada',
+      body: `${coParents.self.displayName} ha confirmado la recepción exitosa`,
+      data: { type: 'custody_checkin', checkin_id: checkinId, status: 'confirmed' }
+    });
+  }
+
+  return reply.send({ id: checkinId, status: 'confirmed' });
+});
+
 // ──────────────────────────────────────────────────────────────────────────────
 
 app.setErrorHandler((error, request, reply) => {
@@ -3346,6 +3711,37 @@ const changeRequestActionSchema = z.object({
 const changeRequestParamsSchema = z.object({
   familyId: uuidSchema,
   requestId: uuidSchema
+});
+
+const custodySwapParamsSchema = z.object({
+  familyId: uuidSchema,
+  swapId: uuidSchema
+});
+
+const custodyCheckinParamsSchema = z.object({
+  familyId: uuidSchema,
+  checkinId: uuidSchema
+});
+
+const custodySwapCreateSchema = z.object({
+  original_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  proposed_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  reason: z.string().max(500).nullable().optional()
+});
+
+const custodySwapRespondSchema = z.object({
+  action: z.enum(['accept', 'reject', 'counter_propose']),
+  counter_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  counter_reason: z.string().max(500).optional()
+});
+
+const custodyCheckinSettingsSchema = z.object({
+  enabled: z.boolean()
+});
+
+const custodyCheckinCreateSchema = z.object({
+  checkin_type: z.enum(['arrival', 'departure', 'handover']).default('arrival'),
+  note: z.string().max(500).nullable().optional()
 });
 
 // ─── CUSTODY HELPERS ──────────────────────────────────────────────────────────

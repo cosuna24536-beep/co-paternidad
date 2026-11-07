@@ -36,6 +36,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _biometricEnabled = false;
   bool _hasPin = false;
   bool _custodyReminderEnabled = true;
+  bool _checkinEnabled = false;
 
   static final _privacyPolicyUri = Uri.parse(
     'https://coparentingmx-legal.web.app/legal/privacy.html',
@@ -60,15 +61,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final bioOn = await biometricAuthService.isBiometricEnabled();
       final pinOn = await biometricAuthService.hasConfiguredPin();
       final custodyRemOn = await notificationService.isCustodyReminderEnabled();
+      final checkinOn = await FamilyService().fetchCheckinSettings();
       if (mounted) {
         setState(() {
           _canBiometrics = canBio;
           _biometricEnabled = bioOn;
           _hasPin = pinOn;
           _custodyReminderEnabled = custodyRemOn;
+          _checkinEnabled = checkinOn;
         });
       }
     } catch (_) {}
+  }
+
+  Future<void> _toggleCheckin(bool value) async {
+    try {
+      await FamilyService().updateCheckinSettings(value);
+      if (mounted) {
+        setState(() => _checkinEnabled = value);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              value
+                  ? 'Registro de entrega y recepción activado'
+                  : 'Registro de entrega y recepción desactivado',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error actualizando ajuste: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _toggleCustodyReminder(bool value) async {
@@ -121,7 +149,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final hasPinNow = await biometricAuthService.hasConfiguredPin();
       setState(() => _hasPin = hasPinNow);
       messenger.showSnackBar(
-        const SnackBar(content: Text('PIN de 4 dígitos guardado correctamente')),
+        const SnackBar(
+          content: Text('PIN de 4 dígitos guardado correctamente'),
+        ),
       );
     }
   }
@@ -156,9 +186,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await biometricAuthService.clearPin();
     setState(() => _hasPin = false);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('PIN eliminado')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('PIN eliminado')));
     }
   }
 
@@ -208,7 +238,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     if (price == null) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('No se pudo determinar el precio del plan.')),
+        const SnackBar(
+          content: Text('No se pudo determinar el precio del plan.'),
+        ),
       );
       return;
     }
@@ -240,7 +272,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (children.isEmpty) {
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Registra primero un hijo en la familia para crear el gasto.'),
+          content: Text(
+            'Registra primero un hijo en la familia para crear el gasto.',
+          ),
         ),
       );
       return;
@@ -611,17 +645,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF2D2310) : const Color(0xFFFFFBEB),
+                color: isDark
+                    ? const Color(0xFF2D2310)
+                    : const Color(0xFFFFFBEB),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDark ? const Color(0xFFB45309) : const Color(0xFFFDE68A),
+                  color: isDark
+                      ? const Color(0xFFB45309)
+                      : const Color(0xFFFDE68A),
                 ),
               ),
               child: Row(
                 children: [
                   Icon(
                     Icons.warning_amber_rounded,
-                    color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706),
+                    color: isDark
+                        ? const Color(0xFFFBBF24)
+                        : const Color(0xFFD97706),
                     size: 26,
                   ),
                   const SizedBox(width: 12),
@@ -634,7 +674,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
-                            color: isDark ? Colors.white : const Color(0xFF92400E),
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF92400E),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -642,7 +684,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'Utiliza el asistente para crear tu espacio o unirte con el código de tu co-padre.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isDark ? const Color(0xFFD1D5DB) : const Color(0xFFB45309),
+                            color: isDark
+                                ? const Color(0xFFD1D5DB)
+                                : const Color(0xFFB45309),
                           ),
                         ),
                       ],
@@ -682,7 +726,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => const FamilySetupScreen(isDismissible: true),
+                    builder: (_) =>
+                        const FamilySetupScreen(isDismissible: true),
                   ),
                 );
                 if (mounted) setState(() {});
@@ -838,7 +883,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 14),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.description_outlined, color: Color(0xFF0058BE)),
+              leading: const Icon(
+                Icons.description_outlined,
+                color: Color(0xFF0058BE),
+              ),
               title: const Text('Exportar Reporte de Gastos (PDF)'),
               subtitle: const Text(
                 'Genera un documento claro y ordenado para apoyo y transparencia entre progenitores',
@@ -856,7 +904,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 14),
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Column(
               children: [
                 SwitchListTile(
@@ -866,7 +916,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: const Color(0xFF0058BE).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.fingerprint_rounded, color: Color(0xFF0058BE)),
+                    child: const Icon(
+                      Icons.fingerprint_rounded,
+                      color: Color(0xFF0058BE),
+                    ),
                   ),
                   title: const Text(
                     'Acceso biométrico',
@@ -879,7 +932,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: const TextStyle(fontSize: 12.5),
                   ),
                   value: _canBiometrics && _biometricEnabled,
-                  onChanged: _canBiometrics ? (val) => _toggleBiometrics(val) : null,
+                  onChanged: _canBiometrics
+                      ? (val) => _toggleBiometrics(val)
+                      : null,
                 ),
                 const Divider(height: 1, indent: 64),
                 ListTile(
@@ -889,7 +944,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: const Color(0xFF0D9488).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.pin_outlined, color: Color(0xFF0D9488)),
+                    child: const Icon(
+                      Icons.pin_outlined,
+                      color: Color(0xFF0D9488),
+                    ),
                   ),
                   title: const Text(
                     'PIN de 4 dígitos',
@@ -910,7 +968,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       if (_hasPin)
                         IconButton(
-                          icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626), size: 20),
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: Color(0xFFDC2626),
+                            size: 20,
+                          ),
                           tooltip: 'Eliminar PIN',
                           onPressed: _removePin,
                         ),
@@ -925,7 +987,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: const Color(0xFF0058BE).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.password_rounded, color: Color(0xFF0058BE)),
+                    child: const Icon(
+                      Icons.password_rounded,
+                      color: Color(0xFF0058BE),
+                    ),
                   ),
                   title: const Text(
                     'Cambiar contraseña',
@@ -957,7 +1022,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.devices_rounded, color: Color(0xFF8B5CF6)),
+                    child: const Icon(
+                      Icons.devices_rounded,
+                      color: Color(0xFF8B5CF6),
+                    ),
                   ),
                   title: const Text(
                     'Dispositivos de confianza',
@@ -984,7 +1052,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: const Color(0xFFEA580C).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.calendar_today_rounded, color: Color(0xFFEA580C)),
+                    child: const Icon(
+                      Icons.calendar_today_rounded,
+                      color: Color(0xFFEA580C),
+                    ),
                   ),
                   title: const Text(
                     'Recordatorio de cambio de custodia',
@@ -996,6 +1067,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   value: _custodyReminderEnabled,
                   onChanged: (val) => _toggleCustodyReminder(val),
+                ),
+                const Divider(height: 1),
+                SwitchListTile.adaptive(
+                  secondary: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.pin_drop_rounded,
+                      color: Color(0xFF10B981),
+                    ),
+                  ),
+                  title: const Text(
+                    'Registro de entrega y recepción',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Función opcional: registra la hora de llegada al punto de encuentro y confirmación mutua',
+                    style: TextStyle(fontSize: 12.5),
+                  ),
+                  value: _checkinEnabled,
+                  onChanged: (val) => _toggleCheckin(val),
                 ),
               ],
             ),
@@ -1095,14 +1190,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final badgeColor = isTrial
         ? const Color(0xFF7C3AED)
         : (sub?.hasAccess ?? false)
-            ? const Color(0xFF027A48)
-            : const Color(0xFF64748B);
+        ? const Color(0xFF027A48)
+        : const Color(0xFF64748B);
 
     final badgeBg = isTrial
         ? const Color(0xFFF3E8FF)
         : (sub?.hasAccess ?? false)
-            ? const Color(0xFFECFDF3)
-            : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9));
+        ? const Color(0xFFECFDF3)
+        : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9));
 
     return Container(
       decoration: BoxDecoration(
@@ -1190,10 +1285,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: Color(0xFF94A3B8),
-                    ),
+                    const Icon(Icons.chevron_right, color: Color(0xFF94A3B8)),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -1203,7 +1295,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.4,
-                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    color: isDark
+                        ? const Color(0xFF94A3B8)
+                        : const Color(0xFF64748B),
                   ),
                 ),
                 if (isTrial && sub != null) ...[
@@ -1227,7 +1321,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9),
+                      color: isDark
+                          ? const Color(0xFFA78BFA)
+                          : const Color(0xFF6D28D9),
                     ),
                   ),
                 ],
@@ -1266,7 +1362,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 16),
               const Row(
                 children: [
-                  Icon(Icons.assessment_outlined, color: Color(0xFF1E3A8A), size: 24),
+                  Icon(
+                    Icons.assessment_outlined,
+                    color: Color(0xFF1E3A8A),
+                    size: 24,
+                  ),
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1298,11 +1398,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: Colors.indigo.shade50,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.download_rounded, color: Color(0xFF1E3A8A)),
+                  child: const Icon(
+                    Icons.download_rounded,
+                    color: Color(0xFF1E3A8A),
+                  ),
                 ),
                 title: const Text(
                   'Descargar en el dispositivo',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: Color(0xFF0F172A),
+                  ),
                 ),
                 subtitle: const Text(
                   'Guarda el PDF directamente en tu carpeta de Descargas',
@@ -1329,17 +1436,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         .whereType<Map<String, dynamic>>()
                         .toList();
 
-                    final path = await PdfReportService().downloadExpensesReportToDevice(
-                      familyName: 'Familia CoParenting MX',
-                      expenses: castedExpenses,
-                      balance: balance,
-                      childName: childName,
-                    );
+                    final path = await PdfReportService()
+                        .downloadExpensesReportToDevice(
+                          familyName: 'Familia CoParenting MX',
+                          expenses: castedExpenses,
+                          balance: balance,
+                          childName: childName,
+                        );
 
                     if (mounted && path != null) {
                       messenger.showSnackBar(
                         SnackBar(
-                          content: Text('Reporte guardado en Descargas:\n$path'),
+                          content: Text(
+                            'Reporte guardado en Descargas:\n$path',
+                          ),
                           backgroundColor: const Color(0xFF1B5E20),
                           duration: const Duration(seconds: 6),
                           action: SnackBarAction(
@@ -1377,7 +1487,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 title: const Text(
                   'Compartir PDF / Imprimir',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: Color(0xFF0F172A),
+                  ),
                 ),
                 subtitle: const Text(
                   'Enviar a través de correo, Drive u otra aplicación',
@@ -1435,7 +1549,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 title: const Text(
                   'Expediente para abogado o mediador',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: Color(0xFF0F172A),
+                  ),
                 ),
                 subtitle: const Text(
                   'Plus · Gastos, acuerdos, eventos y chat con huella de integridad',
@@ -1456,7 +1574,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     await PdfReportService().generateAndShareDossier(data);
                   } catch (e) {
                     if (!mounted) return;
-                    final needsPlus = e.toString().contains('plus_access_required');
+                    final needsPlus = e.toString().contains(
+                      'plus_access_required',
+                    );
                     messenger.showSnackBar(
                       SnackBar(
                         content: Text(
@@ -1488,4 +1608,3 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 }
-

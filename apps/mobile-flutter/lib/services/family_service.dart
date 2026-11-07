@@ -835,6 +835,133 @@ class FamilyService {
       body: {'action': action},
     );
   }
+
+  // ── Custody Swaps (Intercambio de días) ──────────────────────────────────
+
+  Future<List<Map<String, dynamic>>> fetchCustodySwaps() async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId/custody/swaps');
+      if (response != null && response['swaps'] is List) {
+        return List<Map<String, dynamic>>.from(
+          (response['swaps'] as List).map((x) => Map<String, dynamic>.from(x)),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error fetching custody swaps: $e');
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>> requestCustodySwap({
+    required String originalDate,
+    String? proposedDate,
+    String? reason,
+  }) async {
+    if (_familyId == null) throw Exception('no_family');
+    final response = await ApiClient.request(
+      '/families/$_familyId/custody/swaps',
+      method: 'POST',
+      body: {
+        'original_date': originalDate,
+        if (proposedDate != null && proposedDate.isNotEmpty) 'proposed_date': proposedDate,
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+      },
+    );
+    return Map<String, dynamic>.from(response);
+  }
+
+  Future<Map<String, dynamic>> respondToCustodySwap({
+    required String swapId,
+    required String action,
+    String? counterDate,
+    String? counterReason,
+  }) async {
+    if (_familyId == null) throw Exception('no_family');
+    final body = <String, dynamic>{'action': action};
+    if (counterDate != null) body['counter_date'] = counterDate;
+    if (counterReason != null) body['counter_reason'] = counterReason;
+
+    final response = await ApiClient.request(
+      '/families/$_familyId/custody/swaps/$swapId/respond',
+      method: 'POST',
+      body: body,
+    );
+    return Map<String, dynamic>.from(response);
+  }
+
+  Future<void> cancelCustodySwap(String swapId) async {
+    if (_familyId == null) throw Exception('no_family');
+    await ApiClient.request(
+      '/families/$_familyId/custody/swaps/$swapId/cancel',
+      method: 'POST',
+      body: {},
+    );
+  }
+
+  // ── Custody Check-in (Entrega y Recepción) ───────────────────────────────
+
+  Future<bool> fetchCheckinSettings() async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request('/families/$_familyId/custody/checkin-settings');
+      if (response != null && response['custody_checkin_enabled'] != null) {
+        return response['custody_checkin_enabled'] == true;
+      }
+    } catch (e) {
+      debugPrint('Error fetching checkin settings: $e');
+    }
+    return false;
+  }
+
+  Future<void> updateCheckinSettings(bool enabled) async {
+    if (_familyId == null) throw Exception('no_family');
+    await ApiClient.request(
+      '/families/$_familyId/custody/checkin-settings',
+      method: 'PATCH',
+      body: {'enabled': enabled},
+    );
+  }
+
+  Future<Map<String, dynamic>> registerCheckin({
+    String checkinType = 'arrival',
+    String? note,
+  }) async {
+    if (_familyId == null) throw Exception('no_family');
+    final response = await ApiClient.request(
+      '/families/$_familyId/custody/checkins',
+      method: 'POST',
+      body: {
+        'checkin_type': checkinType,
+        if (note != null && note.isNotEmpty) 'note': note,
+      },
+    );
+    return Map<String, dynamic>.from(response);
+  }
+
+  Future<List<Map<String, dynamic>>> fetchCheckins() async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId/custody/checkins');
+      if (response != null && response['checkins'] is List) {
+        return List<Map<String, dynamic>>.from(
+          (response['checkins'] as List).map((x) => Map<String, dynamic>.from(x)),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error fetching checkins: $e');
+    }
+    return [];
+  }
+
+  Future<void> confirmCheckin(String checkinId) async {
+    if (_familyId == null) throw Exception('no_family');
+    await ApiClient.request(
+      '/families/$_familyId/custody/checkins/$checkinId/confirm',
+      method: 'POST',
+      body: {},
+    );
+  }
 }
 
 final familyService = FamilyService();

@@ -1,0 +1,339 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../services/family_service.dart';
+import '../services/haptic_feedback_service.dart';
+
+class RequestSwapDialog extends StatefulWidget {
+  final DateTime? initialDate;
+
+  const RequestSwapDialog({super.key, this.initialDate});
+
+  @override
+  State<RequestSwapDialog> createState() => _RequestSwapDialogState();
+}
+
+class _RequestSwapDialogState extends State<RequestSwapDialog> {
+  late DateTime _originalDate;
+  DateTime? _proposedDate;
+  final _reasonController = TextEditingController();
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    // Por defecto mañana o la fecha inicial provista
+    _originalDate = widget.initialDate ?? now.add(const Duration(days: 1));
+    if (_originalDate.isBefore(now)) {
+      _originalDate = now.add(const Duration(days: 1));
+    }
+  }
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  String _formatDate(DateTime d) {
+    const months = [
+      'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+      'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+    ];
+    const days = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+    return '${days[d.weekday % 7]}, ${d.day} de ${months[d.month - 1]} ${d.year}';
+  }
+
+  String _formatDateApi(DateTime d) {
+    return '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _pickDate({required bool isOriginal}) async {
+    final now = DateTime.now();
+    final initial = isOriginal ? _originalDate : (_proposedDate ?? _originalDate.add(const Duration(days: 7)));
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial.isBefore(now) ? now : initial,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+      helpText: isOriginal ? 'Selecciona el día que necesitas cambiar' : 'Selecciona el día que propones a cambio',
+      confirmText: 'Seleccionar',
+      cancelText: 'Cancelar',
+    );
+
+    if (picked != null) {
+      AppHaptics.selection();
+      setState(() {
+        if (isOriginal) {
+          _originalDate = picked;
+        } else {
+          _proposedDate = picked;
+        }
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    AppHaptics.light();
+    setState(() => _isLoading = true);
+
+    try {
+      await familyService.requestCustodySwap(
+        originalDate: _formatDateApi(_originalDate),
+        proposedDate: _proposedDate != null ? _formatDateApi(_proposedDate!) : null,
+        reason: _reasonController.text.trim(),
+      );
+
+      if (!mounted) return;
+      AppHaptics.success();
+      Navigator.of(context).pop(true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Solicitud de cambio enviada a tu co-padre'),
+          backgroundColor: Color(0xFF1E3A8A),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      AppHaptics.warning();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error enviando solicitud: ${e.toString().replaceAll("Exception: ", "")}'),
+          backgroundColor: Colors.red.shade800,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.grey.shade50;
+    final borderColor = isDark ? const Color(0xFF334155) : Colors.grey.shade200;
+
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E3A8A).withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.swap_horiz_rounded, color: Color(0xFF3B82F6), size: 24),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Cambio de Custodia',
+                          style: GoogleFonts.inter(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                          ),
+                        ),
+                        Text(
+                          'Solicitud formal de intercambio de turno',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+
+              // 1. Fecha original
+              Text(
+                'DÍA QUE NECESITAS CAMBIAR',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: () => _pickDate(isOriginal: true),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: borderColor),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.calendar_today_rounded, size: 18, color: Color(0xFF3B82F6)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _formatDate(_originalDate),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 2. Fecha propuesta (opcional o requerida)
+              Text(
+                'DÍA QUE PROPONES A CAMBIO (OPCIONAL)',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              InkWell(
+                onTap: () => _pickDate(isOriginal: false),
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: borderColor),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.swap_calls_rounded, size: 18, color: Color(0xFF10B981)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          _proposedDate != null ? _formatDate(_proposedDate!) : 'Sin fecha específica (día libre)',
+                          style: TextStyle(
+                            fontWeight: _proposedDate != null ? FontWeight.bold : FontWeight.normal,
+                            fontSize: 13.5,
+                            color: _proposedDate != null ? null : Colors.grey.shade500,
+                          ),
+                        ),
+                      ),
+                      if (_proposedDate != null)
+                        IconButton(
+                          icon: const Icon(Icons.close, size: 16, color: Colors.grey),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: () => setState(() => _proposedDate = null),
+                        )
+                      else
+                        const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // 3. Motivo o nota
+              Text(
+                'MOTIVO O MENSAJE PARA TU CO-PADRE',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _reasonController,
+                maxLines: 2,
+                maxLength: 250,
+                decoration: InputDecoration(
+                  hintText: 'Ej. Tengo viaje de trabajo, ¿podemos cambiarlo por el siguiente fin de semana?',
+                  hintStyle: TextStyle(fontSize: 12.5, color: Colors.grey.shade400),
+                  filled: true,
+                  fillColor: cardBg,
+                  contentPadding: const EdgeInsets.all(12),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: borderColor)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: borderColor)),
+                ),
+                style: const TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 6),
+
+              // Expiración informativa
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 16, color: Colors.amber),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'La solicitud expira 24 horas antes del día solicitado si no hay respuesta.',
+                        style: TextStyle(fontSize: 11, color: Colors.amber),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // Botones de acción
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Text('Cancelar', style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1E3A8A),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: _isLoading
+                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                          : const Text('Enviar Solicitud', style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
