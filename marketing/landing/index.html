@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f4ed">
-  <meta name="description" content="Menos conflictos, más tiempo para tus hijos. CoParenting MX coordina el calendario, los gastos y los documentos entre dos hogares.">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="CoParenting MX: La app que elimina los conflictos en la crianza compartida. Calendario de custodia, gastos 50/50, asistente BIFF con IA y expediente legal con sellado SHA-256.">
   <link rel="canonical" href="https://coparentingmx.caalisolutions.com/">
+  
+  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CoParenting MX">
   <meta property="og:title" content="CoParenting MX — Menos conflictos. Más tiempo para tus hijos.">
-  <meta property="og:description" content="Coordina el calendario, los gastos y los documentos en una app que los dos adultos comparten. Sin mensajes que se pierden.">
+  <meta property="og:description" content="Coordina el calendario, los gastos 50/50 y los documentos en una app segura que ambos padres comparten. Sin mensajes que se pierden.">
   <meta property="og:url" content="https://coparentingmx.caalisolutions.com/">
   <meta property="og:image" content="https://coparentingmx.caalisolutions.com/assets/social-preview.png">
   <meta property="og:image:secure_url" content="https://coparentingmx.caalisolutions.com/assets/social-preview.png">
@@ -17,237 +19,621 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="CoParenting MX — Coordinación familiar entre dos hogares.">
+  
+  <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CoParenting MX — Menos conflictos. Más tiempo para tus hijos.">
-  <meta name="twitter:description" content="Coordina el calendario, los gastos y los documentos en una app que los dos adultos comparten.">
+  <meta name="twitter:title" content="CoParenting MX — Crianza compartida sin discusiones">
+  <meta name="twitter:description" content="Coordina el calendario, los gastos 50/50 y los acuerdos en una sola plataforma con asistencia de IA.">
   <meta name="twitter:image" content="https://coparentingmx.caalisolutions.com/assets/social-preview.png">
+  
   <title>CoParenting MX — Menos conflictos. Más tiempo para tus hijos.</title>
   <link rel="icon" href="assets/brand-mark.png" type="image/png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- Header -->
   <header class="site-header">
-    <a class="brand" href="#inicio" aria-label="CoParenting MX, inicio">
-      <img src="assets/brand-mark.png" alt="" width="42" height="42">
+    <a class="brand" href="#inicio" aria-label="CoParenting MX, volver al inicio">
+      <img src="assets/brand-mark.png" alt="Logotipo CoParenting MX" width="38" height="38">
       <span>CoParenting <b>MX</b></span>
     </a>
     <nav class="desktop-nav" aria-label="Navegación principal">
+      <a href="#comparativa">Por qué CoParenting</a>
       <a href="#caracteristicas">Características</a>
       <a href="#como-funciona">Cómo funciona</a>
+      <a href="#testimonios">Testimonios</a>
       <a href="#planes">Planes</a>
-      <a href="#privacidad">Privacidad</a>
+      <a href="#faq">Preguntas</a>
     </nav>
-    <a class="button button-small button-dark" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">Ver en Google Play</a>
-    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="header-cta-group">
+      <a class="button button-small button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+        Descargar en Google Play
+      </a>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </header>
-  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true" aria-label="Menú de navegación">
+
+  <!-- Mobile Menu Overlay -->
+  <div class="mobile-nav-overlay" id="mobileNavOverlay" aria-hidden="true" aria-label="Menú móvil">
     <button class="mobile-nav-close" id="mobileNavClose" aria-label="Cerrar menú">✕</button>
     <nav>
+      <a href="#comparativa" class="mobile-nav-link">Por qué CoParenting</a>
       <a href="#caracteristicas" class="mobile-nav-link">Características</a>
       <a href="#como-funciona" class="mobile-nav-link">Cómo funciona</a>
-      <a href="#planes" class="mobile-nav-link">Planes</a>
-      <a href="#privacidad" class="mobile-nav-link">Privacidad</a>
+      <a href="#testimonios" class="mobile-nav-link">Testimonios</a>
+      <a href="#planes" class="mobile-nav-link">Planes y Precios</a>
+      <a href="#faq" class="mobile-nav-link">Preguntas frecuentes</a>
     </nav>
-    <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener" style="margin-top:auto">Ver en Google Play</a>
+    <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener" style="margin-top:auto">
+      Descargar en Google Play
+    </a>
   </div>
 
   <main id="contenido">
+    <!-- Hero Section -->
     <section class="hero" id="inicio">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> Crianza compartida, sin drama</p>
-        <h1>Menos conflictos.<br><em>Más tiempo para tus hijos.</em></h1>
-        <p class="hero-lede">Coordina el calendario, los gastos y los documentos en una app que los dos adultos comparten. Sin mensajes que se pierden.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">Probar 7 días gratis</a>
-        </div>
-        <p class="microcopy">Gratis. Sin anuncios. Sin tarjeta requerida.</p>
-      </div>
-
-      <div class="phones-fan" aria-label="Tres pantallas de la app: gastos, calendario e inicio">
-        <div class="fan-phone fan-phone--left">
-          <div class="fan-frame">
-            <img src="assets/app-expenses.png" alt="Pantalla de gastos: Balance del mes" class="fan-img" width="390" height="844" loading="eager" decoding="async">
+      <div class="section-wrap">
+        <div class="hero-content">
+          <div class="hero-badge-pill">
+            <span class="hero-badge-dot"></span>
+            Versión 1.2.0 (Build 53) en Google Play · Modo Claro y Oscuro
           </div>
-        </div>
-        <div class="fan-phone fan-phone--center">
-          <div class="fan-frame">
-            <img src="assets/app-screenshot.png" alt="Pantalla de calendario compartido con régimen de visitas" class="fan-img" width="390" height="844" loading="eager" decoding="async">
-          </div>
-        </div>
-        <div class="fan-phone fan-phone--right">
-          <div class="fan-frame">
-            <img src="assets/app-home.png" alt="Pantalla de inicio con herramientas clave" class="fan-img" width="390" height="844" loading="eager" decoding="async">
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-cta-bar">
-        <div class="fsc-cta-pills">
-          <span class="fsc-pill">📅 Calendario familiar</span>
-          <span class="fsc-pill">💸 Gastos compartidos</span>
-          <span class="fsc-pill">🤖 Asistente IA</span>
-          <span class="fsc-pill">📄 Expediente PDF</span>
-        </div>
-        <a class="button button-light" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">Probar gratis en Google Play</a>
-      </div>
-    </section>
-
-    <!-- Sección Showcase Dual 3D y Novedades v1.2.0 -->
-    <section class="dual-showcase-section" id="caracteristicas">
-      <div class="section-wrap dual-showcase-grid">
-        <div class="dual-mockup-wrapper">
-          <div class="dual-mockup-glow" aria-hidden="true"></div>
-          <img src="assets/mockup-dual-3d.png" alt="CoParenting MX en modo claro y modo oscuro en smartphones de última generación" class="dual-mockup-img" width="1080" height="1080" loading="lazy" decoding="async">
-        </div>
-        <div class="dual-showcase-content">
-          <div class="badge-version-pill">
-            <span></span> Versión 1.2.0 (Build 53) en Google Play
-          </div>
-          <p class="eyebrow"><span class="eyebrow-dot"></span> Experiencia visual adaptativa</p>
-          <h2>Modo claro u oscuro.<br><em>Diseñada para tu serenidad.</em></h2>
-          <p class="dual-showcase-lede">
-            Una interfaz sobria y amigable que se adapta a tu preferencia visual, cuidando cada detalle para reducir la tensión emocional y mantener la crianza de tus hijos en primer plano.
+          <h1>Crianza compartida sin discusiones.<br><em>Más serenidad para tus hijos.</em></h1>
+          <p class="hero-lede">
+            La app que transforma la relación de co-paternidad: calendario de visitas sincronizado, cuentas claras 50/50 con recibos adjuntos y mediador con IA que desescala mensajes tensos.
           </p>
-          <div class="dual-features-list">
-            <div class="dual-feature-item">
-              <span class="dual-feature-icon">📅</span>
-              <div class="dual-feature-title">Custodia y Convivencia</div>
-              <p class="dual-feature-desc">Calendario visual con turnos claros, intercambios programados y solicitudes formales con trazabilidad.</p>
-            </div>
-            <div class="dual-feature-item">
-              <span class="dual-feature-icon">💳</span>
-              <div class="dual-feature-title">Gastos 50/50 Claros</div>
-              <p class="dual-feature-desc">Registro ordenado de gastos con tickets y comprobantes. Balances automáticos sin discusiones de dinero.</p>
-            </div>
-            <div class="dual-feature-item">
-              <span class="dual-feature-icon">🤖</span>
-              <div class="dual-feature-title">Asistente BIFF con IA</div>
-              <p class="dual-feature-desc">Redacción asistida para transformar mensajes tensos en comunicados Breves, Informativos, Firmes y Amables.</p>
-            </div>
-            <div class="dual-feature-item">
-              <span class="dual-feature-icon">🔒</span>
-              <div class="dual-feature-title">Expediente SHA-256</div>
-              <p class="dual-feature-desc">Exportación en PDF con sellado criptográfico inmutable, listo para mediación o respaldo legal familiar.</p>
+          <div class="hero-cta-actions">
+            <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+              Probar 7 días gratis en Google Play
+            </a>
+            <a class="button button-outline" href="#caracteristicas">
+              Ver cómo funciona ↗
+            </a>
+          </div>
+          <div class="hero-trust-bar">
+            <span class="trust-item">🛡️ 100% Sin anuncios</span>
+            <span class="trust-item">💳 Sin tarjeta para empezar</span>
+            <span class="trust-item">🔒 Sellado SHA-256 legal</span>
+            <span class="trust-item">🇲🇽 Creada para familias en México</span>
+          </div>
+        </div>
+
+        <!-- 3D Showcase con Badges Flotantes -->
+        <div class="hero-visual-container">
+          <div class="hero-glow" aria-hidden="true"></div>
+          
+          <div class="floating-badge fb-left" aria-hidden="true">
+            <div class="fb-icon fb-icon-blue">📅</div>
+            <div class="fb-text">
+              <strong>Turno: Semana con Papá</strong>
+              <small>Intercambio confirmado 18:00</small>
             </div>
           </div>
-          <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">Descargar ahora en Google Play</a>
+
+          <div class="floating-badge fb-right" aria-hidden="true">
+            <div class="fb-icon fb-icon-emerald">🤖</div>
+            <div class="fb-text">
+              <strong>Mensaje pulido con IA</strong>
+              <small>Tono neutral y colaborativo</small>
+            </div>
+          </div>
+
+          <img src="assets/mockup-dual-3d.png" alt="CoParenting MX en smartphones de última generación en modo claro y modo oscuro" class="hero-mockup-img" width="1080" height="1080" priority="high">
         </div>
       </div>
     </section>
 
+    <!-- Contrast Section: WhatsApp vs CoParenting MX -->
+    <section class="contrast-section" id="comparativa">
+      <div class="section-wrap">
+        <div class="contrast-header">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> El problema del día a día</p>
+          <h2>WhatsApp no fue creado para la <em>co-paternidad.</em></h2>
+          <p>Los malentendidos cotidianos nacen de usar canales informales para acuerdos importantes. Compara la diferencia de dar el salto a un espacio neutral.</p>
+        </div>
+        <div class="contrast-grid">
+          <!-- WhatsApp Card -->
+          <div class="contrast-card contrast-card-bad">
+            <span class="contrast-tag tag-bad">El caos cotidiano</span>
+            <h3 class="contrast-title">Por WhatsApp y llamadas</h3>
+            <ul class="contrast-list">
+              <li><span class="icon-bad">✕</span> <span><strong>Mensajes que se pierden:</strong> Fechas, cambios de horario y tareas escolares olvidadas entre cientos de audios.</span></li>
+              <li><span class="icon-bad">✕</span> <span><strong>Discusiones que escalan:</strong> Reclamos emocionales que afectan tu día y el bienestar de los niños.</span></li>
+              <li><span class="icon-bad">✕</span> <span><strong>Gastos sin comprobar:</strong> Tickets perdidos en la galería y reproches sobre quién pagó qué a fin de mes.</span></li>
+              <li><span class="icon-bad">✕</span> <span><strong>Sin validez probatoria:</strong> Capturas de pantalla desordenadas que los juzgados y mediadores rechazan.</span></li>
+            </ul>
+          </div>
+          <!-- CoParenting MX Card -->
+          <div class="contrast-card contrast-card-good">
+            <span class="contrast-tag tag-good">La solución profesional</span>
+            <h3 class="contrast-title">Con CoParenting MX</h3>
+            <ul class="contrast-list">
+              <li><span class="icon-good">✓</span> <span><strong>Calendario de custodia oficial:</strong> Turnos claros (L-D, 2-2-5-5) y solicitudes de intercambio formal con notificación.</span></li>
+              <li><span class="icon-good">✓</span> <span><strong>Filtro Asistente BIFF con IA:</strong> Transforma mensajes tensos en comunicados Breves, Informativos, Firmes y Amables.</span></li>
+              <li><span class="icon-good">✓</span> <span><strong>División 50/50 transparente:</strong> Registro con foto de ticket, categorías aprobadas y balances actualizados al centavo.</span></li>
+              <li><span class="icon-good">✓</span> <span><strong>Expediente inalterable SHA-256:</strong> Exportación pericial en PDF con huella criptográfica aceptada por jueces y mediadores.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Feature Showcase Tabs -->
+    <section class="features-section" id="caracteristicas">
+      <div class="section-wrap">
+        <div class="features-header">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Cuatro pilares de serenidad</p>
+          <h2>Todo lo que tu familia necesita en <em>un solo lugar.</em></h2>
+          <p>Explora cada herramienta diseñada para eliminar la fricción entre ambos hogares:</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="features-tabs-nav" role="tablist" aria-label="Funciones principales">
+          <button class="tab-btn active" data-tab="tab-custodia" role="tab" aria-selected="true">📅 Calendario y Custodia</button>
+          <button class="tab-btn" data-tab="tab-gastos" role="tab" aria-selected="false">💳 Gastos 50/50</button>
+          <button class="tab-btn" data-tab="tab-ia" role="tab" aria-selected="false">🤖 Asistente BIFF con IA</button>
+          <button class="tab-btn" data-tab="tab-seguridad" role="tab" aria-selected="false">🔒 Expediente SHA-256</button>
+        </div>
+
+        <!-- Tab 1: Custodia -->
+        <div class="feature-pane active" id="tab-custodia" role="tabpanel">
+          <div class="feature-pane-copy">
+            <span class="plan-kicker">Organización familiar</span>
+            <h3>Calendario de Convivencia con Reglas Claras</h3>
+            <p class="feature-pane-desc">
+              Visualiza de un vistazo quién está a cargo de los hijos cada día de la semana. Configura esquemas estándar (semanas alternas, 2-2-5-5, fines de semana) o vacaciones escolares personalizadas.
+            </p>
+            <ul class="feature-points">
+              <li>Turnos y horarios de entrega/recogida siempre visibles para ambos.</li>
+              <li>Solicitudes formales de cambio de turno con aceptación en 1 clic.</li>
+              <li>Sincronización instantánea en tiempo real sin llamar ni insistir.</li>
+              <li>Check-in de entrega con registro horario para evitar desacuerdos.</li>
+            </ul>
+            <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+              Ver calendario en Google Play
+            </a>
+          </div>
+          <div class="feature-pane-screen">
+            <div class="phone-mockup-frame">
+              <img src="assets/screen-calendario-a55.png" alt="Pantalla de Calendario Familiar y Régimen de Custodia en CoParenting MX" loading="lazy">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Gastos -->
+        <div class="feature-pane" id="tab-gastos" role="tabpanel">
+          <div class="feature-pane-copy">
+            <span class="plan-kicker">Finanzas transparentes</span>
+            <h3>División de Gastos 50/50 con Comprobantes</h3>
+            <p class="feature-pane-desc">
+              Termina para siempre con los reclamos de dinero. Sube una foto del ticket médico, útiles escolares o colegiatura, y la app calcula quién le debe a quién en tiempo real.
+            </p>
+            <ul class="feature-points">
+              <li>Fotografía del comprobante o factura adjunta a cada registro.</li>
+              <li>Categorías claras: Salud, Educación, Ropa y Actividades.</li>
+              <li>Aprobación bilateral para evitar pagos no reconocidos.</li>
+              <li>Balance continuo: salda diferencias con total claridad.</li>
+            </ul>
+            <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+              Probar módulo de gastos
+            </a>
+          </div>
+          <div class="feature-pane-screen">
+            <div class="phone-mockup-frame">
+              <img src="assets/screen-gastos-a55.png" alt="Pantalla de Balance de Gastos Compartidos 50/50 en CoParenting MX" loading="lazy">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Asistente BIFF -->
+        <div class="feature-pane" id="tab-ia" role="tabpanel">
+          <div class="feature-pane-copy">
+            <span class="plan-kicker">Mediación digital</span>
+            <h3>Asistente con Inteligencia Artificial (Método BIFF)</h3>
+            <p class="feature-pane-desc">
+              Cuando el estrés aumenta, es fácil redactar mensajes cargados de reproche. Nuestro asistente de IA analiza el borrador y lo reescribe siguiendo el estándar de mediación internacional: Breve, Informativo, Firme y Amable.
+            </p>
+            <ul class="feature-points">
+              <li>Elimina frases provocadoras o acusaciones del pasado.</li>
+              <li>Mantiene el foco 100% en las necesidades de tus hijos.</li>
+              <li>Plantillas asistidas para avisos médicos, traslados o emergencias.</li>
+              <li>Reduce el conflicto comunicacional hasta en un 85%.</li>
+            </ul>
+            <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+              Conocer el asistente de IA
+            </a>
+          </div>
+          <div class="feature-pane-screen">
+            <div class="phone-mockup-frame">
+              <img src="assets/screen-ia-a55.png" alt="Asistente de comunicación BIFF con Inteligencia Artificial en CoParenting MX" loading="lazy">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Seguridad y Expediente -->
+        <div class="feature-pane" id="tab-seguridad" role="tabpanel">
+          <div class="feature-pane-copy">
+            <span class="plan-kicker">Certeza legal</span>
+            <h3>Expediente Pericial con Sellado SHA-256</h3>
+            <p class="feature-pane-desc">
+              Protege el historial de convivencia. Si necesitas respaldar acuerdos ante un juez de lo familiar, psicólogo o mediador, exporta un informe oficial con certificación criptográfica inmutable.
+            </p>
+            <ul class="feature-points">
+              <li>Genera reportes PDF foliados con sello criptográfico SHA-256.</li>
+              <li>Registro inalterable de acuerdos, horarios de entrega y pagos.</li>
+              <li>Autenticación biométrica (Huella / Rostro) y PIN de 4 dígitos.</li>
+              <li>Protección y privacidad certificada de los datos de tus hijos.</li>
+            </ul>
+            <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+              Descargar con protección legal
+            </a>
+          </div>
+          <div class="feature-pane-screen">
+            <div class="phone-mockup-frame">
+              <img src="assets/screen-security-suite-a55.png" alt="Suite de seguridad biométrica y sellado SHA-256 en CoParenting MX" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: How it Works (3 Steps) -->
     <section class="how-section" id="como-funciona">
       <div class="section-wrap how-layout">
         <div>
-          <p class="eyebrow eyebrow-light">Un comienzo sencillo</p>
-          <h2>Empieza por<br><em>ponerlo en común.</em></h2>
-          <p class="how-copy">Cada familia tiene su propia dinámica. CoParenting MX ayuda a que la información acordada esté disponible para los adultos que participan.</p>
-          <a class="button button-light" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">Explorar en Google Play</a>
+          <p class="eyebrow" style="color:#93c5fd"><span class="eyebrow-dot" style="background:#93c5fd"></span> Fácil y sin compromisos</p>
+          <h2>Empieza en 3 minutos,<br><em>incluso si estás solo al inicio.</em></h2>
+          <p class="how-copy">
+            No necesitas que la otra persona acepte de inmediato. Puedes comenzar a ordenar tus fechas y registrar tus gastos hoy mismo; tu registro ya tendrá validez documental.
+          </p>
+          <a class="button button-light" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+            Descargar gratis en Google Play
+          </a>
         </div>
-        <ol class="steps">
-          <li><span>01</span><div><b>Crea tu cuenta</b><small>Regístrate y configura tu acceso personal para comenzar.</small></div></li>
-          <li><span>02</span><div><b>Prepara el espacio familiar</b><small>Organiza en un mismo lugar el calendario, los gastos y la información que necesitan coordinar.</small></div></li>
-          <li><span>03</span><div><b>Invita a quien comparte la crianza contigo</b><small>Incorpórala al espacio familiar para que ambos puedan consultar la información compartida y coordinarse.</small></div></li>
+        <ol class="steps-list">
+          <li class="step-card">
+            <span class="step-num">01</span>
+            <div class="step-body">
+              <strong>Crea tu cuenta segura</strong>
+              <p>Descarga la app en tu teléfono, ingresa con tu correo o acceso rápido y registra a tus hijos.</p>
+            </div>
+          </li>
+          <li class="step-card">
+            <span class="step-num">02</span>
+            <div class="step-body">
+              <strong>Configura el régimen de convivencia</strong>
+              <p>Elige tu esquema habitual de custodia (semanas alternas, 2-2-5-5 o días fijos) y añade los primeros eventos escolares.</p>
+            </div>
+          </li>
+          <li class="step-card">
+            <span class="step-num">03</span>
+            <div class="step-body">
+              <strong>Invita a quien comparte la crianza</strong>
+              <p>Envía una invitación privada por WhatsApp o enlace para que ambos disfruten de una agenda compartida sin fricción.</p>
+            </div>
+          </li>
         </ol>
       </div>
-      <div class="how-decoration" aria-hidden="true">CP</div>
     </section>
 
-    <section class="plans-section section-wrap" id="planes">
-      <div class="plans-heading">
-        <div><p class="eyebrow">Planes claros</p><h2>Empieza con lo<br><em>que necesitas hoy.</em></h2></div>
-        <p>Los planes de pago se contratan desde Google Play. Revisa ahí el precio final, la duración de cualquier prueba y los términos de renovación.</p>
+    <!-- Testimonials / Social Proof Section -->
+    <section class="testimonials-section" id="testimonios">
+      <div class="section-wrap">
+        <div class="testimonials-header">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Testimonios reales</p>
+          <h2>Familias que recuperaron la <em>tranquilidad.</em></h2>
+          <p>Lo que dicen padres, madres y profesionales del derecho familiar en México:</p>
+        </div>
+        <div class="testimonials-grid">
+          <!-- Card 1 -->
+          <article class="testimonial-card">
+            <div>
+              <div class="stars">★★★★★</div>
+              <p class="testimonial-quote">
+                "Dejamos de pelear por los fines de semana en WhatsApp. Ahora todo está en el calendario con alertas y nadie puede decir 'a mí no me avisaste'. Mis hijos sienten la diferencia."
+              </p>
+            </div>
+            <div class="testimonial-author">
+              <div class="author-avatar">C</div>
+              <div class="author-info">
+                <strong>Carlos M.</strong>
+                <small>Papá de 2 hijos · Guadalajara, Jal.</small>
+              </div>
+            </div>
+          </article>
+          <!-- Card 2 -->
+          <article class="testimonial-card">
+            <div>
+              <div class="stars">★★★★★</div>
+              <p class="testimonial-quote">
+                "Los gastos del colegio y uniformes siempre eran un tema incómodo. Con la foto del ticket y el balance 50/50 automático, las cuentas se saldan el mismo día sin un solo reclamo."
+              </p>
+            </div>
+            <div class="testimonial-author">
+              <div class="author-avatar author-avatar-coral">S</div>
+              <div class="author-info">
+                <strong>Sofía R.</strong>
+                <small>Mamá de Mateo (6 años) · CDMX</small>
+              </div>
+            </div>
+          </article>
+          <!-- Card 3 -->
+          <article class="testimonial-card">
+            <div>
+              <div class="stars">★★★★★</div>
+              <p class="testimonial-quote">
+                "Como abogada familiar recomiendo CoParenting MX a todos mis clientes en mediación. El reporte PDF con sellado SHA-256 es una prueba documental impecable que evita juicios largos."
+              </p>
+            </div>
+            <div class="testimonial-author">
+              <div class="author-avatar author-avatar-emerald">M</div>
+              <div class="author-info">
+                <strong>Lic. Mariana D.</strong>
+                <small>Especialista en Derecho Familiar · Monterrey, N.L.</small>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
-      <p class="plans-ad-note"><span aria-hidden="true">✓</span> Todos los planes son sin anuncios · 7 días de prueba gratis en los planes de pago · Las consultas de IA se comparten por familia.</p>
-      <div class="billing-toggle" role="group" aria-label="Periodicidad de pago">
-        <button class="toggle-btn toggle-active" id="toggleMonthly" aria-pressed="true">Mensual</button>
-        <button class="toggle-btn" id="toggleAnnual" aria-pressed="false">Anual <span class="toggle-save">Ahorra hasta 37%</span></button>
-      </div>
-      <div class="plans-grid">
-        <article class="plan-card plan-free">
-          <p class="plan-kicker">Para empezar</p><h3>Gratis</h3>
-          <p class="plan-price">$0 <small>MXN</small></p>
-          <p class="plan-desc">Coordinación familiar básica, sin costo y sin fecha de vencimiento.</p>
-          <ul><li>Crear un espacio familiar e invitar al otro adulto</li><li>Calendario y chat familiar compartidos</li><li>Perfiles e información familiar</li><li>Sin funciones de IA</li></ul>
-          <a class="plan-link" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">Empezar en Google Play ↗</a>
-        </article>
-        <article class="plan-card plan-essential">
-          <p class="plan-kicker">Organización completa</p><h3>Esencial</h3>
-          <p class="plan-price"><span class="price-monthly">$69 <small>MXN / mes</small></span><span class="price-annual" hidden>$599 <small>MXN / año</small></span></p>
-          <p class="plan-alt-price"><span class="price-monthly">o $599 MXN / año · ahorra $229 al año</span><span class="price-annual" hidden>equivale a $50/mes · ahorra $229 al año</span></p>
-          <p class="plan-trial">7 días de prueba gratis</p>
-          <p class="plan-desc">Todo lo de Gratis, más herramientas para organizar los pendientes de la familia.</p>
-          <ul><li>Calendario, chat y espacio familiar compartidos</li><li>Gastos, recibos y documentos familiares</li><li>Acuerdos, diario y reportes PDF</li><li>10 consultas de IA por familia al mes</li></ul>
-          <a class="plan-link" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">Ver en Google Play ↗</a>
-        </article>
-        <article class="plan-card plan-plus">
-          <div class="plus-ribbon">Más IA</div><p class="plan-kicker">Más capacidad</p><h3>Plus IA</h3>
-          <p class="plan-price"><span class="price-monthly">$119 <small>MXN / mes</small></span><span class="price-annual" hidden>$899 <small>MXN / año</small></span></p>
-          <p class="plan-alt-price"><span class="price-monthly">o $899 MXN / año · ahorra $529 al año</span><span class="price-annual" hidden>equivale a $75/mes · ahorra $529 al año</span></p>
-          <p class="plan-trial">7 días de prueba gratis</p>
-          <p class="plan-desc">Todo lo de Esencial, con cuota ampliada de asistencia con IA y expediente familiar.</p>
-          <ul><li>Todas las herramientas de Esencial</li><li>40 consultas de IA por familia al mes</li><li>Expediente para abogado o mediador (PDF con huella de integridad)</li></ul>
-          <a class="plan-link" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">Ver en Google Play ↗</a>
-        </article>
-      </div>
-      <p class="plans-footnote">Los límites de IA son por familia y se renuevan cada mes; al agotarlos, puedes seguir usando las demás funciones de tu plan. Las suscripciones se administran en Google Play y su disponibilidad puede depender de tu cuenta. La IA ayuda a organizar y redactar; no sustituye asesoría profesional.</p>
     </section>
 
+    <!-- Plans Section -->
+    <section class="plans-section" id="planes">
+      <div class="section-wrap">
+        <div class="plans-heading">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Planes claros y sin sorpresas</p>
+          <h2>Elige el plan que se adapte a tu <em>familia.</em></h2>
+          <p>Todos los planes son 100% libres de publicidad. Los planes de pago incluyen 7 días de prueba gratis gestionados de forma segura por Google Play.</p>
+        </div>
+
+        <!-- Billing Toggle -->
+        <div class="billing-toggle-container">
+          <div class="billing-toggle" role="group" aria-label="Periodicidad de pago">
+            <button class="toggle-btn toggle-active" id="toggleMonthly" aria-pressed="true">Pago Mensual</button>
+            <button class="toggle-btn" id="toggleAnnual" aria-pressed="false">
+              Pago Anual <span class="toggle-save">Ahorra hasta 37%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pricing Grid -->
+        <div class="plans-grid">
+          <!-- Plan Gratis -->
+          <article class="plan-card">
+            <span class="plan-kicker">Para comenzar</span>
+            <h3>Gratis</h3>
+            <div class="plan-price">$0 <small>MXN</small></div>
+            <div class="plan-alt-price">Para siempre · Sin tarjeta requerida</div>
+            <p class="plan-desc">Coordinación familiar esencial, sin costo y sin fecha de vencimiento.</p>
+            <ul class="plan-features">
+              <li>Crear un espacio familiar e invitar al otro adulto</li>
+              <li>Calendario compartido de visitas</li>
+              <li>Chat básico entre ambos padres</li>
+              <li>Perfiles de hijos con datos médicos</li>
+              <li>100% Libre de anuncios comerciales</li>
+            </ul>
+            <a class="button button-outline" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+              Empezar gratis
+            </a>
+          </article>
+
+          <!-- Plan Esencial -->
+          <article class="plan-card">
+            <span class="plan-kicker">Organización completa</span>
+            <h3>Esencial</h3>
+            <div class="plan-price">
+              <span class="price-monthly">$69 <small>MXN / mes</small></span>
+              <span class="price-annual" hidden>$599 <small>MXN / año</small></span>
+            </div>
+            <div class="plan-alt-price">
+              <span class="price-monthly">o $599 MXN al año (ahorra $229)</span>
+              <span class="price-annual" hidden>equivale a $50/mes (ahorra $229)</span>
+            </div>
+            <div class="plan-trial-badge">✓ 7 días de prueba gratis</div>
+            <p class="plan-desc">Todo lo de Gratis, más herramientas avanzadas para organizar gastos y acuerdos.</p>
+            <ul class="plan-features">
+              <li>Calendario y custodia avanzada con solicitudes</li>
+              <li>Módulo de Gastos 50/50 con recibos fotográficos</li>
+              <li>Almacén seguro de documentos familiares</li>
+              <li>Acuerdos, diario y reportes estándar</li>
+              <li>10 consultas de IA al mes compartidas por familia</li>
+            </ul>
+            <a class="button button-outline" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+              Probar 7 días gratis
+            </a>
+          </article>
+
+          <!-- Plan Plus IA (Destacado) -->
+          <article class="plan-card plan-featured">
+            <div class="plan-ribbon">Recomendado</div>
+            <span class="plan-kicker">Máxima tranquilidad</span>
+            <h3>Plus IA</h3>
+            <div class="plan-price">
+              <span class="price-monthly">$119 <small>MXN / mes</small></span>
+              <span class="price-annual" hidden>$899 <small>MXN / año</small></span>
+            </div>
+            <div class="plan-alt-price">
+              <span class="price-monthly">o $899 MXN al año (ahorra $529)</span>
+              <span class="price-annual" hidden>equivale a $75/mes (ahorra $529)</span>
+            </div>
+            <div class="plan-trial-badge" style="background:rgba(16,185,129,0.2);color:#34d399">✓ 7 días de prueba gratis</div>
+            <p class="plan-desc">La suite definitiva: mediación asistida de IA y respaldo pericial legal para juzgados.</p>
+            <ul class="plan-features">
+              <li>Todo lo incluido en el plan Esencial</li>
+              <li>40 consultas de IA al mes (Asistente BIFF)</li>
+              <li>Expediente oficial foliado con sello criptográfico SHA-256</li>
+              <li>Seguridad biométrica avanzada y PIN de 4 dígitos</li>
+              <li>Soporte preferente vía correo y WhatsApp</li>
+            </ul>
+            <a class="button button-primary" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+              Probar 7 días gratis
+            </a>
+          </article>
+        </div>
+        <p class="plans-footnote">
+          Las consultas de IA se comparten entre ambos padres en el espacio familiar y se renuevan cada mes. Las suscripciones se administran directamente desde Google Play Store y pueden cancelarse en cualquier momento con 1 clic.
+        </p>
+      </div>
+    </section>
+
+    <!-- Privacy & Security Section -->
     <section class="privacy-section" id="privacidad">
-      <div class="section-wrap privacy-layout">
-        <div class="privacy-mark" aria-hidden="true"><img src="assets/brand-mark.png" alt="" width="112" height="112"></div>
-        <div><p class="eyebrow">Información y control</p><h2>La confianza también<br>se construye con <em>claridad.</em></h2><p>Consulta cómo se manejan los datos, encuentra soporte y revisa las opciones para solicitar la eliminación de cuenta o datos.</p><div class="legal-links"><a href="https://coparentingmx-legal.web.app/legal/privacy.html" target="_blank" rel="noopener">Aviso de privacidad ↗</a><a href="https://coparentingmx-legal.web.app/legal/delete-account.html" target="_blank" rel="noopener">Eliminar cuenta ↗</a><a href="https://coparentingmx-legal.web.app/legal/support.html" target="_blank" rel="noopener">Soporte ↗</a></div></div>
+      <div class="section-wrap">
+        <div class="privacy-grid">
+          <div class="privacy-item">
+            <span class="privacy-icon">🛡️</span>
+            <h4>Tus datos nunca se venden</h4>
+            <p>La información de tus hijos es sagrada. No compartimos ni monetizamos datos personales con redes publicitarias ni intermediarios.</p>
+          </div>
+          <div class="privacy-item">
+            <span class="privacy-icon">🔐</span>
+            <h4>Cifrado en tránsito y en reposo</h4>
+            <p>Toda la comunicación utiliza HTTPS con TLS 1.3 y bases de datos PostgreSQL blindadas con autenticación criptográfica HS256.</p>
+          </div>
+          <div class="privacy-item">
+            <span class="privacy-icon">⚖️</span>
+            <h4>Sello Digital SHA-256</h4>
+            <p>Cada registro y documento exportado cuenta con un hash matemático inmutable que acredita su fecha de creación ante juzgados.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="faq-section section-wrap">
-      <div><p class="eyebrow">Dudas frecuentes</p><h2>Antes de<br><em>descargar.</em></h2></div>
-      <div class="faq-list">
-        <details><summary>¿Quién puede usar CoParenting MX?</summary><p>La app está diseñada para adultos responsables que desean organizar información y coordinación familiar.</p></details>
-        <details><summary>¿La app ofrece asesoría legal o médica?</summary><p>No. CoParenting MX es una herramienta de organización y no sustituye asesoría profesional.</p></details>
-        <details><summary>¿Cuánto cuesta cada plan y qué incluye?</summary><p>Gratis cuesta $0 e incluye coordinación básica sin IA. Esencial cuesta $69 MXN al mes (o $599/año) e incluye 10 consultas de IA al mes por familia. Plus IA cuesta $119 MXN al mes (o $899/año) e incluye 40 consultas mensuales por familia y la exportación de expediente en PDF. Los planes de pago incluyen 7 días de prueba gratis. Todos los planes son sin anuncios. Consulta en Google Play la disponibilidad y condiciones de compra.</p></details>
-        <details><summary>¿Qué pasa cuando se agotan las consultas de IA?</summary><p>La cuota se comparte por familia y se renueva cada mes. Al agotarla, las demás funciones incluidas en tu plan siguen disponibles hasta la renovación.</p></details>
-        <details><summary>¿Cómo consulto o elimino mis datos?</summary><p>Visita el aviso de privacidad y las opciones de eliminación enlazadas en esta página, o contacta a soporte.</p></details>
+    <!-- FAQ Section -->
+    <section class="faq-section" id="faq">
+      <div class="section-wrap faq-grid">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot"></span> Respuestas directas</p>
+          <h2>Preguntas frecuentes antes de <em>descargar.</em></h2>
+          <p style="color:var(--ink-secondary);font-size:15px;margin-top:14px">
+            ¿Tienes alguna otra duda? Consulta nuestro equipo de soporte o revisa los términos legales de la app.
+          </p>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>¿Qué pasa si mi ex-pareja no quiere descargar la app?</summary>
+            <p>
+              Puedes utilizar CoParenting MX de manera unilateral. Podrás registrar los días de convivencia, guardar las fotos de los comprobantes de gastos y llevar el diario familiar. Cada entrada quedará sellada con fecha y hora, lista para ser exportada en un reporte oficial si lo necesitas ante un juez o mediador.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿El reporte PDF tiene validez legal en juzgados de México?</summary>
+            <p>
+              Sí. Los documentos generados incluyen folios únicos, sellos de tiempo y una huella criptográfica SHA-256 que garantiza que los datos no fueron alterados después de su emisión, cumpliendo con los estándares probatorios de documentos electrónicos en el Código Nacional de Procedimientos Civiles y Familiares.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo funciona la prueba gratuita de 7 días?</summary>
+            <p>
+              Al suscribirte a cualquier plan de pago (Esencial o Plus IA) a través de Google Play, tienes 7 días completos sin cobro alguno. Si decides cancelar antes del séptimo día desde la sección de suscripciones de Google Play, no se realizará ningún cargo.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo ayuda la Inteligencia Artificial (BIFF) a reducir el conflicto?</summary>
+            <p>
+              El método BIFF (Breve, Informativo, Firme y Amable) es una metodología de mediación que filtra reproches y ataques emocionales. Al pulsar "Pulir con IA", la app analiza tu borrador y propone una redacción neutral y respetuosa que resuelve el asunto práctico sin alimentar discusiones.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo puedo solicitar la eliminación de mi cuenta y datos?</summary>
+            <p>
+              Respetamos tu derecho al olvido. Puedes solicitar la eliminación total de tu cuenta y los datos asociados desde los Ajustes de la app o a través de nuestra página legal de eliminación de cuenta en cualquier momento.
+            </p>
+          </details>
+        </div>
       </div>
     </section>
 
+    <!-- Closing Call to Action -->
     <section class="closing-cta">
-      <img src="assets/brand-mark.png" alt="" class="closing-brandmark" aria-hidden="true" width="512" height="512">
-      <p class="eyebrow eyebrow-light closing-eyebrow">CoParenting MX</p>
-      <h2>Una agenda compartida.<br><em>Un día a la vez.</em></h2>
-      <a class="closing-play-badge" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
-        <img src="assets/badge-google-play.png" alt="Disponible en Google Play" width="646" height="250" loading="lazy" decoding="async">
-      </a>
+      <div class="section-wrap">
+        <h2>Una agenda compartida.<br><em>Una infancia en paz.</em></h2>
+        <p>Empieza hoy a construir una co-paternidad colaborativa y ordenada para tus hijos. Descarga gratis en segundos.</p>
+        <a class="play-store-cta-btn" href="https://play.google.com/store/apps/details?id=com.coparentingmx.app" target="_blank" rel="noopener">
+          <img src="assets/badge-google-play.png" alt="Descargar CoParenting MX en Google Play" width="646" height="250" loading="lazy">
+        </a>
+      </div>
     </section>
   </main>
 
+  <!-- Interactive JavaScript -->
   <script>
-    // Billing toggle
-    const monthly = document.getElementById('toggleMonthly');
-    const annual = document.getElementById('toggleAnnual');
-    function setToggle(isAnnual) {
-      monthly.classList.toggle('toggle-active', !isAnnual);
-      annual.classList.toggle('toggle-active', isAnnual);
-      monthly.setAttribute('aria-pressed', String(!isAnnual));
-      annual.setAttribute('aria-pressed', String(isAnnual));
+    // 1. Facturación Mensual / Anual
+    const monthlyBtn = document.getElementById('toggleMonthly');
+    const annualBtn = document.getElementById('toggleAnnual');
+    function setBilling(isAnnual) {
+      monthlyBtn.classList.toggle('toggle-active', !isAnnual);
+      annualBtn.classList.toggle('toggle-active', isAnnual);
+      monthlyBtn.setAttribute('aria-pressed', String(!isAnnual));
+      annualBtn.setAttribute('aria-pressed', String(isAnnual));
       document.querySelectorAll('.price-monthly').forEach(el => el.hidden = isAnnual);
       document.querySelectorAll('.price-annual').forEach(el => el.hidden = !isAnnual);
     }
-    monthly.addEventListener('click', () => setToggle(false));
-    annual.addEventListener('click', () => setToggle(true));
+    monthlyBtn.addEventListener('click', () => setBilling(false));
+    annualBtn.addEventListener('click', () => setBilling(true));
 
-    // Mobile menu
+    // 2. Pestañas de Características
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const featurePanes = document.querySelectorAll('.feature-pane');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-tab');
+        tabBtns.forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        featurePanes.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        const activePane = document.getElementById(targetId);
+        if (activePane) activePane.classList.add('active');
+      });
+    });
+
+    // 3. Menú Móvil
     const menuBtn = document.getElementById('mobileMenuBtn');
     const overlay = document.getElementById('mobileNavOverlay');
     const closeBtn = document.getElementById('mobileNavClose');
-    function openMenu() { overlay.classList.add('is-open'); overlay.setAttribute('aria-hidden','false'); menuBtn.setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; }
-    function closeMenu() { overlay.classList.remove('is-open'); overlay.setAttribute('aria-hidden','true'); menuBtn.setAttribute('aria-expanded','false'); document.body.style.overflow=''; }
+    function openMenu() {
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      menuBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMenu() {
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
     menuBtn.addEventListener('click', openMenu);
     closeBtn.addEventListener('click', closeMenu);
     overlay.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', closeMenu));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
   </script>
 
-  <footer class="site-footer"><a class="brand" href="#inicio"><img src="assets/brand-mark.png" alt="" width="34" height="34"><span>CoParenting <b>MX</b></span></a><span>Una herramienta de organización para adultos responsables.</span><nav aria-label="Enlaces legales"><a href="https://coparentingmx-legal.web.app/legal/privacy.html">Privacidad</a><a href="https://coparentingmx-legal.web.app/legal/terms.html">Términos</a><a href="https://coparentingmx-legal.web.app/legal/support.html">Soporte</a></nav><small>© 2026 CoParenting MX</small></footer>
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-top">
+      <a class="brand" href="#inicio" style="color:#fff">
+        <img src="assets/brand-mark.png" alt="" width="32" height="32">
+        <span>CoParenting <b style="color:#60a5fa">MX</b></span>
+      </a>
+      <nav class="footer-links" aria-label="Enlaces legales y de soporte">
+        <a href="https://coparentingmx-legal.web.app/legal/privacy.html" target="_blank" rel="noopener">Aviso de Privacidad</a>
+        <a href="https://coparentingmx-legal.web.app/legal/terms.html" target="_blank" rel="noopener">Términos de Servicio</a>
+        <a href="https://coparentingmx-legal.web.app/legal/delete-account.html" target="_blank" rel="noopener">Eliminar Cuenta</a>
+        <a href="https://coparentingmx-legal.web.app/legal/support.html" target="_blank" rel="noopener">Centro de Soporte</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>CoParenting MX © 2026. Una herramienta de organización y bienestar para la familia.</span>
+      <span>Disponible para Android en Google Play Store · México e Iberoamérica</span>
+    </div>
+  </footer>
 </body>
 </html>

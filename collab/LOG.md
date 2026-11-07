@@ -30,3 +30,4 @@
 2026-11-07 · AG · Generado Kit publicitario completo de Meta Ads (3 ángulos en formatos 1:1 y 9:16) y Carrusel Educativo de 5 láminas (1080x1350) con copys persuasivos en marketing/campaign/creatives.
 2026-11-07 · AG · Integradas 5 skills maestras (ad-creative, email-systems, uiux-designer, mobile-developer, sql-optimization) tanto en la configuración global de Antigravity como en scripts/skills/catalog y registradas en CLAUDE.md.
 2026-11-07 · AG · Reparadas 8 skills globales con error de frontmatter; landing page coparentingmx.caalisolutions.com actualizada con sección de mockup 3D dual y novedades v1.2.0, y desplegada exitosamente a Cloudflare Pages.
+2026-11-07 · AG · Rediseño premium de la landing page oficial: integrado comparativo WhatsApp vs CoParenting, pestañas interactivas con capturas reales de Galaxy A55 (Custodia, Gastos 50/50, Asistente BIFF IA, Expediente SHA-256), testimonios, badges flotantes y desplegado a Cloudflare Pages.
