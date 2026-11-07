@@ -60,7 +60,18 @@ const app = fastify({
   }
 });
 
-await app.register(helmet);
+await app.register(helmet, {
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:', 'https:']
+    }
+  },
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
+});
 await app.register(cors, {
   origin: env.NODE_ENV === 'production' ? [env.PUBLIC_WEB_BASE_URL] : true
 });
@@ -228,7 +239,9 @@ for (const path of ['/support', '/legal/support', '/legal/support.html']) {
   });
 }
 
-app.post('/auth/register', async (request) => {
+app.post('/auth/register', {
+  config: { rateLimit: { max: 10, timeWindow: '1 minute' } }
+}, async (request) => {
   const input = registerSchema.parse(request.body);
   const passwordHash = await bcrypt.hash(input.password, 12);
 
@@ -251,7 +264,9 @@ app.post('/auth/register', async (request) => {
   };
 });
 
-app.post('/auth/login', async (request, reply) => {
+app.post('/auth/login', {
+  config: { rateLimit: { max: 10, timeWindow: '1 minute' } }
+}, async (request, reply) => {
   const input = loginSchema.parse(request.body);
   const result = await pool.query<{
     id: string;
@@ -452,7 +467,10 @@ app.delete('/users/devices/:deviceId', { preHandler: requireAuth }, async (reque
   return { ok: true };
 });
 
-app.post('/auth/change-password', { preHandler: requireAuth }, async (request, reply) => {
+app.post('/auth/change-password', {
+  config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+  preHandler: requireAuth
+}, async (request, reply) => {
   const input = z.object({
     currentPassword: z.string().min(1, 'current_password_required'),
     newPassword: z.string().min(6, 'new_password_min_6'),
@@ -554,7 +572,9 @@ app.post('/auth/google', async (request, reply) => {
     user
   };
 });
-app.post('/auth/password-reset', async (request) => {
+app.post('/auth/password-reset', {
+  config: { rateLimit: { max: 5, timeWindow: '1 minute' } }
+}, async (request) => {
   loginEmailSchema.parse(request.body);
 
   return {
@@ -1839,6 +1859,7 @@ app.post('/families/:familyId/ai/tone-check', {
 }, async (request) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
+  await requireActiveMember(familyId, user.id);
   const input = toneCheckSchema.parse(request.body);
 
   if (!env.AI_FEATURE_ENABLED) {
@@ -2776,6 +2797,7 @@ app.post('/families/:familyId/custody/swaps/:swapId/respond', { preHandler: requ
 app.post('/families/:familyId/custody/swaps/:swapId/cancel', { preHandler: requireAuth }, async (request, reply) => {
   const user = request.user!;
   const { familyId, swapId } = custodySwapParamsSchema.parse(request.params);
+  await requireActiveMember(familyId, user.id);
 
   const swap = await pool.query<{ id: string; requester_id: string; status: string }>(
     `select id, requester_id, status from custody_swap_requests where id = $1 and family_id = $2`,
@@ -3015,7 +3037,10 @@ app.delete('/families/:familyId/custody/holidays/:holidayId', { preHandler: requ
 
 // ─── AI BIFF MEDIATOR FOR CUSTODY SWAPS ────────────────────────────────────────
 
-app.post('/families/:familyId/ai/biff-swap', { preHandler: requireAuth }, async (request, reply) => {
+app.post('/families/:familyId/ai/biff-swap', {
+  config: { rateLimit: { max: 15, timeWindow: '1 minute' } },
+  preHandler: requireAuth
+}, async (request, reply) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
   const input = biffSwapSchema.parse(request.body);
@@ -3159,6 +3184,7 @@ export { app };
 
 function signToken(user: AuthUser) {
   return jwt.sign(user, env.JWT_SECRET, {
+    algorithm: 'HS256',
     audience: 'coparentingmx-mobile',
     expiresIn: '30d',
     issuer: 'coparentingmx-api',
@@ -3184,7 +3210,8 @@ async function requireAuth(request: FastifyRequest) {
   try {
     const payload = jwt.verify(token, env.JWT_SECRET, {
       audience: 'coparentingmx-mobile',
-      issuer: 'coparentingmx-api'
+      issuer: 'coparentingmx-api',
+      algorithms: ['HS256']
     }) as AuthUser;
     request.user = {
       displayName: payload.displayName,

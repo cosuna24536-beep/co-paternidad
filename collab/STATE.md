@@ -5,25 +5,20 @@ _Última actualización: 2026-11-07 · AG_
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Fases 1, 2, Opciones A, B y C COMPLETADAS AL 100%.
-- Base de datos en `codex-servidor`: migración 018 (`custody_holiday_periods`) activa en `coparenting-postgres`.
-- Backend Fastify en `codex-servidor`: `coparenting-api` desplegado con vacaciones/festivos y mediador BIFF con IA.
-- App Flutter: v1.2.0 (53) compilada en release y publicada en Google Play Console.
-- Ficha de tienda Google Play: Feature Graphic 1024x500 con mockup 3D dual y 6 capturas HD (1080x2340) actualizadas y confirmadas.
-- Figma: Archivo "CoParenting MX - Mockups Oficiales" creado con frames de todas las pantallas y mockup 3D.
-- Producción Play Store: Track `production` activo en versión 1.2.0 (53) con status `completed`.
+- Release 1.2.0 (53) en Producción Google Play.
+- Hardening y Auditoría OWASP API Top 10 completados y desplegados en `codex-servidor`.
 
 ## Locks
 
-_(ninguno activo — AG liberó apps/api/ y apps/mobile-flutter/)_
+_(ninguno activo)_
 
 ## Haciendo
 
-- AG: Release 1.2.0 (53) publicado a Producción en Google Play Console con éxito total.
+_(inactivo / esperando instrucciones)_
 
 ## Siguiente
 
-- Monitorear aprobación y distribución de la actualización en Google Play Store.
+- Monitorear logs de producción y métricas en Google Play.
 
 ## Bloqueado / en espera
 
@@ -31,15 +26,9 @@ _(nada bloqueado)_
 
 ## Decisiones
 
-- 2026-11-07 — Release v1.2.0 (Build 53) PUBLICADO DIRECTO A PRODUCCIÓN en Google Play Console:
-  1. Compilado Android App Bundle (`app-release.aab` 72.5MB) con flutter analyze 0 issues y 7/7 tests pasando.
-  2. Subido y comiteado con éxito en track `production` de Google Play Console (Bundle 53 SHA1: `ea905666...`).
-  3. Ficha gráfica actualizada: Feature Graphic 1024x500 con el nuevo mockup 3D dual y 6 capturas de pantalla de 1080x2340.
-  4. Figma MCP integrado: cuenta autenticada y archivo oficial de diseño creado y estructurado.
-
-## Hecho recientemente
-
-- Creado y subido Feature Graphic 1024x500 con mockup 3D en perspectiva a Play Store.
-- Actualizadas las 6 capturas de pantalla de la ficha de Google Play Store en resolución 1080x2340.
-- Incrementada versión a `1.2.0+53` en `pubspec.yaml` y compilado AAB release.
-- Publicada la versión 1.2.0 (53) en Producción con notas de versión detalladas sobre Vacaciones/Festivos, Mediador BIFF y Reportes PDF.
+- 2026-11-07 — Hardening OWASP API Top 10 completado y desplegado:
+  1. Criptografía JWT: Forzado `algorithm: 'HS256'` en emisión y `algorithms: ['HS256']` en verificación (inmune a ataque `none` o manipulación de algoritmos asimétricos).
+  2. BOLA / IDOR: Validado `requireActiveMember(familyId, user.id)` en todas las 58 rutas `/families/:familyId/*`, cerrando brechas en `tone-check` y `swaps/:swapId/cancel`.
+  3. Anti-Abuse / Rate Limiting: Limitadores de tasa aplicados en `/auth/login` (10/min), `/auth/register` (10/min), `/auth/change-password` (5/min), `/auth/password-reset` (5/min) y `/families/:familyId/ai/biff-swap` (15/min).
+  4. Cabeceras HTTP: Reforzado Helmet con CSP restrictiva, Cross-Origin-Resource-Policy (`cross-origin`) y Referrer-Policy (`strict-origin-when-cross-origin`).
+  5. Automatización: Creado `test/security_owasp_audit.test.ts` con 6 tests de penetración pasando al 100%. Desplegado en caliente a contenedor `coparenting-api`.
