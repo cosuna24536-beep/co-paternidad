@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-_Última actualización: 2026-11-07 · AG_
+Última actualización: 2026-11-07 · AG
 
 ## Snapshot
 
@@ -12,11 +12,11 @@ _Última actualización: 2026-11-07 · AG_
 
 ## Locks
 
-_(ninguno activo)_
+- Ninguno activo
 
 ## Haciendo
 
-_(inactivo / esperando instrucciones)_
+- Inactivo / esperando instrucciones
 
 ## Siguiente
 
@@ -24,7 +24,7 @@ _(inactivo / esperando instrucciones)_
 
 ## Bloqueado / en espera
 
-_(nada bloqueado)_
+- Nada bloqueado
 
 ## Decisiones
 

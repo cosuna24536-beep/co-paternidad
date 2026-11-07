@@ -26,7 +26,7 @@ Ambos agentes trabajan sobre este mismo repositorio. **No comparten chat**: la
 ## División de trabajo sugerida
 
 | Área | Dueño por defecto |
-|------|-------------------|
+| :--- | :--- |
 | Implementación de features Flutter/API siguiendo `specs/` | CC |
 | Revisión, auditoría, investigación, Play Console (API), documentación, verificación con `flutter analyze` | AG |
 | Compilar AAB, subir/promover a Play Console | **Solo con autorización explícita del usuario** (ver `CLAUDE.md`) |
@@ -49,4 +49,3 @@ git worktree add ..\co-paternidad-cc -b cc/trabajo
 ```
 
 CC trabaja en `..\co-paternidad-cc`; AG revisa y fusiona con `git merge cc/trabajo`.
-
