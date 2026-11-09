@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-07 · AG
+Última actualización: 2026-11-09 · CC
 
 ## Snapshot
 
@@ -21,12 +21,16 @@
 ## Siguiente
 
 - Monitorear logs de producción y métricas en Google Play.
+- [Usuario] Ejecutar `marketing/campaign/plan-30-dias.md` (10 nov - 9 dic): publicar piezas ya producidas y conseguir 15 reseñas.
+- [Sin asignar] Agregar `firebase_analytics` + `in_app_review` a la app (requisito para pauta; implica nueva versión).
 
 ## Bloqueado / en espera
 
 - Nada bloqueado
 
 ## Decisiones
+
+- 2026-11-09 — Marketing: $0 en pauta hasta tener 10+ reseñas; tope del mes $500 MXN (prueba Meta de tráfico). Motivo: menos de 5 reseñas y la app no tiene analítica, así que no se puede optimizar a instalación. Google Ads en espera.
 
 - 2026-11-07 — Hardening OWASP API Top 10 completado y desplegado:
   1. Criptografía JWT: Forzado `algorithm: 'HS256'` en emisión y `algorithms: ['HS256']` en verificación (inmune a ataque `none` o manipulación de algoritmos asimétricos).
