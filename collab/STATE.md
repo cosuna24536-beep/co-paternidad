@@ -5,7 +5,7 @@
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Release 1.2.1 (54) alineado fielmente al mockup interactivo `preview_mejoras_frontend.html` (Floating Dock de 4 pestañas `Inicio`, `Calendario`, `Gastos`, `IA`, Top Bar sin truncamiento, Hero Card `Familia conectada` compacto con nombres de hijos y badge `50% / 50%`, tarjeta de custodia `#111827`, grid `Herramientas clave (Toca para cambiar pestaña)`, tarjeta unificada de Calendario y tarjeta interactiva `División rápida del gasto:` en Gastos), probado y auditado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`) (0 overflows, 0 errores en logcat, 0 issues en flutter analyze, 7/7 tests passing).
+- Release 1.2.1 (54) (`versionCode: 54`) compilado, firmado y publicado exitosamente en el track `production` de Google Play Console (Edit ID `15794361929733323388`), alineado al mockup `preview_mejoras_frontend.html` y verificado en Samsung Galaxy A55 (`RZCXB1WK7MR`).
 - Desplegada actualización de backend (`server.ts` con FCM v1 hardening) a contenedor `coparenting-api` en `codex-servidor` (`{"ok":true,"database":true}`).
 - Facturación Google Cloud verificada y activa (`01DE7F-8EC823-DF64FC`).
 - APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.
@@ -24,9 +24,7 @@
 
 ## Siguiente
 
-- [Autorización requerida] Compilar AAB y publicar Release v1.2.1 (54) en Google Play Console.
-- Desplegar actualización de backend (`server.ts` con FCM v1 hardening) a contenedor en `codex-servidor`.
-- Monitorear logs de producción y métricas en Google Play.
+- Monitorear revisión y despliegue de Release v1.2.1 (54) en Google Play Console, así como logs de producción.
 - [Usuario] Ejecutar `marketing/campaign/plan-30-dias.md` (10 nov - 9 dic): publicar piezas ya producidas y conseguir 15 reseñas.
 
 ## Bloqueado / en espera
