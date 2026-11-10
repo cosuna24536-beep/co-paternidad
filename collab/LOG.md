@@ -34,3 +34,4 @@
 2026-11-09 · CC · Creado marketing/campaign/plan-30-dias.md: calendario de posts 10 nov - 9 dic con piezas existentes, 4 copys nuevos y pauta mínima (tope $500 MXN, condicionada a 10+ reseñas). Detectado: la app no tiene firebase_analytics.
 2026-11-09 · CC · Creado proyecto Remotion en marketing/reels-remotion y reel piloto v2 (marketing/campaign/creatives-v2/reel-01-chat-vs-agenda.mp4, 16.6 s, 1080x1920) con UI animada y datos de demostración; reemplaza el estilo de diapositiva de los reels anteriores.
 2026-11-09 · CC · Reel 2 (marketing/campaign/creatives-v2/reel-02-asi-se-usa.mp4) con capturas reales animadas: cámara, toques y escritura simulada; narración es-MX con Piper (marketing/reels-remotion/make_vo.py) añadida a reel 1 y reel 2.
+2026-11-09 · CC · Actualizado edge-tts (7.2.8 -> última) y regenerada la narración de reel 1 y reel 2 con voz neural es-MX-DaliaNeural; make_vo.py ya no usa Piper.
