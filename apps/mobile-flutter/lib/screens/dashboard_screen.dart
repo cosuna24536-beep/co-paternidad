@@ -46,6 +46,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _checkinEnabled = false;
   bool _hasFamily = false;
   bool _isLoading = true;
+  int _selectedWeekDayOffset = 0;
+  bool _isBalanceMasked = false;
+  int _selectedChildIndex = 0;
   Timer? _autoRefreshTimer;
 
   @override
@@ -672,6 +675,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  bool _isMyTurnOnDate(DateTime date, Map<String, dynamic>? arrangement) {
+    if (arrangement == null || arrangement['status'] != 'active') return true;
+    final type = (arrangement['arrangement_type'] ?? arrangement['arrangementType']) as String? ?? 'alternating_weeks';
+    final effectiveRaw = (arrangement['effective_from'] ?? arrangement['effectiveFrom']) as String?;
+    final effective = effectiveRaw != null ? DateTime.tryParse(effectiveRaw) : null;
+    final anchor = effective != null
+        ? DateTime(effective.year, effective.month, effective.day)
+        : DateTime(date.year, 1, 1);
+    final target = DateTime(date.year, date.month, date.day);
+    final diffDays = target.difference(anchor).inDays.abs();
+
+    switch (type) {
+      case 'alternating_weeks':
+        return (diffDays ~/ 7) % 2 == 0;
+      case 'two_two_three':
+        const pattern = [true, true, false, false, true, true, true, false, false, true, true, false, false, false];
+        return pattern[diffDays % 14];
+      case 'weekdays_weekends':
+        return date.weekday <= 5;
+      default:
+        return (diffDays ~/ 7) % 2 == 0;
+    }
+  }
+
   Widget _buildHeroCard(BuildContext context, double theyOwe, double iOwe) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -681,6 +708,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final todayTurno = arrangement?['today_turno'] as Map<String, dynamic>?;
     final turnoName = todayTurno?['display_name'] as String?;
     final netBalance = theyOwe - iOwe;
+
+    final now = DateTime.now();
+    final monday = now.subtract(Duration(days: now.weekday - 1));
+    final inspectedDate = now.add(Duration(days: _selectedWeekDayOffset));
+    final isInspectedToday = _selectedWeekDayOffset == 0;
+    final isMyTurnInspected = _isMyTurnOnDate(inspectedDate, arrangement);
+    const weekLetters = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const shortMonths = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    final sageColor = isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E);
+    final ochreColor = isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309);
+    final activeTurnColor = isMyTurnInspected ? sageColor : ochreColor;
 
     return Container(
       width: double.infinity,
@@ -694,9 +733,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         boxShadow: [
           BoxShadow(
             color: isDark
-                ? Colors.black.withValues(alpha: 0.25)
-                : const Color(0xFF14181F).withValues(alpha: 0.04),
-            blurRadius: 20,
+                ? Colors.black.withValues(alpha: 0.28)
+                : const Color(0xFF14181F).withValues(alpha: 0.05),
+            blurRadius: 22,
             offset: const Offset(0, 8),
           ),
         ],
@@ -704,84 +743,193 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ── 1. Franja Superior: Custodia de Hoy (Single Source of Truth) ──
+          // ── 1. Franja Superior Interactiva: Custodia + Tira Semanal Táctil ──
           if (hasActiveCustody)
             Container(
-              padding: const EdgeInsets.fromLTRB(18, 16, 14, 16),
+              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
               decoration: BoxDecoration(
                 color: isDark
                     ? const Color(0xFF162235)
                     : const Color(0xFFF2F5F9),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(19)),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 4,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.secondary,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              'CUSTODIA HOY · ${_custodyTypeTitle(arrType).toUpperCase()}',
-                              style: GoogleFonts.jetBrainsMono(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.6,
-                                color: theme.colorScheme.secondary,
-                              ),
-                            ),
-                          ],
+                  Row(
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        width: 4,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: activeTurnColor,
+                          borderRadius: BorderRadius.circular(2),
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          turnoName != null
-                              ? 'Con $turnoName'
-                              : 'Acuerdo flexible vigente',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: theme.colorScheme.onSurface,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          switchInCurve: Curves.easeOutCubic,
+                          transitionBuilder: (child, anim) => FadeTransition(
+                            opacity: anim,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0.0, 0.14),
+                                end: Offset.zero,
+                              ).animate(anim),
+                              child: child,
+                            ),
+                          ),
+                          child: Column(
+                            key: ValueKey<int>(_selectedWeekDayOffset),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                isInspectedToday
+                                    ? 'CUSTODIA HOY · ${_custodyTypeTitle(arrType).toUpperCase()}'
+                                    : '${inspectedDate.day} ${shortMonths[inspectedDate.month - 1].toUpperCase()} · ${_custodyTypeTitle(arrType).toUpperCase()}',
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6,
+                                  color: activeTurnColor,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                isInspectedToday
+                                    ? (turnoName != null ? 'Con $turnoName' : 'Turno activo contigo')
+                                    : (isMyTurnInspected
+                                        ? 'Turno contigo (${turnoName ?? "Titular"})'
+                                        : 'Turno con co-padre/madre'),
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      TextButton.icon(
+                        onPressed: () async {
+                          HapticFeedback.lightImpact();
+                          final result = await Navigator.of(context).push<bool>(
+                            MaterialPageRoute(
+                              builder: (_) => const CustodySetupScreen(isChangeRequest: true),
+                            ),
+                          );
+                          if (result == true) _loadData();
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: theme.colorScheme.primary,
+                          minimumSize: const Size(0, 38),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        icon: const Icon(Icons.tune_rounded, size: 15),
+                        label: Text(
+                          'Acuerdo',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  TextButton.icon(
-                    onPressed: () async {
-                      HapticFeedback.lightImpact();
-                      final result = await Navigator.of(context).push<bool>(
-                        MaterialPageRoute(
-                          builder: (_) => const CustodySetupScreen(isChangeRequest: true),
+                  const SizedBox(height: 12),
+                  // Tira semanal interactiva (toca cualquier día para previsualizar turno)
+                  Row(
+                    children: List.generate(7, (idx) {
+                      final dayDate = monday.add(Duration(days: idx));
+                      final offsetFromToday = dayDate
+                          .difference(DateTime(now.year, now.month, now.day))
+                          .inDays;
+                      final isSelected = offsetFromToday == _selectedWeekDayOffset;
+                      final isToday = offsetFromToday == 0;
+                      final isMine = _isMyTurnOnDate(dayDate, arrangement);
+                      final barColor = isMine ? sageColor : ochreColor;
+
+                      return Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              _selectedWeekDayOffset = offsetFromToday;
+                            });
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOutBack,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? theme.colorScheme.primary
+                                  : (isDark
+                                      ? const Color(0xFF1F2E47)
+                                      : Colors.white),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isSelected
+                                    ? theme.colorScheme.primary
+                                    : (isToday
+                                        ? barColor.withValues(alpha: 0.7)
+                                        : (isDark
+                                            ? const Color(0xFF2B3B54)
+                                            : const Color(0xFFE2E6EE))),
+                                width: isToday && !isSelected ? 1.3 : 1,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  weekLetters[idx],
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: isSelected
+                                        ? theme.colorScheme.onPrimary.withValues(alpha: 0.8)
+                                        : theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${dayDate.day}',
+                                  style: AppTheme.monoFigures(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: isSelected
+                                        ? theme.colorScheme.onPrimary
+                                        : theme.colorScheme.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Container(
+                                  width: 16,
+                                  height: 3,
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? theme.colorScheme.onPrimary
+                                        : barColor,
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       );
-                      if (result == true) _loadData();
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: theme.colorScheme.primary,
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    icon: const Icon(Icons.tune_rounded, size: 15),
-                    label: Text(
-                      'Acuerdo',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    }),
                   ),
                 ],
               ),
@@ -790,101 +938,143 @@ class _DashboardScreenState extends State<DashboardScreen> {
           if (hasActiveCustody)
             Divider(height: 1, thickness: 1, color: theme.colorScheme.outline),
 
-          // ── 2. Cuerpo Financiero: Libro Mayor Familiar ──
+          // ── 2. Cuerpo Financiero Interactivo + Acciones Rápidas de 1 Toque ──
           Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'BALANCE FAMILIAR',
-                          style: GoogleFonts.jetBrainsMono(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.8,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              netBalance == 0
-                                  ? '\$0'
-                                  : '${netBalance > 0 ? "+" : "-"}\$${netBalance.abs().toStringAsFixed(0)}',
-                              style: AppTheme.monoFigures(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w700,
-                                color: netBalance == 0
-                                    ? theme.colorScheme.onSurface
-                                    : (netBalance > 0
-                                        ? theme.colorScheme.secondary
-                                        : theme.colorScheme.tertiary),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() {
+                      _isBalanceMasked = !_isBalanceMasked;
+                    });
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'BALANCE FAMILIAR',
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.8,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              'MXN',
-                              style: GoogleFonts.jetBrainsMono(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
+                              const SizedBox(width: 6),
+                              Icon(
+                                _isBalanceMasked
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                                size: 13,
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: (theyOwe == 0 && iOwe == 0)
-                            ? theme.colorScheme.secondaryContainer
-                            : theme.colorScheme.tertiaryContainer,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            (theyOwe == 0 && iOwe == 0)
-                                ? Icons.check_circle_rounded
-                                : Icons.schedule_rounded,
-                            size: 14,
-                            color: (theyOwe == 0 && iOwe == 0)
-                                ? theme.colorScheme.onSecondaryContainer
-                                : theme.colorScheme.onTertiaryContainer,
+                            ],
                           ),
-                          const SizedBox(width: 5),
-                          Text(
-                            (theyOwe == 0 && iOwe == 0)
-                                ? 'Cuentas al día'
-                                : 'Por conciliar',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
+                          const SizedBox(height: 5),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 180),
+                            child: _isBalanceMasked
+                                ? Text(
+                                    '\$ •••• MXN',
+                                    key: const ValueKey('masked'),
+                                    style: AppTheme.monoFigures(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w700,
+                                      color: theme.colorScheme.onSurface,
+                                    ),
+                                  )
+                                : TweenAnimationBuilder<double>(
+                                    key: const ValueKey('unmasked'),
+                                    tween: Tween<double>(begin: 0, end: netBalance),
+                                    duration: const Duration(milliseconds: 550),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (context, val, _) {
+                                      return Row(
+                                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          Text(
+                                            val == 0
+                                                ? '\$0'
+                                                : '${val > 0 ? "+" : "-"}\$${val.abs().toStringAsFixed(0)}',
+                                            style: AppTheme.monoFigures(
+                                              fontSize: 27,
+                                              fontWeight: FontWeight.w700,
+                                              color: val == 0
+                                                  ? theme.colorScheme.onSurface
+                                                  : (val > 0
+                                                      ? theme.colorScheme.secondary
+                                                      : theme.colorScheme.tertiary),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            'MXN',
+                                            style: GoogleFonts.jetBrainsMono(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: theme.colorScheme.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                          ),
+                        ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: (theyOwe == 0 && iOwe == 0)
+                              ? theme.colorScheme.secondaryContainer
+                              : theme.colorScheme.tertiaryContainer,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              (theyOwe == 0 && iOwe == 0)
+                                  ? Icons.check_circle_rounded
+                                  : Icons.schedule_rounded,
+                              size: 14,
                               color: (theyOwe == 0 && iOwe == 0)
                                   ? theme.colorScheme.onSecondaryContainer
                                   : theme.colorScheme.onTertiaryContainer,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 5),
+                            Text(
+                              (theyOwe == 0 && iOwe == 0)
+                                  ? 'Cuentas al día'
+                                  : 'Por conciliar',
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: (theyOwe == 0 && iOwe == 0)
+                                    ? theme.colorScheme.onSecondaryContainer
+                                    : theme.colorScheme.onTertiaryContainer,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
                   decoration: BoxDecoration(
                     color: isDark
                         ? const Color(0xFF0E141F)
@@ -899,20 +1089,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Expanded(
                         child: _buildHeroMetric(
                           'A tu favor',
-                          '\$${theyOwe.toStringAsFixed(2)}',
+                          _isBalanceMasked ? '\$ ••••' : '\$${theyOwe.toStringAsFixed(2)}',
                           theme.colorScheme.secondary,
                         ),
                       ),
                       Container(
                         width: 1,
-                        height: 32,
+                        height: 30,
                         color: theme.colorScheme.outline,
                       ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: _buildHeroMetric(
                           'Por liquidar',
-                          '\$${iOwe.toStringAsFixed(2)}',
+                          _isBalanceMasked ? '\$ ••••' : '\$${iOwe.toStringAsFixed(2)}',
                           iOwe > 0
                               ? theme.colorScheme.tertiary
                               : theme.colorScheme.onSurfaceVariant,
@@ -920,6 +1110,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     ],
                   ),
+                ),
+                const SizedBox(height: 12),
+                // Barra de Acciones Rápidas Táctiles (Action & Reaction)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildHeroQuickActionPill(
+                        context,
+                        icon: Icons.add_card_rounded,
+                        label: '+ Gasto',
+                        accentColor: sageColor,
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          if (!MainScreen.switchTab(context, 2)) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildHeroQuickActionPill(
+                        context,
+                        icon: Icons.event_available_rounded,
+                        label: '+ Evento',
+                        accentColor: theme.colorScheme.primary,
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          if (!MainScreen.switchTab(context, 1)) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildHeroQuickActionPill(
+                        context,
+                        icon: Icons.auto_awesome_rounded,
+                        label: 'Mediador IA',
+                        accentColor: ochreColor,
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          if (!MainScreen.switchTab(context, 5)) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => const AiChatScreen()),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ],
                 ),
                 if (_hasFamily && iOwe > 0) ...[
                   const SizedBox(height: 14),
@@ -993,6 +1242,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildHeroQuickActionPill(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required Color accentColor,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return TouchableScale(
+      onTap: onTap,
+      scaleDown: 0.94,
+      semanticLabel: label,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+        decoration: BoxDecoration(
+          color: isDark
+              ? accentColor.withValues(alpha: 0.12)
+              : accentColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: accentColor.withValues(alpha: isDark ? 0.35 : 0.25),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 14, color: accentColor),
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? theme.colorScheme.onSurface : accentColor,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1076,52 +1372,190 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const SizedBox.shrink();
     }
 
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final safeSelectedIdx = _children.isEmpty
+        ? 0
+        : _selectedChildIndex.clamp(0, _children.length - 1);
+    final selectedChild = _children.isNotEmpty ? _children[safeSelectedIdx] : null;
+    final selectedChildName =
+        selectedChild?['displayName'] as String? ?? 'Hijo/a';
 
-    return SizedBox(
-      height: (78 * textScale).clamp(78.0, 116.0),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _children.isEmpty ? 1 : _children.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          if (_children.isEmpty) {
-            return _buildChildPill(
-              label: 'Sin perfiles',
-              subtitle: 'Toca para añadir',
-              accent: const Color(0xFFE7EDF7),
-              icon: Icons.add,
-              onTap: _promptAddChild,
-            );
-          }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: (76 * textScale).clamp(76.0, 112.0),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _children.isEmpty ? 1 : _children.length + 1,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              if (_children.isEmpty) {
+                return _buildChildPill(
+                  label: 'Sin perfiles',
+                  subtitle: 'Toca para añadir',
+                  accent: const Color(0xFFE7EDF7),
+                  icon: Icons.add,
+                  onTap: _promptAddChild,
+                );
+              }
 
-          if (index == _children.length) {
-            return _buildChildPill(
-              label: 'Agregar',
-              subtitle: 'Nuevo perfil',
-              accent: const Color(0xFFEAF0FF),
-              icon: Icons.add,
-              onTap: _promptAddChild,
-            );
-          }
+              if (index == _children.length) {
+                return _buildChildPill(
+                  label: 'Agregar',
+                  subtitle: 'Nuevo perfil',
+                  accent: const Color(0xFFEAF0FF),
+                  icon: Icons.add,
+                  onTap: _promptAddChild,
+                );
+              }
 
-          final child = _children[index];
-          final name = child['displayName'] as String? ?? 'Hijo/a';
-          final subtitle = _formatChildSubtitle(child);
-          final accentColors = [
-            const Color(0xFFE7F0FF),
-            const Color(0xFFFFEEF0),
-            const Color(0xFFEAF7F0),
-            const Color(0xFFFFF6E6),
-          ];
+              final child = _children[index];
+              final name = child['displayName'] as String? ?? 'Hijo/a';
+              final subtitle = _formatChildSubtitle(child);
+              final isSelected = index == safeSelectedIdx;
+              final accentColors = [
+                const Color(0xFFE7F0FF),
+                const Color(0xFFFFEEF0),
+                const Color(0xFFEAF7F0),
+                const Color(0xFFFFF6E6),
+              ];
 
-          return _buildChildPill(
-            label: name,
-            subtitle: subtitle,
-            accent: accentColors[index % accentColors.length],
-            onTap: () => _showChildDetailsSheet(child),
-          );
-        },
+              return _buildChildPill(
+                label: name,
+                subtitle: subtitle,
+                accent: accentColors[index % accentColors.length],
+                isSelected: isSelected,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  if (_selectedChildIndex == index) {
+                    _showChildDetailsSheet(child);
+                  } else {
+                    setState(() {
+                      _selectedChildIndex = index;
+                    });
+                  }
+                },
+              );
+            },
+          ),
+        ),
+        if (selectedChild != null) ...[
+          const SizedBox(height: 10),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
+            child: Container(
+              key: ValueKey<String>('child_strip_$selectedChildName'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF141E2E)
+                    : const Color(0xFFEEECE5),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.secondary,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Atajos de $selectedChildName:',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                  _buildChildMiniChip(
+                    icon: Icons.medical_services_outlined,
+                    label: 'Salud',
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      if (!MainScreen.switchTab(context, 4)) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const MedicalRecordScreen()),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 6),
+                  _buildChildMiniChip(
+                    icon: Icons.receipt_long_outlined,
+                    label: 'Gasto',
+                    onTap: () {
+                      HapticFeedback.lightImpact();
+                      if (!MainScreen.switchTab(context, 2)) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 6),
+                  _buildChildMiniChip(
+                    icon: Icons.open_in_new_rounded,
+                    label: 'Ficha',
+                    onTap: () => _showChildDetailsSheet(selectedChild),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildChildMiniChip({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    return TouchableScale(
+      onTap: onTap,
+      scaleDown: 0.93,
+      semanticLabel: label,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: theme.colorScheme.outline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 12.5, color: theme.colorScheme.primary),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1297,6 +1731,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required String subtitle,
     required Color accent,
     IconData? icon,
+    bool isSelected = false,
     VoidCallback? onTap,
   }) {
     final theme = Theme.of(context);
@@ -1305,16 +1740,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return TouchableScale(
       onTap: onTap ?? () {},
-      scaleDown: 0.97,
+      scaleDown: 0.96,
       semanticLabel: '$label, $subtitle',
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
         width: 170,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
+          color: isSelected
+              ? (isDark ? const Color(0xFF1A273D) : const Color(0xFFFDFCFA))
+              : theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: theme.colorScheme.outline,
+            color: isSelected
+                ? theme.colorScheme.primary
+                : theme.colorScheme.outline,
+            width: isSelected ? 1.5 : 1.0,
           ),
         ),
         child: Row(
@@ -1325,9 +1767,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               decoration: BoxDecoration(
                 color: icon != null
                     ? theme.colorScheme.surfaceContainerHighest
-                    : (isDark
-                        ? theme.colorScheme.primaryContainer
-                        : theme.colorScheme.primary.withValues(alpha: 0.1)),
+                    : (isSelected
+                        ? theme.colorScheme.primary
+                        : (isDark
+                            ? theme.colorScheme.primaryContainer
+                            : theme.colorScheme.primary.withValues(alpha: 0.1))),
                 borderRadius: BorderRadius.circular(10),
               ),
               alignment: Alignment.center,
@@ -1342,7 +1786,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: AppTheme.displaySerif(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.primary,
+                        color: isSelected
+                            ? theme.colorScheme.onPrimary
+                            : theme.colorScheme.primary,
                       ),
                     ),
             ),
@@ -1352,23 +1798,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.onSurface,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          label,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      if (isSelected) ...[
+                        const SizedBox(width: 5),
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.secondary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    subtitle,
+                    isSelected ? 'Expediente activo' : subtitle,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: theme.colorScheme.onSurfaceVariant,
+                      fontSize: 10.5,
+                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      color: isSelected
+                          ? theme.colorScheme.primary
+                          : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -1555,10 +2020,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required VoidCallback onTap,
   }) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    String badgeText = 'ACTIVO';
+    if (title == 'Gastos') badgeText = '50 / 50';
+    if (title == 'Calendario') badgeText = 'TURNOS';
+    if (title == 'Escuela') badgeText = 'BOLETAS';
+    if (title == 'Mensajes') badgeText = 'BITÁCORA';
+    if (title.contains('Asistente')) badgeText = 'IA BIFF';
+    if (title.contains('Baúl')) badgeText = 'SHA-256';
 
     return TouchableScale(
-      onTap: onTap,
-      scaleDown: 0.97,
+      onTap: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      scaleDown: 0.96,
       semanticLabel: '$title. $subtitle',
       child: Container(
         decoration: BoxDecoration(
@@ -1575,10 +2052,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Positioned(
                 left: 0,
-                top: 14,
-                bottom: 14,
+                top: 12,
+                bottom: 12,
                 child: Container(
-                  width: 3,
+                  width: 3.5,
                   decoration: BoxDecoration(
                     color: iconColor,
                     borderRadius: const BorderRadius.horizontal(
@@ -1588,18 +2065,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 15, 14, 15),
+                padding: const EdgeInsets.fromLTRB(15, 13, 13, 13),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Icon(icon, color: iconColor, size: 22),
-                        Icon(
-                          Icons.north_east_rounded,
-                          size: 15,
-                          color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: iconColor.withValues(alpha: isDark ? 0.16 : 0.10),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Icon(icon, color: iconColor, size: 18),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? const Color(0xFF1B2536)
+                                : const Color(0xFFF1EFE9),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                badgeText,
+                                style: AppTheme.monoFigures(
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              Icon(
+                                Icons.north_east_rounded,
+                                size: 11,
+                                color: iconColor,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -1615,14 +2123,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: theme.colorScheme.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        height: 1.32,
+                        fontSize: 11.5,
+                        height: 1.28,
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),

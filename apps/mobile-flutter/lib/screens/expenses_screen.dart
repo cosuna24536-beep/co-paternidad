@@ -1524,7 +1524,78 @@ ${report['legalNotice']}
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 14),
+                              // Barra visual animada de proporción de corresponsabilidad
+                              TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                  begin: 0.0,
+                                  end: (_custodySplitPctA.clamp(10, 90)) / 100.0,
+                                ),
+                                duration: const Duration(milliseconds: 600),
+                                curve: Curves.easeOutCubic,
+                                builder: (context, ratio, _) {
+                                  final flexA = (ratio * 100).round().clamp(1, 99);
+                                  final flexB = (100 - flexA).clamp(1, 99);
+                                  return Column(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(999),
+                                        child: SizedBox(
+                                          height: 6,
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                flex: flexA,
+                                                child: Container(
+                                                  color: isDark
+                                                      ? const Color(0xFF2DD4BF)
+                                                      : const Color(0xFF0F766E),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 2),
+                                              Expanded(
+                                                flex: flexB,
+                                                child: Container(
+                                                  color: isDark
+                                                      ? const Color(0xFFF59E0B)
+                                                      : const Color(0xFFB45309),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Tú ($_custodySplitPctA%)',
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: isDark
+                                                  ? const Color(0xFF2DD4BF)
+                                                  : const Color(0xFF0F766E),
+                                            ),
+                                          ),
+                                          Text(
+                                            'Co-padre/madre ($splitB%)',
+                                            style: TextStyle(
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: isDark
+                                                  ? const Color(0xFFF59E0B)
+                                                  : const Color(0xFFB45309),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 12),
                               Container(
                                 height: 1,
                                 color: isDark ? const Color(0xFF1F2A3D) : const Color(0xFFECE8E0),
@@ -1628,12 +1699,60 @@ ${report['legalNotice']}
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Movimientos Documentados',
-                          style: AppTheme.displaySerif(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w600,
-                            color: theme.colorScheme.onSurface,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Movimientos Documentados',
+                              style: AppTheme.displaySerif(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w600,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                            Text(
+                              'PLANTILLAS 1-TOQUE',
+                              style: AppTheme.monoFigures(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6577),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _buildQuickExpenseChip(
+                                context,
+                                icon: Icons.school_outlined,
+                                label: '+ Colegiatura',
+                                onTap: _showAddExpenseDialog,
+                              ),
+                              const SizedBox(width: 8),
+                              _buildQuickExpenseChip(
+                                context,
+                                icon: Icons.medical_services_outlined,
+                                label: '+ Médico / Farmacia',
+                                onTap: _showAddExpenseDialog,
+                              ),
+                              const SizedBox(width: 8),
+                              _buildQuickExpenseChip(
+                                context,
+                                icon: Icons.checkroom_outlined,
+                                label: '+ Uniforme / Ropa',
+                                onTap: _showAddExpenseDialog,
+                              ),
+                              const SizedBox(width: 8),
+                              _buildQuickExpenseChip(
+                                context,
+                                icon: Icons.restaurant_outlined,
+                                label: '+ Alimentación',
+                                onTap: _showAddExpenseDialog,
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -1702,6 +1821,48 @@ ${report['legalNotice']}
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _buildQuickExpenseChip(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return InkWell(
+      borderRadius: BorderRadius.circular(10),
+      onTap: () {
+        AppHaptics.selection();
+        onTap();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isDark ? const Color(0xFF25334A) : const Color(0xFFE2DDD3),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: theme.colorScheme.primary),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

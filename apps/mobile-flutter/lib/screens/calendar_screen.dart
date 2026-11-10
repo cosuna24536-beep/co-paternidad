@@ -6,7 +6,6 @@ import '../services/haptic_feedback_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
-import '../widgets/empty_state_card.dart';
 import '../widgets/request_swap_dialog.dart';
 import '../widgets/custody_swap_card.dart';
 import 'custody_history_screen.dart';
@@ -1064,39 +1063,52 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                 const SizedBox(height: 6),
 
-                // ── Eventos del día seleccionado ──
+                // ── Inspector Interactivo del Día Seleccionado ──
                 Expanded(
                   child: _selectedDay == null
                       ? const SizedBox.shrink()
-                      : selectedEvents.isEmpty
-                          ? SingleChildScrollView(
-                              padding: EdgeInsets.fromLTRB(
-                                16,
-                                4,
-                                16,
-                                bottomInset > 0 ? bottomInset + 100 : 100,
-                              ),
-                              child: EmptyStateCard(
-                                isCompact: true,
-                                icon: Icons.event_available_outlined,
-                                title: 'Día libre de actividades',
-                                description: 'Sin eventos el ${_selectedDay!.day} de ${_monthNames[_selectedDay!.month - 1]}. Puedes programar una visita, cita médica o evento escolar.',
-                                actionLabel: 'Programar Evento',
-                                onActionPressed: _showAddEventDialog,
-                              ),
-                            )
-                          : ListView.builder(
-                              padding: EdgeInsets.fromLTRB(
-                                16,
-                                16,
-                                16,
-                                bottomInset > 0 ? bottomInset + 115 : 115,
-                              ),
-                              itemCount: selectedEvents.length,
-                              itemBuilder: (context, index) {
-                                return _buildEventCard(selectedEvents[index], theme);
-                              },
+                      : AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          switchInCurve: Curves.easeOutCubic,
+                          transitionBuilder: (child, anim) => FadeTransition(
+                            opacity: anim,
+                            child: SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(0, 0.06),
+                                end: Offset.zero,
+                              ).animate(anim),
+                              child: child,
                             ),
+                          ),
+                          child: selectedEvents.isEmpty
+                              ? SingleChildScrollView(
+                                  key: ValueKey<String>(
+                                    'empty_${_selectedDay!.year}_${_selectedDay!.month}_${_selectedDay!.day}',
+                                  ),
+                                  padding: EdgeInsets.fromLTRB(
+                                    16,
+                                    2,
+                                    16,
+                                    bottomInset > 0 ? bottomInset + 96 : 96,
+                                  ),
+                                  child: _buildInteractiveDayInspector(context, _selectedDay!, isDark),
+                                )
+                              : ListView.builder(
+                                  key: ValueKey<String>(
+                                    'list_${_selectedDay!.year}_${_selectedDay!.month}_${_selectedDay!.day}',
+                                  ),
+                                  padding: EdgeInsets.fromLTRB(
+                                    16,
+                                    8,
+                                    16,
+                                    bottomInset > 0 ? bottomInset + 115 : 115,
+                                  ),
+                                  itemCount: selectedEvents.length,
+                                  itemBuilder: (context, index) {
+                                    return _buildEventCard(selectedEvents[index], theme);
+                                  },
+                                ),
+                        ),
                 ),
               ],
             ),
@@ -1111,6 +1123,233 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 onPressed: _showAddEventDialog,
               ),
             ),
+    );
+  }
+
+  Widget _buildInteractiveDayInspector(
+    BuildContext context,
+    DateTime day,
+    bool isDark,
+  ) {
+    final theme = Theme.of(context);
+    final isMyTurn = _isParentADay(day) ?? true;
+    final turnColor = isMyTurn
+        ? (isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E))
+        : (isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309));
+    final turnBg = isMyTurn
+        ? (isDark ? const Color(0xFF0F2926) : const Color(0xFFCCFBF1))
+        : (isDark ? const Color(0xFF2D1E12) : const Color(0xFFFEF3C7));
+    const fullWeekDays = [
+      'Lunes',
+      'Martes',
+      'Miércoles',
+      'Jueves',
+      'Viernes',
+      'Sábado',
+      'Domingo',
+    ];
+    final weekDayName = fullWeekDays[day.weekday - 1];
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? const Color(0xFF1F2A3D) : const Color(0xFFE4E0D8),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: turnColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${day.day}',
+                  style: AppTheme.monoFigures(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: turnColor,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$weekDayName ${day.day} de ${_monthNames[day.month - 1]}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      'Agenda despejada · Toca una plantilla o programa',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6577),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: turnBg,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  isMyTurn ? 'Tu turno' : 'Co-padre',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: turnColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          // Plantillas rápidas de 1 toque para ese día
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildQuickEventChip(
+                  context,
+                  icon: Icons.medical_services_outlined,
+                  label: 'Cita médica',
+                  onTap: _showAddEventDialog,
+                ),
+                const SizedBox(width: 8),
+                _buildQuickEventChip(
+                  context,
+                  icon: Icons.school_outlined,
+                  label: 'Acto escolar',
+                  onTap: _showAddEventDialog,
+                ),
+                const SizedBox(width: 8),
+                _buildQuickEventChip(
+                  context,
+                  icon: Icons.directions_car_outlined,
+                  label: 'Entrega / Relevo',
+                  onTap: _showAddEventDialog,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    AppHaptics.light();
+                    _showAddEventDialog();
+                  },
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: theme.colorScheme.onPrimary,
+                    minimumSize: const Size(0, 40),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 17),
+                  label: const Text(
+                    'Programar Evento',
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    AppHaptics.selection();
+                    _openRequestSwapDialog();
+                  },
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    side: BorderSide(
+                      color: isDark ? const Color(0xFF2B3B54) : const Color(0xFFD5CFC4),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  icon: Icon(Icons.swap_horiz_rounded, size: 15, color: turnColor),
+                  label: Text(
+                    'Cambiar día',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickEventChip(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () {
+        AppHaptics.selection();
+        onTap();
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF172030) : const Color(0xFFF3F1EB),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isDark ? const Color(0xFF25334A) : const Color(0xFFE2DDD3),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13.5, color: theme.colorScheme.primary),
+            const SizedBox(width: 5),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
