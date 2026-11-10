@@ -1,9 +1,4 @@
-import {
-  AbsoluteFill,
-  interpolate,
-  Sequence,
-  useCurrentFrame,
-} from "remotion";
+import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { C, display, pop, ramp, ui } from "../theme";
 
 export const FEATURE_LEN = 84;
