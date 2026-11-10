@@ -1545,6 +1545,95 @@ ${report['legalNotice']}
                       ],
                     ),
                   ),
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF111827) : Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark
+                            ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+                            : const Color(0xFFE3E9F3),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'División rápida del gasto:',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                            Text(
+                              '$_custodySplitPctA% / ${100 - _custodySplitPctA}%',
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF2563EB),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [50, 60, 70, 100].map((pct) {
+                            final isActive = _custodySplitPctA == pct;
+                            return Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(right: pct == 100 ? 0 : 8),
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    HapticFeedback.selectionClick();
+                                    setState(() => _custodySplitPctA = pct);
+                                  },
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 160),
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: isActive
+                                          ? const Color(0xFF2563EB)
+                                          : (isDark
+                                              ? const Color(0xFF1F2937)
+                                              : const Color(0xFFF1F5F9)),
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: isActive
+                                            ? const Color(0xFF2563EB)
+                                            : (isDark
+                                                ? const Color(0xFF334155)
+                                                : const Color(0xFFCBD5E1)),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '$pct/${100 - pct}',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: isActive
+                                            ? Colors.white
+                                            : (isDark
+                                                ? const Color(0xFFCBD5E1)
+                                                : const Color(0xFF334155)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Column(

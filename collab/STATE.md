@@ -5,7 +5,7 @@
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Release 1.2.1 (54) con diseño restaurado a la referencia aprobada, probado y auditado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`) en las 6 pestañas y ambos temas (0 overflows, 0 errores en logcat, 0 issues en flutter analyze, 7/7 tests passing).
+- Release 1.2.1 (54) alineado fielmente al mockup interactivo `preview_mejoras_frontend.html` (Floating Dock de 4 pestañas `Inicio`, `Calendario`, `Gastos`, `IA`, Top Bar sin truncamiento, Hero Card `Familia conectada` compacto con nombres de hijos y badge `50% / 50%`, tarjeta de custodia `#111827`, grid `Herramientas clave (Toca para cambiar pestaña)`, tarjeta unificada de Calendario y tarjeta interactiva `División rápida del gasto:` en Gastos), probado y auditado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`) (0 overflows, 0 errores en logcat, 0 issues en flutter analyze, 7/7 tests passing).
 - Desplegada actualización de backend (`server.ts` con FCM v1 hardening) a contenedor `coparenting-api` en `codex-servidor` (`{"ok":true,"database":true}`).
 - Facturación Google Cloud verificada y activa (`01DE7F-8EC823-DF64FC`).
 - APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.

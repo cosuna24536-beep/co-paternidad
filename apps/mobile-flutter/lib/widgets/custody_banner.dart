@@ -38,17 +38,22 @@ class CustodyBanner extends StatelessWidget {
   }
 
   Widget _buildSetupPrompt(ThemeData theme, BuildContext context, {Key? key}) {
+    final isDark = theme.brightness == Brightness.dark;
     return Card(
       key: key,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.only(top: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35)),
+        side: BorderSide(
+          color: isDark
+              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+              : const Color(0xFFE3E9F3),
+        ),
       ),
-      color: theme.colorScheme.surfaceContainerLow,
+      color: isDark ? const Color(0xFF111827) : Colors.white,
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Row(
           children: [
             Container(
@@ -90,7 +95,7 @@ class CustodyBanner extends StatelessWidget {
                 if (result == true) onRefresh?.call();
               },
               style: FilledButton.styleFrom(
-                minimumSize: const Size(90, 48),
+                minimumSize: const Size(90, 44),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
@@ -103,6 +108,7 @@ class CustodyBanner extends StatelessWidget {
   }
 
   Widget _buildActiveBanner(ThemeData theme, BuildContext context, {Key? key}) {
+    final isDark = theme.brightness == Brightness.dark;
     final typeLabel = _typeLabel(arrangement!['arrangement_type'] as String? ?? '');
     final todayTurno = arrangement!['today_turno'] as Map<String, dynamic>?;
     final turnoName = todayTurno?['display_name'] as String?;
@@ -110,31 +116,35 @@ class CustodyBanner extends StatelessWidget {
 
     return Card(
       key: key,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.only(top: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.3)),
+        side: BorderSide(
+          color: isDark
+              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+              : const Color(0xFFE3E9F3),
+        ),
       ),
-      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.45),
+      color: isDark ? const Color(0xFF111827) : Colors.white,
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(11),
               ),
               child: Icon(
                 Icons.calendar_month_rounded,
                 color: theme.colorScheme.primary,
-                size: 26,
+                size: 22,
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,24 +152,27 @@ class CustodyBanner extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                      color: isDark
+                          ? const Color(0xFFB45309).withValues(alpha: 0.28)
+                          : const Color(0xFFFEF3C7),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      typeLabel.toUpperCase(),
+                      '⇄ ${typeLabel.toUpperCase()}',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.primary,
+                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
                         fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
+                        letterSpacing: 0.4,
                         fontSize: 10,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 5),
                   Text(
                     isFlexible || turnoName == null ? 'Sin turno fijo programado hoy' : 'Turno de $turnoName',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
+                      fontSize: 13,
                       color: theme.colorScheme.onSurface,
                     ),
                   ),
@@ -176,12 +189,12 @@ class CustodyBanner extends StatelessWidget {
                 if (result == true) onRefresh?.call();
               },
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size(78, 48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                minimumSize: const Size(74, 42),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
-              child: const Text('Cambiar', style: TextStyle(fontSize: 13)),
+              child: const Text('Cambiar', style: TextStyle(fontSize: 12.5)),
             ),
           ],
         ),
@@ -190,17 +203,22 @@ class CustodyBanner extends StatelessWidget {
   }
 
   Widget _buildPendingBanner(ThemeData theme, BuildContext context, {Key? key}) {
+    final isDark = theme.brightness == Brightness.dark;
     final proposedByMe = arrangement!['proposed_by_user_id'] == familyService.currentUserId;
     final pendingCR = arrangement!['pending_change_request'] as Map<String, dynamic>?;
 
     return Card(
       key: key,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const EdgeInsets.only(top: 12),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: theme.colorScheme.secondary.withValues(alpha: 0.3)),
+        side: BorderSide(
+          color: isDark
+              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+              : const Color(0xFFE3E9F3),
+        ),
       ),
-      color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.45),
+      color: isDark ? const Color(0xFF111827) : Colors.white,
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(16),

@@ -6,8 +6,6 @@ import '../widgets/touchable_scale.dart';
 import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
 import 'expenses_screen.dart';
-import 'diary_screen.dart';
-import 'medical_record_screen.dart';
 import 'ai_chat_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -37,8 +35,6 @@ class _MainScreenState extends State<MainScreen>
     DashboardScreen(),
     CalendarScreen(),
     ExpensesScreen(),
-    DiaryScreen(),
-    MedicalRecordScreen(),
     if (aiFeatureEnabled) AiChatScreen(),
   ];
 
@@ -113,16 +109,6 @@ class _MainScreenState extends State<MainScreen>
         icon: Icons.account_balance_wallet_outlined,
         activeIcon: Icons.account_balance_wallet_rounded,
         label: 'Gastos',
-      ),
-      const _NavItemData(
-        icon: Icons.auto_stories_outlined,
-        activeIcon: Icons.auto_stories_rounded,
-        label: 'Diario',
-      ),
-      const _NavItemData(
-        icon: Icons.medical_services_outlined,
-        activeIcon: Icons.medical_services_rounded,
-        label: 'Salud',
       ),
       if (aiFeatureEnabled)
         const _NavItemData(

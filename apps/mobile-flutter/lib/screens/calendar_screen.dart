@@ -648,77 +648,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
             )
           : Column(
               children: [
-                // ── Banner Régimen de Custodia Acordado ──
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer.withValues(alpha: 0.35),
-                    border: Border(
-                      bottom: BorderSide(
-                        color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35),
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          Icons.swap_horiz_rounded,
-                          size: 18,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _custody != null && _custody!['status'] == 'active'
-                                  ? _custodyArrangementLabel((_custody!['arrangementType'] ?? _custody!['arrangement_type']) as String? ?? '')
-                                  : 'Sin régimen activo',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                                color: theme.colorScheme.onSurface,
-                              ),
-                            ),
-                            Text(
-                              'Turno actual: ${_getCustodyTurnForDay(today) == 'ti' ? 'contigo' : 'con ${_getCustodyTurnForDay(today)}'}',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                                color: theme.colorScheme.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          minimumSize: const Size(0, 44),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          _openRequestSwapDialog();
-                        },
-                        icon: const Icon(Icons.swap_horiz_rounded, size: 14),
-                        label: const Text(
-                          'Cambiar',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
                 // ── Solicitudes de intercambio de custodia pendientes ──
                 if (_custodySwaps.any((s) => s['status'] == 'pending')) ...[
                   Padding(
@@ -737,226 +666,296 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ],
 
-                // ── Cabecera mes/año con flechas ──
+                // ── Tarjeta unificada de Calendario (Mockup preview_mejoras_frontend.html) ──
                 Container(
-                  color: theme.colorScheme.surface,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: Icon(Icons.chevron_left, color: theme.colorScheme.onSurface),
-                        tooltip: 'Mes anterior',
-                        onPressed: _prevMonth,
-                      ),
-                      Expanded(
-                        child: Semantics(
-                          button: true,
-                          label: 'Seleccionar mes y año. Actual: ${_monthNames[_focusedMonth.month - 1]} ${_focusedMonth.year}',
-                          excludeSemantics: true,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: _showMonthYearPicker,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '${_monthNames[_focusedMonth.month - 1]} ${_focusedMonth.year}',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: theme.colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.arrow_drop_down,
-                                    color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
-                        tooltip: 'Mes siguiente',
-                        onPressed: _nextMonth,
-                      ),
-                    ],
-                  ),
-                ),
-
-                // ── Nombres de días ──
-                Container(
-                  color: theme.colorScheme.surface,
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: _weekDayNames.map((name) {
-                      final isSun = name == 'Dom';
-                      return Expanded(
-                        child: Text(
-                          name,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: isSun
-                                ? (isDark ? const Color(0xFFF87171) : Colors.red.shade400)
-                                : (isDark ? Colors.grey.shade400 : Colors.grey.shade600),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-
-                // ── Grid del mes ──
-                Container(
-                  color: theme.colorScheme.surface,
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                  child: GridView.builder(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: cells.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      childAspectRatio: 1.24,
+                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF111827) : Colors.white,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
+                          : const Color(0xFFE3E9F3),
                     ),
-                    itemBuilder: (context, index) {
-                      final day = cells[index];
-                      if (day == null) return const SizedBox.shrink();
-
-                      final isToday = day.year == today.year && day.month == today.month && day.day == today.day;
-                      final isSelected = _selectedDay != null &&
-                          day.year == _selectedDay!.year &&
-                          day.month == _selectedDay!.month &&
-                          day.day == _selectedDay!.day;
-                      final dayEvents = _eventsForDay(day);
-                      final hasEvents = dayEvents.isNotEmpty;
-                      final isSunday = day.weekday == DateTime.sunday;
-                      final isPast = day.isBefore(DateTime(today.year, today.month, today.day));
-                      final holiday = _getHolidayForDay(day);
-                      final isHoliday = holiday != null;
-                      final isMyTurn = _isParentADay(day);
-                      final turnLabel = _getCustodyTurnForDay(day);
-
-                      return Semantics(
-                        button: true,
-                        selected: isSelected,
-                        label: '${day.day} de ${_monthNames[_focusedMonth.month - 1]}, '
-                            '${isToday ? "Hoy, " : ""}'
-                            'turno con $turnLabel'
-                            '${isHoliday ? ", período festivo" : ""}'
-                            '${hasEvents ? ", ${dayEvents.length} eventos" : ""}',
-                        excludeSemantics: true,
-                        child: GestureDetector(
-                          onTap: () {
-                            AppHaptics.selection();
-                            setState(() => _selectedDay = day);
-                          },
-                          child: Container(
-                            margin: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? theme.colorScheme.primary
-                                  : isToday
-                                      ? theme.colorScheme.primary.withValues(alpha: 0.14)
-                                      : isHoliday
-                                          ? const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.3 : 0.2)
-                                          : _custodyColorForDay(day, isDark),
-                              shape: BoxShape.circle,
-                              border: isHoliday && !isSelected
-                                  ? Border.all(color: const Color(0xFFF59E0B), width: 1.4)
-                                  : (!isSelected && isMyTurn == false
-                                      ? Border.all(
-                                          color: isDark
-                                              ? const Color(0xFFA78BFA).withValues(alpha: 0.35)
-                                              : const Color(0xFF7C3AED).withValues(alpha: 0.28),
-                                          width: 1,
-                                        )
-                                      : null),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  '${day.day}',
+                  ),
+                  child: Column(
+                    children: [
+                      // Fila Régimen + Cambiar
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF1E3A8A).withValues(alpha: 0.35)
+                                      : const Color(0xFFEFF6FF),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  '🔄 ${_custody != null && _custody!['status'] == 'active' ? _custodyArrangementLabel((_custody!['arrangementType'] ?? _custody!['arrangement_type']) as String? ?? '') : 'Régimen 50/50'} · Turno actual: ${_getCustodyTurnForDay(today) == 'ti' ? 'Contigo' : _getCustodyTurnForDay(today)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: isToday || isSelected ? FontWeight.bold : FontWeight.normal,
-                                    color: isSelected
-                                        ? theme.colorScheme.onPrimary
-                                        : isSunday
-                                            ? (isDark ? const Color(0xFFF87171) : const Color(0xFFB42318))
-                                            : isPast
-                                                ? (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678))
-                                                : theme.colorScheme.onSurface,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark
+                                        ? const Color(0xFF93C5FD)
+                                        : const Color(0xFF1D4ED8),
                                   ),
                                 ),
-                                if (hasEvents)
-                                  Container(
-                                    width: 5,
-                                    height: 5,
-                                    margin: const EdgeInsets.only(top: 2),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? theme.colorScheme.onPrimary
-                                          : theme.colorScheme.secondary,
-                                      shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                                _openRequestSwapDialog();
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                                child: Text(
+                                  'Cambiar',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? const Color(0xFF60A5FA)
+                                        : const Color(0xFF2563EB),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Cabecera mes/año con flechas
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            IconButton(
+                              icon: Icon(Icons.chevron_left, color: theme.colorScheme.onSurface),
+                              tooltip: 'Mes anterior',
+                              onPressed: _prevMonth,
+                            ),
+                            Expanded(
+                              child: Semantics(
+                                button: true,
+                                label: 'Seleccionar mes y año. Actual: ${_monthNames[_focusedMonth.month - 1]} ${_focusedMonth.year}',
+                                excludeSemantics: true,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: _showMonthYearPicker,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 6),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          '${_monthNames[_focusedMonth.month - 1]} ${_focusedMonth.year}',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: theme.colorScheme.onSurface,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Icon(
+                                          Icons.arrow_drop_down,
+                                          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                                        ),
+                                      ],
                                     ),
-                                  )
-                                else
-                                  const SizedBox(height: 7),
-                              ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              icon: Icon(Icons.chevron_right, color: theme.colorScheme.onSurface),
+                              tooltip: 'Mes siguiente',
+                              onPressed: _nextMonth,
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Nombres de días
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: _weekDayNames.map((name) {
+                            final isSun = name == 'Dom';
+                            return Expanded(
+                              child: Text(
+                                name,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: isSun
+                                      ? (isDark ? const Color(0xFFF87171) : const Color(0xFFB42318))
+                                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678)),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+
+                      // Grid del mes
+                      GridView.builder(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: cells.length,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 7,
+                          childAspectRatio: 1.24,
+                        ),
+                        itemBuilder: (context, index) {
+                          final day = cells[index];
+                          if (day == null) return const SizedBox.shrink();
+
+                          final isToday = day.year == today.year && day.month == today.month && day.day == today.day;
+                          final isSelected = _selectedDay != null &&
+                              day.year == _selectedDay!.year &&
+                              day.month == _selectedDay!.month &&
+                              day.day == _selectedDay!.day;
+                          final dayEvents = _eventsForDay(day);
+                          final hasEvents = dayEvents.isNotEmpty;
+                          final isSunday = day.weekday == DateTime.sunday;
+                          final isPast = day.isBefore(DateTime(today.year, today.month, today.day));
+                          final holiday = _getHolidayForDay(day);
+                          final isHoliday = holiday != null;
+                          final isMyTurn = _isParentADay(day);
+                          final turnLabel = _getCustodyTurnForDay(day);
+
+                          return Semantics(
+                            button: true,
+                            selected: isSelected,
+                            label: '${day.day} de ${_monthNames[_focusedMonth.month - 1]}, '
+                                '${isToday ? "Hoy, " : ""}'
+                                'turno con $turnLabel'
+                                '${isHoliday ? ", período festivo" : ""}'
+                                '${hasEvents ? ", ${dayEvents.length} eventos" : ""}',
+                            excludeSemantics: true,
+                            child: GestureDetector(
+                              onTap: () {
+                                AppHaptics.selection();
+                                setState(() => _selectedDay = day);
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? theme.colorScheme.primary
+                                      : isToday
+                                          ? theme.colorScheme.primary.withValues(alpha: 0.14)
+                                          : isHoliday
+                                              ? const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.3 : 0.2)
+                                              : _custodyColorForDay(day, isDark),
+                                  shape: BoxShape.circle,
+                                  border: isHoliday && !isSelected
+                                      ? Border.all(color: const Color(0xFFF59E0B), width: 1.4)
+                                      : (!isSelected && isMyTurn == false
+                                          ? Border.all(
+                                              color: isDark
+                                                  ? const Color(0xFFA78BFA).withValues(alpha: 0.35)
+                                                  : const Color(0xFF7C3AED).withValues(alpha: 0.28),
+                                              width: 1,
+                                            )
+                                          : null),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      '${day.day}',
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: isToday || isSelected ? FontWeight.bold : FontWeight.w500,
+                                        color: isSelected
+                                            ? theme.colorScheme.onPrimary
+                                            : isSunday
+                                                ? (isDark ? const Color(0xFFF87171) : const Color(0xFFB42318))
+                                                : isPast
+                                                    ? (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678))
+                                                    : theme.colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    if (hasEvents)
+                                      Container(
+                                        width: 4,
+                                        height: 4,
+                                        margin: const EdgeInsets.only(top: 1.5),
+                                        decoration: BoxDecoration(
+                                          color: isSelected
+                                              ? theme.colorScheme.onPrimary
+                                              : theme.colorScheme.secondary,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      )
+                                    else
+                                      const SizedBox(height: 5.5),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.only(top: 10),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(
+                              color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE2E8F0),
                             ),
                           ),
                         ),
-                      );
-                    },
-                  ),
-                ),
-
-                // ── Leyenda accesible de turnos y eventos ──
-                Container(
-                  color: theme.colorScheme.surface,
-                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
-                  child: Wrap(
-                    spacing: 16,
-                    runSpacing: 6,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      _buildLegendItem(
-                        color: isDark
-                            ? const Color(0xFF1D4ED8).withValues(alpha: 0.45)
-                            : const Color(0xFFDBEAFE),
-                        borderColor: const Color(0xFF3B82F6),
-                        label: 'Tu turno',
-                        isDark: isDark,
-                      ),
-                      _buildLegendItem(
-                        color: isDark
-                            ? const Color(0xFF7C3AED).withValues(alpha: 0.38)
-                            : const Color(0xFFEDE9FE),
-                        borderColor: const Color(0xFF7C3AED),
-                        label: 'Co-padre/madre',
-                        isDark: isDark,
-                      ),
-                      _buildLegendItem(
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
-                        borderColor: const Color(0xFFF59E0B),
-                        label: 'Festivo',
-                        isDark: isDark,
+                        child: Wrap(
+                          spacing: 14,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            _buildLegendItem(
+                              color: isDark
+                                  ? const Color(0xFF1D4ED8).withValues(alpha: 0.45)
+                                  : const Color(0xFFDBEAFE),
+                              borderColor: const Color(0xFF3B82F6),
+                              label: 'Tu turno',
+                              isDark: isDark,
+                            ),
+                            _buildLegendItem(
+                              color: isDark
+                                  ? const Color(0xFF7C3AED).withValues(alpha: 0.38)
+                                  : const Color(0xFFEDE9FE),
+                              borderColor: const Color(0xFF7C3AED),
+                              label: 'Co-padre/madre',
+                              isDark: isDark,
+                            ),
+                            _buildLegendItem(
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                              borderColor: const Color(0xFFF59E0B),
+                              label: 'Festivo',
+                              isDark: isDark,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-
-                Divider(height: 1, color: isDark ? const Color(0xFF1F2937) : Colors.grey.shade200),
 
                 // ── Eventos del día seleccionado ──
                 Expanded(
