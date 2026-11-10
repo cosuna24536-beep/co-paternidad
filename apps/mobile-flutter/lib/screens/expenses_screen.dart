@@ -12,6 +12,7 @@ import '../services/family_file_opener.dart';
 import '../services/haptic_feedback_service.dart';
 import '../services/analytics_service.dart';
 import '../services/play_services.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
@@ -1338,40 +1339,28 @@ ${report['legalNotice']}
 
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
+    final netBalance = (theyOwe.toDouble()) - (iOwe.toDouble());
+    final splitB = 100 - _custodySplitPctA;
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
-        title: Row(
-          children: [
-            Image.asset(
-              'assets/images/logo.png',
-              width: 28,
-              height: 28,
-              excludeFromSemantics: true,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'CoParenting MX',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontSize: 18,
-              ),
-            ),
-          ],
+        title: Text(
+          'Libro Mayor de Gastos',
+          style: AppTheme.displaySerif(
+            fontWeight: FontWeight.w600,
+            color: theme.colorScheme.onSurface,
+            fontSize: 22,
+          ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754)),
-            tooltip: 'Actualizar',
-            onPressed: _loadExpenses,
-          ),
-          IconButton(
             icon: Icon(
-              _isBalanceVisible ? Icons.visibility : Icons.visibility_off,
+              _isBalanceVisible ? Icons.visibility_outlined : Icons.visibility_off_outlined,
               color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
+              size: 20,
             ),
             tooltip: _isBalanceVisible ? 'Ocultar saldos' : 'Mostrar saldos',
             onPressed: () {
@@ -1384,10 +1373,12 @@ ${report['legalNotice']}
             icon: Icon(
               Icons.notifications_outlined,
               color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
+              size: 20,
             ),
             tooltip: 'Centro de actividad',
             onPressed: () => openActivityCenter(context),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: _isLoading
@@ -1409,138 +1400,225 @@ ${report['legalNotice']}
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Column(
                 children: [
+                  // ── Libro Mayor Financiero (Family Financial Ledger) ──
                   Container(
-                    margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    padding: const EdgeInsets.all(20),
+                    margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF213145),
-                      borderRadius: BorderRadius.circular(16),
+                      color: theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF1F2A3D) : const Color(0xFFE4E0D8),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: isDark
+                              ? Colors.black.withValues(alpha: 0.28)
+                              : const Color(0xFF111622).withValues(alpha: 0.04),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'ESTADO DE CUENTA',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF8EABC8),
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w600,
+                        // Encabezado de proporción acordada
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                          decoration: BoxDecoration(
+                            color: isDark ? const Color(0xFF172030) : const Color(0xFFF0EDE6),
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(17)),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Balance del Mes',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildBalanceCard(
-                                context,
-                                'Te deben',
-                                _isBalanceVisible
-                                    ? theyOwe.toStringAsFixed(2)
-                                    : '***',
-                                const Color(0xFF6CF8BB),
-                                Icons.arrow_downward,
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.balance_rounded,
+                                size: 15,
+                                color: isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _buildBalanceCard(
-                                context,
-                                'Tú debes',
-                                _isBalanceVisible
-                                    ? iOwe.toStringAsFixed(2)
-                                    : '***',
-                                const Color(0xFFFF8A80),
-                                Icons.arrow_upward,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        if (iOwe > 0) ...[
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
-                              icon: const Icon(Icons.payments_outlined, color: Color(0xFF0B1C30), size: 18),
-                              label: Text(
-                                'Saldar Deuda Pendiente (\$${iOwe.toStringAsFixed(2)} MXN)',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF0B1C30),
-                                  fontSize: 13,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFFFB4AB),
-                                foregroundColor: const Color(0xFF0B1C30),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                        ],
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _loadExpenses,
-                                style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                    color: Color(0xFF8EABC8),
-                                  ),
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Consultar Balance',
-                                  style: TextStyle(fontSize: 13),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: () => _showReportsDialog(context),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF6CF8BB),
-                                  foregroundColor: const Color(0xFF0B1C30),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: const Text(
-                                  'Ver Reportes',
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'ACUERDO DE CORRESPONSABILIDAD FINANCIERA',
                                   style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 10,
+                                    letterSpacing: 0.9,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6577),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                              Text(
+                                '$_custodySplitPctA% / $splitB%',
+                                style: AppTheme.monoFigures(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Cuerpo del balance neto y columnas
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.baseline,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'POSICIÓN NETA CONCILIADA',
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            letterSpacing: 1.0,
+                                            fontWeight: FontWeight.w700,
+                                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6577),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          !_isBalanceVisible
+                                              ? '\$ •••• MXN'
+                                              : '${netBalance >= 0 ? '+' : '-'}\$${netBalance.abs().toStringAsFixed(2)} MXN',
+                                          style: AppTheme.monoFigures(
+                                            fontSize: 27,
+                                            fontWeight: FontWeight.w700,
+                                            color: theme.colorScheme.onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: netBalance == 0
+                                          ? (isDark ? const Color(0xFF1F2A3D) : const Color(0xFFF0EDE6))
+                                          : netBalance > 0
+                                              ? (isDark ? const Color(0xFF0F2926) : const Color(0xFFCCFBF1))
+                                              : (isDark ? const Color(0xFF2D1E12) : const Color(0xFFFEF3C7)),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      netBalance == 0
+                                          ? 'Al corriente'
+                                          : (netBalance > 0 ? 'Saldo a favor' : 'Por liquidar'),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: netBalance == 0
+                                            ? (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6577))
+                                            : netBalance > 0
+                                                ? (isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E))
+                                                : (isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309)),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              Container(
+                                height: 1,
+                                color: isDark ? const Color(0xFF1F2A3D) : const Color(0xFFECE8E0),
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _buildBalanceCard(
+                                      context,
+                                      'A tu favor (Te deben)',
+                                      _isBalanceVisible
+                                          ? '\$${theyOwe.toStringAsFixed(2)}'
+                                          : '\$ ••••',
+                                      isDark ? const Color(0xFF2DD4BF) : const Color(0xFF0F766E),
+                                      Icons.south_west_rounded,
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 1,
+                                    height: 40,
+                                    margin: const EdgeInsets.symmetric(horizontal: 14),
+                                    color: isDark ? const Color(0xFF1F2A3D) : const Color(0xFFE4E0D8),
+                                  ),
+                                  Expanded(
+                                    child: _buildBalanceCard(
+                                      context,
+                                      'Por liquidar (Debes)',
+                                      _isBalanceVisible
+                                          ? '\$${iOwe.toStringAsFixed(2)}'
+                                          : '\$ ••••',
+                                      isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309),
+                                      Icons.north_east_rounded,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              if (iOwe > 0) ...[
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton.icon(
+                                    onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
+                                    icon: const Icon(Icons.payments_outlined, size: 17),
+                                    label: Text(
+                                      'Registrar Liquidación (\$${iOwe.toStringAsFixed(2)} MXN)',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: isDark ? const Color(0xFFF59E0B) : const Color(0xFFB45309),
+                                      foregroundColor: isDark ? const Color(0xFF0B0F17) : Colors.white,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                              ],
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: () => _showReportsDialog(context),
+                                  icon: Icon(
+                                    Icons.verified_user_outlined,
+                                    size: 16,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                  label: Text(
+                                    'Exportar Estado de Cuenta Certificado (SHA-256)',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: theme.colorScheme.onSurface,
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    side: BorderSide(
+                                      color: isDark ? const Color(0xFF2B3B54) : const Color(0xFFD5CFC4),
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(vertical: 11),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -1551,14 +1629,14 @@ ${report['legalNotice']}
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Gastos Recientes',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                          'Movimientos Documentados',
+                          style: AppTheme.displaySerif(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w600,
                             color: theme.colorScheme.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         if (_expenses.isEmpty)
                           EmptyStateCard(
                             isCompact: true,
@@ -1634,41 +1712,38 @@ ${report['legalNotice']}
     Color amountColor,
     IconData trendIcon,
   ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(trendIcon, size: 14, color: amountColor),
-              const SizedBox(width: 4),
-              Text(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(trendIcon, size: 13, color: amountColor),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
                 title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: amountColor.withValues(alpha: 0.85),
+                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6577),
                   fontWeight: FontWeight.w600,
-                  fontSize: 12,
+                  fontSize: 11.5,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            amount,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: amountColor,
             ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        Text(
+          amount,
+          style: AppTheme.monoFigures(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: amountColor,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

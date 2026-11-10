@@ -95,8 +95,8 @@ class _MainScreenState extends State<MainScreen>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final activeColor = isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE);
-    final inactiveColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final activeColor = isDark ? const Color(0xFF6FA8FF) : const Color(0xFF163B68);
+    final inactiveColor = isDark ? const Color(0xFF8C9BB0) : const Color(0xFF687385);
 
     final navItems = <_NavItemData>[
       const _NavItemData(
@@ -143,29 +143,22 @@ class _MainScreenState extends State<MainScreen>
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             decoration: BoxDecoration(
               color: isDark
-                  ? const Color(0xE60D172A)
-                  : const Color(0xF2FFFFFF),
-              borderRadius: BorderRadius.circular(32),
+                  ? const Color(0xEB131A26)
+                  : const Color(0xF5FFFFFF),
+              borderRadius: BorderRadius.circular(28),
               border: Border.all(
                 color: isDark
-                    ? const Color(0xFF334155).withValues(alpha: 0.7)
-                    : const Color(0xFFE2E8F0).withValues(alpha: 0.8),
-                width: 1.2,
+                    ? const Color(0xFF233044)
+                    : const Color(0xFFE4E0D8),
+                width: 1,
               ),
               boxShadow: [
                 BoxShadow(
                   color: isDark
                       ? Colors.black.withValues(alpha: 0.45)
-                      : const Color(0xFF0F172A).withValues(alpha: 0.08),
-                  blurRadius: 28,
-                  offset: const Offset(0, 10),
-                ),
-                BoxShadow(
-                  color: isDark
-                      ? Colors.black.withValues(alpha: 0.25)
-                      : const Color(0xFF0F172A).withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+                      : const Color(0xFF111622).withValues(alpha: 0.07),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -179,56 +172,30 @@ class _MainScreenState extends State<MainScreen>
                 return Expanded(
                   child: TouchableScale(
                     onTap: () => _onItemTapped(index),
-                    scaleDown: 0.92,
+                    scaleDown: 0.94,
                     semanticLabel: '${item.label}, pestaña ${index + 1} de ${navItems.length}',
                     semanticSelected: isSelected,
                     child: AnimatedContainer(
                       duration: disableAnimations
                           ? Duration.zero
-                          : const Duration(milliseconds: 220),
+                          : const Duration(milliseconds: 200),
                       curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 1),
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
                       decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: isDark
-                                    ? [
-                                        const Color(0xFF2563EB).withValues(alpha: 0.32),
-                                        const Color(0xFF3B82F6).withValues(alpha: 0.16),
-                                      ]
-                                    : [
-                                        const Color(0xFF2563EB).withValues(alpha: 0.14),
-                                        const Color(0xFF60A5FA).withValues(alpha: 0.08),
-                                      ],
-                              )
-                            : null,
-                        color: isSelected ? null : Colors.transparent,
-                        borderRadius: BorderRadius.circular(22),
-                        border: isSelected
-                            ? Border.all(
-                                color: isDark
-                                    ? const Color(0xFF60A5FA).withValues(alpha: 0.3)
-                                    : const Color(0xFF2563EB).withValues(alpha: 0.18),
-                                width: 1,
-                              )
-                            : null,
+                        color: isSelected
+                            ? (isDark
+                                ? const Color(0xFF1D2C42)
+                                : const Color(0xFFEFECE6))
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          AnimatedScale(
-                            scale: (isSelected && !disableAnimations) ? 1.10 : 1.0,
-                            duration: disableAnimations
-                                ? Duration.zero
-                                : const Duration(milliseconds: 200),
-                            curve: Curves.easeOutBack,
-                            child: Icon(
-                              isSelected ? item.activeIcon : item.icon,
-                              size: 22,
-                              color: isSelected ? activeColor : inactiveColor,
-                            ),
+                          Icon(
+                            isSelected ? item.activeIcon : item.icon,
+                            size: 21,
+                            color: isSelected ? activeColor : inactiveColor,
                           ),
                           const SizedBox(height: 3),
                           FittedBox(
@@ -236,33 +203,11 @@ class _MainScreenState extends State<MainScreen>
                             child: Text(
                               item.label,
                               maxLines: 1,
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10.5,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                                 color: isSelected ? activeColor : inactiveColor,
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          AnimatedContainer(
-                            duration: disableAnimations
-                                ? Duration.zero
-                                : const Duration(milliseconds: 220),
-                            curve: Curves.easeOutCubic,
-                            height: 3,
-                            width: isSelected ? 12 : 0,
-                            decoration: BoxDecoration(
-                              color: isSelected ? activeColor : Colors.transparent,
-                              borderRadius: BorderRadius.circular(2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: isSelected
-                                      ? activeColor.withValues(alpha: 0.6)
-                                      : Colors.transparent,
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
                             ),
                           ),
                         ],
