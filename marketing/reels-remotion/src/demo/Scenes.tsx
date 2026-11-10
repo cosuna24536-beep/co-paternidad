@@ -2,22 +2,23 @@ import { useCurrentFrame } from "remotion";
 import { C, pop, ramp, ui } from "../theme";
 import { Caret, Phone, Ring, Stage, Tap, typed } from "./Phone";
 
-export const HOME_TAP = 80;
-export const CAL_TAP = 86;
-export const EXP_TAPS = [58, 82];
-export const AI_SEND = 46;
+export const HOME_TAP = 84;
+export const CAL_TAP = 66;
+export const EXP_TAPS = [46, 70];
+export const AI_SEND = 36;
 
 export const HomeScene: React.FC = () => (
-  <Stage a="Así se coordinan" b="dos hogares." color={C.blue}>
+  <Stage a="¿Compartes crianza?" b="Organízala fácil." color={C.blue}>
     <Phone
       screen="home"
       cam={[
         [0, 0.66, 461, 1000],
-        [44, 0.66, 461, 1000],
-        [68, 1.1, 461, 1150],
+        [34, 0.66, 461, 1000],
+        [58, 1.1, 461, 1150],
+        [104, 1.17, 461, 1150],
       ]}
     >
-      <Ring x={72} y={1064} w={778} h={198} at={56} radius={52} />
+      <Ring x={72} y={1064} w={778} h={198} at={50} radius={52} />
       <Tap x={460} y={1165} at={HOME_TAP} />
     </Phone>
   </Stage>
@@ -33,8 +34,9 @@ export const CalendarScene: React.FC = () => {
         screen="calendar"
         cam={[
           [0, 0.92, 461, 700],
-          [54, 0.92, 461, 700],
-          [74, 1.1, 461, 330],
+          [40, 0.92, 461, 700],
+          [58, 1.1, 461, 330],
+          [84, 1.14, 461, 330],
         ]}
       >
         {WEEK_ROWS.map((top, i) => (
@@ -49,12 +51,12 @@ export const CalendarScene: React.FC = () => {
               borderRadius: 34,
               backgroundColor: i % 2 === 0 ? C.coral : C.blue,
               opacity: 0.26,
-              scale: `${ramp(frame, 10 + i * 6, 26 + i * 6)} 1`,
+              scale: `${ramp(frame, 6 + i * 5, 20 + i * 5)} 1`,
               transformOrigin: "0% 50%",
             }}
           />
         ))}
-        <Ring x={8} y={214} w={906} h={100} at={66} radius={26} />
+        <Ring x={8} y={214} w={906} h={100} at={50} radius={26} />
         <Tap x={770} y={262} at={CAL_TAP} />
       </Phone>
     </Stage>
@@ -85,18 +87,18 @@ export const ExpenseScene: React.FC = () => {
         screen="expense"
         cam={[
           [0, 0.98, 461, 990],
-          [100, 1.06, 461, 1010],
+          [92, 1.08, 461, 1010],
         ]}
       >
-        {frame >= 12 && (
+        {frame >= 8 && (
           <div style={{ ...fieldCover, top: 632, height: 84 }}>
-            {typed(frame, "Uniforme escolar", 12, 34)}
-            {frame < 38 && <Caret color={C.blueDeep} />}
+            {typed(frame, "Uniforme escolar", 8, 26)}
+            {frame < 30 && <Caret color={C.blueDeep} />}
           </div>
         )}
-        {frame >= 38 && (
+        {frame >= 30 && (
           <div style={{ ...fieldCover, top: 958, height: 86 }}>
-            {typed(frame, "$850.00", 40, 52)}
+            {typed(frame, "$850.00", 32, 42)}
             {frame < EXP_TAPS[0] && <Caret color={C.blueDeep} />}
           </div>
         )}
@@ -142,8 +144,8 @@ const DRAFT = "Otra vez llegas tarde. Siempre es lo mismo.";
 export const AssistantScene: React.FC = () => {
   const frame = useCurrentFrame();
   const sent = pop(frame, AI_SEND + 4, 15);
-  const dots = frame >= AI_SEND + 18 && frame < AI_SEND + 40;
-  const reply = pop(frame, AI_SEND + 40, 14);
+  const dots = frame >= AI_SEND + 14 && frame < AI_SEND + 28;
+  const reply = pop(frame, AI_SEND + 28, 14);
   return (
     <Stage a="Mensajes difíciles," b="en tono neutral." color={C.blue}>
       <Phone
@@ -151,11 +153,11 @@ export const AssistantScene: React.FC = () => {
         cam={[
           [0, 1.1, 461, 1480],
           [AI_SEND, 1.1, 461, 1480],
-          [AI_SEND + 22, 1.0, 461, 860],
-          [175, 1.05, 461, 900],
+          [AI_SEND + 18, 1.0, 461, 860],
+          [146, 1.06, 461, 900],
         ]}
       >
-        {frame >= 6 && (
+        {frame >= 4 && (
           <div
             style={{
               position: "absolute",
@@ -175,7 +177,7 @@ export const AssistantScene: React.FC = () => {
               overflow: "hidden",
             }}
           >
-            {frame < AI_SEND + 2 ? typed(frame, DRAFT, 6, 40) : ""}
+            {frame < AI_SEND + 2 ? typed(frame, DRAFT, 4, 30) : ""}
             <Caret color={C.blue} />
           </div>
         )}
@@ -274,7 +276,7 @@ export const AssistantScene: React.FC = () => {
           y={888}
           w={799}
           h={356}
-          at={AI_SEND + 66}
+          at={AI_SEND + 50}
           radius={46}
           color={C.green}
         />

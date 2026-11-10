@@ -14,13 +14,13 @@ import {
 } from "./demo/Scenes";
 import { Cta } from "./scenes/Cta";
 
-const T = 10;
+const T = 8;
 const SCENES = [
-  { name: "Inicio", len: 100, Scene: HomeScene, vo: "r2_1" },
-  { name: "Calendario", len: 106, Scene: CalendarScene, vo: "r2_2" },
-  { name: "Gasto", len: 106, Scene: ExpenseScene, vo: "r2_3" },
-  { name: "Asistente", len: 178, Scene: AssistantScene, vo: "r2_4" },
-  { name: "Cierre", len: 115, Scene: Cta, vo: "r2_5" },
+  { name: "Inicio", len: 104, Scene: HomeScene, vo: "r2_1" },
+  { name: "Calendario", len: 84, Scene: CalendarScene, vo: "r2_2" },
+  { name: "Gasto", len: 92, Scene: ExpenseScene, vo: "r2_3" },
+  { name: "Asistente", len: 146, Scene: AssistantScene, vo: "r2_4" },
+  { name: "Cierre", len: 115, Scene: Cta, vo: "r2_cta" },
 ] as const;
 
 const starts = SCENES.map((_, i) =>
@@ -59,7 +59,11 @@ export const ReelDemo: React.FC = () => (
     </TransitionSeries>
 
     {SCENES.map(({ vo }, i) => (
-      <Vo key={vo} at={starts[i] + 8} name={vo} />
+      <Vo
+        key={vo}
+        at={starts[i] + (i === SCENES.length - 1 ? 8 : 4)}
+        name={vo}
+      />
     ))}
     {starts.slice(1).map((at) => (
       <Sfx key={at} at={at} name="whoosh" volume={0.3} />
@@ -67,6 +71,6 @@ export const ReelDemo: React.FC = () => (
     {taps.map((at) => (
       <Sfx key={at} at={at} name="mouse-click" volume={0.5} />
     ))}
-    <Sfx at={starts[3] + AI_SEND + 40} name="ding" volume={0.3} />
+    <Sfx at={starts[3] + AI_SEND + 28} name="ding" volume={0.3} />
   </AbsoluteFill>
 );

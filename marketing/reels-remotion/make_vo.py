@@ -19,11 +19,15 @@ LINES = {
     "r1_3": "Fechas claras.",
     "r1_4": "Cuentas claras.",
     "r1_5": "Y mensajes claros.",
-    "r2_1": "Así se coordina la crianza entre dos hogares.",
-    "r2_2": "El calendario ya sabe a quién le toca cada semana.",
-    "r2_3": "Registra cada gasto con su comprobante.",
-    "r2_4": "Y antes de enviar un mensaje difícil, el asistente te propone un tono neutral.",
     "r2_5": "Coparenting eme equis. Gratis en Google Play.",
+}
+# Reel 2: tono más animado, invitando a usar la app
+LIVELY = {
+    "r2_1": "¿Compartes la crianza? ¡Organízala así de fácil!",
+    "r2_2": "Abre el calendario y mira a quién le toca cada semana.",
+    "r2_3": "Registra el gasto, adjunta el comprobante, ¡y listo!",
+    "r2_4": "¿Un mensaje difícil? Deja que el asistente te ayude a decirlo en tono neutral.",
+    "r2_cta": "Descarga Coparenting eme equis. ¡Empieza gratis hoy!",
 }
 HERE = Path(__file__).parent
 OUT = HERE / "public" / "vo"
@@ -32,10 +36,13 @@ OUT = HERE / "public" / "vo"
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
     durations = {}
-    for key, text in LINES.items():
+    for key, text in {**LINES, **LIVELY}.items():
+        lively = key in LIVELY
         raw = OUT / f"{key}.raw.mp3"
         path = OUT / f"{key}.wav"
-        await edge_tts.Communicate(text, VOICE, rate=RATE).save(str(raw))
+        await edge_tts.Communicate(
+            text, VOICE, rate="+16%" if lively else RATE, pitch="+10Hz" if lively else "+0Hz"
+        ).save(str(raw))
         # recorta el silencio de inicio y fin y normaliza el volumen
         trim = "silenceremove=start_periods=1:start_threshold=-45dB"
         subprocess.run(
