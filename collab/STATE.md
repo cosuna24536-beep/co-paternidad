@@ -1,13 +1,15 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-09 · CC
+Última actualización: 2026-11-10 · AG
 
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
 - Release 1.2.0 (53) en Producción Google Play.
+- Facturación Google Cloud verificada y activa (`01DE7F-8EC823-DF64FC`).
+- APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.
 - Hardening y Auditoría OWASP API Top 10 completados y desplegados en `codex-servidor`.
-- Landing page oficial rediseñada con mockup 3D dual, comparativa WhatsApp, pestañas de features y desplegada en Cloudflare Pages (`coparentingmx.caalisolutions.com`).
+- Landing page oficial rediseñada con mockup 3D dual y desplegada en Cloudflare Pages (`coparentingmx.caalisolutions.com`).
 - Catálogo de skills (90 skills globales + 5 locales) verificado: 0 errores de frontmatter y BOM normalizado.
 
 ## Locks

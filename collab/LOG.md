@@ -36,3 +36,4 @@
 2026-11-09 · CC · Reel 2 (marketing/campaign/creatives-v2/reel-02-asi-se-usa.mp4) con capturas reales animadas: cámara, toques y escritura simulada; narración es-MX con Piper (marketing/reels-remotion/make_vo.py) añadida a reel 1 y reel 2.
 2026-11-09 · CC · Actualizado edge-tts (7.2.8 -> última) y regenerada la narración de reel 1 y reel 2 con voz neural es-MX-DaliaNeural; make_vo.py ya no usa Piper.
 2026-11-09 · CC · Reel 2 reeditado: narración más animada e invitando al uso (rate +16%, pitch +10Hz), escenas acortadas para eliminar tiempos muertos (18.8 s -> 17 s). Reel 1 sin cambios.
+2026-11-10 · AG · Verificada facturación GCP activa (01DE7F); habilitadas APIs firebasecrashlytics y playintegrity en co-paternidad y actualizadas restricciones en API Keys Android/iOS.
