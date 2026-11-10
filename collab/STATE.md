@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-10 · AG
+Última actualización: 2026-11-10 · CC
 
 ## Snapshot
 
@@ -10,6 +10,7 @@
 - APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.
 - Hardening y Auditoría OWASP API Top 10 completados y desplegados en `codex-servidor`.
 - Landing page oficial rediseñada con mockup 3D dual y desplegada en Cloudflare Pages (`coparentingmx.caalisolutions.com`).
+- Reels v2 (Remotion) 01-06 renderizados en `marketing/campaign/creatives-v2/`; 01 aprobado, 02-06 pendientes de visto bueno del usuario.
 - Catálogo de skills (90 skills globales + 5 locales) verificado: 0 errores de frontmatter y BOM normalizado.
 
 ## Locks

@@ -28,6 +28,30 @@ LIVELY = {
     "r2_3": "Registra el gasto, adjunta el comprobante, ¡y listo!",
     "r2_4": "¿Un mensaje difícil? Deja que el asistente te ayude a decirlo en tono neutral.",
     "r2_cta": "Descarga Coparenting eme equis. ¡Empieza gratis hoy!",
+    # Reel 3: gastos con comprobante
+    "r3_h": "¿Otra vez discutiendo quién pagó qué?",
+    "r3_1": "Registra cada gasto en segundos.",
+    "r3_2": "Adjunta la foto del comprobante.",
+    "r3_3": "¡Y los dos ven el mismo balance!",
+    "r3_cta": "Cuentas claras con Coparenting eme equis. ¡Descárgala gratis!",
+    # Reel 4: salud
+    "r4_h": "¿Alergias, vacunas, recetas? ¡Que no dependa de la memoria!",
+    "r4_1": "Anota sus alergias y qué tan severas son.",
+    "r4_2": "Lleva sus vacunas y la próxima dosis.",
+    "r4_3": "Y guarda recetas y diagnósticos con su archivo.",
+    "r4_cta": "La misma información en los dos hogares. ¡Descarga Coparenting eme equis!",
+    # Reel 5: invitar al otro adulto
+    "r5_h": "¿Todo lo organizas tú? ¡Invita al otro adulto!",
+    "r5_1": "Crea tu espacio familiar.",
+    "r5_2": "Comparte tu código por WhatsApp.",
+    "r5_3": "¡Y listo! Los dos ven el mismo calendario y los mismos gastos.",
+    "r5_cta": "Empieza gratis con Coparenting eme equis.",
+    # Reel 6: tres hábitos
+    "r6_h": "Tres hábitos para coordinar mejor entre dos hogares.",
+    "r6_1": "Uno: lo acordado, por escrito.",
+    "r6_2": "Dos: las fechas en el calendario, no en el chat.",
+    "r6_3": "Tres: cada gasto, con su comprobante.",
+    "r6_cta": "Hazlo fácil con Coparenting eme equis. ¡Gratis en Google Play!",
 }
 HERE = Path(__file__).parent
 OUT = HERE / "public" / "vo"
@@ -40,16 +64,18 @@ async def main():
         lively = key in LIVELY
         raw = OUT / f"{key}.raw.mp3"
         path = OUT / f"{key}.wav"
-        await edge_tts.Communicate(
-            text, VOICE, rate="+16%" if lively else RATE, pitch="+10Hz" if lively else "+0Hz"
-        ).save(str(raw))
-        # recorta el silencio de inicio y fin y normaliza el volumen
-        trim = "silenceremove=start_periods=1:start_threshold=-45dB"
-        subprocess.run(
-            ["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"{trim},areverse,{trim},areverse,loudnorm=I=-16:TP=-1.5", "-ar", "48000", str(path)],
-            check=True,
-        )
-        raw.unlink()
+        # los audios ya generados (y aprobados) no se regeneran; borra el .wav para rehacerlo
+        if not path.exists():
+            await edge_tts.Communicate(
+                text, VOICE, rate="+16%" if lively else RATE, pitch="+10Hz" if lively else "+0Hz"
+            ).save(str(raw))
+            # recorta el silencio de inicio y fin y normaliza el volumen
+            trim = "silenceremove=start_periods=1:start_threshold=-45dB"
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"{trim},areverse,{trim},areverse,loudnorm=I=-16:TP=-1.5", "-ar", "48000", str(path)],
+                check=True,
+            )
+            raw.unlink()
         with wave.open(str(path), "rb") as wav:
             durations[key] = round(wav.getnframes() / wav.getframerate(), 2)
     (HERE / "src" / "vo.json").write_text(json.dumps(durations, indent=2) + "\n", encoding="utf-8")
