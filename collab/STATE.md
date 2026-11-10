@@ -5,7 +5,8 @@
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Release 1.2.1 (54) preparado con `firebase_analytics`, motor de reseñas inteligente `PlayServices`, autolimpieza FCM v1 y pulido integral Frontend/UI/UX/WCAG (tsc 0 errores, flutter analyze 0 issues, flutter test 7/7).
+- Release 1.2.1 (54) probado y verificado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`) en Modo Oscuro y Modo Claro (0 errores en logcat, 0 issues en flutter analyze, 7/7 tests passing).
+- Desplegada actualización de backend (`server.ts` con FCM v1 hardening) a contenedor `coparenting-api` en `codex-servidor` (`{"ok":true,"database":true}`).
 - Facturación Google Cloud verificada y activa (`01DE7F-8EC823-DF64FC`).
 - APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.
 - Hardening y Auditoría OWASP API Top 10 completados y desplegados en `codex-servidor`.

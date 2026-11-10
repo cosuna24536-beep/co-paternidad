@@ -80,7 +80,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _balance = results[2] as Map<String, dynamic>?;
         _custodyData = results[3] as Map<String, dynamic>?;
         _custodySwaps = results[4] as List<dynamic>? ?? [];
-        _checkinEnabled = (results[5] as Map<String, dynamic>?)?['enabled'] == true;
+        _checkinEnabled = results[5] is bool
+            ? results[5] as bool
+            : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
       });
     } catch (_) {}
   }
@@ -105,25 +107,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return;
     }
 
-    final results = await Future.wait([
-      familyService.fetchEvents(),
-      familyService.fetchChildren(),
-      familyService.fetchExpensesBalance(),
-      familyService.fetchCustody(),
-      familyService.fetchCustodySwaps(),
-      familyService.fetchCheckinSettings(),
-    ]);
+    try {
+      final results = await Future.wait([
+        familyService.fetchEvents(),
+        familyService.fetchChildren(),
+        familyService.fetchExpensesBalance(),
+        familyService.fetchCustody(),
+        familyService.fetchCustodySwaps(),
+        familyService.fetchCheckinSettings(),
+      ]);
 
-    if (!mounted) return;
-    setState(() {
-      _nextEvents = results[0] as List<dynamic>? ?? [];
-      _children = results[1] as List<Map<String, dynamic>>? ?? [];
-      _balance = results[2] as Map<String, dynamic>?;
-      _custodyData = results[3] as Map<String, dynamic>?;
-      _custodySwaps = results[4] as List<dynamic>? ?? [];
-      _checkinEnabled = (results[5] as Map<String, dynamic>?)?['enabled'] == true;
-      _isLoading = false;
-    });
+      if (!mounted) return;
+      setState(() {
+        _nextEvents = results[0] as List<dynamic>? ?? [];
+        _children = results[1] as List<Map<String, dynamic>>? ?? [];
+        _balance = results[2] as Map<String, dynamic>?;
+        _custodyData = results[3] as Map<String, dynamic>?;
+        _custodySwaps = results[4] as List<dynamic>? ?? [];
+        _checkinEnabled = results[5] is bool
+            ? results[5] as bool
+            : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
+        _isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Error cargando datos del dashboard: $e');
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+    }
   }
 
   void _showProfileDialog(BuildContext context) {
@@ -1274,6 +1284,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
     return GridView.count(
+      padding: EdgeInsets.zero,
       crossAxisCount: 2,
       childAspectRatio: (1.04 / textScale).clamp(0.68, 1.04),
       shrinkWrap: true,

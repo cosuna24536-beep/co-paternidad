@@ -76,13 +76,15 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       familyService.fetchCustody(),
     ]);
     if (!mounted) return;
-    final custody = results[3] as Map<String, dynamic>?;
+    final rawCustody = results[3] as Map<String, dynamic>?;
+    final custody = (rawCustody?['arrangement'] as Map<String, dynamic>?) ?? rawCustody;
+    final pctA = custody?['expenseSplitPctA'] ?? custody?['expense_split_pct_a'];
     setState(() {
       _balance = results[0] as Map<String, dynamic>?;
       _expenses = results[1] as List<dynamic>? ?? [];
       _children = results[2] as List<Map<String, dynamic>>? ?? [];
-      if (custody != null && custody['expenseSplitPctA'] != null) {
-        _custodySplitPctA = (custody['expenseSplitPctA'] as num).toInt();
+      if (pctA != null) {
+        _custodySplitPctA = (pctA as num).toInt();
       }
       _isLoading = false;
     });

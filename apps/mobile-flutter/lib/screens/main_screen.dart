@@ -187,7 +187,7 @@ class _MainScreenState extends State<MainScreen>
                           ? Duration.zero
                           : const Duration(milliseconds: 220),
                       curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 1),
                       decoration: BoxDecoration(
                         gradient: isSelected
                             ? LinearGradient(
@@ -231,14 +231,16 @@ class _MainScreenState extends State<MainScreen>
                             ),
                           ),
                           const SizedBox(height: 3),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontSize: 10.5,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                              color: isSelected ? activeColor : inactiveColor,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              item.label,
+                              maxLines: 1,
+                              style: GoogleFonts.inter(
+                                fontSize: 10.5,
+                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                                color: isSelected ? activeColor : inactiveColor,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 2),

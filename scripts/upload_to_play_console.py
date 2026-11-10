@@ -54,18 +54,18 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.0 (53)",
+                "name": "1.2.1 (54)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Vacaciones y Festivos: Turnos especiales con prioridad en calendario.\n"
-                            "• Asistente IA (BIFF): Redacción empática para desescalar conflictos.\n"
-                            "• Bitácora Pericial PDF: Reportes certificados con sellado SHA-256.\n"
-                            "• Swaps y Check-in: Solicitud de cambios y entregas con alertas push.\n"
-                            "• Mejoras de rendimiento, estabilidad y correcciones visuales."
+                            "• Modo Oscuro Integral: Rediseño de contraste WCAG AA en Gastos, Asistente IA y Calendario.\n"
+                            "• Calendario Accesible: Nueva leyenda visual de turnos y bordes diferenciadores.\n"
+                            "• Gastos Rápidos: Chips interactivos de reparto (50/50, 60/40, 70/30, 100/0) y cifras tabulares.\n"
+                            "• Fluidez y Animaciones: Transiciones suaves, dock translúcido y arranque optimizado.\n"
+                            "• Estabilidad Push: Mejoras en notificaciones FCM y telemetría de experiencia."
                         )
                     }
                 ]

@@ -53,10 +53,11 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       ]);
 
       if (!mounted) return;
+      final rawCustody = results[2] as Map<String, dynamic>?;
       setState(() {
         _swaps = results[0] as List<dynamic>? ?? [];
         _checkins = results[1] as List<dynamic>? ?? [];
-        _custody = results[2] as Map<String, dynamic>?;
+        _custody = (rawCustody?['arrangement'] as Map<String, dynamic>?) ?? rawCustody;
         _children = results[3] as List<Map<String, dynamic>>? ?? [];
         _isLoading = false;
       });

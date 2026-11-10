@@ -69,20 +69,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Future<void> _loadEvents() async {
     setState(() => _isLoading = true);
-    final results = await Future.wait([
-      familyService.fetchEvents(),
-      familyService.fetchCustody(),
-      familyService.fetchCustodySwaps(),
-      familyService.fetchCustodyHolidays(),
-    ]);
-    if (!mounted) return;
-    setState(() {
-      _events = results[0] as List<dynamic>? ?? [];
-      _custody = results[1] as Map<String, dynamic>?;
-      _custodySwaps = results[2] as List<dynamic>? ?? [];
-      _holidays = results[3] as List<Map<String, dynamic>>? ?? [];
-      _isLoading = false;
-    });
+    try {
+      final results = await Future.wait([
+        familyService.fetchEvents(),
+        familyService.fetchCustody(),
+        familyService.fetchCustodySwaps(),
+        familyService.fetchCustodyHolidays(),
+      ]);
+      if (!mounted) return;
+      final rawCustody = results[1] as Map<String, dynamic>?;
+      setState(() {
+        _events = results[0] as List<dynamic>? ?? [];
+        _custody = (rawCustody?['arrangement'] as Map<String, dynamic>?) ?? rawCustody;
+        _custodySwaps = results[2] as List<dynamic>? ?? [];
+        _holidays = results[3] as List<Map<String, dynamic>>? ?? [];
+        _isLoading = false;
+      });
+    } catch (e) {
+      debugPrint('Error cargando calendario: $e');
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   List<dynamic> _eventsForDay(DateTime day) {
@@ -460,7 +466,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   bool? _isParentADay(DateTime day) {
     final arr = _custody;
     if (arr == null || arr['status'] != 'active') return null;
-    final type = arr['arrangementType'] as String? ?? '';
+    final type = (arr['arrangementType'] ?? arr['arrangement_type']) as String? ?? '';
     final config = arr['config'] as Map<String, dynamic>? ?? {};
     final myUserId = familyService.currentUserId;
     final parentAUserId = config['parent_a_user_id'] as String?;
@@ -683,7 +689,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               ),
                             ),
                             Text(
-                              'Turno actual: con ${_getCustodyTurnForDay(today)}',
+                              'Turno actual: ${_getCustodyTurnForDay(today) == 'ti' ? 'contigo' : 'con ${_getCustodyTurnForDay(today)}'}',
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
@@ -813,12 +819,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   color: theme.colorScheme.surface,
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                   child: GridView.builder(
+                    padding: EdgeInsets.zero,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: cells.length,
                     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 7,
-                      childAspectRatio: 1.0,
+                      childAspectRatio: 1.24,
                     ),
                     itemBuilder: (context, index) {
                       final day = cells[index];
