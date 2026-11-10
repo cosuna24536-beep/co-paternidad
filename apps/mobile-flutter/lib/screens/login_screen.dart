@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
 import '../services/biometric_auth_service.dart';
+import '../services/analytics_service.dart';
 import '../widgets/coparenting_logo.dart';
 import '../widgets/pin_auth_dialog.dart';
 import 'family_setup_screen.dart';
@@ -115,6 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
 
       final result = await authService.signInWithEmail(email, password);
+      analyticsService.logLogin(method: 'email');
 
       if (!mounted) return;
 
@@ -215,6 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       await authService.signInWithGoogle();
+      analyticsService.logLogin(method: 'google');
       if (mounted) {
         await _navigateAfterAuth(context);
       }

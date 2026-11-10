@@ -4086,98 +4086,84 @@ async function sendFcmNotification(fcmToken: string | null, payload: { title: st
   if (!fcmToken) return;
 
   const accessToken = await getFcmAccessToken();
-  if (accessToken) {
-    try {
-      await fetch(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: {
-            token: fcmToken,
-            notification: {
-              title: payload.title,
-              body: payload.body
-            },
-            data: payload.data ?? {},
-            android: {
-              priority: 'high',
-              notification: {
-                channel_id: 'coparenting_alerts',
-                priority: 'high',
-                default_sound: true
-              }
-            }
-          }
-        })
-      });
-      return;
-    } catch (err) {
-      console.error('[fcm-v1] Error enviando notificación:', err);
-    }
+  if (!accessToken) {
+    console.warn('[fcm-v1] Omitiendo push: no se pudo obtener accessToken OAuth2');
+    return;
   }
 
-  // Fallback a Legacy si hay clave de servidor configurada
-  if (env.FIREBASE_SERVER_KEY) {
-    try {
-      await fetch('https://fcm.googleapis.com/fcm/send', {
-        method: 'POST',
-        headers: {
-          Authorization: `key=${env.FIREBASE_SERVER_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          to: fcmToken,
-          priority: 'high',
-          notification: { title: payload.title, body: payload.body },
-          data: payload.data ?? {}
-        })
-      });
-    } catch {}
+  try {
+    const res = await fetch(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: {
+          token: fcmToken,
+          notification: {
+            title: payload.title,
+            body: payload.body
+          },
+          data: payload.data ?? {},
+          android: {
+            priority: 'high',
+            notification: {
+              channel_id: 'coparenting_alerts',
+              priority: 'high',
+              default_sound: true
+            }
+          }
+        }
+      })
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text().catch(() => '');
+      console.error(`[fcm-v1] Error al enviar push (HTTP ${res.status}):`, errorText);
+
+      // Si el token fue revocado o la app fue desinstalada (UNREGISTERED / NOT_FOUND), autolimpieza en BD
+      if (res.status === 404 || errorText.includes('UNREGISTERED') || errorText.includes('NOT_FOUND') || errorText.includes('INVALID_ARGUMENT')) {
+        await pool.query('update users set fcm_token = null, fcm_token_updated_at = now() where fcm_token = $1', [fcmToken]);
+        await pool.query('update user_devices set fcm_token = null, last_active_at = now() where fcm_token = $1', [fcmToken]);
+        console.info(`[fcm-v1] Token FCM revocado/inválido limpiado automáticamente de la base de datos.`);
+      }
+    }
+  } catch (err) {
+    console.error('[fcm-v1] Excepción de red enviando push:', err);
   }
 }
 
 async function sendFcmTopicNotification(familyId: string, payload: { title: string; body: string }): Promise<void> {
   const accessToken = await getFcmAccessToken();
-  if (accessToken) {
-    try {
-      await fetch(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: {
-            topic: `family_${familyId}`,
-            notification: {
-              title: payload.title,
-              body: payload.body
-            }
-          }
-        })
-      });
-      return;
-    } catch (err) {
-      console.error('[fcm-v1-topic] Error enviando notificación:', err);
-    }
+  if (!accessToken) {
+    console.warn('[fcm-v1-topic] Omitiendo push de tópico: no se pudo obtener accessToken OAuth2');
+    return;
   }
 
-  if (env.FIREBASE_SERVER_KEY) {
-    try {
-      await fetch('https://fcm.googleapis.com/fcm/send', {
-        method: 'POST',
-        headers: {
-          Authorization: `key=${env.FIREBASE_SERVER_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          to: `/topics/family_${familyId}`,
-          notification: { title: payload.title, body: payload.body }
-        })
-      });
-    } catch {}
+  try {
+    const res = await fetch(`https://fcm.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/messages:send`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: {
+          topic: `family_${familyId}`,
+          notification: {
+            title: payload.title,
+            body: payload.body
+          }
+        }
+      })
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text().catch(() => '');
+      console.error(`[fcm-v1-topic] Error al enviar push por tópico (HTTP ${res.status}):`, errorText);
+    }
+  } catch (err) {
+    console.error('[fcm-v1-topic] Excepción de red enviando push por tópico:', err);
   }
 }

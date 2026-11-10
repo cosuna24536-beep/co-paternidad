@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
 import '../services/pdf_report_service.dart';
+import '../services/analytics_service.dart';
+import '../services/play_services.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
 
@@ -81,6 +83,8 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         childName: childNames,
       );
       AppHaptics.success();
+      analyticsService.logPdfExported(reportType: 'custody_dossier_sha256');
+      playServices.recordMilestoneAndRequestReview('pdf_dossier_export');
     } catch (e) {
       AppHaptics.warning();
       if (!mounted) return;

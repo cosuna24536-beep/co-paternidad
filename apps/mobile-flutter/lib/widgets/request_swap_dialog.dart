@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
+import '../services/analytics_service.dart';
 
 class RequestSwapDialog extends StatefulWidget {
   final DateTime? initialDate;
@@ -93,6 +94,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
       if (!mounted) return;
       if (res['refined_message'] != null) {
         AppHaptics.success();
+        analyticsService.logBiffAiPolished();
         setState(() {
           _reasonController.text = res['refined_message'] as String;
           _aiTips = List<String>.from(res['tips'] ?? []);
@@ -118,6 +120,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
 
       if (!mounted) return;
       AppHaptics.success();
+      analyticsService.logCustodySwapRequested();
       Navigator.of(context).pop(true);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

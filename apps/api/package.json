@@ -9,6 +9,7 @@
     "dev": "tsx watch src/server.ts",
     "migrate": "tsx src/migrate.ts",
     "start": "node dist/server.js",
+    "test": "vitest run",
     "test:audit": "vitest run",
     "typecheck": "tsc --noEmit"
   },

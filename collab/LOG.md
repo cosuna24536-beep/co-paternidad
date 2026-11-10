@@ -38,3 +38,4 @@
 2026-11-09 · CC · Reel 2 reeditado: narración más animada e invitando al uso (rate +16%, pitch +10Hz), escenas acortadas para eliminar tiempos muertos (18.8 s -> 17 s). Reel 1 sin cambios.
 2026-11-10 · AG · Verificada facturación GCP activa (01DE7F); habilitadas APIs firebasecrashlytics y playintegrity en co-paternidad y actualizadas restricciones en API Keys Android/iOS.
 2026-11-10 · AG · Creada especificación specs/002-analytics-review-fcm-hardening/plan.md para v1.2.1 (54).
+2026-11-10 · AG · Implementadas mejoras v1.2.1 (54): firebase_analytics, motor de reseñas PlayServices inteligente (hitos y cooldown 45d), hardening y autolimpieza FCM v1; tsc 0 errores, analyze 0 issues, tests 7/7 passing.

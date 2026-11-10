@@ -5,6 +5,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'screens/splash_screen.dart';
+import 'services/analytics_service.dart';
 import 'services/notification_service.dart';
 import 'services/theme_service.dart';
 import 'theme/app_theme.dart';
@@ -87,8 +88,12 @@ class MyApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: themeService,
       builder: (context, _) {
+        final observer = analyticsService.observer;
         return MaterialApp(
           navigatorKey: rootNavigatorKey,
+          navigatorObservers: [
+            ?observer,
+          ],
           title: 'CoParenting MX',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,

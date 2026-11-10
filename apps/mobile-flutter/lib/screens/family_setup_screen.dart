@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../services/play_services.dart';
+import '../services/analytics_service.dart';
 import 'main_screen.dart';
 
 class FamilySetupScreen extends StatefulWidget {
@@ -61,12 +62,14 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       if (!success) {
         throw Exception('No se pudo crear el espacio familiar. Intenta de nuevo.');
       }
+      analyticsService.logFamilyCreated();
 
       if (childName.isNotEmpty) {
         final birthDateStr = _selectedBirthDate != null
             ? '${_selectedBirthDate!.year}-${_selectedBirthDate!.month.toString().padLeft(2, '0')}-${_selectedBirthDate!.day.toString().padLeft(2, '0')}'
             : null;
         await familyService.createChild(childName, birthDate: birthDateStr);
+        analyticsService.logChildAdded();
       }
 
       final code = await familyService.generateInviteCode();
@@ -120,7 +123,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         ),
       );
 
-      playServices.requestReviewIfAppropriate();
+      playServices.recordMilestoneAndRequestReview('family_joined');
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainScreen()),

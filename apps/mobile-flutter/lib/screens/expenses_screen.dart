@@ -10,6 +10,8 @@ import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/family_file_opener.dart';
 import '../services/haptic_feedback_service.dart';
+import '../services/analytics_service.dart';
+import '../services/play_services.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
@@ -376,6 +378,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           setStateDialog(() => isSubmitting = false);
 
                           if (success) {
+                            analyticsService.logExpenseCreated(amountMXN: amount);
                             HapticFeedback.mediumImpact();
                             if (context.mounted) Navigator.pop(context);
                             _loadExpenses();
@@ -1193,6 +1196,8 @@ ${report['legalNotice']}
                           if (context.mounted) Navigator.pop(context);
 
                           if (success) {
+                            analyticsService.logExpenseSettled(amountMXN: 0);
+                            playServices.recordMilestoneAndRequestReview('expense_settled');
                             HapticFeedback.mediumImpact();
                             notificationService.showNotification(
                               title: 'Liquidación registrada',

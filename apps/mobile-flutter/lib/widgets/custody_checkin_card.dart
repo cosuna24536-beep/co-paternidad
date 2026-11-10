@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
+import '../services/analytics_service.dart';
+import '../services/play_services.dart';
 
 class CustodyCheckinCard extends StatefulWidget {
   final String? currentUserId;
@@ -102,6 +104,8 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
     try {
       await familyService.confirmCheckin(checkinId);
       AppHaptics.success();
+      analyticsService.logCustodyCheckin(onTime: true);
+      playServices.recordMilestoneAndRequestReview('custody_checkin_confirmed');
       await _loadCheckin();
       widget.onCheckinUpdated?.call();
       if (!mounted) return;

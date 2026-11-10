@@ -5,7 +5,7 @@
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Release 1.2.0 (53) en Producción Google Play.
+- Release 1.2.1 (54) preparado con `firebase_analytics`, motor de reseñas inteligente `PlayServices` y autolimpieza FCM v1 (tsc 0 errores, flutter analyze 0 issues, flutter test 7/7).
 - Facturación Google Cloud verificada y activa (`01DE7F-8EC823-DF64FC`).
 - APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.
 - Hardening y Auditoría OWASP API Top 10 completados y desplegados en `codex-servidor`.
@@ -22,7 +22,8 @@
 
 ## Siguiente
 
-- Implementar `specs/002-analytics-review-fcm-hardening/plan.md` (v1.2.1+54): firebase_analytics, motor de reseñas PlayServices inteligente y autolimpieza FCM v1.
+- [Autorización requerida] Compilar AAB y publicar Release v1.2.1 (54) en Google Play Console.
+- Desplegar actualización de backend (`server.ts` con FCM v1 hardening) a contenedor en `codex-servidor`.
 - Monitorear logs de producción y métricas en Google Play.
 - [Usuario] Ejecutar `marketing/campaign/plan-30-dias.md` (10 nov - 9 dic): publicar piezas ya producidas y conseguir 15 reseñas.
 

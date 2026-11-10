@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
+import '../services/analytics_service.dart';
 import '../widgets/coparenting_logo.dart';
 import 'family_setup_screen.dart';
 import 'main_screen.dart';
@@ -30,6 +31,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       await authService.signInWithGoogle();
+      analyticsService.logSignUp(method: 'google');
       if (mounted) {
         await _navigateAfterRegister();
       }
@@ -89,6 +91,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       await authService.registerWithEmail(name, email, password);
+      analyticsService.logSignUp(method: 'email');
       if (mounted) {
         await _navigateAfterRegister();
       }

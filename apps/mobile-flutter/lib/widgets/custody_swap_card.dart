@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
+import '../services/analytics_service.dart';
+import '../services/play_services.dart';
 
 class CustodySwapCard extends StatefulWidget {
   final Map<String, dynamic> swap;
@@ -53,6 +55,10 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
 
       if (!mounted) return;
       AppHaptics.success();
+      if (action == 'accept') {
+        analyticsService.logCustodySwapAccepted();
+        playServices.recordMilestoneAndRequestReview('custody_swap_accepted');
+      }
       widget.onActionCompleted();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
