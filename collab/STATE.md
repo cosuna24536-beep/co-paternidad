@@ -5,7 +5,7 @@
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Sistema de diseño de autor **"Serenidad Editorial"** implementado en `app_theme.dart`, `dashboard_screen.dart`, `calendar_screen.dart`, `expenses_screen.dart`, `main_screen.dart` y `empty_state_card.dart` (tipografía `Fraunces` + `Plus Jakarta Sans` + `JetBrains Mono`, paleta *Warm Alabaster / Deep Baltic Navy / Botanical Sage / Warm Ochre*, cintas de custodia continua y Libro Mayor Financiero) y verificado en vivo en el Samsung Galaxy A55 (`RZCXB1WK7MR`) en Modo Claro y Modo Oscuro (0 errores en logcat, 0 issues en `flutter analyze`, 7/7 tests passing).
+- Release 1.2.1 (54) con diseño restaurado a la referencia aprobada, probado y auditado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`) en las 6 pestañas y ambos temas (0 overflows, 0 errores en logcat, 0 issues en flutter analyze, 7/7 tests passing).
 - Desplegada actualización de backend (`server.ts` con FCM v1 hardening) a contenedor `coparenting-api` en `codex-servidor` (`{"ok":true,"database":true}`).
 - Facturación Google Cloud verificada y activa (`01DE7F-8EC823-DF64FC`).
 - APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.

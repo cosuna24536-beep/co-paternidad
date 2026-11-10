@@ -600,12 +600,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               excludeFromSemantics: true,
             ),
             const SizedBox(width: 8),
-            Text(
-              'Ajustes de Familia',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontSize: 17,
+            Flexible(
+              child: Text(
+                'Ajustes de Familia',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 17,
+                ),
               ),
             ),
           ],

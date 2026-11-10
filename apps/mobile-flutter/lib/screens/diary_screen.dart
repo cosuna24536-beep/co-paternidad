@@ -176,11 +176,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
                             height: 24,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            diaryLabel,
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
+                          Flexible(
+                            child: Text(
+                              diaryLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 17,
+                                color: theme.colorScheme.primary,
+                              ),
                             ),
                           ),
                         ],
@@ -346,19 +351,20 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 const SizedBox(height: 16),
                                 ElevatedButton.icon(
                                   onPressed: _showAddPostBottomSheet,
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.add_a_photo,
-                                    color: Colors.white,
+                                    color: theme.colorScheme.onPrimary,
                                   ),
-                                  label: const Text(
+                                  label: Text(
                                     'Nuevo Recuerdo',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: theme.colorScheme.onPrimary,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: theme.colorScheme.primary,
+                                    foregroundColor: theme.colorScheme.onPrimary,
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 16,
                                     ),

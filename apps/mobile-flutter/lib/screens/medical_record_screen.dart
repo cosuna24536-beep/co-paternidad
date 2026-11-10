@@ -701,12 +701,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           children: [
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
-            Text(
-              'CoParenting MX',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontSize: 17,
+            Flexible(
+              child: Text(
+                'CoParenting MX',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 17,
+                ),
               ),
             ),
           ],
@@ -785,7 +789,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ],
             ),
       floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 0),
+        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 72 : 76),
         child: FloatingActionButton(
           heroTag: null,
           onPressed: () {
@@ -799,7 +803,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             }
           },
           backgroundColor: theme.colorScheme.primary,
-          child: const Icon(Icons.add, color: Colors.white),
+          child: Icon(Icons.add, color: theme.colorScheme.onPrimary),
         ),
       ),
     );
@@ -1487,12 +1491,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           children: [
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
-            Text(
-              'CoParenting MX',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontSize: 17,
+            Flexible(
+              child: Text(
+                'CoParenting MX',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 17,
+                ),
               ),
             ),
           ],

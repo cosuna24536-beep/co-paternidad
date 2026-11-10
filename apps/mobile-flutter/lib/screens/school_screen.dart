@@ -490,12 +490,16 @@ class _SchoolScreenState extends State<SchoolScreen> {
           children: [
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
-            Text(
-              'CoParenting MX',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontSize: 17,
+            Flexible(
+              child: Text(
+                'CoParenting MX',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 17,
+                ),
               ),
             ),
           ],
