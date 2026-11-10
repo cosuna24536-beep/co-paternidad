@@ -262,9 +262,12 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                     style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                   ),
                   const SizedBox(height: 2),
-                  const Text(
+                  Text(
                     'Esperando que tu co-padre confirme la recepción',
-                    style: TextStyle(fontSize: 11.5, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                    ),
                   ),
                 ],
               ),
@@ -302,9 +305,12 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                   'Entrega y Recepción',
                   style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.bold),
                 ),
-                const Text(
+                Text(
                   'Registra la hora oficial de llegada al punto de entrega',
-                  style: TextStyle(fontSize: 11.5, color: Colors.grey),
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                  ),
                 ),
               ],
             ),
@@ -315,6 +321,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF1E3A8A),
               foregroundColor: Colors.white,
+              minimumSize: const Size(76, 44),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),

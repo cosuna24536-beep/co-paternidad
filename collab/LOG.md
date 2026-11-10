@@ -40,3 +40,4 @@
 2026-11-10 · AG · Creada especificación specs/002-analytics-review-fcm-hardening/plan.md para v1.2.1 (54).
 2026-11-10 · AG · Implementadas mejoras v1.2.1 (54): firebase_analytics, motor de reseñas PlayServices inteligente (hitos y cooldown 45d), hardening y autolimpieza FCM v1; tsc 0 errores, analyze 0 issues, tests 7/7 passing.
 2026-11-10 · CC · Reels v2 03-06 (gastos con comprobante, salud, invitar al otro adulto, tres hábitos) con plantilla `src/kit.tsx` + `src/reels.tsx` y narración es-MX; make_vo.py ya no regenera audios existentes. tsc y eslint 0 errores.
+2026-11-10 · AG · Auditoría e implementación de las 4 fases de Frontend UI/UX/WCAG: modo oscuro completo (Gastos, IA Chat, BottomSheets, Splash), glassmorphism real (`extendBody: true`) y micro-fade en MainScreen, curvas `easeOutCubic` (`emil-design-eng`), háptica limpia, leyenda y semántica en Calendario, `textScalerOf` anti-overflow y `tabularFigures`; flutter analyze 0 issues, 7/7 tests passing.

@@ -32,33 +32,33 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2200),
+      duration: const Duration(milliseconds: 1150),
     );
     _nameOpacity = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.37, 0.58, curve: Curves.easeOut),
+      curve: const Interval(0.28, 0.56, curve: Curves.easeOutCubic),
     );
-    _nameOffset = Tween<Offset>(begin: const Offset(0, 0.12), end: Offset.zero)
+    _nameOffset = Tween<Offset>(begin: const Offset(0, 0.10), end: Offset.zero)
         .animate(
           CurvedAnimation(
             parent: _controller,
-            curve: const Interval(0.37, 0.63, curve: Curves.easeOutCubic),
+            curve: const Interval(0.28, 0.62, curve: Curves.easeOutCubic),
           ),
         );
     _taglineOpacity = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.52, 0.72, curve: Curves.easeOut),
+      curve: const Interval(0.45, 0.72, curve: Curves.easeOutCubic),
     );
-    _progress = Tween<double>(begin: 0.08, end: 0.82).animate(
+    _progress = Tween<double>(begin: 0.12, end: 0.94).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.58, 1.0, curve: Curves.easeInOut),
+        curve: const Interval(0.45, 1.0, curve: Curves.easeOutCubic),
       ),
     );
 
     _controller.forward();
     unawaited(
-      Future<void>.delayed(const Duration(milliseconds: 1400), _playHeartbeat),
+      Future<void>.delayed(const Duration(milliseconds: 650), _playHeartbeat),
     );
     _checkAuthAndNavigate();
   }
@@ -75,6 +75,10 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _checkAuthAndNavigate() async {
+    final minDisplayFuture = Future<void>.delayed(
+      const Duration(milliseconds: 1150),
+    );
+
     // Android-only forced update check (no-op on iOS or debug builds)
     await updateService.checkAndEnforce();
 
@@ -86,7 +90,7 @@ class _SplashScreenState extends State<SplashScreen>
       user = null;
     }
 
-    await Future<void>.delayed(const Duration(milliseconds: 2600));
+    await minDisplayFuture;
     if (!mounted) return;
 
     final navigator = Navigator.of(context);
@@ -102,8 +106,14 @@ class _SplashScreenState extends State<SplashScreen>
       PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) => destination,
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            FadeTransition(opacity: animation, child: child),
-        transitionDuration: const Duration(milliseconds: 800),
+            FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+              ),
+              child: child,
+            ),
+        transitionDuration: const Duration(milliseconds: 350),
       ),
     );
   }
@@ -116,6 +126,8 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -124,20 +136,30 @@ class _SplashScreenState extends State<SplashScreen>
           _controller.forward();
           unawaited(
             Future<void>.delayed(
-              const Duration(milliseconds: 1400),
+              const Duration(milliseconds: 650),
               _playHeartbeat,
             ),
           );
         },
         child: DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFEAF4FF), Color(0xFFF0EEFF), Color(0xFFFFEFF5)],
-            stops: [0.0, 0.56, 1.0],
+              colors: isDark
+                  ? const [
+                      Color(0xFF090D16),
+                      Color(0xFF111827),
+                      Color(0xFF172033),
+                    ]
+                  : const [
+                      Color(0xFFEAF4FF),
+                      Color(0xFFF0EEFF),
+                      Color(0xFFFFEFF5),
+                    ],
+              stops: const [0.0, 0.56, 1.0],
+            ),
           ),
-        ),
         child: SafeArea(
           child: Center(
             child: AnimatedBuilder(
@@ -154,10 +176,12 @@ class _SplashScreenState extends State<SplashScreen>
                     opacity: _nameOpacity,
                     child: SlideTransition(
                       position: _nameOffset,
-                      child: const Text(
+                      child: Text(
                         'CoParenting MX',
                         style: TextStyle(
-                          color: Color(0xFF1768B7),
+                          color: isDark
+                              ? const Color(0xFF60A5FA)
+                              : const Color(0xFF1768B7),
                           fontSize: 29,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.7,
@@ -168,10 +192,12 @@ class _SplashScreenState extends State<SplashScreen>
                   const SizedBox(height: 7),
                   FadeTransition(
                     opacity: _taglineOpacity,
-                    child: const Text(
+                    child: Text(
                       'Claridad sin Conflicto',
                       style: TextStyle(
-                        color: Color(0xFF667085),
+                        color: isDark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF667085),
                         fontSize: 14,
                         letterSpacing: 0.15,
                       ),
@@ -185,12 +211,20 @@ class _SplashScreenState extends State<SplashScreen>
                       borderRadius: BorderRadius.circular(4),
                       child: Stack(
                         children: [
-                          const Positioned.fill(
-                            child: ColoredBox(color: Color(0xFFDBE5F4)),
+                          Positioned.fill(
+                            child: ColoredBox(
+                              color: isDark
+                                  ? const Color(0xFF1E293B)
+                                  : const Color(0xFFDBE5F4),
+                            ),
                           ),
                           FractionallySizedBox(
                             widthFactor: _progress.value,
-                            child: const ColoredBox(color: Color(0xFF3776C8)),
+                            child: ColoredBox(
+                              color: isDark
+                                  ? const Color(0xFF4D8EFF)
+                                  : const Color(0xFF3776C8),
+                            ),
                           ),
                         ],
                       ),

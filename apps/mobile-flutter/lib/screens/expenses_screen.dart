@@ -223,9 +223,35 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
+                          fontFeatures: [FontFeature.tabularFigures()],
                           color: Colors.grey,
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [50, 60, 70, 99].map((preset) {
+                        final isSelected = splitPctA == preset;
+                        final label = preset == 99 ? '100/0' : '$preset/${100 - preset}';
+                        return ChoiceChip(
+                          label: Text(
+                            label,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                          selected: isSelected,
+                          visualDensity: VisualDensity.compact,
+                          onSelected: (_) {
+                            HapticFeedback.selectionClick();
+                            setStateDialog(() => splitPctA = preset);
+                          },
+                        );
+                      }).toList(),
                     ),
                     Slider(
                       value: splitPctA.toDouble(),
@@ -250,7 +276,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     const SizedBox(height: 8),
                     if (selectedFileName != null)
                       Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
                           color: Theme.of(
                             context,
@@ -270,15 +296,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close, size: 16),
+                              icon: const Icon(Icons.close, size: 18),
+                              tooltip: 'Quitar archivo adjunto',
                               onPressed: () {
                                 setStateDialog(() {
                                   selectedFileName = null;
                                   selectedFileBytes = null;
                                 });
                               },
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
+                              constraints: const BoxConstraints(
+                                minWidth: 40,
+                                minHeight: 40,
+                              ),
                             ),
                           ],
                         ),
@@ -739,11 +768,12 @@ ${report['legalNotice']}
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetCtx) {
+        final sheetTheme = Theme.of(sheetCtx);
+        final isSheetDark = sheetTheme.brightness == Brightness.dark;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -756,23 +786,36 @@ ${report['legalNotice']}
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
+                        color: isSheetDark
+                            ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
+                            : const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.description_outlined, color: Color(0xFF0E5CC9), size: 24),
+                      child: Icon(
+                        Icons.description_outlined,
+                        color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF0E5CC9),
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 14),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Reporte de Gastos Familiar',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: sheetTheme.colorScheme.onSurface,
+                            ),
                           ),
                           Text(
                             'Documento informativo de apoyo y transparencia',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            ),
                           ),
                         ],
                       ),
@@ -784,19 +827,33 @@ ${report['legalNotice']}
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                    side: BorderSide(
+                      color: isSheetDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    ),
                   ),
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFEFF6FF),
-                    child: Icon(Icons.download_rounded, color: Color(0xFF0E5CC9)),
+                  leading: CircleAvatar(
+                    backgroundColor: isSheetDark
+                        ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
+                        : const Color(0xFFEFF6FF),
+                    child: Icon(
+                      Icons.download_rounded,
+                      color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF0E5CC9),
+                    ),
                   ),
-                  title: const Text(
+                  title: Text(
                     'Descargar en el dispositivo',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF0F172A)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: sheetTheme.colorScheme.onSurface,
+                    ),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Guarda el archivo PDF directamente en tu carpeta de Descargas',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    ),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF94A3B8)),
                   onTap: () async {
@@ -840,19 +897,33 @@ ${report['legalNotice']}
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                    side: BorderSide(
+                      color: isSheetDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    ),
                   ),
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFDCFCE7),
-                    child: Icon(Icons.mark_chat_unread_rounded, color: Color(0xFF16A34A)),
+                  leading: CircleAvatar(
+                    backgroundColor: isSheetDark
+                        ? const Color(0xFF064E3B).withValues(alpha: 0.45)
+                        : const Color(0xFFDCFCE7),
+                    child: Icon(
+                      Icons.mark_chat_unread_rounded,
+                      color: isSheetDark ? const Color(0xFF34D399) : const Color(0xFF16A34A),
+                    ),
                   ),
-                  title: const Text(
+                  title: Text(
                     'WhatsApp / Mensaje de apoyo familiar',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF0F172A)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: sheetTheme.colorScheme.onSurface,
+                    ),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Mensaje cordial pre-redactado + PDF informativo adjunto',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    ),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF94A3B8)),
                   onTap: () async {
@@ -879,19 +950,31 @@ ${report['legalNotice']}
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: Color(0xFFE2E8F0)),
+                    side: BorderSide(
+                      color: isSheetDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    ),
                   ),
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFF1F5F9),
-                    child: Icon(Icons.print_rounded, color: Color(0xFF475569)),
+                  leading: CircleAvatar(
+                    backgroundColor: isSheetDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                    child: Icon(
+                      Icons.print_rounded,
+                      color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                    ),
                   ),
-                  title: const Text(
+                  title: Text(
                     'Compartir PDF / Imprimir',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: Color(0xFF0F172A)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                      color: sheetTheme.colorScheme.onSurface,
+                    ),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     'Abre el diálogo nativo para compartir en Drive, correo o imprimir',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    ),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF94A3B8)),
                   onTap: () async {
@@ -1068,6 +1151,7 @@ ${report['legalNotice']}
                             ),
                             IconButton(
                               icon: const Icon(Icons.close, size: 18, color: Color(0xFF166534)),
+                              tooltip: 'Quitar archivo adjunto',
                               onPressed: () {
                                 setStateDialog(() {
                                   selectedFileName = null;
@@ -1259,7 +1343,12 @@ ${report['legalNotice']}
         elevation: 0,
         title: Row(
           children: [
-            Image.asset('assets/images/logo.png', width: 28, height: 28),
+            Image.asset(
+              'assets/images/logo.png',
+              width: 28,
+              height: 28,
+              excludeFromSemantics: true,
+            ),
             const SizedBox(width: 8),
             Text(
               'CoParenting MX',
@@ -1280,8 +1369,9 @@ ${report['legalNotice']}
           IconButton(
             icon: Icon(
               _isBalanceVisible ? Icons.visibility : Icons.visibility_off,
-              color: const Color(0xFF424754),
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
             ),
+            tooltip: _isBalanceVisible ? 'Ocultar saldos' : 'Mostrar saldos',
             onPressed: () {
               setState(() {
                 _isBalanceVisible = !_isBalanceVisible;
@@ -1289,10 +1379,11 @@ ${report['legalNotice']}
             },
           ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_outlined,
-              color: Color(0xFF424754),
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
             ),
+            tooltip: 'Centro de actividad',
             onPressed: () => openActivityCenter(context),
           ),
         ],
@@ -1570,6 +1661,7 @@ ${report['legalNotice']}
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
+              fontFeatures: const [FontFeature.tabularFigures()],
               color: amountColor,
             ),
           ),
@@ -1589,6 +1681,8 @@ ${report['legalNotice']}
     String? evidenceFileId,
     String? evidenceFileName,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final bool isMine = subtitle.startsWith('Tú');
     final String rawStatus = (expense['status'] as String? ?? 'pending').toLowerCase();
     final bool isSettled = rawStatus == 'settled';
@@ -1598,25 +1692,31 @@ ${report['legalNotice']}
         : (isMine ? 'Tú pagaste' : 'Pendiente');
 
     final Color statusColor = isSettled
-        ? const Color(0xFF16A34A)
-        : (isMine ? const Color(0xFF0058BE) : const Color(0xFFEA580C));
+        ? (isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A))
+        : (isMine
+            ? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE))
+            : (isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C)));
 
     final Color statusBg = isSettled
-        ? const Color(0xFFDCFCE7)
-        : (isMine ? const Color(0xFFEFF6FF) : const Color(0xFFFFF7ED));
+        ? (isDark ? const Color(0xFF064E3B).withValues(alpha: 0.45) : const Color(0xFFDCFCE7))
+        : (isMine
+            ? (isDark ? const Color(0xFF1E3A8A).withValues(alpha: 0.45) : const Color(0xFFEFF6FF))
+            : (isDark ? const Color(0xFF7C2D12).withValues(alpha: 0.45) : const Color(0xFFFFF7ED)));
 
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 10),
-      color: Colors.white,
+      color: isDark ? const Color(0xFF111827) : Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(
-          color: isSettled ? const Color(0xFFDCFCE7) : const Color(0xFFE8EBF4),
+          color: isSettled
+              ? (isDark ? const Color(0xFF065F46) : const Color(0xFFDCFCE7))
+              : (isDark ? const Color(0xFF1F2937) : const Color(0xFFE8EBF4)),
         ),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         onTap: () => _showExpenseDetail(
           expense: expense,
           title: title,
@@ -1652,7 +1752,7 @@ ${report['legalNotice']}
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 15,
-                        color: const Color(0xFF0B1C30),
+                        color: theme.colorScheme.onSurface,
                         decoration: isSettled ? TextDecoration.lineThrough : null,
                       ),
                     ),
@@ -1661,26 +1761,26 @@ ${report['legalNotice']}
                       children: [
                         Text(
                           subtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF424754),
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
                           ),
                         ),
                         if (evidenceFileId != null) ...[
                           const SizedBox(width: 6),
-                          const Icon(
+                          Icon(
                             Icons.attach_file,
                             size: 13,
-                            color: Color(0xFF0058BE),
+                            color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
                           ),
                         ],
                         if (expense['settlementEvidenceFileId'] != null ||
                             expense['settlement_evidence_file_id'] != null) ...[
                           const SizedBox(width: 6),
-                          const Icon(
+                          Icon(
                             Icons.check_circle,
                             size: 13,
-                            color: Color(0xFF16A34A),
+                            color: isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A),
                           ),
                         ],
                       ],
@@ -1694,10 +1794,11 @@ ${report['legalNotice']}
                 children: [
                   Text(
                     _isBalanceVisible ? amount : '***',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
-                      color: Color(0xFF0B1C30),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 4),

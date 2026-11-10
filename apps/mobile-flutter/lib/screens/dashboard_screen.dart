@@ -12,6 +12,7 @@ import 'calendar_screen.dart';
 import 'diary_screen.dart';
 import 'expenses_screen.dart';
 import 'family_setup_screen.dart';
+import 'main_screen.dart';
 import 'medical_record_screen.dart';
 import 'messages_screen.dart';
 import 'school_screen.dart';
@@ -22,6 +23,7 @@ import '../widgets/custody_banner.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
 import '../widgets/logout_confirmation_dialog.dart';
+import '../widgets/shimmer_loader.dart';
 import '../widgets/touchable_scale.dart';
 import '../services/theme_service.dart';
 import '../models/subscription.dart';
@@ -415,7 +417,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 14),
                       if (_isLoading)
-                        const Center(child: CircularProgressIndicator())
+                        const ShimmerListCard()
                       else if (!_hasFamily)
                         _buildNoFamilyCard()
                       else if (_nextEvents.isEmpty)
@@ -466,7 +468,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          child: Image.asset('assets/images/logo.png'),
+          child: Image.asset(
+            'assets/images/logo.png',
+            excludeFromSemantics: true,
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -565,9 +570,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         IconButton(
-          padding: const EdgeInsets.all(6),
-          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.all(8),
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           onPressed: () {
             HapticFeedback.lightImpact();
             themeService.toggleTheme(context);
@@ -580,9 +584,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           tooltip: 'Cambiar tema claro/oscuro',
         ),
         IconButton(
-          padding: const EdgeInsets.all(6),
-          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.all(8),
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           onPressed: () {
             HapticFeedback.lightImpact();
             Navigator.push(
@@ -598,9 +601,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           tooltip: 'Actividad familiar',
         ),
         IconButton(
-          padding: const EdgeInsets.all(6),
-          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.all(8),
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           onPressed: () {
             HapticFeedback.lightImpact();
             _loadData();
@@ -615,15 +617,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(width: 4),
         TouchableScale(
           onTap: () => _showProfileDialog(context),
-          child: CircleAvatar(
-            radius: 19,
-            backgroundColor: const Color(0xFF0E5CC9),
-            child: Text(
-              initial,
-              style: GoogleFonts.inter(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
+          semanticLabel: 'Perfil y ajustes de cuenta',
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: CircleAvatar(
+              radius: 20,
+              backgroundColor: const Color(0xFF0E5CC9),
+              child: Text(
+                initial,
+                style: GoogleFonts.inter(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
               ),
             ),
           ),
@@ -665,7 +671,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: Colors.white.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: Image.asset('assets/images/logo.png'),
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  excludeFromSemantics: true,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -785,10 +794,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                 ),
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-                  );
+                  if (!MainScreen.switchTab(context, 2)) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+                    );
+                  }
                 },
               ),
             ),
@@ -858,6 +869,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 16,
               fontWeight: FontWeight.w700,
+              fontFeatures: const [FontFeature.tabularFigures()],
               color: accent == const Color(0xFF0E5CC9) ? Colors.white : accent,
             ),
           ),
@@ -919,8 +931,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       return const SizedBox.shrink();
     }
 
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+
     return SizedBox(
-      height: 78,
+      height: (78 * textScale).clamp(78.0, 116.0),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _children.isEmpty ? 1 : _children.length + 1,
@@ -978,6 +992,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
+        final sheetTheme = Theme.of(ctx);
+        final isSheetDark = sheetTheme.brightness == Brightness.dark;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
@@ -990,7 +1006,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
+                      color: isSheetDark ? const Color(0xFF475569) : Colors.grey.shade300,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1000,13 +1016,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     CircleAvatar(
                       radius: 28,
-                      backgroundColor: const Color(0xFFE7F0FF),
+                      backgroundColor: isSheetDark
+                          ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
+                          : const Color(0xFFE7F0FF),
                       child: Text(
                         name.isNotEmpty ? name[0].toUpperCase() : 'H',
                         style: GoogleFonts.inter(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0E5CC9),
+                          color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF0E5CC9),
                         ),
                       ),
                     ),
@@ -1020,7 +1038,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0D1B2A),
+                              color: sheetTheme.colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -1028,7 +1046,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             'Fecha de nacimiento: $birthDate',
                             style: GoogleFonts.inter(
                               fontSize: 13,
-                              color: Colors.grey.shade600,
+                              color: isSheetDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
                             ),
                           ),
                         ],
@@ -1040,9 +1058,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const Divider(),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFEAF7F0),
-                    child: Icon(Icons.receipt_long, color: Color(0xFF027A48)),
+                  leading: CircleAvatar(
+                    backgroundColor: isSheetDark
+                        ? const Color(0xFF064E3B).withValues(alpha: 0.5)
+                        : const Color(0xFFEAF7F0),
+                    child: Icon(
+                      Icons.receipt_long_rounded,
+                      color: isSheetDark ? const Color(0xFF34D399) : const Color(0xFF027A48),
+                    ),
                   ),
                   title: const Text(
                     'Registrar gasto asociado',
@@ -1052,19 +1075,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-                    );
+                    if (!MainScreen.switchTab(context, 2)) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+                      );
+                    }
                   },
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFFFF6E6),
+                  leading: CircleAvatar(
+                    backgroundColor: isSheetDark
+                        ? const Color(0xFF78350F).withValues(alpha: 0.45)
+                        : const Color(0xFFFFF6E6),
                     child: Icon(
-                      Icons.medical_services_outlined,
-                      color: Color(0xFFB54708),
+                      Icons.medical_services_rounded,
+                      color: isSheetDark ? const Color(0xFFFBBF24) : const Color(0xFFB54708),
                     ),
                   ),
                   title: const Text(
@@ -1075,19 +1102,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MedicalRecordScreen(),
-                      ),
-                    );
+                    if (!MainScreen.switchTab(context, 4)) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MedicalRecordScreen(),
+                        ),
+                      );
+                    }
                   },
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFE7EDF7),
-                    child: Icon(Icons.event_outlined, color: Color(0xFF0E5CC9)),
+                  leading: CircleAvatar(
+                    backgroundColor: isSheetDark
+                        ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
+                        : const Color(0xFFE7EDF7),
+                    child: Icon(
+                      Icons.event_rounded,
+                      color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF0E5CC9),
+                    ),
                   ),
                   title: const Text(
                     'Agenda y traslados',
@@ -1097,10 +1131,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.pop(ctx);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const CalendarScreen()),
-                    );
+                    if (!MainScreen.switchTab(context, 1)) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                      );
+                    }
                   },
                 ),
               ],
@@ -1235,9 +1271,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildActionGrid(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+
     return GridView.count(
       crossAxisCount: 2,
-      childAspectRatio: 1.04,
+      childAspectRatio: (1.04 / textScale).clamp(0.68, 1.04),
       shrinkWrap: true,
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
@@ -1250,10 +1288,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
           accent: const Color(0xFFFFF0E7),
           iconColor: const Color(0xFFF27A32),
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-            );
+            if (!MainScreen.switchTab(context, 2)) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+              );
+            }
           },
         ),
         _buildActionCard(
@@ -1263,14 +1303,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           accent: const Color(0xFFEAF0FF),
           iconColor: const Color(0xFF315FD6),
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const CalendarScreen()),
-            );
+            if (!MainScreen.switchTab(context, 1)) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CalendarScreen()),
+              );
+            }
           },
         ),
         _buildActionCard(
-          icon: Icons.school_outlined,
+          icon: Icons.school_rounded,
           title: 'Escuela',
           subtitle: 'Circulares, notas y pagos escolares.',
           accent: const Color(0xFFE0F2FE),
@@ -1283,7 +1325,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         ),
         _buildActionCard(
-          icon: Icons.chat_bubble_outline_rounded,
+          icon: Icons.chat_bubble_rounded,
           title: 'Mensajes',
           subtitle: 'Revisa acuerdos y conversaciones recientes.',
           accent: const Color(0xFFEAF8F5),
@@ -1297,7 +1339,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         if (aiFeatureEnabled)
           _buildActionCard(
-            icon: Icons.smart_toy_outlined,
+            icon: Icons.smart_toy_rounded,
             title: 'Asistente de redacción',
             subtitle: 'Prepara propuestas de comunicación neutral.',
             accent: const Color(0xFFF3EEFF),
@@ -1313,24 +1355,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 );
                 return;
               }
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const AiChatScreen()),
-              );
+              if (!MainScreen.switchTab(context, 5)) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AiChatScreen()),
+                );
+              }
             },
           )
         else
           _buildActionCard(
-            icon: Icons.auto_stories_outlined,
+            icon: Icons.auto_stories_rounded,
             title: 'Diario familiar',
             subtitle: 'Hitos, recuerdos y momentos especiales.',
             accent: const Color(0xFFF3EEFF),
             iconColor: const Color(0xFF7653D6),
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const DiaryScreen()),
-              );
+              if (!MainScreen.switchTab(context, 3)) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const DiaryScreen()),
+                );
+              }
             },
           ),
         _buildActionCard(
@@ -1377,6 +1423,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return TouchableScale(
       onTap: onTap,
       scaleDown: 0.96,
+      semanticLabel: '$title. $subtitle',
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(

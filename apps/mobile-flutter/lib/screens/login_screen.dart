@@ -280,9 +280,15 @@ class _LoginScreenState extends State<LoginScreen> {
     required bool isDark,
   }) {
     return InputDecoration(
+      labelText: hintText,
       hintText: hintText,
+      floatingLabelBehavior: FloatingLabelBehavior.auto,
+      labelStyle: TextStyle(
+        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678),
+        fontSize: 14,
+      ),
       hintStyle: TextStyle(
-        color: isDark ? const Color(0xFF64748B) : const Color(0xFF667085),
+        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678),
         fontSize: 14,
       ),
       prefixIcon: Icon(
@@ -556,46 +562,48 @@ class _LoginScreenState extends State<LoginScreen> {
                   _rememberEmail = !_rememberEmail;
                 });
               },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: Checkbox(
-                        value: _rememberEmail,
-                        activeColor: theme.colorScheme.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: Checkbox(
+                          value: _rememberEmail,
+                          activeColor: theme.colorScheme.primary,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          onChanged: (val) {
+                            setState(() {
+                              _rememberEmail = val ?? false;
+                            });
+                          },
                         ),
-                        onChanged: (val) {
-                          setState(() {
-                            _rememberEmail = val ?? false;
-                          });
-                        },
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Recordar correo',
-                      style: GoogleFonts.inter(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Recordar correo',
+                        style: GoogleFonts.inter(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
             TextButton(
               onPressed: _isLoading ? null : _handlePasswordReset,
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                minimumSize: const Size(48, 48),
               ),
               child: Text(
                 '¿Olvidaste tu contraseña?',
@@ -655,7 +663,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8),
+                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678),
                   ),
                 ),
               ),

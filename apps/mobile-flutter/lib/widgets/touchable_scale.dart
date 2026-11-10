@@ -11,6 +11,8 @@ class TouchableScale extends StatefulWidget {
   final Duration duration;
   final bool enableHaptic;
   final HitTestBehavior behavior;
+  final String? semanticLabel;
+  final bool? semanticSelected;
 
   const TouchableScale({
     super.key,
@@ -21,6 +23,8 @@ class TouchableScale extends StatefulWidget {
     this.duration = const Duration(milliseconds: 110),
     this.enableHaptic = true,
     this.behavior = HitTestBehavior.opaque,
+    this.semanticLabel,
+    this.semanticSelected,
   });
 
   @override
@@ -52,7 +56,9 @@ class _TouchableScaleState extends State<TouchableScale> {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+
+    Widget interactive = MouseRegion(
       cursor: widget.onTap != null
           ? SystemMouseCursors.click
           : SystemMouseCursors.basic,
@@ -61,14 +67,7 @@ class _TouchableScaleState extends State<TouchableScale> {
         onTapDown: _handleTapDown,
         onTapUp: _handleTapUp,
         onTapCancel: _handleTapCancel,
-        onTap: widget.onTap != null
-            ? () {
-                if (widget.enableHaptic) {
-                  HapticFeedback.lightImpact();
-                }
-                widget.onTap!();
-              }
-            : null,
+        onTap: widget.onTap,
         onLongPress: widget.onLongPress != null
             ? () {
                 if (widget.enableHaptic) {
@@ -78,12 +77,24 @@ class _TouchableScaleState extends State<TouchableScale> {
               }
             : null,
         child: AnimatedScale(
-          scale: _isPressed ? widget.scaleDown : 1.0,
-          duration: widget.duration,
+          scale: (_isPressed && !disableAnimations) ? widget.scaleDown : 1.0,
+          duration: disableAnimations ? Duration.zero : widget.duration,
           curve: Curves.easeOutCubic,
           child: widget.child,
         ),
       ),
     );
+
+    if (widget.semanticLabel != null || widget.semanticSelected != null) {
+      interactive = Semantics(
+        button: widget.onTap != null || widget.onLongPress != null,
+        selected: widget.semanticSelected,
+        label: widget.semanticLabel,
+        excludeSemantics: widget.semanticLabel != null,
+        child: interactive,
+      );
+    }
+
+    return interactive;
   }
 }

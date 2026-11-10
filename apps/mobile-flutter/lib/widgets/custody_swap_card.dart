@@ -226,7 +226,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
         statusLabel = 'Rechazada';
         break;
       case 'counter_proposed':
-        statusColor = const Color(0xFFF59E0B);
+        statusColor = isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
         statusLabel = 'Contrapropuesta';
         break;
       case 'expired':
@@ -367,17 +367,25 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.amber.withValues(alpha: 0.12),
+                color: Colors.amber.withValues(alpha: isDark ? 0.16 : 0.14),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.event_repeat, size: 16, color: Colors.amber),
+                  Icon(
+                    Icons.event_repeat,
+                    size: 16,
+                    color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       'Contrapropuesta: ${_formatDateShort(counterDate)} ${counterReason != null ? "($counterReason)" : ""}',
-                      style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.amber),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
+                      ),
                     ),
                   ),
                 ],
@@ -399,9 +407,10 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                           child: OutlinedButton(
                             onPressed: () => _respond('reject'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.red,
-                              side: const BorderSide(color: Colors.red),
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              foregroundColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
+                              side: BorderSide(color: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626)),
+                              minimumSize: const Size(0, 44),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                             child: const Text('Rechazar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -412,9 +421,10 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                           child: OutlinedButton(
                             onPressed: _showCounterProposeDialog,
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF3B82F6),
-                              side: const BorderSide(color: Color(0xFF3B82F6)),
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              foregroundColor: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB),
+                              side: BorderSide(color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB)),
+                              minimumSize: const Size(0, 44),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                             child: const Text('Otra fecha', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -425,9 +435,10 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                           child: ElevatedButton(
                             onPressed: () => _respond('accept'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF10B981),
+                              backgroundColor: const Color(0xFF059669),
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              minimumSize: const Size(0, 44),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                             child: const Text('Aceptar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -439,13 +450,20 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Esperando respuesta de tu co-padre',
-                    style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontStyle: FontStyle.italic,
+                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                    ),
                   ),
                   TextButton(
                     onPressed: _isLoading ? null : _cancelSwap,
-                    style: TextButton.styleFrom(foregroundColor: Colors.grey),
+                    style: TextButton.styleFrom(
+                      foregroundColor: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                      minimumSize: const Size(48, 44),
+                    ),
                     child: const Text('Cancelar', style: TextStyle(fontSize: 12)),
                   ),
                 ],

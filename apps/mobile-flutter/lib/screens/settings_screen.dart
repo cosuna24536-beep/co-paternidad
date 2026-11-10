@@ -593,7 +593,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            Image.asset('assets/images/logo.png', width: 26, height: 26),
+            Image.asset(
+              'assets/images/logo.png',
+              width: 26,
+              height: 26,
+              excludeFromSemantics: true,
+            ),
             const SizedBox(width: 8),
             Text(
               'Ajustes de Familia',
@@ -611,6 +616,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Icons.notifications_outlined,
               color: theme.colorScheme.onSurface,
             ),
+            tooltip: 'Centro de actividad',
             onPressed: () => openActivityCenter(context),
           ),
         ],
@@ -1382,83 +1388,90 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _exportCertifiedReport() async {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Row(
-                children: [
-                  Icon(
-                    Icons.assessment_outlined,
-                    color: Color(0xFF1E3A8A),
-                    size: 24,
-                  ),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Reporte Informativo de Gastos',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E3A8A),
-                      ),
+      builder: (ctx) {
+        final sheetTheme = Theme.of(ctx);
+        final isSheetDark = sheetTheme.brightness == Brightness.dark;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: isSheetDark ? const Color(0xFF475569) : Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Documentación informativa de apoyo familiar y transparencia de cuentas. No tiene validez oficial por ley ni sustituye resoluciones judiciales.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                  height: 1.3,
                 ),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.indigo.shade50,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.download_rounded,
-                    color: Color(0xFF1E3A8A),
-                  ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.assessment_outlined,
+                      color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF1E3A8A),
+                      size: 24,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Reporte Informativo de Gastos',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: sheetTheme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                title: const Text(
-                  'Descargar en el dispositivo',
+                const SizedBox(height: 6),
+                Text(
+                  'Documentación informativa de apoyo familiar y transparencia de cuentas. No tiene validez oficial por ley ni sustituye resoluciones judiciales.',
                   style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: Color(0xFF0F172A),
+                    fontSize: 12,
+                    color: isSheetDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                    height: 1.3,
                   ),
                 ),
-                subtitle: const Text(
-                  'Guarda el PDF directamente en tu carpeta de Descargas',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: isSheetDark
+                          ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
+                          : Colors.indigo.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.download_rounded,
+                      color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF1E3A8A),
+                    ),
+                  ),
+                  title: Text(
+                    'Descargar en el dispositivo',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: sheetTheme.colorScheme.onSurface,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Guarda el PDF directamente en tu carpeta de Descargas',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    ),
+                  ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final messenger = ScaffoldMessenger.of(context);
@@ -1518,29 +1531,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   }
                 },
               ),
-              const Divider(height: 16),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.blue.shade50,
-                    borderRadius: BorderRadius.circular(12),
+                const Divider(height: 16),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: isSheetDark
+                          ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
+                          : Colors.blue.shade50,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.share_rounded,
+                      color: isSheetDark ? const Color(0xFF60A5FA) : Colors.blue,
+                    ),
                   ),
-                  child: const Icon(Icons.share_rounded, color: Colors.blue),
-                ),
-                title: const Text(
-                  'Compartir PDF / Imprimir',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: Color(0xFF0F172A),
+                  title: Text(
+                    'Compartir PDF / Imprimir',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: sheetTheme.colorScheme.onSurface,
+                    ),
                   ),
-                ),
-                subtitle: const Text(
-                  'Enviar a través de correo, Drive u otra aplicación',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                ),
+                  subtitle: Text(
+                    'Enviar a través de correo, Drive u otra aplicación',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    ),
+                  ),
                 onTap: () async {
                   Navigator.pop(ctx);
                   final messenger = ScaffoldMessenger.of(context);
@@ -1586,22 +1607,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 leading: Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.indigo.shade50,
+                    color: isSheetDark
+                        ? const Color(0xFF312E81).withValues(alpha: 0.45)
+                        : Colors.indigo.shade50,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.gavel_rounded, color: Colors.indigo),
+                  child: Icon(
+                    Icons.gavel_rounded,
+                    color: isSheetDark ? const Color(0xFFA5B4FC) : Colors.indigo,
+                  ),
                 ),
-                title: const Text(
+                title: Text(
                   'Expediente para abogado o mediador',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: Color(0xFF0F172A),
+                    color: sheetTheme.colorScheme.onSurface,
                   ),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   'Plus · Gastos, acuerdos, eventos y chat con huella de integridad',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                  ),
                 ),
                 onTap: () async {
                   Navigator.pop(ctx);
@@ -1648,7 +1677,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
         ),
-      ),
+      );
+      },
     );
   }
 }

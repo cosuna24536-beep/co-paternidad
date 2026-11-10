@@ -12,11 +12,12 @@ class CustodyBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
+      duration: disableAnimations ? Duration.zero : const Duration(milliseconds: 260),
       switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
+      switchOutCurve: Curves.easeOutCubic,
       child: _buildBannerContent(theme, context),
     );
   }
@@ -89,7 +90,7 @@ class CustodyBanner extends StatelessWidget {
                 if (result == true) onRefresh?.call();
               },
               style: FilledButton.styleFrom(
-                minimumSize: const Size(90, 44),
+                minimumSize: const Size(90, 48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
@@ -175,7 +176,7 @@ class CustodyBanner extends StatelessWidget {
                 if (result == true) onRefresh?.call();
               },
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size(78, 44),
+                minimumSize: const Size(78, 48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

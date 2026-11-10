@@ -40,6 +40,7 @@ class AppTheme {
         onError: Colors.white,
         surface: surfaceLight,
         onSurface: onSurfaceLight,
+        onSurfaceVariant: onSurfaceVariantLight,
         outline: outlineLight,
       ),
       scaffoldBackgroundColor: backgroundLight,
@@ -87,7 +88,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
+        hintStyle: const TextStyle(color: Color(0xFF5A6678), fontSize: 14),
         prefixIconColor: const Color(0xFF546274),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
@@ -122,6 +123,7 @@ class AppTheme {
         onError: Colors.white,
         surface: surfaceDark,
         onSurface: onSurfaceDark,
+        onSurfaceVariant: onSurfaceVariantDark,
         outline: outlineDark,
       ),
       scaffoldBackgroundColor: backgroundDark,
@@ -169,7 +171,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: const Color(0xFF1E293B),
-        hintStyle: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
+        hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
         prefixIconColor: const Color(0xFF94A3B8),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(

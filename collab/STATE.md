@@ -1,11 +1,11 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-10 · CC
+Última actualización: 2026-11-10 · AG
 
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Release 1.2.1 (54) preparado con `firebase_analytics`, motor de reseñas inteligente `PlayServices` y autolimpieza FCM v1 (tsc 0 errores, flutter analyze 0 issues, flutter test 7/7).
+- Release 1.2.1 (54) preparado con `firebase_analytics`, motor de reseñas inteligente `PlayServices`, autolimpieza FCM v1 y pulido integral Frontend/UI/UX/WCAG (tsc 0 errores, flutter analyze 0 issues, flutter test 7/7).
 - Facturación Google Cloud verificada y activa (`01DE7F-8EC823-DF64FC`).
 - APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.
 - Hardening y Auditoría OWASP API Top 10 completados y desplegados en `codex-servidor`.

@@ -102,7 +102,10 @@ class EmptyStateCard extends StatelessWidget {
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: color,
-                foregroundColor: Colors.white,
+                foregroundColor: (isDark && accentColor == null)
+                    ? const Color(0xFF090D16)
+                    : Colors.white,
+                minimumSize: const Size(0, 48),
                 padding: EdgeInsets.symmetric(
                   horizontal: isCompact ? 16 : 20,
                   vertical: isCompact ? 10 : 12,

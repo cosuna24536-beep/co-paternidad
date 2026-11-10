@@ -347,11 +347,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
 
   void _scrollToBottom() {
     Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
+      if (!mounted || !_scrollController.hasClients) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+      } else {
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
         );
       }
     });
@@ -448,6 +451,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
     final theme = Theme.of(context);
 
     final isDark = theme.brightness == Brightness.dark;
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final isEmbeddedInTabs = !Navigator.of(context).canPop();
+    final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -459,7 +465,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
           children: [
             Row(
               children: [
-                Image.asset('assets/images/logo.png', width: 24, height: 24),
+                Image.asset(
+                  'assets/images/logo.png',
+                  width: 24,
+                  height: 24,
+                  excludeFromSemantics: true,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'CoParenting',
@@ -471,11 +482,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 ),
               ],
             ),
-            const Text(
+            Text(
               'Asistente de redacción',
               style: TextStyle(
                 fontSize: 11,
-                color: Color(0xFF16A34A),
+                color: isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -495,7 +506,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
           ),
           if (_messages.length > 1)
             IconButton(
-              icon: const Icon(Icons.restart_alt_rounded, color: Color(0xFF424754)),
+              icon: Icon(
+                Icons.restart_alt_rounded,
+                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
+              ),
               tooltip: 'Nueva conversación',
               onPressed: () {
                 HapticFeedback.lightImpact();
@@ -505,10 +519,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
               },
             ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_outlined,
-              color: Color(0xFF424754),
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
             ),
+            tooltip: 'Centro de actividad',
             onPressed: () => openActivityCenter(context),
           ),
         ],
@@ -520,16 +535,16 @@ class _AiChatScreenState extends State<AiChatScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               color: (_remainingTrialCalls ?? 0) > 2
-                  ? const Color(0xFFEFF6FF)
-                  : const Color(0xFFFEF3C7),
+                  ? (isDark ? const Color(0xFF1E3A8A).withValues(alpha: 0.35) : const Color(0xFFEFF6FF))
+                  : (isDark ? const Color(0xFF78350F).withValues(alpha: 0.35) : const Color(0xFFFEF3C7)),
               child: Row(
                 children: [
                   Icon(
                     Icons.auto_awesome,
                     size: 15,
                     color: (_remainingTrialCalls ?? 0) > 2
-                        ? const Color(0xFF1D4ED8)
-                        : const Color(0xFFB45309),
+                        ? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8))
+                        : (isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309)),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -547,8 +562,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: (_remainingTrialCalls ?? 0) > 2
-                            ? const Color(0xFF1E40AF)
-                            : const Color(0xFF92400E),
+                            ? (isDark ? const Color(0xFFBFDBFE) : const Color(0xFF1E40AF))
+                            : (isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E)),
                       ),
                     ),
                   ),
@@ -563,20 +578,25 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         ),
                       );
                     },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 6,
-                      ),
-                      child: Text(
-                        'Ver planes',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? const Color(0xFF60A5FA)
-                              : const Color(0xFF0058BE),
-                          decoration: TextDecoration.underline,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 38),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          child: Text(
+                            'Ver planes',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: isDark
+                                  ? const Color(0xFF60A5FA)
+                                  : const Color(0xFF0058BE),
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -636,7 +656,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
               ),
             ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.fromLTRB(
+              12,
+              8,
+              12,
+              isEmbeddedInTabs ? (bottomInset > 0 ? bottomInset + 72 : 80) : 8,
+            ),
             decoration: BoxDecoration(
               color: theme.cardTheme.color ?? theme.colorScheme.surface,
               boxShadow: [
@@ -650,12 +675,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
               ],
             ),
             child: SafeArea(
+              top: false,
+              bottom: !isEmbeddedInTabs,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (_messages.length <= 1) ...[
                     SizedBox(
-                      height: 36,
+                      height: (42 * textScale).clamp(42.0, 56.0),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(vertical: 2),
@@ -681,7 +708,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                                   ? const Color(0xFF3B82F6).withValues(alpha: 0.4)
                                   : const Color(0xFFBFDBFE),
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
                             onPressed: () {
                               HapticFeedback.selectionClick();
                               _messageController.text = prompt;
@@ -705,8 +732,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         hintText: 'Escribe un mensaje para neutralizar...',
                         hintStyle: TextStyle(
                           color: isDark
-                              ? const Color(0xFF64748B)
-                              : Colors.grey.shade500,
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF5A6678),
                           fontSize: 13.5,
                         ),
                         border: OutlineInputBorder(
@@ -730,12 +757,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   TouchableScale(
                     onTap: _sendMessage,
                     scaleDown: 0.88,
+                    semanticLabel: 'Enviar mensaje al asistente',
                     child: CircleAvatar(
                       backgroundColor: theme.colorScheme.primary,
                       radius: 22,
-                      child: const Icon(
+                      child: Icon(
                         Icons.send_rounded,
-                        color: Colors.white,
+                        color: theme.colorScheme.onPrimary,
                         size: 20,
                       ),
                     ),
@@ -752,12 +780,17 @@ class _AiChatScreenState extends State<AiChatScreen> {
   }
 
   Widget _buildEventProposalCard(Map<String, dynamic> proposal) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 12, top: 4, right: 8, left: 8),
       decoration: BoxDecoration(
-        color: Colors.green.shade50,
+        color: isDark
+            ? const Color(0xFF064E3B).withValues(alpha: 0.35)
+            : Colors.green.shade50,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.green.shade300),
+        border: Border.all(
+          color: isDark ? const Color(0xFF10B981) : Colors.green.shade300,
+        ),
       ),
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -767,7 +800,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             children: [
               Icon(
                 Icons.event_available,
-                color: Colors.green.shade700,
+                color: isDark ? const Color(0xFF34D399) : Colors.green.shade700,
                 size: 18,
               ),
               const SizedBox(width: 6),
@@ -775,22 +808,23 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 'Propuesta de Evento',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: Colors.green.shade800,
+                  color: isDark ? const Color(0xFF6EE7B7) : Colors.green.shade800,
                   fontSize: 13,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          _proposalRow(Icons.title, proposal['title'] as String? ?? ''),
+          _proposalRow(Icons.title, proposal['title'] as String? ?? '', isDark),
           _proposalRow(
             Icons.calendar_today,
             _formatDate(proposal['date'] as String? ?? ''),
+            isDark,
           ),
           if (proposal['time'] != null)
-            _proposalRow(Icons.access_time, proposal['time'] as String),
+            _proposalRow(Icons.access_time, proposal['time'] as String, isDark),
           if (proposal['location'] != null)
-            _proposalRow(Icons.location_on, proposal['location'] as String),
+            _proposalRow(Icons.location_on, proposal['location'] as String, isDark),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
@@ -798,8 +832,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
               icon: const Icon(Icons.check_circle, size: 18),
               label: const Text('Confirmar y Agendar'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green.shade600,
+                backgroundColor: const Color(0xFF059669),
                 foregroundColor: Colors.white,
+                minimumSize: const Size(0, 44),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -812,14 +847,26 @@ class _AiChatScreenState extends State<AiChatScreen> {
     );
   }
 
-  Widget _proposalRow(IconData icon, String text) {
+  Widget _proposalRow(IconData icon, String text, bool isDark) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Icon(icon, size: 14, color: Colors.green.shade700),
+          Icon(
+            icon,
+            size: 14,
+            color: isDark ? const Color(0xFF34D399) : Colors.green.shade700,
+          ),
           const SizedBox(width: 6),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 13,
+                color: isDark ? const Color(0xFFECFDF5) : const Color(0xFF064E3B),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -905,32 +952,37 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       }
                     },
                     scaleDown: 0.9,
+                    semanticLabel: 'Insertar mensaje en el chat',
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+                        horizontal: 10,
+                        vertical: 7,
                       ),
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF2E1065)
+                            ? const Color(0xFF3B0764)
                             : const Color(0xFFF3E8FF),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.send_rounded,
                             size: 13,
-                            color: Color(0xFF9333EA),
+                            color: isDark
+                                ? const Color(0xFFD8B4FE)
+                                : const Color(0xFF7E22CE),
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Text(
                             'Insertar en chat',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF9333EA),
+                              color: isDark
+                                  ? const Color(0xFFD8B4FE)
+                                  : const Color(0xFF7E22CE),
                             ),
                           ),
                         ],
@@ -950,24 +1002,32 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       );
                     },
                     scaleDown: 0.9,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.copy_rounded,
-                          size: 13,
-                          color: Colors.grey.shade500,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Copiar',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey.shade600,
+                    semanticLabel: 'Copiar propuesta al portapapeles',
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.copy_rounded,
+                            size: 13,
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF5A6678),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Text(
+                            'Copiar',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: isDark
+                                  ? const Color(0xFFCBD5E1)
+                                  : const Color(0xFF475569),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -975,7 +1035,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 Text(
                   time,
                   style: TextStyle(
-                    color: isUser ? Colors.white70 : const Color(0xFF9AA0AE),
+                    color: isUser
+                        ? Colors.white70
+                        : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678)),
                     fontSize: 10,
                   ),
                 ),

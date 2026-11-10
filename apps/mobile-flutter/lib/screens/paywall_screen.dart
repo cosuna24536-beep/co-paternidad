@@ -598,6 +598,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   style: GoogleFonts.inter(
                     fontSize: 26,
                     fontWeight: FontWeight.w900,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                     color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
                   ),
                 ),
