@@ -22,9 +22,9 @@
 
 ## Siguiente
 
+- Implementar `specs/002-analytics-review-fcm-hardening/plan.md` (v1.2.1+54): firebase_analytics, motor de reseñas PlayServices inteligente y autolimpieza FCM v1.
 - Monitorear logs de producción y métricas en Google Play.
 - [Usuario] Ejecutar `marketing/campaign/plan-30-dias.md` (10 nov - 9 dic): publicar piezas ya producidas y conseguir 15 reseñas.
-- [Sin asignar] Agregar `firebase_analytics` + `in_app_review` a la app (requisito para pauta; implica nueva versión).
 
 ## Bloqueado / en espera
 
