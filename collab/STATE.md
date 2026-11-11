@@ -5,13 +5,12 @@
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Release 1.2.1 (54) (`versionCode: 54`) publicado en producción en Google Play Console.
-- Implementado y verificado en vivo en **Oppo A38** y **Samsung Galaxy A55**:
-  1. **Punto 2 (Invitación Bilateral Doble Modalidad):** Deep Links nativos (`https://coparentingmx.caalisolutions.com/join?code=...` y `coparentingmx://join`), autollenado instantáneo en `FamilySetupScreen`, botón de pegar del portapapeles y mensaje enriquecido (enlace directo + código manual). Normalización a minúsculas en auth.
-  2. **Punto 3 (Interoperabilidad de Agenda):** `CalendarExportService` (RFC 5545 .ics), `CalendarExportBottomSheet` y detección de cambios ('Actualizar en mi teléfono') en `calendar_screen.dart`.
-  3. **Punto 4 (Métricas y Telemetría de Embudos):** Eventos Firebase Analytics cableados en los hitos clave: exportación y actualización de calendario, intercambios de custodia (solicitud y aceptación), expediente legal SHA-256 en PDF, invitaciones compartidas (WhatsApp, enlace directo y código), vinculación de familias y recepción de Deep Links.
-- Provisión y autenticación validada 200 OK en producción de `google.reviewer@coparenting.mx` (`REDACTED!`).
-- Suite automatizada: 17/17 tests pasando en verde, 0 issues en `flutter analyze`, APK debug instalado y sincronizado en Oppo A38 y Galaxy A55.
+- Release 1.2.2 (55) (`versionCode: 55`) compilado (`73.77 MB`) y publicado exitosamente en producción en Google Play Console (Edit ID `14366627699065239844`). Incluye:
+  1. Extracción y actualización reactiva al calendario nativo de Android (RFC 5545 .ics).
+  2. Invitación bilateral en 1 toque (App Links verificados con `.well-known/assetlinks.json` en Cloudflare Pages).
+  3. Telemetría y métricas de embudos completas con Firebase Analytics.
+- Provisión y autenticación validada 200 OK en producción de `google.reviewer@coparenting.mx` (`REDACTED!` y `REDACTED`).
+- Suite automatizada: 17/17 tests pasando en verde, 0 issues en `flutter analyze`, verificado en Oppo A38 y Galaxy A55.
 - Desplegada landing `/join` y App Links oficiales (`.well-known/assetlinks.json`) en Cloudflare Pages (`coparentingmx.caalisolutions.com`).
 - Backend actualizado: soporte para contraseñas de reviewer (`REDACTED!` y `REDACTED`) activo en Fastify.
 

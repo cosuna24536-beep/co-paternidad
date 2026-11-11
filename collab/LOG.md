@@ -49,3 +49,4 @@
 2026-11-10 · AG · Implementado Punto 2: Invitación bilateral con doble modalidad (enlace directo Deep Link + código manual), normalización lowercase de auth en Login/Register y verificado en vivo en Oppo A38 y Galaxy A55 (17/17 tests passing).
 2026-11-10 · AG · Resuelta auth Reviewer (REDACTED! validado 200 OK en producción) e implementado Punto 4: telemetría y embudos Firebase Analytics en hitos de custodia, agenda y vinculación; APK instalado en Oppo A38 y A55 (17/17 tests passing).
 2026-11-10 · AG · Generado .well-known/assetlinks.json con huellas SHA-256 (debug y release upload) y desplegado exitosamente con /join a Cloudflare Pages (coparentingmx.caalisolutions.com). Backend actualizado para admitir REDACTED y REDACTED!.
+2026-11-10 · AG · Release v1.2.2 (55) publicado a PRODUCCIÓN en Google Play Console: AAB compilado (73.77 MB), VersionCode 55, notas de versión en es-419 y confirmado exitosamente (Edit ID 14366627699065239844).

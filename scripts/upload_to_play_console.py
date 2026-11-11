@@ -54,18 +54,17 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.1 (54)",
+                "name": "1.2.2 (55)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Modo Oscuro Integral: Rediseño de contraste WCAG AA en Gastos, Asistente IA y Calendario.\n"
-                            "• Calendario Accesible: Nueva leyenda visual de turnos y bordes diferenciadores.\n"
-                            "• Gastos Rápidos: Chips interactivos de reparto (50/50, 60/40, 70/30, 100/0) y cifras tabulares.\n"
-                            "• Fluidez y Animaciones: Transiciones suaves, dock translúcido y arranque optimizado.\n"
-                            "• Estabilidad Push: Mejoras en notificaciones FCM y telemetría de experiencia."
+                            "• Pasar al Calendario Nativo: Extrae turnos de custodia y eventos familiares a tu calendario Android (.ics) en segundos.\n"
+                            "• Detección Inteligente de Cambios: Aviso interactivo para actualizar tu calendario móvil tras cualquier modificación.\n"
+                            "• Invitación Bilateral en 1 Toque: Enlaces profundos oficiales con autollenado de código al unirse.\n"
+                            "• Telemetría y Estabilidad: Medición de adopción familiar y mejoras de fluidez en autenticación."
                         )
                     }
                 ]
