@@ -1,6 +1,7 @@
 package com.coparentingmx.app
 
 import android.content.Context
+import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
@@ -13,6 +14,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     private val splashAudioChannel = "coparentingmx/splash_audio"
+    private val deepLinkChannel = "coparentingmx/deep_link"
     private var heartbeatPool: SoundPool? = null
     @Volatile private var heartbeatSoundId = 0
     @Volatile private var heartbeatLoaded = false
@@ -20,6 +22,18 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // Canal de enlaces profundos (Deep Links / Invitaciones directas)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, deepLinkChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getInitialUri" -> {
+                        val uri = intent?.dataString
+                        result.success(uri)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         val audioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
@@ -73,6 +87,16 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.dataString?.let { uri ->
+            flutterEngine?.dartExecutor?.binaryMessenger?.let { messenger ->
+                MethodChannel(messenger, deepLinkChannel).invokeMethod("onDeepLink", uri)
+            }
+        }
     }
 
     override fun onDestroy() {

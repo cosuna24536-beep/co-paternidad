@@ -22,6 +22,8 @@ import 'custody_holidays_screen.dart';
 import '../services/biometric_auth_service.dart';
 import '../widgets/pin_auth_dialog.dart';
 import '../widgets/change_password_dialog.dart';
+import '../services/deep_link_service.dart';
+import '../services/analytics_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -383,10 +385,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               ElevatedButton.icon(
                 onPressed: () async {
-                  final message =
-                      'Hola, te invito a unirte a nuestro espacio familiar en CoParenting MX para organizar los gastos, calendario y escuela de nuestro(s) hijo(s) con total transparencia.\n\n'
-                      'Tu código de acceso es: $code\n(Válido por 48 horas).\n\n'
-                      'Descarga la app e ingresa este código al registrarte.';
+                  analyticsService.logInviteShared(method: 'whatsapp');
+                  final message = DeepLinkService.buildInviteMessage(code);
                   final whatsappUrl = Uri.parse(
                     'whatsapp://send?text=${Uri.encodeComponent(message)}',
                   );
@@ -420,8 +420,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  analyticsService.logInviteShared(method: 'direct_link');
+                  final messenger = ScaffoldMessenger.of(context);
+                  final directUrl = DeepLinkService.getDirectJoinUrl(code);
+                  await Clipboard.setData(ClipboardData(text: directUrl));
+                  HapticFeedback.lightImpact();
+                  messenger.showSnackBar(
+                    const SnackBar(
+                      content: Row(
+                        children: [
+                          Icon(
+                            Icons.link_rounded,
+                            color: Colors.greenAccent,
+                            size: 18,
+                          ),
+                          SizedBox(width: 8),
+                          Text('¡Enlace directo copiado al portapapeles!'),
+                        ],
+                      ),
+                      behavior: SnackBarBehavior.floating,
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.link_rounded, size: 18),
+                label: const Text('Enlace'),
+                style: OutlinedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
               ElevatedButton.icon(
                 onPressed: () async {
+                  analyticsService.logInviteShared(method: 'manual_code');
                   final messenger = ScaffoldMessenger.of(context);
                   await Clipboard.setData(ClipboardData(text: code));
                   HapticFeedback.lightImpact();

@@ -5,9 +5,11 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'screens/splash_screen.dart';
+import 'screens/family_setup_screen.dart';
 import 'services/analytics_service.dart';
 import 'services/notification_service.dart';
 import 'services/theme_service.dart';
+import 'services/deep_link_service.dart';
 import 'theme/app_theme.dart';
 
 void main() async {
@@ -68,6 +70,19 @@ void main() async {
   await themeService.init();
   await notificationService.init();
   await notificationService.scheduleWeeklyReminder();
+  await deepLinkService.checkInitialLink();
+
+  // Escuchar invitaciones familiares recibidas en caliente
+  deepLinkService.pendingInviteCode.addListener(() {
+    final code = deepLinkService.pendingInviteCode.value;
+    if (code != null && rootNavigatorKey.currentState != null) {
+      rootNavigatorKey.currentState!.push(
+        MaterialPageRoute(
+          builder: (_) => FamilySetupScreen(isDismissible: true, initialCode: code),
+        ),
+      );
+    }
+  });
 
   // Evitar que Flutter dibuje la franja o pantalla roja de error ante micro-glitches de layout en transiciones
   ErrorWidget.builder = (FlutterErrorDetails details) {

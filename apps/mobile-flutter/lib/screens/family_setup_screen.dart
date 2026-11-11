@@ -8,12 +8,18 @@ import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../services/play_services.dart';
 import '../services/analytics_service.dart';
+import '../services/deep_link_service.dart';
 import 'main_screen.dart';
 
 class FamilySetupScreen extends StatefulWidget {
   final bool isDismissible;
+  final String? initialCode;
 
-  const FamilySetupScreen({super.key, this.isDismissible = false});
+  const FamilySetupScreen({
+    super.key,
+    this.isDismissible = false,
+    this.initialCode,
+  });
 
   @override
   State<FamilySetupScreen> createState() => _FamilySetupScreenState();
@@ -34,6 +40,58 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
 
   // Estado posterior a la creación
   String? _createdFamilyCode;
+
+  @override
+  void initState() {
+    super.initState();
+    // 1. Si se pasó código inicial explícito
+    if (widget.initialCode != null && widget.initialCode!.trim().isNotEmpty) {
+      _selectedTab = 1;
+      _inviteCodeController.text = widget.initialCode!.trim().toUpperCase();
+    } else {
+      // 2. Si hay un código pendiente capturado por DeepLinkService
+      final pending = deepLinkService.pendingInviteCode.value;
+      if (pending != null && pending.trim().isNotEmpty) {
+        _selectedTab = 1;
+        _inviteCodeController.text = pending.trim().toUpperCase();
+        deepLinkService.consumePendingCode();
+      }
+    }
+  }
+
+  Future<void> _pasteFromClipboard() async {
+    HapticFeedback.lightImpact();
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (data?.text != null && data!.text!.trim().isNotEmpty) {
+      final extracted = DeepLinkService.extractInviteCode(data.text!);
+      if (extracted != null) {
+        setState(() {
+          _inviteCodeController.text = extracted;
+          _errorMessage = null;
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded, color: Colors.greenAccent),
+                  const SizedBox(width: 8),
+                  Text('Código $extracted detectado y pegado'),
+                ],
+              ),
+              backgroundColor: const Color(0xFF1E293B),
+              behavior: SnackBarBehavior.floating,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      } else {
+        setState(() {
+          _inviteCodeController.text = data.text!.trim().toUpperCase();
+        });
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -124,6 +182,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       );
 
       playServices.recordMilestoneAndRequestReview('family_joined');
+      analyticsService.logFamilyJoined(
+        method: widget.initialCode != null ? 'deep_link' : 'manual_code',
+      );
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const MainScreen()),
@@ -140,10 +201,8 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
 
   Future<void> _shareViaWhatsApp(String code) async {
     HapticFeedback.lightImpact();
-    final message =
-        'Hola, te invito a unirte a nuestro espacio familiar en CoParenting MX para organizar los gastos, calendario y escuela de nuestro(s) hijo(s) con total transparencia.\n\n'
-        'Tu código de acceso es: $code\n(Válido por 48 horas).\n\n'
-        'Descarga la app e ingresa este código al registrarte.';
+    analyticsService.logInviteShared(method: 'whatsapp');
+    final message = DeepLinkService.buildInviteMessage(code);
 
     final whatsappUrl = Uri.parse('whatsapp://send?text=${Uri.encodeComponent(message)}');
     try {
@@ -562,6 +621,11 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             hintText: 'XXXXXXXX',
             filled: true,
             fillColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.content_paste_rounded),
+              tooltip: 'Pegar código o enlace',
+              onPressed: _pasteFromClipboard,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(
@@ -570,9 +634,20 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+            ),
+            icon: const Icon(Icons.paste_rounded, size: 16),
+            label: const Text('Pegar código o enlace del portapapeles'),
+            onPressed: _pasteFromClipboard,
+          ),
+        ),
+        const SizedBox(height: 8),
         Text(
-          'Pídele a tu co-padre o tutor que te comparta su código de invitación desde la app.',
+          'Pídele a tu co-padre o tutor que te comparta su enlace directo o código de invitación desde la app.',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12,
@@ -698,22 +773,58 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           ),
           icon: const Icon(Icons.share, size: 20),
           label: Text(
-            'Invitar por WhatsApp',
-            style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+            'Invitar por WhatsApp (Enlace + Código)',
+            style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 15),
           ),
           onPressed: () => _shareViaWhatsApp(code),
         ),
         const SizedBox(height: 12),
 
-        // Botón Copiar
+        // Botón Copiar Enlace Directo
+        ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF0058BE),
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            elevation: 0,
+          ),
+          icon: const Icon(Icons.link_rounded, size: 20),
+          label: const Text('Copiar Enlace Directo (Un Toque)'),
+          onPressed: () async {
+            analyticsService.logInviteShared(method: 'direct_link');
+            final directUrl = DeepLinkService.getDirectJoinUrl(code);
+            await Clipboard.setData(ClipboardData(text: directUrl));
+            HapticFeedback.lightImpact();
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Row(
+                    children: [
+                      Icon(Icons.link_rounded, color: Colors.greenAccent),
+                      SizedBox(width: 8),
+                      Text('¡Enlace directo copiado! Tu co-padre entrará en 1 toque.'),
+                    ],
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                  duration: Duration(seconds: 3),
+                ),
+              );
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+
+        // Botón Copiar Código
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           ),
           icon: const Icon(Icons.copy, size: 18),
-          label: const Text('Copiar Código al Portapapeles'),
+          label: const Text('Copiar Solo Código'),
           onPressed: () async {
+            analyticsService.logInviteShared(method: 'manual_code');
             await Clipboard.setData(ClipboardData(text: code));
             HapticFeedback.lightImpact();
             if (mounted) {

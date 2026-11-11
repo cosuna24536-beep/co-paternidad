@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
+import '../services/calendar_export_service.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/request_swap_dialog.dart';
 import '../widgets/custody_swap_card.dart';
+import '../widgets/calendar_export_bottom_sheet.dart';
 import 'custody_history_screen.dart';
 import 'custody_holidays_screen.dart';
 
@@ -27,6 +29,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   DateTime _focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime? _selectedDay;
   Timer? _autoRefreshTimer;
+  CalendarExportStatus _exportStatus = const CalendarExportStatus(state: CalendarSyncState.neverExported);
 
   static const _weekDayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   static const _monthNames = [
@@ -51,6 +54,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.dispose();
   }
 
+  Future<void> _checkExportStatus() async {
+    try {
+      final status = await CalendarExportService.checkStatus(
+        events: _events,
+        swaps: _custodySwaps,
+      );
+      if (mounted) setState(() => _exportStatus = status);
+    } catch (_) {}
+  }
+
+  void _openCalendarExportSheet() {
+    CalendarExportBottomSheet.show(
+      context,
+      events: _events,
+      custody: _custody,
+      holidays: _holidays,
+      swaps: _custodySwaps,
+      status: _exportStatus,
+      onExportCompleted: () {
+        _checkExportStatus();
+      },
+    );
+  }
+
   Future<void> _silentReloadEvents() async {
     try {
       final results = await Future.wait([
@@ -64,6 +91,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         _custodySwaps = results[1] as List<dynamic>? ?? [];
         _holidays = results[2] as List<Map<String, dynamic>>? ?? [];
       });
+      _checkExportStatus();
     } catch (_) {}
   }
 
@@ -85,6 +113,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         _holidays = results[3] as List<Map<String, dynamic>>? ?? [];
         _isLoading = false;
       });
+      _checkExportStatus();
     } catch (e) {
       debugPrint('Error cargando calendario: $e');
       if (mounted) setState(() => _isLoading = false);
@@ -595,31 +624,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.beach_access_rounded, color: Color(0xFFF59E0B)),
-            tooltip: 'Vacaciones y Festivos',
+            icon: Badge(
+              isLabelVisible: _exportStatus.state == CalendarSyncState.hasPendingUpdates,
+              backgroundColor: const Color(0xFFF59E0B),
+              smallSize: 8,
+              child: Icon(
+                _exportStatus.state == CalendarSyncState.hasPendingUpdates
+                    ? Icons.sync_rounded
+                    : Icons.phone_android_rounded,
+                color: _exportStatus.state == CalendarSyncState.hasPendingUpdates
+                    ? const Color(0xFFF59E0B)
+                    : theme.colorScheme.primary,
+              ),
+            ),
+            tooltip: _exportStatus.state == CalendarSyncState.hasPendingUpdates
+                ? 'Actualizar agenda en el móvil'
+                : 'Pasar al calendario del móvil',
             onPressed: () {
               AppHaptics.selection();
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const CustodyHolidaysScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: const Icon(Icons.history_edu_rounded, color: Color(0xFF10B981)),
-            tooltip: 'Bitácora y Reporte Legal',
-            onPressed: () {
-              AppHaptics.selection();
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const CustodyHistoryScreen()),
-              );
-            },
-          ),
-          IconButton(
-            icon: Icon(Icons.swap_horiz_rounded, color: theme.colorScheme.primary),
-            tooltip: 'Solicitar cambio de día',
-            onPressed: () {
-              AppHaptics.selection();
-              _openRequestSwapDialog();
+              _openCalendarExportSheet();
             },
           ),
           IconButton(
@@ -627,10 +650,73 @@ class _CalendarScreenState extends State<CalendarScreen> {
             tooltip: 'Hoy',
             onPressed: _goToToday,
           ),
-          IconButton(
-            icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
-            tooltip: 'Actualizar',
-            onPressed: _loadEvents,
+          PopupMenuButton<String>(
+            icon: Icon(Icons.more_vert_rounded, color: theme.colorScheme.onSurface),
+            tooltip: 'Más opciones',
+            onSelected: (val) {
+              AppHaptics.selection();
+              switch (val) {
+                case 'holidays':
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const CustodyHolidaysScreen()),
+                  );
+                  break;
+                case 'history':
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const CustodyHistoryScreen()),
+                  );
+                  break;
+                case 'swap':
+                  _openRequestSwapDialog();
+                  break;
+                case 'refresh':
+                  _loadEvents();
+                  break;
+              }
+            },
+            itemBuilder: (ctx) => [
+              const PopupMenuItem(
+                value: 'holidays',
+                child: Row(
+                  children: [
+                    Icon(Icons.beach_access_rounded, color: Color(0xFFF59E0B), size: 20),
+                    SizedBox(width: 12),
+                    Text('Vacaciones y Festivos'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'history',
+                child: Row(
+                  children: [
+                    Icon(Icons.history_edu_rounded, color: Color(0xFF10B981), size: 20),
+                    SizedBox(width: 12),
+                    Text('Bitácora y Reporte Legal'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: 'swap',
+                child: Row(
+                  children: [
+                    Icon(Icons.swap_horiz_rounded, color: Color(0xFF3B82F6), size: 20),
+                    SizedBox(width: 12),
+                    Text('Solicitar cambio de día'),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem(
+                value: 'refresh',
+                child: Row(
+                  children: [
+                    Icon(Icons.refresh_rounded, size: 20),
+                    SizedBox(width: 12),
+                    Text('Recargar agenda'),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -665,6 +751,81 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ),
                 ],
+
+                // ── Banner interactivo de actualización de calendario en Android ──
+                if (_exportStatus.state == CalendarSyncState.hasPendingUpdates)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      AppHaptics.selection();
+                      _openCalendarExportSheet();
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF451A03).withValues(alpha: 0.6)
+                            : const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.4 : 0.8),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.sync_rounded, size: 16, color: Color(0xFFD97706)),
+                          ),
+                          const SizedBox(width: 10),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Cambios recientes en tu agenda',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF92400E),
+                                  ),
+                                ),
+                                SizedBox(height: 1),
+                                Text(
+                                  'Toca aquí para actualizar los turnos en tu teléfono',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFFB45309),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFD97706),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Text(
+                              'Actualizar',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
 
                 // ── Tarjeta unificada de Calendario (Mockup preview_mejoras_frontend.html) ──
                 Container(
@@ -949,6 +1110,41 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               borderColor: const Color(0xFFF59E0B),
                               label: 'Festivo',
                               isDark: isDark,
+                            ),
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                AppHaptics.selection();
+                                _openCalendarExportSheet();
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _exportStatus.state == CalendarSyncState.hasPendingUpdates
+                                        ? Icons.sync_rounded
+                                        : Icons.phone_android_rounded,
+                                    size: 13,
+                                    color: _exportStatus.state == CalendarSyncState.hasPendingUpdates
+                                        ? const Color(0xFFF59E0B)
+                                        : theme.colorScheme.primary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _exportStatus.state == CalendarSyncState.hasPendingUpdates
+                                        ? 'Actualizar en móvil'
+                                        : 'Pasar a mi móvil',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: _exportStatus.state == CalendarSyncState.hasPendingUpdates
+                                          ? const Color(0xFFD97706)
+                                          : theme.colorScheme.primary,
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),

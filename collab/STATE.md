@@ -5,14 +5,14 @@
 ## Snapshot
 
 - Rama `main`, árbol sincronizado con `origin/main`.
-- Release 1.2.1 (54) (`versionCode: 54`) compilado, firmado y publicado exitosamente en el track `production` de Google Play Console (Edit ID `15794361929733323388`), alineado al mockup `preview_mejoras_frontend.html` y verificado en Samsung Galaxy A55 (`RZCXB1WK7MR`).
-- Desplegada actualización de backend (`server.ts` con FCM v1 hardening) a contenedor `coparenting-api` en `codex-servidor` (`{"ok":true,"database":true}`).
-- Facturación Google Cloud verificada y activa (`01DE7F-8EC823-DF64FC`).
-- APIs `firebasecrashlytics` y `playintegrity` habilitadas en GCP y añadidas a restricciones de API Keys.
-- Hardening y Auditoría OWASP API Top 10 completados y desplegados en `codex-servidor`.
-- Landing page oficial rediseñada con mockup 3D dual y desplegada en Cloudflare Pages (`coparentingmx.caalisolutions.com`).
-- Reels v2 (Remotion) 01-06 renderizados en `marketing/campaign/creatives-v2/`; 01 aprobado, 02-06 pendientes de visto bueno del usuario.
-- Catálogo de skills (90 skills globales + 5 locales) verificado: 0 errores de frontmatter y BOM normalizado.
+- Release 1.2.1 (54) (`versionCode: 54`) publicado en producción en Google Play Console.
+- Implementado y verificado en vivo en **Oppo A38** y **Samsung Galaxy A55**:
+  1. **Punto 2 (Invitación Bilateral Doble Modalidad):** Deep Links nativos (`https://coparentingmx.caalisolutions.com/join?code=...` y `coparentingmx://join`), autollenado instantáneo en `FamilySetupScreen`, botón de pegar del portapapeles y mensaje enriquecido (enlace directo + código manual). Normalización a minúsculas en auth.
+  2. **Punto 3 (Interoperabilidad de Agenda):** `CalendarExportService` (RFC 5545 .ics), `CalendarExportBottomSheet` y detección de cambios ('Actualizar en mi teléfono') en `calendar_screen.dart`.
+  3. **Punto 4 (Métricas y Telemetría de Embudos):** Eventos Firebase Analytics cableados en los hitos clave: exportación y actualización de calendario, intercambios de custodia (solicitud y aceptación), expediente legal SHA-256 en PDF, invitaciones compartidas (WhatsApp, enlace directo y código), vinculación de familias y recepción de Deep Links.
+- Provisión y autenticación validada 200 OK en producción de `google.reviewer@coparenting.mx` (`REDACTED!`).
+- Suite automatizada: 17/17 tests pasando en verde, 0 issues en `flutter analyze`, APK debug instalado y sincronizado en Oppo A38 y Galaxy A55.
+- Desplegada landing `/join` para redirección web a deep link en Cloudflare Pages.
 
 ## Locks
 
@@ -24,8 +24,7 @@
 
 ## Siguiente
 
-- Monitorear revisión y despliegue de Release v1.2.1 (54) en Google Play Console, así como logs de producción.
-- [Usuario] Ejecutar `marketing/campaign/plan-30-dias.md` (10 nov - 9 dic): publicar piezas ya producidas y conseguir 15 reseñas.
+- Punto 1 (Marketing & Reels Remotion v2): Revisión de los 6 reels renderizados por CC cuando el usuario lo solicite.
 
 ## Bloqueado / en espera
 
@@ -33,11 +32,5 @@
 
 ## Decisiones
 
-- 2026-11-09 — Marketing: $0 en pauta hasta tener 10+ reseñas; tope del mes $500 MXN (prueba Meta de tráfico). Motivo: menos de 5 reseñas y la app no tiene analítica, así que no se puede optimizar a instalación. Google Ads en espera.
-
-- 2026-11-07 — Hardening OWASP API Top 10 completado y desplegado:
-  1. Criptografía JWT: Forzado `algorithm: 'HS256'` en emisión y `algorithms: ['HS256']` en verificación (inmune a ataque `none` o manipulación de algoritmos asimétricos).
-  2. BOLA / IDOR: Validado `requireActiveMember(familyId, user.id)` en todas las 58 rutas `/families/:familyId/*`, cerrando brechas en `tone-check` y `swaps/:swapId/cancel`.
-  3. Anti-Abuse / Rate Limiting: Limitadores de tasa aplicados en `/auth/login` (10/min), `/auth/register` (10/min), `/auth/change-password` (5/min), `/auth/password-reset` (5/min) y `/families/:familyId/ai/biff-swap` (15/min).
-  4. Cabeceras HTTP: Reforzado Helmet con CSP restrictiva, Cross-Origin-Resource-Policy (`cross-origin`) y Referrer-Policy (`strict-origin-when-cross-origin`).
-  5. Automatización: Creado `test/security_owasp_audit.test.ts` con 6 tests de penetración pasando al 100%. Desplegado en caliente a contenedor `coparenting-api`.
+- 2026-11-10 — Doble modalidad de invitación: enlace directo con auto-fill en 1 toque + código manual alfanumérico visible de 48h con botón de pegar portapapeles.
+- 2026-11-10 — Calendario Android: extracción limpia de snapshots `.ics` con detección inteligente de cambios pendientes.

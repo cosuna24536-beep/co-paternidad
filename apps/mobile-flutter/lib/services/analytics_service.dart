@@ -164,6 +164,77 @@ class AnalyticsService {
       debugPrint('[Analytics] Error logInAppReviewRequested: $e');
     }
   }
+
+  /// Registra la exportación inicial de agenda al calendario nativo de Android
+  Future<void> logCalendarExported({required int monthsAhead, required int eventCount}) async {
+    try {
+      await instance?.logEvent(
+        name: 'calendar_exported',
+        parameters: {
+          'months_ahead': monthsAhead,
+          'event_count': eventCount,
+        },
+      );
+    } catch (e) {
+      debugPrint('[Analytics] Error logCalendarExported: $e');
+    }
+  }
+
+  /// Registra la actualización de eventos en el calendario nativo tras cambios de custodia
+  Future<void> logCalendarUpdated({required int eventCount}) async {
+    try {
+      await instance?.logEvent(
+        name: 'calendar_updated',
+        parameters: {
+          'event_count': eventCount,
+        },
+      );
+    } catch (e) {
+      debugPrint('[Analytics] Error logCalendarUpdated: $e');
+    }
+  }
+
+  /// Registra cuando el usuario comparte una invitación a su co-padre
+  Future<void> logInviteShared({required String method}) async {
+    try {
+      await instance?.logEvent(
+        name: 'invite_shared',
+        parameters: {
+          'method': method,
+        },
+      );
+    } catch (e) {
+      debugPrint('[Analytics] Error logInviteShared: $e');
+    }
+  }
+
+  /// Registra cuando el co-padre se vincula exitosamente a la familia
+  Future<void> logFamilyJoined({required String method}) async {
+    try {
+      await instance?.logEvent(
+        name: 'family_joined',
+        parameters: {
+          'method': method,
+        },
+      );
+    } catch (e) {
+      debugPrint('[Analytics] Error logFamilyJoined: $e');
+    }
+  }
+
+  /// Registra la recepción de un Deep Link entrante
+  Future<void> logDeepLinkReceived({required String source}) async {
+    try {
+      await instance?.logEvent(
+        name: 'deep_link_received',
+        parameters: {
+          'source': source,
+        },
+      );
+    } catch (e) {
+      debugPrint('[Analytics] Error logDeepLinkReceived: $e');
+    }
+  }
 }
 
 final analyticsService = AnalyticsService();
