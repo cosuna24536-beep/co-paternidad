@@ -19,6 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool _obscurePassword = true;
   String? _errorMessage;
 
   bool get _showGoogleButton => authService.isGoogleSignInSupported;
@@ -290,7 +291,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 16),
                 TextField(
                   controller: _passwordController,
-                  obscureText: true,
+                  obscureText: _obscurePassword,
                   cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
                   style: TextStyle(
                     fontSize: 15,
@@ -306,6 +307,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     prefixIcon: Icon(
                       Icons.lock_outline,
                       color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+                    ),
+                    suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Mostrar contraseña' : 'Ocultar contraseña',
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+                      ),
+                      onPressed: () {
+                        setState(() => _obscurePassword = !_obscurePassword);
+                      },
                     ),
                     filled: true,
                     fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,

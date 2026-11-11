@@ -1433,7 +1433,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(32.0, 16.0, 32.0, 150.0),
+        padding: const EdgeInsets.fromLTRB(80.0, 16.0, 80.0, 150.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,

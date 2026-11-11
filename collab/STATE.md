@@ -16,7 +16,7 @@
 
 ## Locks
 
-- Ninguno activo (CC: pulido visual en `lib/screens/` commiteado, falta verificación visual en dispositivo con sesión iniciada antes de capturas de reels)
+- Ninguno activo (CC: pulido visual verificado en A55 con APK debug; el A55 ya no tiene la build de Play. Pendiente: visto bueno del usuario y capturas para reels)
 
 ## Haciendo
 

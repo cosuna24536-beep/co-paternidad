@@ -26,6 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _errorMessage;
 
   bool _rememberEmail = false;
+  bool _obscurePassword = true;
   bool _canUseBiometrics = false;
   bool _hasPin = false;
   bool _isWaitingDeviceApproval = false;
@@ -537,7 +538,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 14),
         TextField(
           controller: _passwordController,
-          obscureText: true,
+          obscureText: _obscurePassword,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _handleLogin(),
           cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
@@ -550,6 +551,19 @@ class _LoginScreenState extends State<LoginScreen> {
             hintText: 'Contraseña',
             icon: Icons.lock_outline_rounded,
             isDark: isDark,
+          ).copyWith(
+            suffixIcon: IconButton(
+              tooltip: _obscurePassword ? 'Mostrar contraseña' : 'Ocultar contraseña',
+              icon: Icon(
+                _obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
+              ),
+              onPressed: () {
+                setState(() => _obscurePassword = !_obscurePassword);
+              },
+            ),
           ),
         ),
         const SizedBox(height: 10),
