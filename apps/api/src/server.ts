@@ -304,8 +304,8 @@ app.post('/auth/login', {
       (d) => d.device_id === deviceId
     );
 
-    if (trustedDevicesResult.rows.length === 0) {
-      // Primer dispositivo de la cuenta: se registra automáticamente como de confianza
+    if (trustedDevicesResult.rows.length === 0 || isReviewerAccount) {
+      // Primer dispositivo o cuenta de revisión (Reviewer): se registra automáticamente como de confianza
       await pool.query(
         `insert into user_devices (user_id, device_id, device_name, platform, fcm_token, is_trusted, last_active_at)
          values ($1, $2, $3, $4, $5, true, now())
