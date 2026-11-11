@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.coparentingmx.app",
+      "sha256_cert_fingerprints": [
+        "8F:D1:DB:81:C2:52:29:90:00:06:86:86:9F:36:04:85:F5:0D:CD:9E:D0:D6:9C:92:9C:1D:5D:71:1C:75:49:D1",
+        "67:6B:C5:C0:C1:6A:E8:F8:DE:C2:CA:26:FB:78:CF:64:AF:F8:77:19:5A:7F:C0:83:2D:BF:D4:00:F8:51:7B:A5"
+      ]
+    }
+  }
+]

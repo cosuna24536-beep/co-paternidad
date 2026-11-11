@@ -12,7 +12,8 @@
   3. **Punto 4 (Métricas y Telemetría de Embudos):** Eventos Firebase Analytics cableados en los hitos clave: exportación y actualización de calendario, intercambios de custodia (solicitud y aceptación), expediente legal SHA-256 en PDF, invitaciones compartidas (WhatsApp, enlace directo y código), vinculación de familias y recepción de Deep Links.
 - Provisión y autenticación validada 200 OK en producción de `google.reviewer@coparenting.mx` (`REDACTED!`).
 - Suite automatizada: 17/17 tests pasando en verde, 0 issues en `flutter analyze`, APK debug instalado y sincronizado en Oppo A38 y Galaxy A55.
-- Desplegada landing `/join` para redirección web a deep link en Cloudflare Pages.
+- Desplegada landing `/join` y App Links oficiales (`.well-known/assetlinks.json`) en Cloudflare Pages (`coparentingmx.caalisolutions.com`).
+- Backend actualizado: soporte para contraseñas de reviewer (`REDACTED!` y `REDACTED`) activo en Fastify.
 
 ## Locks
 
