@@ -312,7 +312,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('DÍA ORIGINAL', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.blue)),
+                      const Text('DÍA ORIGINAL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blue)),
                       const SizedBox(height: 2),
                       Text(
                         _formatDateShort(originalDate),
@@ -337,7 +337,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('CAMBIO PROPUESTO', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Color(0xFF10B981))),
+                      const Text('CAMBIO PROPUESTO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF10B981))),
                       const SizedBox(height: 2),
                       Text(
                         proposedDate != null ? _formatDateShort(proposedDate) : 'Día libre',

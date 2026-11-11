@@ -360,7 +360,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                       Expanded(
                         child: Text(
                           'Tono BIFF: ${_aiTips.join(" · ")}',
-                          style: const TextStyle(fontSize: 10.5, color: Color(0xFF6B21A8), fontStyle: FontStyle.italic),
+                          style: const TextStyle(fontSize: 11, color: Color(0xFF6B21A8), fontStyle: FontStyle.italic),
                         ),
                       ),
                     ],

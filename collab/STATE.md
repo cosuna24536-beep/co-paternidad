@@ -16,7 +16,7 @@
 
 ## Locks
 
-- Ninguno activo
+- Ninguno activo (CC: pulido visual en `lib/screens/` commiteado, falta verificación visual en dispositivo con sesión iniciada antes de capturas de reels)
 
 ## Haciendo
 

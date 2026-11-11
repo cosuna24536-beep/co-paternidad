@@ -862,7 +862,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 10.5,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: isDark
                                         ? const Color(0xFF93C5FD)

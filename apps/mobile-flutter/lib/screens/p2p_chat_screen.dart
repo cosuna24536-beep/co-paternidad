@@ -483,7 +483,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                     child: Text(
                       roleBadge,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: roleTextColor,
                       ),
@@ -508,7 +508,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                 child: Text(
                   timeStr,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 11,
                     color: isMe ? Colors.white.withValues(alpha: 0.7) : Colors.grey.shade500,
                   ),
                 ),

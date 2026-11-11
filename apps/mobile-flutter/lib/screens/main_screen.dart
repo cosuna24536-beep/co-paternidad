@@ -223,7 +223,7 @@ class _MainScreenState extends State<MainScreen>
                               item.label,
                               maxLines: 1,
                               style: GoogleFonts.inter(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                                 color: isSelected ? activeColor : inactiveColor,
                               ),

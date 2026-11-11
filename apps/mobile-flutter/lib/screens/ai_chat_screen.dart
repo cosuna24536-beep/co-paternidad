@@ -1042,7 +1042,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     color: isUser
                         ? Colors.white70
                         : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678)),
-                    fontSize: 10,
+                    fontSize: 11,
                   ),
                 ),
               ],

@@ -800,7 +800,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       child: Text(
                         authorRole,
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: isMother
                             ? const Color(0xFFC2185B)
@@ -843,7 +843,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       child: Text(
                         'RECUERDO',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: theme.colorScheme.secondary,
                           letterSpacing: 0.5,
@@ -989,7 +989,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                   child: Text(
                     authorRole,
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: isMother
                           ? const Color(0xFFC2185B)
@@ -1033,7 +1033,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                   child: Text(
                     contentType?.startsWith('video/') == true ? 'VIDEO' : 'FOTO',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: theme.colorScheme.tertiary,
                       letterSpacing: 0.5,

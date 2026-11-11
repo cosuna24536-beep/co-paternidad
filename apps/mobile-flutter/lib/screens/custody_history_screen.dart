@@ -444,7 +444,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                     const SizedBox(width: 4),
                     Text(
                       'Firma SHA-256: ${hash.substring(0, 14)}...',
-                      style: GoogleFonts.jetBrainsMono(fontSize: 9.5, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+                      style: GoogleFonts.jetBrainsMono(fontSize: 11, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
                     ),
                     const SizedBox(width: 4),
                     const Icon(Icons.copy_rounded, size: 11, color: Colors.grey),

@@ -703,7 +703,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'CoParenting MX',
+                'Salud',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -833,7 +833,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Expediente medico',
+            'Expediente médico',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -1075,7 +1075,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF727785),
                 ),
               ),
@@ -1433,7 +1433,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(32.0, 16.0, 32.0, 84.0),
+        padding: const EdgeInsets.fromLTRB(32.0, 16.0, 32.0, 150.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1461,14 +1461,6 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
-            Text(
-              'Toca + para añadir',
-              style: TextStyle(
-                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
-                fontSize: 12,
-              ),
-            ),
           ],
         ),
       ),
@@ -1493,7 +1485,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'CoParenting MX',
+                'Salud',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

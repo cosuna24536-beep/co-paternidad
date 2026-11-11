@@ -386,7 +386,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                             child: Text(
                               'Hijo/a: ${doc['child_name']}',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 11,
                                 color: Colors.blue.shade700,
                               ),
                             ),

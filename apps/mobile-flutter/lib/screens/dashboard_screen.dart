@@ -532,7 +532,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Text(
                           isTrial ? 'Trial Plus' : sub.planDisplayName,
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                             color: (isPlus || isTrial)
                                 ? (isDark
@@ -672,7 +672,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Text(
                     '$pctA% / $pctB%',
                     style: GoogleFonts.inter(
-                      fontSize: 10.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
                       fontFeatures: const [FontFeature.tabularFigures()],
@@ -798,7 +798,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Text(
             label,
             style: GoogleFonts.inter(
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: Colors.white.withValues(alpha: 0.9),
             ),
@@ -845,7 +845,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _formatChildSubtitle(Map<String, dynamic> child) {
     final birthDateRaw = child['birthDate'] ?? child['birth_date'];
     if (birthDateRaw == null || birthDateRaw.toString().isEmpty) {
-      return 'Sin fecha';
+      return 'Edad sin registrar';
     }
     try {
       final birthDate = DateTime.parse(birthDateRaw.toString());
@@ -1212,7 +1212,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildToolsInlineHeader() {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return RichText(
       text: TextSpan(
@@ -1222,15 +1221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           color: theme.colorScheme.onSurface,
         ),
         children: [
-          const TextSpan(text: 'Herramientas clave '),
-          TextSpan(
-            text: '(Toca para cambiar pestaña)',
-            style: GoogleFonts.inter(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: isDark ? const Color(0xFF64748B) : const Color(0xFF667085),
-            ),
-          ),
+          const TextSpan(text: 'Herramientas clave'),
         ],
       ),
     );
@@ -1242,7 +1233,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return GridView.count(
       padding: EdgeInsets.zero,
       crossAxisCount: 2,
-      childAspectRatio: (1.22 / textScale).clamp(0.82, 1.22),
+      childAspectRatio: (1.8 / textScale).clamp(1.1, 1.8),
       shrinkWrap: true,
       crossAxisSpacing: 10,
       mainAxisSpacing: 10,
@@ -1425,25 +1416,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: isDark ? iconColor.withValues(alpha: 0.16) : accent,
-                borderRadius: BorderRadius.circular(11),
-              ),
-              child: Icon(icon, color: iconColor, size: 20),
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: isDark ? iconColor.withValues(alpha: 0.16) : accent,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, color: iconColor, size: 18),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const Spacer(),
-            Text(
-              title,
-              style: GoogleFonts.inter(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: theme.colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 4),
             Text(
               subtitle,
               maxLines: 2,

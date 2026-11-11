@@ -398,7 +398,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                                 child: Text(
                                                   roleBadge,
                                                   style: TextStyle(
-                                                    fontSize: 10,
+                                                    fontSize: 11,
                                                     fontWeight: FontWeight.bold,
                                                     color: isMother
                                                         ? const Color(0xFFC2185B)

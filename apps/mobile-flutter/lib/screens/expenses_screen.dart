@@ -12,6 +12,7 @@ import '../services/family_file_opener.dart';
 import '../services/haptic_feedback_service.dart';
 import '../services/analytics_service.dart';
 import '../services/play_services.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
@@ -693,7 +694,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       const SizedBox(height: 8),
                       Text(
                         report['legalNotice'] as String? ?? '',
-                        style: const TextStyle(fontSize: 10, color: Color(0xFF64748B), fontStyle: FontStyle.italic),
+                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontStyle: FontStyle.italic),
                       ),
                     ],
                   ),
@@ -1445,7 +1446,7 @@ ${report['legalNotice']}
                                 context,
                                 'Te deben',
                                 _isBalanceVisible
-                                    ? theyOwe.toStringAsFixed(2)
+                                    ? '\$${theyOwe.toStringAsFixed(2)}'
                                     : '***',
                                 const Color(0xFF6CF8BB),
                                 Icons.arrow_downward,
@@ -1457,7 +1458,7 @@ ${report['legalNotice']}
                                 context,
                                 'Tú debes',
                                 _isBalanceVisible
-                                    ? iOwe.toStringAsFixed(2)
+                                    ? '\$${iOwe.toStringAsFixed(2)}'
                                     : '***',
                                 const Color(0xFFFF8A80),
                                 Icons.arrow_upward,
@@ -1521,7 +1522,7 @@ ${report['legalNotice']}
                               child: ElevatedButton(
                                 onPressed: () => _showReportsDialog(context),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF6CF8BB),
+                                  backgroundColor: AppTheme.primaryDark,
                                   foregroundColor: const Color(0xFF0B1C30),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),

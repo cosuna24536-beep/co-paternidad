@@ -181,7 +181,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   unread.toString(),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -194,7 +194,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     Text(
                       time,
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         color: Color(0xFF727785),
                       ),
                     ),

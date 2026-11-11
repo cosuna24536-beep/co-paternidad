@@ -567,7 +567,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           child: Text(
                             badgeText,
                             style: GoogleFonts.inter(
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: isRecommended && isDark ? const Color(0xFF090D16) : Colors.white,
                             ),

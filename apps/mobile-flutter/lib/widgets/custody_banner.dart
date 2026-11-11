@@ -163,7 +163,7 @@ class CustodyBanner extends StatelessWidget {
                         color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.4,
-                        fontSize: 10,
+                        fontSize: 11,
                       ),
                     ),
                   ),
