@@ -1,36 +1,36 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-10 · AG
+Última actualización: 2026-11-11 · CC
 
 ## Snapshot
 
-- Rama `main`, árbol sincronizado con `origin/main`.
-- Release 1.2.2 (55) (`versionCode: 55`) compilado (`73.77 MB`) y publicado exitosamente en producción en Google Play Console (Edit ID `14366627699065239844`). Incluye:
-  1. Extracción y actualización reactiva al calendario nativo de Android (RFC 5545 .ics).
-  2. Invitación bilateral en 1 toque (App Links verificados con `.well-known/assetlinks.json` en Cloudflare Pages).
-  3. Telemetría y métricas de embudos completas con Firebase Analytics.
-- Provisión y autenticación validada 200 OK en producción de `google.reviewer@coparenting.mx` (`REDACTED!` y `REDACTED`).
-- Suite automatizada: 17/17 tests pasando en verde, 0 issues en `flutter analyze`, verificado en Oppo A38 y Galaxy A55.
-- Desplegada landing `/join` y App Links oficiales (`.well-known/assetlinks.json`) en Cloudflare Pages (`coparentingmx.caalisolutions.com`).
-- Backend actualizado: soporte para contraseñas de reviewer (`REDACTED!` y `REDACTED`) activo en Fastify.
+- Rama `main`.
+- Sistema de diseño renovado a **Opción 1: Neutralidad Nórdica & Calma**:
+  - Eliminado el gradiente azul saturado "AI slop" y las cajitas pastel.
+  - Paleta sobria basada en carbón mate (`#121316` / `#1C1E22` / `#242830`), bordes pulidos (`#2B303A`) y acentos calmados (zafiro `#3B82F6`, esmeralda `#059669`).
+  - Dock flotante refinado (radio 24px, pastilla neutra activa, indicador sutil).
+  - Microinteracciones de escala calibradas estilo Emil Kowalski (`scaleDown: 0.96-0.97`, 180ms, `Curves.easeOutCubic`).
+  - Verificado y desplegado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`) y Samsung Galaxy S22 (`R5CTA0VZZ8B`).
+- Calidad: 0 issues en `flutter analyze`, 20/20 tests passing en `flutter test`.
 
 ## Locks
 
-- Ninguno activo (CC: pulido visual verificado en A55 con APK debug; el A55 ya no tiene la build de Play. Pendiente: visto bueno del usuario y capturas para reels)
+- Ninguno.
 
 ## Haciendo
 
-- Inactivo / esperando instrucciones
+- Ninguno (APK debug instalado y lanzado en Samsung Galaxy S22).
 
 ## Siguiente
 
-- Punto 1 (Marketing & Reels Remotion v2): Revisión de los 6 reels renderizados por CC cuando el usuario lo solicite.
+- Reels v2 re-renderizados con capturas reales A55 (commit 4b5d07a); mp4 en marketing/reels-remotion/out/, entregados al usuario para revisión.
+- Preparación y carga de la nueva galería gráfica a Google Play Console cuando el usuario lo autorice.
+- Compilación de nueva versión para producción cuando se indique.
 
 ## Bloqueado / en espera
 
-- Nada bloqueado
+- Nada bloqueado.
 
 ## Decisiones
 
-- 2026-11-10 — Doble modalidad de invitación: enlace directo con auto-fill en 1 toque + código manual alfanumérico visible de 48h con botón de pegar portapapeles.
-- 2026-11-10 — Calendario Android: extracción limpia de snapshots `.ics` con detección inteligente de cambios pendientes.
+- 2026-11-11 — Aplicación del sistema de diseño Opción 1 (Neutralidad Nórdica & Calma) con principios de `avoid-ai-design`, `taste-skill`, `impeccable` y `emil-design-eng`.
