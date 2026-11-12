@@ -1,0 +1,788 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../services/family_service.dart';
+import '../widgets/empty_state_card.dart';
+import '../widgets/shimmer_loader.dart';
+
+class TasksScreen extends StatefulWidget {
+  const TasksScreen({super.key});
+
+  @override
+  State<TasksScreen> createState() => _TasksScreenState();
+}
+
+class _TasksScreenState extends State<TasksScreen> {
+  bool _isLoading = true;
+  List<Map<String, dynamic>> _tasks = [];
+  List<Map<String, dynamic>> _children = [];
+  List<Map<String, dynamic>> _members = [];
+  String _selectedFilter = 'all'; // 'all', 'pending', 'completed'
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    setState(() => _isLoading = true);
+    final results = await Future.wait<dynamic>([
+      familyService.fetchTasks(),
+      familyService.fetchChildren(),
+      familyService.fetchMembers(),
+    ]);
+
+    if (!mounted) return;
+    setState(() {
+      _tasks = results[0] as List<Map<String, dynamic>>;
+      _children = results[1] as List<Map<String, dynamic>>;
+      _members = results[2] as List<Map<String, dynamic>>;
+      _isLoading = false;
+    });
+  }
+
+  List<Map<String, dynamic>> get _filteredTasks {
+    if (_selectedFilter == 'pending') {
+      return _tasks.where((t) => t['status'] != 'completed').toList();
+    }
+    if (_selectedFilter == 'completed') {
+      return _tasks.where((t) => t['status'] == 'completed').toList();
+    }
+    return _tasks;
+  }
+
+  Color _priorityColor(String? priority, bool isDark) {
+    switch (priority) {
+      case 'high':
+        return isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
+      case 'low':
+        return isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A);
+      default:
+        return isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
+    }
+  }
+
+  String _priorityLabel(String? priority) {
+    switch (priority) {
+      case 'high':
+        return 'Alta';
+      case 'low':
+        return 'Baja';
+      default:
+        return 'Media';
+    }
+  }
+
+  IconData _categoryIcon(String? category) {
+    switch (category) {
+      case 'tramites':
+        return Icons.badge_outlined;
+      case 'escuela':
+        return Icons.school_outlined;
+      case 'salud':
+        return Icons.medical_services_outlined;
+      case 'compras':
+        return Icons.shopping_bag_outlined;
+      default:
+        return Icons.task_alt_outlined;
+    }
+  }
+
+  String _categoryLabel(String? category) {
+    switch (category) {
+      case 'tramites':
+        return 'Trámites';
+      case 'escuela':
+        return 'Escuela';
+      case 'salud':
+        return 'Salud';
+      case 'compras':
+        return 'Compras';
+      default:
+        return 'General';
+    }
+  }
+
+  Future<void> _toggleTaskStatus(Map<String, dynamic> task) async {
+    final isDone = task['status'] == 'completed';
+    final newStatus = isDone ? 'pending' : 'completed';
+
+    HapticFeedback.lightImpact();
+    setState(() {
+      task['status'] = newStatus;
+    });
+
+    final success = await familyService.updateTask(
+      task['id'] as String,
+      status: newStatus,
+    );
+
+    if (!success && mounted) {
+      setState(() {
+        task['status'] = isDone ? 'completed' : 'pending';
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Error al actualizar la tarea')),
+      );
+    }
+  }
+
+  Future<void> _showAddTaskDialog([Map<String, dynamic>? editingTask]) async {
+    final titleController = TextEditingController(text: editingTask?['title'] as String? ?? '');
+    final descController = TextEditingController(text: editingTask?['description'] as String? ?? '');
+    String category = editingTask?['category'] as String? ?? 'general';
+    String priority = editingTask?['priority'] as String? ?? 'medium';
+    String? selectedChildId = editingTask?['child_id'] as String?;
+    String? selectedUserId = editingTask?['assigned_to_user_id'] as String?;
+    String? dueDate = editingTask?['due_date'] as String?;
+
+    final checklist = <Map<String, dynamic>>[];
+    if (editingTask?['checklist'] is List) {
+      for (final item in editingTask!['checklist'] as List) {
+        if (item is Map) {
+          checklist.add(Map<String, dynamic>.from(item));
+        }
+      }
+    }
+    final checkItemController = TextEditingController();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (modalCtx, setModalState) {
+          final theme = Theme.of(modalCtx);
+          final isDark = theme.brightness == Brightness.dark;
+
+          return Container(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 20,
+              top: 20,
+              left: 20,
+              right: 20,
+            ),
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1E293B) : Colors.white,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        editingTask == null ? 'Nueva Tarea Compartida' : 'Editar Tarea',
+                        style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.pop(modalCtx),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: titleController,
+                    decoration: InputDecoration(
+                      labelText: 'Título de la tarea *',
+                      hintText: 'Ej. Renovar pasaporte de Sofía',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: descController,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: 'Descripción o notas (opcional)',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          initialValue: category,
+                          decoration: InputDecoration(
+                            labelText: 'Categoría',
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          ),
+                          items: const [
+                            DropdownMenuItem(value: 'general', child: Text('General')),
+                            DropdownMenuItem(value: 'tramites', child: Text('Trámites')),
+                            DropdownMenuItem(value: 'escuela', child: Text('Escuela')),
+                            DropdownMenuItem(value: 'salud', child: Text('Salud')),
+                            DropdownMenuItem(value: 'compras', child: Text('Compras')),
+                          ],
+                          onChanged: (v) => setModalState(() => category = v ?? 'general'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          initialValue: priority,
+                          decoration: InputDecoration(
+                            labelText: 'Prioridad',
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          ),
+                          items: const [
+                            DropdownMenuItem(value: 'low', child: Text('Baja')),
+                            DropdownMenuItem(value: 'medium', child: Text('Media')),
+                            DropdownMenuItem(value: 'high', child: Text('Alta')),
+                          ],
+                          onChanged: (v) => setModalState(() => priority = v ?? 'medium'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<String?>(
+                          initialValue: selectedChildId,
+                          decoration: InputDecoration(
+                            labelText: 'Hijo/a',
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          ),
+                          items: [
+                            const DropdownMenuItem(value: null, child: Text('Toda la familia')),
+                            ..._children.map((c) => DropdownMenuItem(
+                                  value: c['id'] as String,
+                                  child: Text(c['displayName'] ?? c['name'] ?? 'Hijo'),
+                                )),
+                          ],
+                          onChanged: (v) => setModalState(() => selectedChildId = v),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: DropdownButtonFormField<String?>(
+                          initialValue: selectedUserId,
+                          decoration: InputDecoration(
+                            labelText: 'Asignar a',
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          ),
+                          items: [
+                            const DropdownMenuItem(value: null, child: Text('Cualquiera')),
+                            ..._members.map((m) => DropdownMenuItem(
+                                  value: m['id'] as String,
+                                  child: Text(m['displayName'] ?? m['email'] ?? 'Padre/Madre'),
+                                )),
+                          ],
+                          onChanged: (v) => setModalState(() => selectedUserId = v),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  InkWell(
+                    onTap: () async {
+                      final now = DateTime.now();
+                      final picked = await showDatePicker(
+                        context: modalCtx,
+                        initialDate: dueDate != null ? DateTime.tryParse(dueDate!) ?? now : now,
+                        firstDate: now.subtract(const Duration(days: 30)),
+                        lastDate: now.add(const Duration(days: 365)),
+                      );
+                      if (picked != null) {
+                        setModalState(() {
+                          dueDate =
+                              '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+                        });
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: theme.colorScheme.outlineVariant),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.calendar_today_outlined, size: 18, color: theme.colorScheme.primary),
+                          const SizedBox(width: 8),
+                          Text(
+                            dueDate != null ? 'Fecha límite: $dueDate' : 'Sin fecha límite (Toca para fijar)',
+                            style: GoogleFonts.inter(fontSize: 13),
+                          ),
+                          if (dueDate != null) ...[
+                            const Spacer(),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 16),
+                              onPressed: () => setModalState(() => dueDate = null),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text('Pasos / Checklist:', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13)),
+                  const SizedBox(height: 6),
+                  ...checklist.asMap().entries.map((entry) {
+                    final idx = entry.key;
+                    final item = entry.value;
+                    return Row(
+                      children: [
+                        Checkbox(
+                          value: item['completed'] == true,
+                          onChanged: (val) {
+                            setModalState(() => item['completed'] = val);
+                          },
+                        ),
+                        Expanded(child: Text(item['item'] as String? ?? '')),
+                        IconButton(
+                          icon: const Icon(Icons.remove_circle_outline, size: 18, color: Colors.red),
+                          onPressed: () {
+                            setModalState(() => checklist.removeAt(idx));
+                          },
+                        ),
+                      ],
+                    );
+                  }),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: checkItemController,
+                          decoration: const InputDecoration(
+                            hintText: 'Añadir paso al checklist...',
+                            isDense: true,
+                            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.add_circle, color: Color(0xFF2563EB)),
+                        onPressed: () {
+                          final text = checkItemController.text.trim();
+                          if (text.isNotEmpty) {
+                            setModalState(() {
+                              checklist.add({'item': text, 'completed': false});
+                              checkItemController.clear();
+                            });
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF2563EB),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      ),
+                      onPressed: () async {
+                        final title = titleController.text.trim();
+                        if (title.isEmpty) {
+                          ScaffoldMessenger.of(modalCtx).showSnackBar(
+                            const SnackBar(content: Text('Ingresa un título para la tarea')),
+                          );
+                          return;
+                        }
+
+                        Navigator.pop(modalCtx);
+                        HapticFeedback.lightImpact();
+
+                        if (editingTask == null) {
+                          await familyService.createTask(
+                            title: title,
+                            description: descController.text.trim(),
+                            childId: selectedChildId,
+                            category: category,
+                            priority: priority,
+                            dueDate: dueDate,
+                            assignedToUserId: selectedUserId,
+                            checklist: checklist,
+                          );
+                        } else {
+                          await familyService.updateTask(
+                            editingTask['id'] as String,
+                            title: title,
+                            description: descController.text.trim(),
+                            childId: selectedChildId,
+                            category: category,
+                            priority: priority,
+                            dueDate: dueDate,
+                            assignedToUserId: selectedUserId,
+                            checklist: checklist,
+                          );
+                        }
+                        _loadData();
+                      },
+                      child: Text(
+                        editingTask == null ? 'Crear Tarea' : 'Guardar Cambios',
+                        style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Row(
+          children: [
+            Image.asset('assets/images/logo.png', width: 26, height: 26, excludeFromSemantics: true),
+            const SizedBox(width: 8),
+            Text(
+              'Tareas Compartidas',
+              style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface, fontSize: 18),
+            ),
+          ],
+        ),
+        backgroundColor: theme.colorScheme.surface,
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadData,
+            tooltip: 'Actualizar',
+          ),
+        ],
+      ),
+      body: _isLoading
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: const [ShimmerListCard(), ShimmerListCard(), ShimmerListCard()],
+            )
+          : Column(
+              children: [
+                // Filtros de estado
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(
+                    children: [
+                      _buildFilterChip('all', 'Todas (${_tasks.length})', isDark),
+                      const SizedBox(width: 8),
+                      _buildFilterChip(
+                        'pending',
+                        'Pendientes (${_tasks.where((t) => t['status'] != 'completed').length})',
+                        isDark,
+                      ),
+                      const SizedBox(width: 8),
+                      _buildFilterChip(
+                        'completed',
+                        'Completadas (${_tasks.where((t) => t['status'] == 'completed').length})',
+                        isDark,
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: _filteredTasks.isEmpty
+                      ? SingleChildScrollView(
+                          padding: const EdgeInsets.all(24),
+                          child: EmptyStateCard(
+                            icon: Icons.task_alt_outlined,
+                            title: 'Sin tareas en esta vista',
+                            description: 'Organiza compras de útiles, trámites de pasaporte, uniformes o revisiones médicas sin confusiones.',
+                            actionLabel: 'Crear Primera Tarea',
+                            onActionPressed: () => _showAddTaskDialog(),
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+                          itemCount: _filteredTasks.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          itemBuilder: (ctx, idx) => _buildTaskCard(_filteredTasks[idx], isDark),
+                        ),
+                ),
+              ],
+            ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xFF2563EB),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add_task_rounded),
+        label: const Text('Nueva Tarea', style: TextStyle(fontWeight: FontWeight.bold)),
+        onPressed: () => _showAddTaskDialog(),
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String value, String label, bool isDark) {
+    final isSelected = _selectedFilter == value;
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedFilter = value);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? const Color(0xFF2563EB)
+              : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: isSelected
+                ? const Color(0xFF2563EB)
+                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+          ),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.inter(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: isSelected
+                ? Colors.white
+                : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTaskCard(Map<String, dynamic> task, bool isDark) {
+    final isCompleted = task['status'] == 'completed';
+    final title = task['title'] as String? ?? 'Tarea';
+    final desc = task['description'] as String?;
+    final priority = task['priority'] as String?;
+    final category = task['category'] as String?;
+    final childName = task['child_name'] as String?;
+    final assignedTo = task['assigned_to_name'] as String?;
+    final dueDate = task['due_date'] as String?;
+    final checklist = (task['checklist'] as List?)?.cast<Map<String, dynamic>>() ?? [];
+    final completedItems = checklist.where((i) => i['completed'] == true).length;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF111827) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? const Color(0xFF2D3D5D).withValues(alpha: 0.6) : const Color(0xFFE3E9F3),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () => _toggleTaskStatus(task),
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: isCompleted
+                          ? const Color(0xFF10B981)
+                          : Colors.transparent,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isCompleted
+                            ? const Color(0xFF10B981)
+                            : (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8)),
+                        width: 2,
+                      ),
+                    ),
+                    child: isCompleted
+                        ? const Icon(Icons.check, size: 16, color: Colors.white)
+                        : null,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: GoogleFonts.inter(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          decoration: isCompleted ? TextDecoration.lineThrough : null,
+                          color: isCompleted
+                              ? (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8))
+                              : (isDark ? Colors.white : const Color(0xFF0F172A)),
+                        ),
+                      ),
+                      if (desc != null && desc.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          desc,
+                          style: GoogleFonts.inter(
+                            fontSize: 12,
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                PopupMenuButton<String>(
+                  icon: Icon(Icons.more_vert, size: 18, color: isDark ? Colors.grey : Colors.grey.shade600),
+                  onSelected: (action) async {
+                    if (action == 'edit') {
+                      _showAddTaskDialog(task);
+                    } else if (action == 'delete') {
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (c) => AlertDialog(
+                          title: const Text('¿Eliminar tarea?'),
+                          content: const Text('Esta acción quitará la tarea para ambos padres.'),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+                            TextButton(
+                              onPressed: () => Navigator.pop(c, true),
+                              style: TextButton.styleFrom(foregroundColor: Colors.red),
+                              child: const Text('Eliminar'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirm == true) {
+                        await familyService.deleteTask(task['id'] as String);
+                        _loadData();
+                      }
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(value: 'edit', child: Text('Editar')),
+                    const PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: Colors.red))),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                // Categoría
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(_categoryIcon(category), size: 12, color: const Color(0xFF2563EB)),
+                      const SizedBox(width: 4),
+                      Text(
+                        _categoryLabel(category),
+                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8)),
+                      ),
+                    ],
+                  ),
+                ),
+                // Prioridad
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: _priorityColor(priority, isDark).withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    'Prioridad ${_priorityLabel(priority)}',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                      color: _priorityColor(priority, isDark),
+                    ),
+                  ),
+                ),
+                // Hijo
+                if (childName != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF3B0764).withValues(alpha: 0.3) : const Color(0xFFF3E8FF),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '👶 $childName',
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFFD8B4FE) : const Color(0xFF7E22CE)),
+                    ),
+                  ),
+                // Asignado
+                if (assignedTo != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : const Color(0xFFDCFCE7),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '👤 $assignedTo',
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF15803D)),
+                    ),
+                  ),
+                // Fecha
+                if (dueDate != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: isDark ? const Color(0xFF1F2937) : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: isDark ? const Color(0xFF374151) : const Color(0xFFE2E8F0)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.schedule, size: 11, color: Color(0xFF64748B)),
+                        const SizedBox(width: 4),
+                        Text(
+                          dueDate,
+                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            if (checklist.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              LinearProgressIndicator(
+                value: checklist.isEmpty ? 0 : completedItems / checklist.length,
+                backgroundColor: isDark ? const Color(0xFF1F2937) : const Color(0xFFE2E8F0),
+                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+                minHeight: 4,
+                borderRadius: BorderRadius.circular(2),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '$completedItems de ${checklist.length} pasos completados',
+                style: GoogleFonts.inter(fontSize: 10.5, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../services/haptic_feedback_service.dart';
+import 'tactile_3d_button.dart';
 
 /// Tarjeta ilustrada y accionable para estados vacíos amigables en la app.
 class EmptyStateCard extends StatelessWidget {
@@ -90,30 +90,50 @@ class EmptyStateCard extends StatelessWidget {
           ),
           if (actionLabel != null && onActionPressed != null) ...[
             SizedBox(height: isCompact ? 12 : 20),
-            ElevatedButton.icon(
-              onPressed: () {
-                AppHaptics.light();
-                onActionPressed!();
-              },
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(
-                actionLabel!,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            Tactile3DButton(
+              onTap: onActionPressed,
+              borderRadius: 14,
+              depth: 2.8,
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 18 : 24,
+                vertical: isCompact ? 11 : 13,
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: color,
-                foregroundColor: (isDark && accentColor == null)
-                    ? const Color(0xFF090D16)
-                    : Colors.white,
-                minimumSize: const Size(0, 48),
-                padding: EdgeInsets.symmetric(
-                  horizontal: isCompact ? 16 : 20,
-                  vertical: isCompact ? 10 : 12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 0,
+              constraints: const BoxConstraints(minHeight: 48),
+              backgroundColor: color,
+              borderColor: Color.alphaBlend(
+                Colors.white.withValues(alpha: isDark ? 0.20 : 0.40),
+                color,
+              ),
+              highlightColor: Colors.white.withValues(alpha: 0.35),
+              shadowColor: Color.alphaBlend(
+                Colors.black.withValues(alpha: isDark ? 0.50 : 0.30),
+                color,
+              ),
+              semanticLabel: actionLabel,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.add_rounded,
+                    size: 19,
+                    color: (isDark && accentColor == null)
+                        ? const Color(0xFF090D16)
+                        : Colors.white,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    actionLabel!,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                      letterSpacing: 0.2,
+                      color: (isDark && accentColor == null)
+                          ? const Color(0xFF090D16)
+                          : Colors.white,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

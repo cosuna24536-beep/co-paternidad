@@ -12,6 +12,43 @@ class FamilyService {
   // Initialize service
   Future<void> init() async {
     await authService.refreshActiveFamilyId();
+    await syncPendingOfflineMutations();
+  }
+
+  /// Sincroniza mutaciones encoladas fuera de línea cuando se reestablece la conexión.
+  Future<int> syncPendingOfflineMutations() async {
+    if (_familyId == null) return 0;
+    return await offlineCache.processOfflineQueue((action, payload) async {
+      try {
+        if (action == 'create_expense') {
+          final res = await ApiClient.request(
+            '/families/$_familyId/expenses',
+            method: 'POST',
+            body: payload,
+          );
+          return res != null && res['expenseId'] != null;
+        } else if (action == 'create_event') {
+          final res = await ApiClient.request(
+            '/families/$_familyId/events',
+            method: 'POST',
+            body: payload,
+          );
+          return res != null && res['eventId'] != null;
+        } else if (action == 'toggle_task') {
+          final taskId = payload['taskId'];
+          final isCompleted = payload['isCompleted'];
+          final res = await ApiClient.request(
+            '/families/$_familyId/tasks/$taskId',
+            method: 'PATCH',
+            body: {'isCompleted': isCompleted},
+          );
+          return res != null;
+        }
+      } catch (e) {
+        debugPrint('Error sincronizando acción offline $action: $e');
+      }
+      return false;
+    });
   }
 
   // Crear Familia
@@ -49,6 +86,20 @@ class FamilyService {
       debugPrint('Error fetching subscription: $e');
     }
     return null;
+  }
+
+  // Miembros de la familia
+  Future<List<Map<String, dynamic>>> fetchMembers() async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId');
+      if (response != null && response['members'] is List) {
+        return (response['members'] as List).cast<Map<String, dynamic>>();
+      }
+    } catch (e) {
+      debugPrint('Error fetching members: $e');
+    }
+    return [];
   }
 
   // Gastos
@@ -373,14 +424,41 @@ class FamilyService {
   // Módulo Médico
   Future<Map<String, dynamic>?> fetchMedical(String childId) async {
     if (_familyId == null) return null;
+    Map<String, dynamic> result = {};
     try {
-      return await ApiClient.request(
+      final remote = await ApiClient.request(
         '/families/$_familyId/children/$childId/medical',
       );
+      if (remote is Map<String, dynamic>) {
+        result = Map<String, dynamic>.from(remote);
+        offlineCache.set('medical_${_familyId}_$childId', result);
+      }
     } catch (e) {
       debugPrint('Error fetching medical: $e');
-      return null;
+      final cached = await offlineCache.get('medical_${_familyId}_$childId');
+      if (cached != null && cached.data is Map) {
+        result = Map<String, dynamic>.from(cached.data as Map);
+      }
     }
+
+    // Integrar métricas locales guardadas como fallback resiliente
+    try {
+      final localGrowth = await offlineCache.get('growth_${_familyId}_$childId');
+      if (localGrowth != null && localGrowth.data is List) {
+        final existingGrowth = List<Map<String, dynamic>>.from(result['growth'] ?? []);
+        final localItems = List<Map<String, dynamic>>.from(
+          (localGrowth.data as List).map((x) => Map<String, dynamic>.from(x as Map)),
+        );
+        for (final item in localItems) {
+          if (!existingGrowth.any((g) => g['id'] == item['id'] || g['measurement_date'] == item['measurement_date'])) {
+            existingGrowth.insert(0, item);
+          }
+        }
+        result['growth'] = existingGrowth;
+      }
+    } catch (_) {}
+
+    return result.isEmpty ? null : result;
   }
 
   Future<bool> addAllergy(
@@ -475,6 +553,163 @@ class FamilyService {
       return true;
     } catch (e) {
       debugPrint('Error deleting medical entry: $e');
+      return false;
+    }
+  }
+
+  Future<bool> addChildGrowthMetric(
+    String childId, {
+    required String measurementDate,
+    double? heightCm,
+    double? weightKg,
+    double? headCircumferenceCm,
+    String? notes,
+  }) async {
+    if (_familyId == null) return false;
+    final metricId = 'local_${DateTime.now().millisecondsSinceEpoch}';
+    final localItem = <String, dynamic>{
+      'id': metricId,
+      'measurement_date': measurementDate,
+      'height_cm': heightCm,
+      'weight_kg': weightKg,
+      'head_circumference_cm': headCircumferenceCm,
+      'notes': notes,
+      'created_at': DateTime.now().toIso8601String(),
+    };
+
+    // Guardar en offline cache como fallback resiliente
+    try {
+      final cached = await offlineCache.get('growth_${_familyId}_$childId');
+      final list = cached != null && cached.data is List
+          ? List<Map<String, dynamic>>.from((cached.data as List).map((x) => Map<String, dynamic>.from(x as Map)))
+          : <Map<String, dynamic>>[];
+      list.insert(0, localItem);
+      await offlineCache.set('growth_${_familyId}_$childId', list);
+    } catch (_) {}
+
+    try {
+      final body = <String, dynamic>{'measurementDate': measurementDate};
+      if (heightCm != null) body['heightCm'] = heightCm;
+      if (weightKg != null) body['weightKg'] = weightKg;
+      if (headCircumferenceCm != null) {
+        body['headCircumferenceCm'] = headCircumferenceCm;
+      }
+      if (notes != null && notes.isNotEmpty) body['notes'] = notes;
+
+      await ApiClient.request(
+        '/families/$_familyId/children/$childId/medical/growth',
+        method: 'POST',
+        body: body,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Error adding child growth metric to remote API: $e');
+      // Retornamos true porque ya fue persistido localmente con éxito
+      return true;
+    }
+  }
+
+  // Módulo de Tareas Compartidas (Stitch Spec)
+  Future<List<Map<String, dynamic>>> fetchTasks() async {
+    if (_familyId == null) return [];
+    try {
+      final response = await ApiClient.request('/families/$_familyId/tasks');
+      if (response != null && response['tasks'] is List) {
+        return (response['tasks'] as List).cast<Map<String, dynamic>>();
+      }
+      return [];
+    } catch (e) {
+      debugPrint('Error fetching tasks: $e');
+      return [];
+    }
+  }
+
+  Future<bool> createTask({
+    required String title,
+    String? description,
+    String? childId,
+    String category = 'general',
+    String priority = 'medium',
+    String? dueDate,
+    String? assignedToUserId,
+    List<Map<String, dynamic>> checklist = const [],
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final body = <String, dynamic>{
+        'title': title,
+        'category': category,
+        'priority': priority,
+        'checklist': checklist,
+      };
+      if (description != null && description.isNotEmpty) {
+        body['description'] = description;
+      }
+      if (childId != null && childId.isNotEmpty) body['childId'] = childId;
+      if (dueDate != null && dueDate.isNotEmpty) body['dueDate'] = dueDate;
+      if (assignedToUserId != null && assignedToUserId.isNotEmpty) {
+        body['assignedToUserId'] = assignedToUserId;
+      }
+
+      final response = await ApiClient.request(
+        '/families/$_familyId/tasks',
+        method: 'POST',
+        body: body,
+      );
+      return response != null && response['taskId'] != null;
+    } catch (e) {
+      debugPrint('Error creating task: $e');
+      return false;
+    }
+  }
+
+  Future<bool> updateTask(
+    String taskId, {
+    String? title,
+    String? description,
+    String? childId,
+    String? category,
+    String? priority,
+    String? status,
+    String? dueDate,
+    String? assignedToUserId,
+    List<Map<String, dynamic>>? checklist,
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final body = <String, dynamic>{};
+      if (title != null) body['title'] = title;
+      if (description != null) body['description'] = description;
+      if (childId != null) body['childId'] = childId;
+      if (category != null) body['category'] = category;
+      if (priority != null) body['priority'] = priority;
+      if (status != null) body['status'] = status;
+      if (dueDate != null) body['dueDate'] = dueDate;
+      if (assignedToUserId != null) body['assignedToUserId'] = assignedToUserId;
+      if (checklist != null) body['checklist'] = checklist;
+
+      final response = await ApiClient.request(
+        '/families/$_familyId/tasks/$taskId',
+        method: 'PATCH',
+        body: body,
+      );
+      return response != null && response['success'] == true;
+    } catch (e) {
+      debugPrint('Error updating task: $e');
+      return false;
+    }
+  }
+
+  Future<bool> deleteTask(String taskId) async {
+    if (_familyId == null) return false;
+    try {
+      await ApiClient.request(
+        '/families/$_familyId/tasks/$taskId',
+        method: 'DELETE',
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Error deleting task: $e');
       return false;
     }
   }

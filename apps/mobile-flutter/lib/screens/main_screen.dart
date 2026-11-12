@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:animations/animations.dart';
 import '../app_features.dart';
 import '../widgets/touchable_scale.dart';
 import 'dashboard_screen.dart';
@@ -25,11 +26,9 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen>
-    with SingleTickerProviderStateMixin {
+class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
-  late final AnimationController _tabFadeController;
-  late final Animation<double> _tabFadeAnimation;
+  int _previousIndex = 0;
 
   static const List<Widget> _screens = <Widget>[
     DashboardScreen(),
@@ -38,51 +37,133 @@ class _MainScreenState extends State<MainScreen>
     if (aiFeatureEnabled) AiChatScreen(),
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    _tabFadeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 165),
-      value: 1.0,
-    );
-    _tabFadeAnimation = Tween<double>(begin: 0.88, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _tabFadeController,
-        curve: Curves.easeOutCubic,
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _tabFadeController.dispose();
-    super.dispose();
-  }
-
   void _onItemTapped(int index) {
     if (_selectedIndex == index) return;
     setState(() {
+      _previousIndex = _selectedIndex;
       _selectedIndex = index;
     });
-    if (!MediaQuery.disableAnimationsOf(context)) {
-      _tabFadeController.forward(from: 0.0);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: FadeTransition(
-        opacity: _tabFadeAnimation,
-        child: IndexedStack(
-          index: _selectedIndex,
-          children: _screens,
+    final theme = Theme.of(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWideScreen = constraints.maxWidth >= 720;
+
+        final bodyContent = PageTransitionSwitcher(
+          duration: const Duration(milliseconds: 240),
+          reverse: _selectedIndex < _previousIndex,
+          transitionBuilder: (child, primaryAnimation, secondaryAnimation) {
+            return SharedAxisTransition(
+              animation: primaryAnimation,
+              secondaryAnimation: secondaryAnimation,
+              transitionType: SharedAxisTransitionType.horizontal,
+              fillColor: theme.scaffoldBackgroundColor,
+              child: child,
+            );
+          },
+          child: KeyedSubtree(
+            key: ValueKey<int>(_selectedIndex),
+            child: _screens[_selectedIndex],
+          ),
+        );
+
+        if (isWideScreen) {
+          return Scaffold(
+            backgroundColor: theme.scaffoldBackgroundColor,
+            body: Row(
+              children: [
+                _buildNavigationRail(context),
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: theme.brightness == Brightness.dark
+                      ? const Color(0xFF2B303A)
+                      : const Color(0xFFE5E7EB),
+                ),
+                Expanded(child: bodyContent),
+              ],
+            ),
+          );
+        }
+
+        return Scaffold(
+          extendBody: true,
+          backgroundColor: theme.scaffoldBackgroundColor,
+          body: bodyContent,
+          bottomNavigationBar: _buildFloatingDock(context),
+        );
+      },
+    );
+  }
+
+  Widget _buildNavigationRail(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final activeColor =
+        isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8);
+    final inactiveColor =
+        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+
+    return NavigationRail(
+      backgroundColor: isDark ? const Color(0xFF1C1E22) : Colors.white,
+      selectedIndex: _selectedIndex,
+      onDestinationSelected: _onItemTapped,
+      labelType: NavigationRailLabelType.all,
+      selectedLabelTextStyle: TextStyle(
+        color: activeColor,
+        fontWeight: FontWeight.w700,
+        fontSize: 12,
+      ),
+      unselectedLabelTextStyle: TextStyle(
+        color: inactiveColor,
+        fontWeight: FontWeight.w500,
+        fontSize: 12,
+      ),
+      selectedIconTheme: IconThemeData(color: activeColor, size: 24),
+      unselectedIconTheme: IconThemeData(color: inactiveColor, size: 24),
+      leading: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20),
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF242830) : const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(
+            Icons.favorite_rounded,
+            color: Color(0xFF3B82F6),
+            size: 22,
+          ),
         ),
       ),
-      bottomNavigationBar: _buildFloatingDock(context),
+      destinations: [
+        const NavigationRailDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home_rounded),
+          label: Text('Inicio'),
+        ),
+        const NavigationRailDestination(
+          icon: Icon(Icons.calendar_month_outlined),
+          selectedIcon: Icon(Icons.calendar_month_rounded),
+          label: Text('Calendario'),
+        ),
+        const NavigationRailDestination(
+          icon: Icon(Icons.account_balance_wallet_outlined),
+          selectedIcon: Icon(Icons.account_balance_wallet_rounded),
+          label: Text('Gastos'),
+        ),
+        if (aiFeatureEnabled)
+          const NavigationRailDestination(
+            icon: Icon(Icons.smart_toy_outlined),
+            selectedIcon: Icon(Icons.smart_toy_rounded),
+            label: Text('IA'),
+          ),
+      ],
     );
   }
 
@@ -91,7 +172,7 @@ class _MainScreenState extends State<MainScreen>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final activeColor = isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE);
+    final activeColor = isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8);
     final inactiveColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
     final navItems = <_NavItemData>[
@@ -122,36 +203,29 @@ class _MainScreenState extends State<MainScreen>
       color: Colors.transparent,
       padding: EdgeInsets.fromLTRB(14, 0, 14, bottomInset > 0 ? bottomInset + 4 : 12),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             decoration: BoxDecoration(
               color: isDark
-                  ? const Color(0xE60D172A)
-                  : const Color(0xF2FFFFFF),
-              borderRadius: BorderRadius.circular(32),
+                  ? const Color(0xF21C1E22)
+                  : const Color(0xF8FFFFFF),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: isDark
-                    ? const Color(0xFF334155).withValues(alpha: 0.7)
-                    : const Color(0xFFE2E8F0).withValues(alpha: 0.8),
-                width: 1.2,
+                    ? const Color(0xFF2B303A)
+                    : const Color(0xFFE5E7EB),
+                width: 1.0,
               ),
               boxShadow: [
                 BoxShadow(
                   color: isDark
-                      ? Colors.black.withValues(alpha: 0.45)
-                      : const Color(0xFF0F172A).withValues(alpha: 0.08),
-                  blurRadius: 28,
-                  offset: const Offset(0, 10),
-                ),
-                BoxShadow(
-                  color: isDark
-                      ? Colors.black.withValues(alpha: 0.25)
-                      : const Color(0xFF0F172A).withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+                      ? Colors.black.withValues(alpha: 0.35)
+                      : const Color(0xFF0F172A).withValues(alpha: 0.06),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -165,51 +239,70 @@ class _MainScreenState extends State<MainScreen>
                 return Expanded(
                   child: TouchableScale(
                     onTap: () => _onItemTapped(index),
-                    scaleDown: 0.92,
+                    scaleDown: 0.96,
                     semanticLabel: '${item.label}, pestaña ${index + 1} de ${navItems.length}',
                     semanticSelected: isSelected,
                     child: AnimatedContainer(
                       duration: disableAnimations
                           ? Duration.zero
-                          : const Duration(milliseconds: 220),
+                          : const Duration(milliseconds: 180),
                       curve: Curves.easeOutCubic,
                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 1),
                       decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: isDark
-                                    ? [
-                                        const Color(0xFF2563EB).withValues(alpha: 0.32),
-                                        const Color(0xFF3B82F6).withValues(alpha: 0.16),
-                                      ]
-                                    : [
-                                        const Color(0xFF2563EB).withValues(alpha: 0.14),
-                                        const Color(0xFF60A5FA).withValues(alpha: 0.08),
-                                      ],
-                              )
-                            : null,
-                        color: isSelected ? null : Colors.transparent,
-                        borderRadius: BorderRadius.circular(22),
+                        color: isSelected
+                            ? (isDark ? const Color(0xFF252932) : Colors.white)
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(16),
                         border: isSelected
                             ? Border.all(
                                 color: isDark
-                                    ? const Color(0xFF60A5FA).withValues(alpha: 0.3)
-                                    : const Color(0xFF2563EB).withValues(alpha: 0.18),
+                                    ? const Color(0xFF384358)
+                                    : const Color(0xFFE2E8F0),
                                 width: 1,
                               )
+                            : null,
+                        gradient: isSelected
+                            ? LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  isDark
+                                      ? const Color(0xFF2E333E)
+                                      : const Color(0xFFFFFFFF),
+                                  isDark
+                                      ? const Color(0xFF22262E)
+                                      : const Color(0xFFF8FAFC),
+                                ],
+                              )
+                            : null,
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: isDark
+                                      ? const Color(0xFF121418)
+                                      : const Color(0xFFCBD5E1),
+                                  offset: const Offset(0, 2.0),
+                                  blurRadius: 0,
+                                ),
+                                BoxShadow(
+                                  color: isDark
+                                      ? Colors.black.withValues(alpha: 0.35)
+                                      : const Color(0xFF0F172A).withValues(alpha: 0.06),
+                                  offset: const Offset(0, 4.0),
+                                  blurRadius: 6,
+                                ),
+                              ]
                             : null,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           AnimatedScale(
-                            scale: (isSelected && !disableAnimations) ? 1.10 : 1.0,
+                            scale: (isSelected && !disableAnimations) ? 1.05 : 1.0,
                             duration: disableAnimations
                                 ? Duration.zero
-                                : const Duration(milliseconds: 200),
-                            curve: Curves.easeOutBack,
+                                : const Duration(milliseconds: 180),
+                            curve: Curves.easeOutCubic,
                             child: Icon(
                               isSelected ? item.activeIcon : item.icon,
                               size: 22,

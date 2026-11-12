@@ -30,6 +30,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
   DateTime? _selectedDay;
   Timer? _autoRefreshTimer;
   CalendarExportStatus _exportStatus = const CalendarExportStatus(state: CalendarSyncState.neverExported);
+  bool _showHandoverProtocol = false;
+  final Map<String, bool> _handoverItems = {
+    'Medicamentos y dosis': true,
+    'Uniformes y ropa de recambio': false,
+    'Dispositivos y cargadores': false,
+    'Credenciales o llaves': true,
+  };
 
   static const _weekDayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   static const _monthNames = [
@@ -832,12 +839,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF111827) : Colors.white,
-                    borderRadius: BorderRadius.circular(18),
+                    color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isDark
-                          ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-                          : const Color(0xFFE3E9F3),
+                          ? const Color(0xFF2B303A)
+                          : const Color(0xFFE5E7EB),
                     ),
                   ),
                   child: Column(
@@ -853,9 +860,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: isDark
-                                      ? const Color(0xFF1E3A8A).withValues(alpha: 0.35)
-                                      : const Color(0xFFEFF6FF),
-                                  borderRadius: BorderRadius.circular(6),
+                                      ? const Color(0xFF242830)
+                                      : const Color(0xFFF1F5F9),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
+                                  ),
                                 ),
                                 child: Text(
                                   '🔄 ${_custody != null && _custody!['status'] == 'active' ? _custodyArrangementLabel((_custody!['arrangementType'] ?? _custody!['arrangement_type']) as String? ?? '') : 'Régimen 50/50'} · Turno actual: ${_getCustodyTurnForDay(today) == 'ti' ? 'Contigo' : _getCustodyTurnForDay(today)}',
@@ -863,9 +873,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w600,
                                     color: isDark
-                                        ? const Color(0xFF93C5FD)
+                                        ? const Color(0xFFF1F5F9)
                                         : const Color(0xFF1D4ED8),
                                   ),
                                 ),
@@ -1146,12 +1156,121 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 ],
                               ),
                             ),
+                            GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                AppHaptics.selection();
+                                setState(() => _showHandoverProtocol = !_showHandoverProtocol);
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.backpack_outlined,
+                                    size: 13,
+                                    color: _showHandoverProtocol
+                                        ? const Color(0xFF10B981)
+                                        : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569)),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Mochila e intercambio',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: _showHandoverProtocol
+                                          ? const Color(0xFF10B981)
+                                          : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ],
                   ),
                 ),
+
+                // ── Protocolo de Mochila e Intercambio ──
+                if (_showHandoverProtocol)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF2B303A)
+                              : const Color(0xFFE5E7EB),
+                          width: 1,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.backpack_rounded, color: Color(0xFF10B981), size: 18),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Protocolo de Pertenencias e Intercambio',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                              ),
+                              const Spacer(),
+                              GestureDetector(
+                                onTap: () => setState(() => _showHandoverProtocol = false),
+                                child: const Icon(Icons.close_rounded, size: 18, color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          ..._handoverItems.entries.map((entry) {
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2.0),
+                              child: Row(
+                                children: [
+                                  SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: Checkbox(
+                                      value: entry.value,
+                                      activeColor: const Color(0xFF10B981),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                                      onChanged: (val) {
+                                        AppHaptics.selection();
+                                        setState(() {
+                                          _handoverItems[entry.key] = val ?? false;
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    entry.key,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: entry.value
+                                          ? (isDark ? Colors.white70 : Colors.black87)
+                                          : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                                      decoration: entry.value ? TextDecoration.lineThrough : null,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    ),
+                  ),
 
                 // ── Eventos del día seleccionado ──
                 Expanded(

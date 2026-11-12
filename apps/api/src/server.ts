@@ -273,8 +273,9 @@ app.post('/auth/login', {
     email: string;
     password_hash: string;
     display_name: string;
+    photo_url: string | null;
   }>(
-    'select id, email, password_hash, display_name from users where email = $1',
+    'select id, email, password_hash, display_name, photo_url from users where email = $1',
     [input.email.toLowerCase()]
   );
   const row = result.rows[0];
@@ -510,7 +511,10 @@ app.post('/auth/change-password', {
 });
 
 app.post('/auth/google', async (request, reply) => {
-  const input = z.object({ idToken: z.string() }).parse(request.body);
+  const input = z.object({
+    idToken: z.string(),
+    photoUrl: z.string().optional()
+  }).parse(request.body);
 
   if (!env.GOOGLE_CLIENT_ID) {
     return reply.code(501).send({ error: 'google_auth_not_configured' });
@@ -534,6 +538,7 @@ app.post('/auth/google', async (request, reply) => {
   const email = payload.email.toLowerCase();
   const googleId = payload.sub;
   const displayName = payload.name || 'Usuario de Google';
+  const photoUrl = payload.picture || input.photoUrl || null;
 
   // Buscar si el usuario ya existe por email o google_id
   const result = await pool.query<{
@@ -541,30 +546,36 @@ app.post('/auth/google', async (request, reply) => {
     email: string;
     display_name: string;
     google_id: string | null;
+    photo_url: string | null;
   }>(
-    'select id, email, display_name, google_id from users where email = $1 or google_id = $2',
+    'select id, email, display_name, google_id, photo_url from users where email = $1 or google_id = $2',
     [email, googleId]
   );
 
   let row = result.rows[0];
 
   if (row) {
-    // Si existe pero no tiene google_id, lo enlazamos
-    if (!row.google_id) {
-      await pool.query('update users set google_id = $1 where id = $2', [googleId, row.id]);
+    // Si existe pero no tiene google_id o falta photo_url, lo actualizamos
+    if (!row.google_id || (photoUrl && !row.photo_url)) {
+      await pool.query(
+        'update users set google_id = coalesce(google_id, $1), photo_url = coalesce(photo_url, $2) where id = $3',
+        [googleId, photoUrl, row.id]
+      );
+      row.photo_url = row.photo_url || photoUrl;
     }
   } else {
-    // No existe, lo creamos sin password_hash
+    // No existe, lo creamos sin password_hash y con photo_url
     const insertResult = await pool.query<{
       id: string;
       email: string;
       display_name: string;
       google_id: string | null;
+      photo_url: string | null;
     }>(
-      `insert into users (email, display_name, google_id)
-       values ($1, $2, $3)
-       returning id, email, display_name, google_id`,
-      [email, displayName, googleId]
+      `insert into users (email, display_name, google_id, photo_url)
+       values ($1, $2, $3, $4)
+       returning id, email, display_name, google_id, photo_url`,
+      [email, displayName, googleId, photoUrl]
     );
     row = insertResult.rows[0];
   }
@@ -588,14 +599,21 @@ app.post('/auth/password-reset', {
 
 app.get('/me', { preHandler: requireAuth }, async (request) => {
   const user = request.user!;
-  const profile = await pool.query(
-    'select active_family_id from users where id = $1',
+  const profile = await pool.query<{
+    active_family_id: string | null;
+    photo_url: string | null;
+  }>(
+    'select active_family_id, photo_url from users where id = $1',
     [user.id]
   );
+  const row = profile.rows[0];
 
   return {
-    user,
-    activeFamilyId: profile.rows[0]?.active_family_id ?? null
+    user: {
+      ...user,
+      photoUrl: row?.photo_url ?? user.photoUrl ?? null
+    },
+    activeFamilyId: row?.active_family_id ?? null
   };
 });
 
@@ -1029,7 +1047,7 @@ app.get('/families/:familyId/children/:childId/medical', { preHandler: requireAu
   await requireActiveMember(familyId, user.id);
   await requireActiveChild(familyId, childId);
 
-  const [allergies, vaccines, records] = await Promise.all([
+  const [allergies, vaccines, records, growth] = await Promise.all([
     pool.query(
       `select id, name, notes, severity, created_at from medical_allergies
        where family_id = $1 and child_id = $2 order by created_at desc`,
@@ -1047,13 +1065,26 @@ app.get('/families/:familyId/children/:childId/medical', { preHandler: requireAu
        left join family_files ff on ff.id = mr.attachment_file_id
        where mr.family_id = $1 and mr.child_id = $2 order by record_date desc`,
       [familyId, childId]
+    ),
+    pool.query(
+      `select id, family_id, child_id,
+              to_char(measurement_date, 'YYYY-MM-DD') as measurement_date,
+              height_cm::float as height_cm,
+              weight_kg::float as weight_kg,
+              head_circumference_cm::float as head_circumference_cm,
+              notes, created_at
+       from child_growth_metrics
+       where family_id = $1 and child_id = $2
+       order by measurement_date desc, created_at desc`,
+      [familyId, childId]
     )
   ]);
 
   return {
     allergies: allergies.rows,
     vaccines: vaccines.rows,
-    records: records.rows
+    records: records.rows,
+    growth: growth.rows
   };
 });
 
@@ -1140,21 +1171,67 @@ app.post('/families/:familyId/children/:childId/medical/records', { preHandler: 
   return { recordId: result.rows[0].id };
 });
 
+// POST /families/:familyId/children/:childId/medical/growth
+app.post('/families/:familyId/children/:childId/medical/growth', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { childId } = z.object({ childId: uuidSchema }).parse(request.params);
+  const input = z.object({
+    measurementDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    heightCm: z.number().positive().max(250).optional(),
+    weightKg: z.number().positive().max(200).optional(),
+    headCircumferenceCm: z.number().positive().max(100).optional(),
+    notes: z.string().trim().max(500).optional()
+  }).refine((d) => d.heightCm !== undefined || d.weightKg !== undefined, {
+    message: 'Debe ingresar al menos peso o estatura'
+  }).parse(request.body);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+  await requireActiveChild(familyId, childId);
+
+  const result = await pool.query<{ id: string }>(
+    `insert into child_growth_metrics
+       (family_id, child_id, measurement_date, height_cm, weight_kg, head_circumference_cm, notes, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8)
+     returning id`,
+    [
+      familyId,
+      childId,
+      input.measurementDate,
+      input.heightCm ?? null,
+      input.weightKg ?? null,
+      input.headCircumferenceCm ?? null,
+      input.notes ?? null,
+      user.id
+    ]
+  );
+
+  await writeAudit(pool, familyId, user.id, 'medical.growth.created', 'child_growth_metrics', result.rows[0].id, {
+    childId,
+    heightCm: input.heightCm,
+    weightKg: input.weightKg
+  });
+
+  return reply.code(201).send({ growthId: result.rows[0].id });
+});
+
 // DELETE genérico para entradas médicas
 app.delete('/families/:familyId/children/:childId/medical/:section/:entryId', { preHandler: requireAuth }, async (request, reply) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
-  const params = z.object({ childId: uuidSchema, section: z.enum(['allergies', 'vaccines', 'records']), entryId: uuidSchema }).parse(request.params);
+  const params = z.object({ childId: uuidSchema, section: z.enum(['allergies', 'vaccines', 'records', 'growth']), entryId: uuidSchema }).parse(request.params);
 
   await requireUsableEssentialAccess(familyId, user.id);
 
-  const tableMap = { allergies: 'medical_allergies', vaccines: 'medical_vaccines', records: 'medical_records' } as const;
+  const tableMap = { allergies: 'medical_allergies', vaccines: 'medical_vaccines', records: 'medical_records', growth: 'child_growth_metrics' } as const;
   const table = tableMap[params.section];
 
   if (params.section === 'allergies') {
     await pool.query('delete from medical_allergies where id = $1 and family_id = $2', [params.entryId, familyId]);
   } else if (params.section === 'vaccines') {
     await pool.query('delete from medical_vaccines where id = $1 and family_id = $2', [params.entryId, familyId]);
+  } else if (params.section === 'growth') {
+    await pool.query('delete from child_growth_metrics where id = $1 and family_id = $2', [params.entryId, familyId]);
   } else {
     await pool.query('delete from medical_records where id = $1 and family_id = $2', [params.entryId, familyId]);
   }
@@ -3039,6 +3116,205 @@ app.delete('/families/:familyId/custody/holidays/:holidayId', { preHandler: requ
   return reply.send({ id: holidayId, deleted: true });
 });
 
+// ─── MÓDULO DE TAREAS COMPARTIDAS (STITCH SPEC) ───────────────────────────────
+
+const taskCreateSchema = z.object({
+  title: z.string().trim().min(1).max(180),
+  description: z.string().trim().max(1000).optional(),
+  childId: z.string().uuid().optional().nullable(),
+  category: z.enum(['general', 'tramites', 'escuela', 'salud', 'compras']).default('general'),
+  priority: z.enum(['low', 'medium', 'high']).default('medium'),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
+  assignedToUserId: z.string().uuid().optional().nullable(),
+  checklist: z.array(z.object({
+    id: z.string().optional(),
+    item: z.string().trim().min(1).max(180),
+    completed: z.boolean().default(false)
+  })).default([])
+});
+
+const taskUpdateSchema = z.object({
+  title: z.string().trim().min(1).max(180).optional(),
+  description: z.string().trim().max(1000).optional().nullable(),
+  childId: z.string().uuid().optional().nullable(),
+  category: z.enum(['general', 'tramites', 'escuela', 'salud', 'compras']).optional(),
+  priority: z.enum(['low', 'medium', 'high']).optional(),
+  status: z.enum(['pending', 'completed']).optional(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().nullable(),
+  assignedToUserId: z.string().uuid().optional().nullable(),
+  checklist: z.array(z.object({
+    id: z.string().optional(),
+    item: z.string().trim().min(1).max(180),
+    completed: z.boolean().default(false)
+  })).optional()
+});
+
+// GET /families/:familyId/tasks
+app.get('/families/:familyId/tasks', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  await requireActiveMember(familyId, user.id);
+
+  const result = await pool.query(
+    `select t.id, t.family_id, t.child_id, t.title, t.description, t.category, t.priority,
+            t.status, to_char(t.due_date, 'YYYY-MM-DD') as due_date,
+            t.assigned_to_user_id, t.created_by_user_id, t.completed_by_user_id,
+            t.completed_at, t.checklist, t.created_at, t.updated_at,
+            c.name as child_name,
+            u_assigned.display_name as assigned_to_name,
+            u_created.display_name as created_by_name
+     from family_tasks t
+     left join children c on c.id = t.child_id
+     left join users u_assigned on u_assigned.id = t.assigned_to_user_id
+     left join users u_created on u_created.id = t.created_by_user_id
+     where t.family_id = $1
+     order by case when t.status = 'pending' then 0 else 1 end,
+              t.due_date asc nulls last,
+              t.created_at desc`,
+    [familyId]
+  );
+
+  return reply.send({ tasks: result.rows });
+});
+
+// POST /families/:familyId/tasks
+app.post('/families/:familyId/tasks', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const input = taskCreateSchema.parse(request.body);
+  await requireActiveMember(familyId, user.id);
+
+  if (input.childId) {
+    await requireActiveChild(familyId, input.childId);
+  }
+
+  const result = await pool.query<{ id: string }>(
+    `insert into family_tasks
+       (family_id, child_id, title, description, category, priority, due_date, assigned_to_user_id, created_by_user_id, checklist)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     returning id`,
+    [
+      familyId,
+      input.childId ?? null,
+      input.title,
+      input.description ?? null,
+      input.category,
+      input.priority,
+      input.dueDate ?? null,
+      input.assignedToUserId ?? null,
+      user.id,
+      JSON.stringify(input.checklist)
+    ]
+  );
+
+  const taskId = result.rows[0].id;
+  await writeAudit(pool, familyId, user.id, 'task.created', 'family_tasks', taskId, {
+    title: input.title,
+    category: input.category
+  });
+
+  return reply.code(201).send({ taskId, id: taskId });
+});
+
+// PATCH /families/:familyId/tasks/:taskId
+app.patch('/families/:familyId/tasks/:taskId', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { taskId } = z.object({ taskId: uuidSchema }).parse(request.params);
+  const input = taskUpdateSchema.parse(request.body);
+  await requireActiveMember(familyId, user.id);
+
+  const current = await pool.query(
+    `select id, status from family_tasks where id = $1 and family_id = $2`,
+    [taskId, familyId]
+  );
+  if (current.rows.length === 0) {
+    return reply.code(404).send({ error: 'task_not_found', message: 'Tarea no encontrada' });
+  }
+
+  const updates: string[] = [];
+  const values: any[] = [];
+  let idx = 1;
+
+  if (input.title !== undefined) {
+    updates.push(`title = $${idx++}`);
+    values.push(input.title);
+  }
+  if (input.description !== undefined) {
+    updates.push(`description = $${idx++}`);
+    values.push(input.description);
+  }
+  if (input.childId !== undefined) {
+    updates.push(`child_id = $${idx++}`);
+    values.push(input.childId);
+  }
+  if (input.category !== undefined) {
+    updates.push(`category = $${idx++}`);
+    values.push(input.category);
+  }
+  if (input.priority !== undefined) {
+    updates.push(`priority = $${idx++}`);
+    values.push(input.priority);
+  }
+  if (input.dueDate !== undefined) {
+    updates.push(`due_date = $${idx++}`);
+    values.push(input.dueDate);
+  }
+  if (input.assignedToUserId !== undefined) {
+    updates.push(`assigned_to_user_id = $${idx++}`);
+    values.push(input.assignedToUserId);
+  }
+  if (input.checklist !== undefined) {
+    updates.push(`checklist = $${idx++}`);
+    values.push(JSON.stringify(input.checklist));
+  }
+  if (input.status !== undefined) {
+    updates.push(`status = $${idx++}`);
+    values.push(input.status);
+    if (input.status === 'completed') {
+      updates.push(`completed_by_user_id = $${idx++}`);
+      values.push(user.id);
+      updates.push(`completed_at = now()`);
+    } else {
+      updates.push(`completed_by_user_id = null`);
+      updates.push(`completed_at = null`);
+    }
+  }
+
+  updates.push(`updated_at = now()`);
+  values.push(taskId, familyId);
+
+  await pool.query(
+    `update family_tasks set ${updates.join(', ')} where id = $${idx++} and family_id = $${idx++}`,
+    values
+  );
+
+  await writeAudit(pool, familyId, user.id, 'task.updated', 'family_tasks', taskId, {
+    status: input.status
+  });
+
+  return reply.send({ success: true, taskId });
+});
+
+// DELETE /families/:familyId/tasks/:taskId
+app.delete('/families/:familyId/tasks/:taskId', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { taskId } = z.object({ taskId: uuidSchema }).parse(request.params);
+  await requireActiveMember(familyId, user.id);
+
+  const del = await pool.query(
+    `delete from family_tasks where id = $1 and family_id = $2 returning id`,
+    [taskId, familyId]
+  );
+  if (del.rows.length === 0) {
+    return reply.code(404).send({ error: 'task_not_found', message: 'Tarea no encontrada' });
+  }
+
+  await writeAudit(pool, familyId, user.id, 'task.deleted', 'family_tasks', taskId);
+  return reply.send({ id: taskId, deleted: true });
+});
+
 // ─── AI BIFF MEDIATOR FOR CUSTODY SWAPS ────────────────────────────────────────
 
 app.post('/families/:familyId/ai/biff-swap', {
@@ -3545,11 +3821,17 @@ function safeDateString(value: unknown): string | null {
   return null;
 }
 
-function mapUser(row: { id: string; email: string; display_name: string }): AuthUser {
+function mapUser(row: {
+  id: string;
+  email: string;
+  display_name: string;
+  photo_url?: string | null;
+}): AuthUser {
   return {
     displayName: row.display_name,
     email: row.email,
-    id: row.id
+    id: row.id,
+    photoUrl: row.photo_url ?? null
   };
 }
 

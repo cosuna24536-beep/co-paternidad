@@ -60,6 +60,75 @@ class OfflineCacheService {
     for (final k in keys) {
       await prefs.remove(k);
     }
+    await prefs.remove(_queueKey);
+  }
+
+  static const String _queueKey = 'cpmx_offline_mutations_queue';
+
+  /// Encola una acción/mutación pendiente para ser enviada cuando se recupere la conexión.
+  Future<void> enqueueMutation({
+    required String action,
+    required Map<String, dynamic> payload,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_queueKey);
+      final List<dynamic> list = raw != null ? jsonDecode(raw) : [];
+
+      list.add({
+        'id': '${DateTime.now().millisecondsSinceEpoch}_${list.length}',
+        'action': action,
+        'payload': payload,
+        'createdAt': DateTime.now().toIso8601String(),
+      });
+
+      await prefs.setString(_queueKey, jsonEncode(list));
+      debugPrint('Acción encolada para offline: $action');
+    } catch (e) {
+      debugPrint('Error encolando mutación offline: $e');
+    }
+  }
+
+  /// Lista de mutaciones pendientes por sincronizar
+  Future<List<Map<String, dynamic>>> getPendingMutations() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_queueKey);
+      if (raw == null) return [];
+      return (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  /// Procesa la cola offline mediante un callback despachador
+  Future<int> processOfflineQueue(
+    Future<bool> Function(String action, Map<String, dynamic> payload) dispatcher,
+  ) async {
+    final mutations = await getPendingMutations();
+    if (mutations.isEmpty) return 0;
+
+    final remaining = <Map<String, dynamic>>[];
+    int syncedCount = 0;
+
+    for (final item in mutations) {
+      final action = item['action'] as String? ?? '';
+      final payload = Map<String, dynamic>.from(item['payload'] as Map? ?? {});
+      try {
+        final success = await dispatcher(action, payload);
+        if (success) {
+          syncedCount++;
+        } else {
+          remaining.add(item);
+        }
+      } catch (_) {
+        remaining.add(item);
+      }
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_queueKey, jsonEncode(remaining));
+    return syncedCount;
   }
 }
 

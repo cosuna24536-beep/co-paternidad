@@ -31,6 +31,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   List<dynamic> _allergies = [];
   List<dynamic> _vaccines = [];
   List<dynamic> _records = [];
+  List<dynamic> _growth = [];
 
   static const _severityLabels = {
     'leve': ('Leve', Colors.green),
@@ -48,7 +49,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _init();
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 8), (_) {
       if (mounted) _silentReloadMedical();
@@ -71,6 +72,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         _allergies = data?['allergies'] as List? ?? [];
         _vaccines = data?['vaccines'] as List? ?? [];
         _records = data?['records'] as List? ?? [];
+        _growth = data?['growth'] as List? ?? [];
       });
     } catch (_) {}
   }
@@ -106,6 +108,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       _allergies = data?['allergies'] as List? ?? [];
       _vaccines = data?['vaccines'] as List? ?? [];
       _records = data?['records'] as List? ?? [];
+      _growth = data?['growth'] as List? ?? [];
       _isLoading = false;
     });
   }
@@ -431,6 +434,130 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     }
   }
 
+  Future<void> _showAddGrowthDialog() async {
+    final heightCtrl = TextEditingController();
+    final weightCtrl = TextEditingController();
+    final headCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+    String measurementDate = _todayIso();
+
+    await showDialog(
+      context: context,
+      builder: (c) => StatefulBuilder(
+        builder: (c, setS) => AlertDialog(
+          title: const Text('Registrar Crecimiento'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                InkWell(
+                  onTap: () async {
+                    final d = await showDatePicker(
+                      context: c,
+                      initialDate: DateTime.parse(measurementDate),
+                      firstDate: DateTime(2015),
+                      lastDate: DateTime.now().add(const Duration(days: 30)),
+                    );
+                    if (d != null) {
+                      setS(() {
+                        measurementDate =
+                            '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+                      });
+                    }
+                  },
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Fecha de Medición',
+                      suffixIcon: Icon(Icons.calendar_today, size: 18),
+                    ),
+                    child: Text(_formatDate(measurementDate)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: heightCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(
+                          labelText: 'Estatura (cm)',
+                          hintText: 'Ej. 92.5',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: TextField(
+                        controller: weightCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: const InputDecoration(
+                          labelText: 'Peso (kg)',
+                          hintText: 'Ej. 14.2',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: headCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Perímetro Cefálico (cm, opcional)',
+                    hintText: 'Ej. 48.0',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: notesCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Notas adicionales (opcional)',
+                    hintText: 'Ej. Revisión anual de pediatra',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final height = double.tryParse(heightCtrl.text.trim());
+                final weight = double.tryParse(weightCtrl.text.trim());
+                final head = double.tryParse(headCtrl.text.trim());
+
+                if (height == null && weight == null) {
+                  ScaffoldMessenger.of(c).showSnackBar(
+                    const SnackBar(content: Text('Ingresa al menos estatura o peso')),
+                  );
+                  return;
+                }
+
+                Navigator.pop(c);
+                final ok = await familyService.addChildGrowthMetric(
+                  _selectedChildId!,
+                  measurementDate: measurementDate,
+                  heightCm: height,
+                  weightKg: weight,
+                  headCircumferenceCm: head,
+                  notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                );
+                if (ok) {
+                  await _loadMedical();
+                }
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showEmergencyMedicalCard() {
     final selectedChild = _children.firstWhere(
       (c) => c['id'] == _selectedChildId,
@@ -720,6 +847,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           labelColor: isDark ? theme.colorScheme.primary : const Color(0xFF0058BE),
           unselectedLabelColor: isDark ? const Color(0xFF94A3B8) : const Color(0xFF9AA0AE),
           indicatorColor: isDark ? theme.colorScheme.primary : const Color(0xFF0058BE),
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           tabs: const [
             Tab(
               icon: Icon(Icons.warning_amber_rounded, size: 18),
@@ -727,6 +856,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
             Tab(icon: Icon(Icons.vaccines, size: 18), text: 'Vacunas'),
             Tab(icon: Icon(Icons.receipt_long, size: 18), text: 'Registros'),
+            Tab(icon: Icon(Icons.straighten_rounded, size: 18), text: 'Crecimiento'),
           ],
         ),
         actions: [
@@ -783,6 +913,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       _buildAllergyTab(theme, bottomInset),
                       _buildVaccineTab(theme, bottomInset),
                       _buildRecordsTab(theme, bottomInset),
+                      _buildGrowthTab(theme, bottomInset),
                     ],
                   ),
                 ),
@@ -800,6 +931,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 _showAddVaccineDialog();
               case 2:
                 _showAddRecordDialog();
+              case 3:
+                _showAddGrowthDialog();
             }
           },
           backgroundColor: theme.colorScheme.primary,
@@ -1428,6 +1561,345 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     ),
   );
 }
+
+  Widget _buildGrowthTab(ThemeData theme, double bottomInset) {
+    final isDark = theme.brightness == Brightness.dark;
+    if (_growth.isEmpty) {
+      return _buildTabEmpty(
+        'Sin registros de crecimiento',
+        'Registra la estatura y peso de tu hijo/a en cada consulta médica para visualizar su evolución.',
+      );
+    }
+
+    final latest = _growth.first as Map<String, dynamic>;
+    final prev = _growth.length > 1 ? _growth[1] as Map<String, dynamic> : null;
+
+    final latestHeight = (latest['height_cm'] as num?)?.toDouble();
+    final prevHeight = (prev?['height_cm'] as num?)?.toDouble();
+    final diffHeight = (latestHeight != null && prevHeight != null) ? latestHeight - prevHeight : null;
+
+    final latestWeight = (latest['weight_kg'] as num?)?.toDouble();
+    final prevWeight = (prev?['weight_kg'] as num?)?.toDouble();
+    final diffWeight = (latestWeight != null && prevWeight != null) ? latestWeight - prevWeight : null;
+
+    return RefreshIndicator(
+      onRefresh: _loadMedical,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 80 : 80),
+        children: [
+          // Banner destacado del último crecimiento
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: isDark
+                    ? [const Color(0xFF1E3A8A), const Color(0xFF1D4ED8)]
+                    : [const Color(0xFFEFF6FF), const Color(0xFFDBEAFE)],
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isDark ? const Color(0xFF3B82F6).withValues(alpha: 0.3) : const Color(0xFFBFDBFE),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'ÚLTIMA MEDICIÓN',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
+                        color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
+                      ),
+                    ),
+                    Text(
+                      _formatDate(latest['measurement_date'] as String?),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? const Color(0xFFBFDBFE) : const Color(0xFF3B82F6),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    if (latestHeight != null)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Estatura', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${latestHeight.toStringAsFixed(1)} cm',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                              ),
+                            ),
+                            if (diffHeight != null && diffHeight != 0) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                '${diffHeight > 0 ? '+' : ''}${diffHeight.toStringAsFixed(1)} cm vs anterior',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: diffHeight >= 0 ? const Color(0xFF10B981) : Colors.orange,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    if (latestWeight != null)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('Peso', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${latestWeight.toStringAsFixed(2)} kg',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: isDark ? Colors.white : const Color(0xFF0F172A),
+                              ),
+                            ),
+                            if (diffWeight != null && diffWeight != 0) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                '${diffWeight > 0 ? '+' : ''}${diffWeight.toStringAsFixed(2)} kg vs anterior',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: diffWeight >= 0 ? const Color(0xFF10B981) : Colors.orange,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          // Tarjeta de Percentiles OMS y Salud Pediátrica
+          if (latestHeight != null && latestWeight != null && latestHeight > 0) ...[
+            Builder(
+              builder: (context) {
+                final heightM = latestHeight / 100.0;
+                final bmi = latestWeight / (heightM * heightM);
+                final bool isNormal = bmi >= 13.5 && bmi <= 18.5;
+
+                return Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: const Icon(Icons.show_chart_rounded, color: Color(0xFF10B981), size: 18),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Curva de Crecimiento OMS',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: isNormal
+                                  ? const Color(0xFF10B981).withValues(alpha: 0.15)
+                                  : Colors.orange.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              isNormal ? 'Rango Saludable (P50)' : 'Requiere Consulta',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: isNormal ? const Color(0xFF059669) : Colors.orange.shade800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'IMC Pediátrico Estimado',
+                                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${bmi.toStringAsFixed(1)} kg/m²',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Percentil OMS (P15 - P85)',
+                                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Desarrollo Estándar',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: SizedBox(
+                          height: 8,
+                          child: Row(
+                            children: [
+                              Expanded(flex: 15, child: Container(color: Colors.blue.withValues(alpha: 0.35))),
+                              const SizedBox(width: 2),
+                              Expanded(flex: 70, child: Container(color: const Color(0xFF10B981))),
+                              const SizedBox(width: 2),
+                              Expanded(flex: 15, child: Container(color: Colors.amber.withValues(alpha: 0.5))),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: const [
+                          Text('P15 Bajo', style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8))),
+                          Text('P50 Saludable OMS', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: Color(0xFF10B981))),
+                          Text('P85 Alto', style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8))),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
+          Text(
+            'Historial de Mediciones',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
+          ),
+          const SizedBox(height: 10),
+          ..._growth.map((g) {
+            final item = g as Map<String, dynamic>;
+            final h = item['height_cm'] != null ? '${(item['height_cm'] as num).toStringAsFixed(1)} cm' : null;
+            final w = item['weight_kg'] != null ? '${(item['weight_kg'] as num).toStringAsFixed(2)} kg' : null;
+            final head = item['head_circumference_cm'] != null
+                ? 'Cefálico: ${(item['head_circumference_cm'] as num).toStringAsFixed(1)} cm'
+                : null;
+            final notes = item['notes'] as String?;
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              color: theme.colorScheme.surface,
+              elevation: 1,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
+              ),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFF2563EB).withValues(alpha: 0.12),
+                  child: const Icon(Icons.straighten_rounded, color: Color(0xFF2563EB), size: 20),
+                ),
+                title: Text(
+                  [h, w].where((s) => s != null).join(' · '),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 3),
+                    Text(
+                      'Fecha: ${_formatDate(item['measurement_date'] as String?)}',
+                      style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                    ),
+                    if (head != null) ...[
+                      const SizedBox(height: 2),
+                      Text(head, style: const TextStyle(fontSize: 12, color: Color(0xFF2563EB))),
+                    ],
+                    if (notes != null && notes.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(notes, style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+                    ],
+                  ],
+                ),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline, size: 20, color: Colors.grey),
+                  onPressed: () => _deleteEntry('growth', item['id'] as String),
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
 
   Widget _buildTabEmpty(String title, String body) {
     final isDark = Theme.of(context).brightness == Brightness.dark;

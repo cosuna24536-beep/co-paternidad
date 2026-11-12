@@ -1414,28 +1414,41 @@ ${report['legalNotice']}
                     margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF213145),
-                      borderRadius: BorderRadius.circular(16),
+                      color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
+                        width: 1.0,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: isDark
+                              ? Colors.black.withValues(alpha: 0.25)
+                              : const Color(0xFF0F172A).withValues(alpha: 0.04),
+                          blurRadius: 16,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'ESTADO DE CUENTA',
                           style: TextStyle(
                             fontSize: 11,
-                            color: Color(0xFF8EABC8),
+                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'Balance del Mes',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -1448,7 +1461,7 @@ ${report['legalNotice']}
                                 _isBalanceVisible
                                     ? '\$${theyOwe.toStringAsFixed(2)}'
                                     : '***',
-                                const Color(0xFF6CF8BB),
+                                isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
                                 Icons.arrow_downward,
                               ),
                             ),
@@ -1460,11 +1473,92 @@ ${report['legalNotice']}
                                 _isBalanceVisible
                                     ? '\$${iOwe.toStringAsFixed(2)}'
                                     : '***',
-                                const Color(0xFFFF8A80),
+                                isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C),
                                 Icons.arrow_upward,
                               ),
                             ),
                           ],
+                        ),
+                        // Barra de Equilibrio Bipolar Visual
+                        Builder(
+                          builder: (context) {
+                            double totalMine = 0;
+                            double totalOther = 0;
+                            for (final e in _expenses) {
+                              final isM = (e['paidByUserId'] ?? e['paid_by_user_id']) == myUserId;
+                              final a = double.tryParse((e['amountMXN'] ?? e['amount_mxn'] ?? '0').toString()) ?? 0.0;
+                              if (isM) {
+                                totalMine += a;
+                              } else {
+                                totalOther += a;
+                              }
+                            }
+                            final totalSpent = totalMine + totalOther;
+                            if (totalSpent <= 0) return const SizedBox.shrink();
+
+                            final pctM = ((totalMine / totalSpent) * 100).round();
+                            final pctO = 100 - pctM;
+
+                            return Container(
+                              margin: const EdgeInsets.only(top: 14),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Aporte mensual total: \$${totalSpent.toStringAsFixed(0)}',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF94A3B8),
+                                        ),
+                                      ),
+                                      Text(
+                                        'Tú $pctM% · Otro $pctO%',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(999),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          flex: pctM.clamp(1, 99),
+                                          child: Container(
+                                            height: 8,
+                                            color: const Color(0xFF3B82F6),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          flex: pctO.clamp(1, 99),
+                                          child: Container(
+                                            height: 8,
+                                            color: const Color(0xFFA855F7),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
                         ),
                         const SizedBox(height: 16),
                         if (iOwe > 0) ...[
@@ -1472,11 +1566,11 @@ ${report['legalNotice']}
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
-                              icon: const Icon(Icons.payments_outlined, color: Color(0xFF0B1C30), size: 18),
+                              icon: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF0B1C30), size: 19),
                               label: Text(
-                                'Saldar Deuda Pendiente (\$${iOwe.toStringAsFixed(2)} MXN)',
+                                'Saldar \$${iOwe.toStringAsFixed(2)} MXN vía SPEI / CoDi',
                                 style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: FontWeight.w700,
                                   color: Color(0xFF0B1C30),
                                   fontSize: 13,
                                 ),
@@ -1486,7 +1580,7 @@ ${report['legalNotice']}
                                 foregroundColor: const Color(0xFF0B1C30),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
@@ -1550,12 +1644,12 @@ ${report['legalNotice']}
                     margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF111827) : Colors.white,
+                      color: isDark ? const Color(0xFF1C1E22) : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isDark
-                            ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-                            : const Color(0xFFE3E9F3),
+                            ? const Color(0xFF2B303A)
+                            : const Color(0xFFE5E7EB),
                       ),
                     ),
                     child: Column(
@@ -1569,15 +1663,15 @@ ${report['legalNotice']}
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.onSurface,
+                                color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
                               ),
                             ),
                             Text(
                               '$_custodySplitPctA% / ${100 - _custodySplitPctA}%',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF2563EB),
+                                color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8),
                               ),
                             ),
                           ],
@@ -1601,29 +1695,24 @@ ${report['legalNotice']}
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: isActive
-                                          ? const Color(0xFF2563EB)
-                                          : (isDark
-                                              ? const Color(0xFF1F2937)
-                                              : const Color(0xFFF1F5F9)),
+                                          ? (isDark ? const Color(0xFF242830) : const Color(0xFFEFF6FF))
+                                          : (isDark ? const Color(0xFF181A1F) : const Color(0xFFF8FAFC)),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
                                         color: isActive
-                                            ? const Color(0xFF2563EB)
-                                            : (isDark
-                                                ? const Color(0xFF334155)
-                                                : const Color(0xFFCBD5E1)),
+                                            ? (isDark ? const Color(0xFF3B82F6) : const Color(0xFF2563EB))
+                                            : (isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0)),
+                                        width: isActive ? 1.4 : 1.0,
                                       ),
                                     ),
                                     child: Text(
                                       '$pct/${100 - pct}',
                                       style: TextStyle(
                                         fontSize: 11.5,
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                                         color: isActive
-                                            ? Colors.white
-                                            : (isDark
-                                                ? const Color(0xFFCBD5E1)
-                                                : const Color(0xFF334155)),
+                                            ? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8))
+                                            : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
                                       ),
                                     ),
                                   ),
@@ -1724,11 +1813,15 @@ ${report['legalNotice']}
     Color amountColor,
     IconData trendIcon,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(10),
+        color: isDark ? const Color(0xFF242830) : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1736,11 +1829,11 @@ ${report['legalNotice']}
           Row(
             children: [
               Icon(trendIcon, size: 14, color: amountColor),
-              const SizedBox(width: 4),
+              const SizedBox(width: 5),
               Text(
                 title,
                 style: TextStyle(
-                  color: amountColor.withValues(alpha: 0.85),
+                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
                 ),

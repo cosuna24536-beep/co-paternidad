@@ -42,6 +42,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _custodyReminderEnabled = true;
   bool _checkinEnabled = false;
 
+  List<Map<String, dynamic>> _children = [];
+  List<Map<String, dynamic>> _members = [];
+  bool _isLoadingFamilyData = false;
+  bool _showSwitchFamilyInput = false;
+
   static final _privacyPolicyUri = Uri.parse(
     'https://coparentingmx-legal.web.app/legal/privacy.html',
   );
@@ -57,6 +62,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _loadSubscription();
     _loadSecurityState();
+    _loadFamilyData();
+  }
+
+  Future<void> _loadFamilyData() async {
+    if (familyService.familyId == null) return;
+    setState(() => _isLoadingFamilyData = true);
+    try {
+      final results = await Future.wait([
+        familyService.fetchChildren(),
+        familyService.fetchMembers(),
+      ]);
+      if (mounted) {
+        setState(() {
+          _children = results[0];
+          _members = results[1];
+          _isLoadingFamilyData = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoadingFamilyData = false);
+    }
+  }
+
+  Future<void> _showAddChildDialog() async {
+    final name = await showTextInputDialog(
+      context: context,
+      title: 'Registrar Hijo/a',
+      labelText: 'Nombre completo o de pila',
+      textCapitalization: TextCapitalization.words,
+      confirmLabel: 'Registrar',
+    );
+    if (name != null && name.trim().isNotEmpty && mounted) {
+      final childId = await familyService.createChild(name.trim());
+      if (childId != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Hijo/a "$name" registrado exitosamente.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        _loadFamilyData();
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No fue posible registrar al hijo/a. Revisa tu conexión.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _loadSecurityState() async {
@@ -667,6 +722,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           bottomInset > 0 ? bottomInset + 48 : 48,
         ),
         children: [
+          // Perfil de Usuario con Foto
+          _buildUserProfileCard(theme, isDark),
           // Tarjeta de Plan y Suscripción Inteligente
           _buildSubscriptionCard(theme, isDark),
           if (_subscription?.status == 'active') ...[
@@ -741,102 +798,101 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
-          ],
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(
-                color: theme.colorScheme.primary.withValues(alpha: 0.25),
-              ),
-            ),
-            child: ListTile(
-              leading: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.family_restroom_rounded,
-                  color: theme.colorScheme.primary,
+            Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.25),
                 ),
               ),
-              title: const Text(
-                'Configura tu Familia',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: const Text(
-                'Asistente paso a paso para crear espacio, registrar hijos o unirte',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        const FamilySetupScreen(isDismissible: true),
+              child: ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                );
-                if (mounted) setState(() {});
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.add_home, color: Colors.green),
-              title: const Text('Crear una Familia'),
-              subtitle: const Text(
-                'Comienza un nuevo espacio familiar compartido',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _createFamily,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.person_add, color: Colors.blue),
-              title: const Text('Invitar a la familia'),
-              subtitle: const Text(
-                'Generar un código para un co-padre o tutor',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: _generateInvite,
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Unirse a una Familia',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                    'Si tienes un código de invitación, ingrésalo aquí:',
+                  child: Icon(
+                    Icons.family_restroom_rounded,
+                    color: theme.colorScheme.primary,
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _codeController,
-                    decoration: const InputDecoration(
-                      labelText: 'Código de 8 caracteres',
-                      border: OutlineInputBorder(),
+                ),
+                title: const Text(
+                  'Configura tu Familia',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: const Text(
+                  'Asistente paso a paso para crear espacio, registrar hijos o unirte',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const FamilySetupScreen(isDismissible: true),
                     ),
-                    maxLength: 8,
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: _joinFamily,
-                    child: const Text('Unirse'),
-                  ),
-                ],
+                  );
+                  if (mounted) {
+                    setState(() {});
+                    _loadFamilyData();
+                  }
+                },
               ),
             ),
-          ),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.add_home, color: Colors.green),
+                title: const Text('Crear una Familia'),
+                subtitle: const Text(
+                  'Comienza un nuevo espacio familiar compartido',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  await _createFamily();
+                  _loadFamilyData();
+                },
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Unirse a una Familia',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Si tienes un código de invitación, ingrésalo aquí:',
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: _codeController,
+                      decoration: const InputDecoration(
+                        labelText: 'Código de 8 caracteres',
+                        border: OutlineInputBorder(),
+                      ),
+                      maxLength: 8,
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () async {
+                        _joinFamily();
+                        _loadFamilyData();
+                      },
+                      child: const Text('Unirse'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ] else ...[
+            _buildActiveFamilyManagementCard(theme, isDark),
+          ],
           const SizedBox(height: 28),
           const Text(
             'Apariencia y Visualización',
@@ -1244,6 +1300,96 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               trailing: const Icon(Icons.chevron_right, color: Colors.red),
               onTap: _deleteAccount,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUserProfileCard(ThemeData theme, bool isDark) {
+    final user = authService.currentUser;
+    final borderCol =
+        isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB);
+    final cardBg = isDark ? const Color(0xFF1C1E22) : Colors.white;
+    final initial = user?.displayName.isNotEmpty == true
+        ? user!.displayName[0].toUpperCase()
+        : 'U';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderCol),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF2563EB),
+              border: Border.all(color: borderCol),
+            ),
+            child: ClipOval(
+              child: (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
+                  ? Image.network(
+                      user.photoUrl!,
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Center(
+                        child: Text(
+                          initial,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Center(
+                      child: Text(
+                        initial,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  user?.displayName ?? 'Usuario',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  user?.email ?? '',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark
+                        ? const Color(0xFF94A3B8)
+                        : const Color(0xFF64748B),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
         ],
@@ -1717,6 +1863,498 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
       },
+    );
+  }
+
+  Widget _buildActiveFamilyManagementCard(ThemeData theme, bool isDark) {
+    final borderCol =
+        isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB);
+    final cardBg = isDark ? const Color(0xFF1C1E22) : Colors.white;
+    final surfaceElevated =
+        isDark ? const Color(0xFF242830) : const Color(0xFFF8FAFC);
+    final coParentMember = _members.firstWhere(
+      (m) =>
+          (m['user_id'] ?? m['userId'] ?? '').toString() !=
+          (familyService.currentUserId ?? ''),
+      orElse: () => {},
+    );
+    final hasCoParent = coParentMember.isNotEmpty;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderCol),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Cabecera: Estatus sincronizado
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: surfaceElevated,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: borderCol),
+                ),
+                child: const Icon(
+                  Icons.family_restroom_rounded,
+                  color: Color(0xFF3B82F6),
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Espacio Familiar Activo',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF059669),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          hasCoParent
+                              ? 'Co-padres vinculados (2 de 2)'
+                              : 'Esperando vinculación del co-padre',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: hasCoParent
+                                ? (isDark
+                                    ? const Color(0xFF34D399)
+                                    : const Color(0xFF059669))
+                                : (isDark
+                                    ? const Color(0xFFFBBF24)
+                                    : const Color(0xFFD97706)),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+          Divider(color: borderCol, height: 1),
+          const SizedBox(height: 14),
+
+          // Sección de Hijos
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Hijos registrados (${_children.length})',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? const Color(0xFF94A3B8)
+                      : const Color(0xFF64748B),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _showAddChildDialog,
+                icon: const Icon(Icons.add_rounded, size: 16),
+                label: const Text('Agregar hijo', style: TextStyle(fontSize: 12)),
+                style: TextButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+
+          if (_isLoadingFamilyData)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else if (_children.isEmpty)
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+              decoration: BoxDecoration(
+                color: surfaceElevated,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: Colors.grey,
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'No hay hijos registrados aún.',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: _showAddChildDialog,
+                    child: const Text(
+                      'Registrar ahora',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF3B82F6),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _children.map((child) {
+                final name =
+                    (child['displayName'] ?? child['name'] ?? 'Hijo').toString();
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: surfaceElevated,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: borderCol),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.child_care_rounded,
+                        size: 16,
+                        color: Color(0xFF3B82F6),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        name,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+
+          const SizedBox(height: 16),
+          Divider(color: borderCol, height: 1),
+          const SizedBox(height: 14),
+
+          // Co-padres / Miembros
+          Text(
+            'Miembros en este espacio',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: isDark
+                  ? const Color(0xFF94A3B8)
+                  : const Color(0xFF64748B),
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // Estado del co-padre si falta
+          if (!hasCoParent)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF242830)
+                    : const Color(0xFFFFFBEB),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFFB45309).withValues(alpha: 0.5)
+                      : const Color(0xFFFDE68A),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.person_add_alt_1_rounded,
+                    color: isDark
+                        ? const Color(0xFFFBBF24)
+                        : const Color(0xFFD97706),
+                    size: 22,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Invita a tu co-padre',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF92400E),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Comparte tu código o enlace directo para coordinar sin intermediarios.',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: isDark
+                                ? const Color(0xFFD1D5DB)
+                                : const Color(0xFFB45309),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          // Botón destacado: Invitar al co-padre / Generar código
+          Material(
+            color: surfaceElevated,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: _generateInvite,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color:
+                            const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.share_rounded,
+                        color: Color(0xFF3B82F6),
+                        size: 18,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Invitar a la familia / Co-padre',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Generar código o enlace de WhatsApp',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: isDark
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF64748B),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          // Botón secundario: Ajustar régimen de custodia
+          Material(
+            color: surfaceElevated,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const CustodyHolidaysScreen(),
+                  ),
+                );
+                if (mounted) _loadFamilyData();
+              },
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color:
+                            const Color(0xFF059669).withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.calendar_month_rounded,
+                        color: Color(0xFF059669),
+                        size: 18,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Régimen y Días Festivos',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Configurar alternancia de festivos y turnos',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: isDark
+                          ? const Color(0xFF94A3B8)
+                          : const Color(0xFF64748B),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Zona discreta para cambiar de familia
+          if (!_showSwitchFamilyInput)
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  setState(() => _showSwitchFamilyInput = true);
+                },
+                child: Text(
+                  '¿Deseas cambiar o unirte a otro espacio familiar?',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isDark
+                        ? const Color(0xFF64748B)
+                        : const Color(0xFF94A3B8),
+                  ),
+                ),
+              ),
+            )
+          else ...[
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: surfaceElevated,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: borderCol),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Unirse a otra familia con código:',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () =>
+                            setState(() => _showSwitchFamilyInput = false),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _codeController,
+                    decoration: const InputDecoration(
+                      labelText: 'Código de 8 caracteres',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    maxLength: 8,
+                  ),
+                  const SizedBox(height: 8),
+                  ElevatedButton(
+                    onPressed: () async {
+                      _joinFamily();
+                      _loadFamilyData();
+                    },
+                    child: const Text('Cambiar y Unirse'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

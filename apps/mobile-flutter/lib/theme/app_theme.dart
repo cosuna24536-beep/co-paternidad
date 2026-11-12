@@ -2,24 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
-  // Paleta Claro (Soft-Modern Human-Centric)
-  static const Color primaryLight = Color(0xFF0058BE);
-  static const Color secondaryLight = Color(0xFF006C49);
-  static const Color tertiaryLight = Color(0xFF825100);
-  static const Color backgroundLight = Color(0xFFF8FAFC);
+  // Paleta Claro (Nordic Pure Paper & Calma)
+  static const Color primaryLight = Color(0xFF1D4ED8);
+  static const Color secondaryLight = Color(0xFF059669);
+  static const Color tertiaryLight = Color(0xFFD97706);
+  static const Color backgroundLight = Color(0xFFF8F9FA);
   static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color outlineLight = Color(0xFFCBD5E1);
+  static const Color outlineLight = Color(0xFFE5E7EB);
   static const Color onSurfaceLight = Color(0xFF0F172A);
-  static const Color onSurfaceVariantLight = Color(0xFF475569);
+  static const Color onSurfaceVariantLight = Color(0xFF64748B);
 
-  // Paleta Oscuro (Deep Slate & Eye-Comfort)
-  static const Color primaryDark = Color(0xFF4D8EFF);
+  // Paleta Oscuro (Nordic Slate & Calma)
+  static const Color primaryDark = Color(0xFF3B82F6);
   static const Color secondaryDark = Color(0xFF10B981);
   static const Color tertiaryDark = Color(0xFFF59E0B);
-  static const Color backgroundDark = Color(0xFF090D16);
-  static const Color surfaceDark = Color(0xFF111827);
-  static const Color outlineDark = Color(0xFF1F2937);
-  static const Color onSurfaceDark = Color(0xFFF8FAFC);
+  static const Color backgroundDark = Color(0xFF121316);
+  static const Color surfaceDark = Color(0xFF1C1E22);
+  static const Color surfaceElevatedDark = Color(0xFF242830);
+  static const Color outlineDark = Color(0xFF2B303A);
+  static const Color onSurfaceDark = Color(0xFFF1F5F9);
   static const Color onSurfaceVariantDark = Color(0xFF94A3B8);
 
   static const Color errorColor = Color(0xFFEF4444);
@@ -114,11 +115,11 @@ class AppTheme {
       colorScheme: const ColorScheme(
         brightness: Brightness.dark,
         primary: primaryDark,
-        onPrimary: Color(0xFF090D16),
+        onPrimary: Colors.white,
         secondary: secondaryDark,
-        onSecondary: Color(0xFF090D16),
+        onSecondary: Colors.white,
         tertiary: tertiaryDark,
-        onTertiary: Color(0xFF090D16),
+        onTertiary: Colors.white,
         error: errorColor,
         onError: Colors.white,
         surface: surfaceDark,
@@ -141,7 +142,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryDark,
-          foregroundColor: const Color(0xFF090D16),
+          foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -170,17 +171,17 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF1E293B),
+        fillColor: surfaceElevatedDark,
         hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
         prefixIconColor: const Color(0xFF94A3B8),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFF334155)),
+          borderSide: const BorderSide(color: outlineDark),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFF334155)),
+          borderSide: const BorderSide(color: outlineDark),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),

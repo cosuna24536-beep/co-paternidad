@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../screens/custody_setup_screen.dart';
 import '../services/family_service.dart';
+import 'tactile_3d_button.dart';
 
 class CustodyBanner extends StatelessWidget {
   final Map<String, dynamic>? arrangement;
@@ -121,11 +123,11 @@ class CustodyBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
           color: isDark
-              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-              : const Color(0xFFE3E9F3),
+              ? const Color(0xFF2B303A)
+              : const Color(0xFFE5E7EB),
         ),
       ),
-      color: isDark ? const Color(0xFF111827) : Colors.white,
+      color: isDark ? const Color(0xFF1C1E22) : Colors.white,
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -135,13 +137,16 @@ class CustodyBanner extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                color: isDark ? const Color(0xFF242830) : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(11),
+                border: Border.all(
+                  color: isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0),
+                ),
               ),
               child: Icon(
                 Icons.calendar_month_rounded,
-                color: theme.colorScheme.primary,
-                size: 22,
+                color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
+                size: 20,
               ),
             ),
             const SizedBox(width: 12),
@@ -153,48 +158,67 @@ class CustodyBanner extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFFB45309).withValues(alpha: 0.28)
+                          ? const Color(0xFF242830)
                           : const Color(0xFFFEF3C7),
                       borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: isDark
+                            ? const Color(0xFF383F4D)
+                            : const Color(0xFFFDE68A),
+                        width: 0.8,
+                      ),
                     ),
                     child: Text(
                       '⇄ ${typeLabel.toUpperCase()}',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.4,
                         fontSize: 11,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 6),
                   Text(
                     isFlexible || turnoName == null ? 'Sin turno fijo programado hoy' : 'Turno de $turnoName',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
-                      color: theme.colorScheme.onSurface,
+                      color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            OutlinedButton(
-              onPressed: () async {
-                HapticFeedback.lightImpact();
+            Tactile3DButton(
+              onTap: () async {
                 final result = await Navigator.of(context).push<bool>(
                   MaterialPageRoute(builder: (_) => const CustodySetupScreen(isChangeRequest: true)),
                 );
                 if (result == true) onRefresh?.call();
               },
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(74, 42),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                side: BorderSide(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              borderRadius: 11,
+              depth: 2.2,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              constraints: const BoxConstraints(minHeight: 46),
+              backgroundColor: isDark ? const Color(0xFF242830) : Colors.white,
+              borderColor: isDark ? const Color(0xFF384358) : const Color(0xFFCBD5E1),
+              highlightColor: isDark
+                  ? Colors.white.withValues(alpha: 0.10)
+                  : Colors.white.withValues(alpha: 0.90),
+              shadowColor: isDark ? const Color(0xFF101216) : const Color(0xFFCBD5E1),
+              semanticLabel: 'Cambiar régimen de custodia',
+              child: Center(
+                child: Text(
+                  'Cambiar',
+                  style: GoogleFonts.inter(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+                  ),
+                ),
               ),
-              child: const Text('Cambiar', style: TextStyle(fontSize: 12.5)),
             ),
           ],
         ),

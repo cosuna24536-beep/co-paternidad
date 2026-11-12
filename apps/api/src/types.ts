@@ -4,6 +4,7 @@ export type AuthUser = {
   displayName: string;
   email: string;
   id: string;
+  photoUrl?: string | null;
 };
 
 export type AuthedRequest = {

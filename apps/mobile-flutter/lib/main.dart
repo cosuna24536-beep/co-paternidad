@@ -32,7 +32,9 @@ void main() async {
       if (errorString.contains('Failed to load font') ||
           errorString.contains('fonts.gstatic.com') ||
           errorString.contains('Text shadow') ||
-          errorString.contains('multiple heroes that share the same tag')) {
+          errorString.contains('multiple heroes that share the same tag') ||
+          errorString.contains('Could not find a generator for route') ||
+          errorString.contains('_onUnknownRoute')) {
         FirebaseCrashlytics.instance.recordError(
           details.exception,
           details.stack,
@@ -49,7 +51,9 @@ void main() async {
       if (errorString.contains('Failed to load font') ||
           errorString.contains('fonts.gstatic.com') ||
           errorString.contains('Text shadow') ||
-          errorString.contains('multiple heroes that share the same tag')) {
+          errorString.contains('multiple heroes that share the same tag') ||
+          errorString.contains('Could not find a generator for route') ||
+          errorString.contains('_onUnknownRoute')) {
         FirebaseCrashlytics.instance.recordError(
           error,
           stack,
@@ -115,6 +119,21 @@ class MyApp extends StatelessWidget {
           darkTheme: AppTheme.darkTheme,
           themeMode: themeService.themeMode,
           home: const SplashScreen(),
+          onGenerateRoute: (settings) {
+            // Manejador seguro para cualquier ruta solicitada por intents o plugins
+            return MaterialPageRoute(
+              builder: (_) => const SplashScreen(),
+              settings: settings,
+            );
+          },
+          onUnknownRoute: (settings) {
+            // Evita que Flutter lance FlutterError en _WidgetsAppState._onUnknownRoute
+            debugPrint('[Navigator] Ruta desconocida o deep link entrante manejado de forma segura: ${settings.name}');
+            return MaterialPageRoute(
+              builder: (_) => const SplashScreen(),
+              settings: settings,
+            );
+          },
         );
       },
     );

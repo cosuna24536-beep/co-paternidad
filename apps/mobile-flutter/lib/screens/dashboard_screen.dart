@@ -1,29 +1,29 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../app_features.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
-import 'ai_chat_screen.dart';
 import 'calendar_screen.dart';
 import 'diary_screen.dart';
 import 'expenses_screen.dart';
 import 'family_setup_screen.dart';
 import 'main_screen.dart';
 import 'medical_record_screen.dart';
-import 'messages_screen.dart';
 import 'school_screen.dart';
 import 'settings_screen.dart';
+import 'tasks_screen.dart';
 import 'vault_screen.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/custody_banner.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
+import '../widgets/request_swap_dialog.dart';
 import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/touchable_scale.dart';
+import '../widgets/tactile_3d_button.dart';
 import '../services/theme_service.dart';
 import '../models/subscription.dart';
 
@@ -40,6 +40,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _balance;
   Map<String, dynamic>? _custodyData;
   List<dynamic> _custodySwaps = [];
+  List<Map<String, dynamic>> _tasks = [];
   bool _checkinEnabled = false;
   bool _hasFamily = false;
   bool _isLoading = true;
@@ -71,6 +72,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchCustody(),
         familyService.fetchCustodySwaps(),
         familyService.fetchCheckinSettings(),
+        familyService.fetchTasks(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -82,6 +84,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _checkinEnabled = results[5] is bool
             ? results[5] as bool
             : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
+        _tasks = results[6] as List<Map<String, dynamic>>? ?? [];
       });
     } catch (_) {}
   }
@@ -100,6 +103,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _balance = null;
         _custodyData = null;
         _custodySwaps = [];
+        _tasks = [];
         _checkinEnabled = false;
         _isLoading = false;
       });
@@ -114,6 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchCustody(),
         familyService.fetchCustodySwaps(),
         familyService.fetchCheckinSettings(),
+        familyService.fetchTasks(),
       ]);
 
       if (!mounted) return;
@@ -126,6 +131,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _checkinEnabled = results[5] is bool
             ? results[5] as bool
             : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
+        _tasks = results[6] as List<Map<String, dynamic>>? ?? [];
         _isLoading = false;
       });
     } catch (e) {
@@ -146,20 +152,49 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircleAvatar(
-                radius: 36,
-                backgroundColor: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.1),
-                child: Text(
-                  user?.displayName.isNotEmpty == true
-                      ? user!.displayName[0].toUpperCase()
-                      : 'U',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.primary,
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                    width: 2,
                   ),
+                ),
+                child: ClipOval(
+                  child: (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
+                      ? Image.network(
+                          user.photoUrl!,
+                          width: 76,
+                          height: 76,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Center(
+                            child: Text(
+                              user.displayName.isNotEmpty == true
+                                  ? user.displayName[0].toUpperCase()
+                                  : 'U',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        )
+                      : Center(
+                          child: Text(
+                            user?.displayName.isNotEmpty == true
+                                ? user!.displayName[0].toUpperCase()
+                                : 'U',
+                            style: TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                        ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -351,7 +386,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     18,
                     18,
                     18,
-                    bottomInset > 0 ? bottomInset + 100 : 100,
+                    bottomInset > 0 ? bottomInset + 120 : 120,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,19 +420,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             onCheckinUpdated: _loadData,
                           ),
                         ],
+                        const SizedBox(height: 14),
+                        _buildNowAndNextSection(context),
                       ],
-                      const SizedBox(height: 14),
-                      _buildToolsInlineHeader(),
-                      const SizedBox(height: 10),
-                      _buildActionGrid(context),
-                      const SizedBox(height: 24),
-                      _buildChildrenRow(),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 18),
                       _buildSectionHeader(
                         'Próximo evento',
                         'Lo que sigue para tu familia',
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       if (_isLoading)
                         const ShimmerListCard()
                       else if (!_hasFamily)
@@ -406,12 +437,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         _buildEmptyEventCard()
                       else
                         _buildNextEventCard(_nextEvents.first),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 22),
+                      _buildToolsInlineHeader(),
+                      const SizedBox(height: 12),
+                      _buildActionGrid(context),
+                      const SizedBox(height: 24),
+                      _buildChildrenRow(),
+                      const SizedBox(height: 24),
                       _buildSectionHeader(
                         'Estado del hogar',
                         'Señales rápidas para operar sin fricción',
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       _buildInsightRow(theyOwe, iOwe),
                     ],
                   ),
@@ -509,6 +546,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       if (sub == null) return const SizedBox.shrink();
                       final isPlus = sub.hasAiAccess;
                       final isTrial = sub.isTrialing;
+                      if (!isPlus && !isTrial) return const SizedBox.shrink();
                       return Container(
                         margin: const EdgeInsets.only(left: 6),
                         padding: const EdgeInsets.symmetric(
@@ -516,17 +554,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
-                          color: (isPlus || isTrial)
-                              ? (isDark
-                                    ? const Color(
-                                        0xFF7C3AED,
-                                      ).withValues(alpha: 0.3)
-                                    : const Color(0xFFF3E8FF))
-                              : (isDark
-                                    ? const Color(
-                                        0xFF0058BE,
-                                      ).withValues(alpha: 0.3)
-                                    : const Color(0xFFEBF3FF)),
+                          color: isDark
+                              ? const Color(0xFF7C3AED).withValues(alpha: 0.3)
+                              : const Color(0xFFF3E8FF),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -534,13 +564,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: (isPlus || isTrial)
-                                ? (isDark
-                                      ? const Color(0xFFA78BFA)
-                                      : const Color(0xFF7C3AED))
-                                : (isDark
-                                      ? const Color(0xFF60A5FA)
-                                      : const Color(0xFF0058BE)),
+                            color: isDark
+                                ? const Color(0xFFA78BFA)
+                                : const Color(0xFF7C3AED),
                           ),
                         ),
                       );
@@ -574,18 +600,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Container(
               width: 36,
               height: 36,
-              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: const Color(0xFF2563EB),
                 borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                initial,
-                style: GoogleFonts.inter(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13.5,
+                border: Border.all(
+                  color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
                 ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(11),
+                child: (authService.currentUser?.photoUrl != null &&
+                        authService.currentUser!.photoUrl!.isNotEmpty)
+                    ? Image.network(
+                        authService.currentUser!.photoUrl!,
+                        width: 36,
+                        height: 36,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Center(
+                          child: Text(
+                            initial,
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
+                      )
+                    : Center(
+                        child: Text(
+                          initial,
+                          style: GoogleFonts.inter(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
               ),
             ),
           ),
@@ -595,6 +646,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildHeroCard(BuildContext context, double theyOwe, double iOwe) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final arr = _custodyData?['arrangement'] as Map<String, dynamic>?;
     final pctA = (arr?['expenseSplitPctA'] ?? arr?['expense_split_pct_a'] as num?)?.toInt() ?? 50;
     final pctB = 100 - pctA;
@@ -614,20 +667,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF12325F), Color(0xFF0F5CCB)],
-        ),
+        color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
+          color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
+          width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F5CCB).withValues(alpha: 0.28),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.3)
+                : const Color(0xFF0F172A).withValues(alpha: 0.05),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -648,7 +700,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: GoogleFonts.inter(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -656,7 +708,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       childrenSummary,
                       style: GoogleFonts.inter(
                         fontSize: 11.5,
-                        color: Colors.white.withValues(alpha: 0.82),
+                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                       ),
                     ),
                   ],
@@ -666,15 +718,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
+                    color: isDark ? const Color(0xFF242830) : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: isDark ? const Color(0xFF333842) : const Color(0xFFE2E8F0),
+                    ),
                   ),
                   child: Text(
                     '$pctA% / $pctB%',
                     style: GoogleFonts.inter(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -688,7 +743,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: _buildHeroMetric(
                   'Te deben',
                   '\$${theyOwe.toStringAsFixed(0)}',
-                  const Color(0xFF75F0C4),
+                  theyOwe > 0
+                      ? (isDark ? const Color(0xFF34D399) : const Color(0xFF059669))
+                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -696,7 +753,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: _buildHeroMetric(
                   'Debes',
                   '\$${iOwe.toStringAsFixed(0)}',
-                  const Color(0xFFFFC097),
+                  iOwe > 0
+                      ? (isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C))
+                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
                 ),
               ),
               const SizedBox(width: 8),
@@ -706,7 +765,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   !_hasFamily
                       ? 'Sin familia'
                       : (iOwe == 0 ? 'Al día' : 'Pendiente'),
-                  Colors.white,
+                  isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
                 ),
               ),
             ],
@@ -785,12 +844,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildHeroMetric(String label, String value, Color accent) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
-      padding: const EdgeInsets.all(11),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
+        color: isDark ? const Color(0xFF242830) : const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -800,7 +864,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: Colors.white.withValues(alpha: 0.9),
+              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
             ),
           ),
           const SizedBox(height: 5),
@@ -810,7 +874,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               fontSize: 15,
               fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],
-              color: accent == const Color(0xFF0E5CC9) ? Colors.white : accent,
+              color: accent,
             ),
           ),
         ],
@@ -1210,19 +1274,484 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _buildNowAndNextSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final now = DateTime.now();
+
+    const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const monthNames = [
+      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
+      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
+    ];
+    final todayLabel = '${dayNames[now.weekday - 1]} ${now.day} ${monthNames[now.month - 1]}';
+
+    // Filtrar eventos de hoy
+    final todayEvents = _nextEvents.where((e) {
+      final dateStr = (e['eventDate'] ?? e['date'] ?? '').toString();
+      if (dateStr.isEmpty) return false;
+      try {
+        final d = DateTime.parse(dateStr);
+        return d.year == now.year && d.month == now.month && d.day == now.day;
+      } catch (_) {
+        return false;
+      }
+    }).toList();
+
+    // Filtrar tareas pendientes relevantes (hoy o prioridad alta)
+    final todayTasks = _tasks.where((t) {
+      if (t['status'] == 'completed') return false;
+      final dueDate = t['due_date']?.toString();
+      if (dueDate != null && dueDate.isNotEmpty) {
+        try {
+          final d = DateTime.parse(dueDate);
+          if (d.year == now.year && d.month == now.month && d.day == now.day) {
+            return true;
+          }
+        } catch (_) {}
+      }
+      return t['priority'] == 'high';
+    }).toList();
+
+    final hasItems = todayEvents.isNotEmpty || todayTasks.isNotEmpty;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF2B303A)
+              : const Color(0xFFE5E7EB),
+          width: 1.0,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.25)
+                : const Color(0xFF0F172A).withValues(alpha: 0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Encabezado editorial de la sección
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF3B82F6),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Text(
+                    'Logística de Hoy',
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF242830)
+                      : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFF2E3440)
+                        : const Color(0xFFE2E8F0),
+                    width: 0.8,
+                  ),
+                ),
+                child: Text(
+                  todayLabel,
+                  style: GoogleFonts.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: isDark
+                        ? const Color(0xFF94A3B8)
+                        : const Color(0xFF475569),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+
+          // Carrusel horizontal o empty state sereno
+          if (!hasItems)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF181A1F)
+                    : const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF242830)
+                      : const Color(0xFFE2E8F0),
+                  width: 0.8,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF065F46).withValues(alpha: 0.3)
+                          : const Color(0xFFEAF7F0),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: const Icon(
+                      Icons.spa_outlined,
+                      size: 17,
+                      color: Color(0xFF10B981),
+                    ),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Día despejado de pendientes',
+                          style: GoogleFonts.inter(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          'Sin citas médicas ni tareas programadas para hoy.',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            color: isDark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            SizedBox(
+              height: 98,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                children: [
+                  ...todayEvents.map((ev) {
+                    final title = ev['title'] as String? ?? 'Evento';
+                    final time = ev['eventTime'] ?? ev['time'] ?? 'Hoy';
+                    final loc = ev['location'] as String? ?? '';
+                    return Container(
+                      width: 215,
+                      margin: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsets.all(11),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1E293B).withValues(alpha: 0.7)
+                            : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFCBD5E1),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2563EB)
+                                      .withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  time.toString(),
+                                  style: GoogleFonts.inter(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFF60A5FA),
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures()
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              const Icon(
+                                Icons.calendar_today_rounded,
+                                size: 14,
+                                color: Color(0xFF60A5FA),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          if (loc.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              loc,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(
+                                fontSize: 10.5,
+                                color: isDark
+                                    ? const Color(0xFF94A3B8)
+                                    : const Color(0xFF64748B),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  }),
+                  ...todayTasks.map((t) {
+                    final title = t['title'] as String? ?? 'Tarea';
+                    final isHigh = t['priority'] == 'high';
+                    return Container(
+                      width: 215,
+                      margin: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsets.all(11),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF1E293B).withValues(alpha: 0.7)
+                            : const Color(0xFFF1F5F9),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFF334155)
+                              : const Color(0xFFCBD5E1),
+                          width: 0.8,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isHigh
+                                      ? const Color(0xFFEF4444)
+                                          .withValues(alpha: 0.18)
+                                      : const Color(0xFF0284C7)
+                                          .withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  isHigh ? 'Urgente' : 'Pendiente',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: isHigh
+                                        ? const Color(0xFFF87171)
+                                        : const Color(0xFF38BDF8),
+                                  ),
+                                ),
+                              ),
+                              const Spacer(),
+                              const Icon(
+                                Icons.task_alt_rounded,
+                                size: 15,
+                                color: Color(0xFF38BDF8),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.inter(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Tarea familiar',
+                            style: GoogleFonts.inter(
+                              fontSize: 10.5,
+                              color: isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+
+          // Banda de 3 accesos rápidos contextuales
+          _buildQuickActionsStrip(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickActionsStrip(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    Widget buildPill({
+      required IconData icon,
+      required String label,
+      required Color iconColor,
+      required VoidCallback onTap,
+    }) {
+      return Expanded(
+        child: Tactile3DButton(
+          onTap: onTap,
+          borderRadius: 12,
+          depth: 2.2,
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          constraints: const BoxConstraints(minHeight: 48),
+          backgroundColor: isDark ? const Color(0xFF22262E) : Colors.white,
+          borderColor: isDark ? const Color(0xFF333B48) : const Color(0xFFE2E8F0),
+          highlightColor: isDark
+              ? Colors.white.withValues(alpha: 0.08)
+              : Colors.white.withValues(alpha: 0.95),
+          shadowColor: isDark ? const Color(0xFF111317) : const Color(0xFFCBD5E1),
+          semanticLabel: label,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 14, color: iconColor),
+              ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        buildPill(
+          icon: Icons.add_card_rounded,
+          label: 'Gasto',
+          iconColor: const Color(0xFFF97316),
+          onTap: () {
+            if (!MainScreen.switchTab(context, 2)) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+              );
+            }
+          },
+        ),
+        const SizedBox(width: 8),
+        buildPill(
+          icon: Icons.add_task_rounded,
+          label: 'Tarea',
+          iconColor: const Color(0xFF0284C7),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const TasksScreen()),
+            );
+          },
+        ),
+        const SizedBox(width: 8),
+        buildPill(
+          icon: Icons.swap_horiz_rounded,
+          label: 'Turno',
+          iconColor: const Color(0xFFEAB308),
+          onTap: () {
+            showDialog<bool>(
+              context: context,
+              builder: (ctx) => RequestSwapDialog(initialDate: DateTime.now()),
+            ).then((val) {
+              if (val == true) _loadData();
+            });
+          },
+        ),
+      ],
+    );
+  }
+
   Widget _buildToolsInlineHeader() {
     final theme = Theme.of(context);
 
-    return RichText(
-      text: TextSpan(
-        style: GoogleFonts.inter(
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-          color: theme.colorScheme.onSurface,
-        ),
-        children: [
-          const TextSpan(text: 'Herramientas clave'),
-        ],
+    return Text(
+      'Módulos de Apoyo Familiar',
+      style: GoogleFonts.inter(
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        color: theme.colorScheme.onSurface,
       ),
     );
   }
@@ -1240,52 +1769,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         _buildActionCard(
-          icon: Icons.receipt_long_rounded,
-          title: 'Gastos',
-          subtitle: 'Comprobantes y balance 50/50.',
-          accent: const Color(0xFFFFF0E7),
-          iconColor: const Color(0xFFF27A32),
-          onTap: () {
-            if (!MainScreen.switchTab(context, 2)) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-              );
-            }
-          },
-        ),
-        _buildActionCard(
-          icon: Icons.calendar_month_rounded,
-          title: 'Calendario',
-          subtitle: 'Turnos, festivos y traslados.',
-          accent: const Color(0xFFEAF0FF),
-          iconColor: const Color(0xFF315FD6),
-          onTap: () {
-            if (!MainScreen.switchTab(context, 1)) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const CalendarScreen()),
-              );
-            }
-          },
-        ),
-        _buildActionCard(
-          icon: Icons.auto_stories_rounded,
-          title: 'Diario familiar',
-          subtitle: 'Hitos, recuerdos y momentos especiales.',
-          accent: const Color(0xFFF3EEFF),
-          iconColor: const Color(0xFF7653D6),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const DiaryScreen()),
-            );
-          },
-        ),
-        _buildActionCard(
           icon: Icons.medical_services_rounded,
-          title: 'Salud',
-          subtitle: 'Alergias, vacunas y recetas médicas.',
+          title: 'Salud Infantil',
+          subtitle: 'Curvas OMS, vacunas y recetas.',
           accent: const Color(0xFFFEE2E2),
           iconColor: const Color(0xFFDC2626),
           onTap: () {
@@ -1298,7 +1784,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _buildActionCard(
           icon: Icons.school_rounded,
           title: 'Escuela',
-          subtitle: 'Circulares, notas y pagos escolares.',
+          subtitle: 'Circulares, eventos y tareas.',
           accent: const Color(0xFFE0F2FE),
           iconColor: const Color(0xFF0369A1),
           onTap: () {
@@ -1309,48 +1795,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         ),
         _buildActionCard(
-          icon: Icons.chat_bubble_rounded,
-          title: 'Mensajes',
-          subtitle: 'Revisa acuerdos y conversaciones recientes.',
-          accent: const Color(0xFFEAF8F5),
-          iconColor: const Color(0xFF1B9B7B),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const MessagesScreen()),
-            );
-          },
-        ),
-        if (aiFeatureEnabled)
-          _buildActionCard(
-            icon: Icons.smart_toy_rounded,
-            title: 'Asistente IA',
-            subtitle: 'Prepara propuestas de comunicación neutral.',
-            accent: const Color(0xFFF3EEFF),
-            iconColor: const Color(0xFF7653D6),
-            onTap: () {
-              if (!_hasFamily) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Crea o únete a una familia antes de usar el asistente.',
-                    ),
-                  ),
-                );
-                return;
-              }
-              if (!MainScreen.switchTab(context, 3)) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AiChatScreen()),
-                );
-              }
-            },
-          ),
-        _buildActionCard(
           icon: Icons.folder_open_rounded,
-          title: 'Baúl familiar',
-          subtitle: 'Documentos, archivos y respaldo compartido.',
+          title: 'Bóveda Legal',
+          subtitle: 'CURP, actas y pólizas médicas.',
           accent: const Color(0xFFEEF1FE),
           iconColor: const Color(0xFF4A5FD4),
           onTap: () {
@@ -1361,15 +1808,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         ),
         _buildActionCard(
-          icon: Icons.settings_suggest_rounded,
-          title: 'Familia',
-          subtitle: 'Invitaciones, roles y configuración.',
-          accent: const Color(0xFFF6F7FA),
-          iconColor: const Color(0xFF5D6B7C),
+          icon: Icons.auto_stories_rounded,
+          title: 'Diario Familiar',
+          subtitle: 'Hitos, fotos y recuerdos.',
+          accent: const Color(0xFFF3EEFF),
+          iconColor: const Color(0xFF7653D6),
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+              MaterialPageRoute(builder: (_) => const DiaryScreen()),
             );
           },
         ),
@@ -1388,75 +1835,69 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return TouchableScale(
+    return Tactile3DButton(
       onTap: onTap,
-      scaleDown: 0.96,
+      borderRadius: 16,
+      depth: 2.6,
+      padding: const EdgeInsets.all(14),
+      backgroundColor: isDark ? const Color(0xFF1E2127) : Colors.white,
+      borderColor: isDark ? const Color(0xFF2C323E) : const Color(0xFFE2E8F0),
+      highlightColor: isDark
+          ? Colors.white.withValues(alpha: 0.07)
+          : Colors.white.withValues(alpha: 0.95),
+      shadowColor: isDark ? const Color(0xFF101216) : const Color(0xFFCBD5E1),
       semanticLabel: '$title. $subtitle',
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF111827) : Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: isDark
-                ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-                : const Color(0xFFE3E9F3),
-            width: 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: isDark
-                  ? Colors.black.withValues(alpha: 0.25)
-                  : const Color(0xFF0B1C30).withValues(alpha: 0.04),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: isDark ? iconColor.withValues(alpha: 0.16) : accent,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, color: iconColor, size: 18),
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.onSurface,
-                    ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF262B34) : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: isDark ? const Color(0xFF333B48) : const Color(0xFFE2E8F0),
                   ),
                 ),
-              ],
-            ),
-            const Spacer(),
-            Text(
-              subtitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                height: 1.35,
-                color: isDark
-                    ? const Color(0xFF94A3B8)
-                    : const Color(0xFF667085),
+                child: Icon(
+                  icon,
+                  color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
+                  size: 18,
+                ),
               ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.inter(
+                    fontSize: 13,
+                    height: 1.15,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Spacer(),
+          Text(
+            subtitle,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.inter(
+              fontSize: 11,
+              height: 1.35,
+              color: isDark
+                  ? const Color(0xFF94A3B8)
+                  : const Color(0xFF64748B),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

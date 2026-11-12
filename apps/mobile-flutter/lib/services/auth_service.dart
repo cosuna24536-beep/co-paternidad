@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_client.dart';
 import 'biometric_auth_service.dart';
@@ -28,16 +29,33 @@ class User {
   final String id;
   final String email;
   final String displayName;
+  final String? photoUrl;
 
-  User({required this.id, required this.email, required this.displayName});
+  User({
+    required this.id,
+    required this.email,
+    required this.displayName,
+    this.photoUrl,
+  });
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'] ?? '',
       email: json['email'] ?? '',
       displayName: json['displayName'] ?? '',
+      photoUrl: json['photoUrl'] as String? ??
+          json['photo_url'] as String? ??
+          json['avatarUrl'] as String? ??
+          json['avatar_url'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'email': email,
+    'displayName': displayName,
+    if (photoUrl != null) 'photoUrl': photoUrl,
+  };
 }
 
 class AuthService {
@@ -165,6 +183,7 @@ class AuthService {
 
       final GoogleSignInAuthentication auth = account.authentication;
       final String? idToken = auth.idToken;
+      final String? photoUrl = account.photoUrl;
 
       if (idToken == null) {
         throw Exception('No se pudo obtener el token de identidad de Google.');
@@ -174,10 +193,26 @@ class AuthService {
         '/auth/google',
         method: 'POST',
         authenticated: false,
-        body: {'idToken': idToken},
+        body: {
+          'idToken': idToken,
+          if (photoUrl != null && photoUrl.isNotEmpty) 'photoUrl': photoUrl,
+        },
       );
 
       await _applyAuthResult(response);
+      if (photoUrl != null &&
+          photoUrl.isNotEmpty &&
+          _currentUser != null &&
+          (_currentUser!.photoUrl == null || _currentUser!.photoUrl!.isEmpty)) {
+        _currentUser = User(
+          id: _currentUser!.id,
+          email: _currentUser!.email,
+          displayName: _currentUser!.displayName,
+          photoUrl: photoUrl,
+        );
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('cpmx_user_photo_url', photoUrl);
+      }
       return _currentUser!;
     } on GoogleSignInException catch (e) {
       throw Exception(_mapGoogleSignInError(e.toString()));
@@ -227,6 +262,8 @@ class AuthService {
   Future<void> signOut() async {
     await ApiClient.setToken(null);
     await purchasesService.signOut();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('cpmx_user_photo_url');
     _currentUser = null;
     _activeFamilyId = null;
   }
@@ -239,6 +276,21 @@ class AuthService {
       final response = await ApiClient.request('/me');
       if (response != null && response['user'] != null) {
         _currentUser = User.fromJson(response['user']);
+        final prefs = await SharedPreferences.getInstance();
+        final cachedPhoto = prefs.getString('cpmx_user_photo_url');
+        if ((_currentUser!.photoUrl == null || _currentUser!.photoUrl!.isEmpty) &&
+            cachedPhoto != null &&
+            cachedPhoto.isNotEmpty) {
+          _currentUser = User(
+            id: _currentUser!.id,
+            email: _currentUser!.email,
+            displayName: _currentUser!.displayName,
+            photoUrl: cachedPhoto,
+          );
+        } else if (_currentUser!.photoUrl != null && _currentUser!.photoUrl!.isNotEmpty) {
+          await prefs.setString('cpmx_user_photo_url', _currentUser!.photoUrl!);
+        }
+
         _activeFamilyId = response['activeFamilyId'];
         await purchasesService.setFamilyContext(
           userId: _currentUser!.id,
