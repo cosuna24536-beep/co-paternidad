@@ -103,7 +103,7 @@ class _PinAuthDialogState extends State<PinAuthDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       backgroundColor: theme.colorScheme.surface,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -138,7 +138,7 @@ class _PinAuthDialogState extends State<PinAuthDialog> {
                 final isFilled = index < _currentPin.length;
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
                   width: 16,
                   height: 16,
                   decoration: BoxDecoration(
@@ -157,7 +157,7 @@ class _PinAuthDialogState extends State<PinAuthDialog> {
               Text(
                 _errorMessage!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: theme.colorScheme.error, fontSize: 13, fontWeight: FontWeight.w500),
+                style: TextStyle(color: theme.colorScheme.error, fontSize: 14, fontWeight: FontWeight.w500),
               ),
             ],
             const SizedBox(height: 24),
@@ -178,11 +178,11 @@ class _PinAuthDialogState extends State<PinAuthDialog> {
     return Column(
       children: [
         _buildKeypadRow([1, 2, 3], theme),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         _buildKeypadRow([4, 5, 6], theme),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         _buildKeypadRow([7, 8, 9], theme),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [

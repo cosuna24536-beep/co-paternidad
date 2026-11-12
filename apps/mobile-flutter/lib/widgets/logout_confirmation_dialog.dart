@@ -16,7 +16,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
       ),
       backgroundColor: isDark ? const Color(0xFF131D2E) : Colors.white,
       contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
@@ -36,17 +36,17 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
               size: 28,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Text(
             '¿Cerrar sesión?',
             style: TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Text(
             '¿Estás seguro de que deseas salir? Tendrás que volver a iniciar sesión para acceder a tu información familiar.',
             style: TextStyle(
@@ -58,7 +58,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
           ),
         ],
       ),
-      actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+      actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       actions: [
         Row(
           children: [

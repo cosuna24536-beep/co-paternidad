@@ -56,7 +56,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
-                fontSize: 17,
+                fontSize: 16,
               ),
             ),
           ],
@@ -74,7 +74,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
       body: RefreshIndicator(
         onRefresh: _loadMessages,
         child: ListView(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(16),
           children: [
             if (aiFeatureEnabled)
               _buildChatItem(
@@ -143,7 +143,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 bottom: 0,
                 right: 0,
                 child: Container(
-                  padding: const EdgeInsets.all(2),
+                  padding: const EdgeInsets.all(4),
                   decoration: const BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
@@ -159,7 +159,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         ),
         title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4.0),
+          padding: const EdgeInsets.only(top: 4),
           child: Text(
             lastMessage,
             maxLines: 2,
@@ -172,7 +172,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         ),
         trailing: unread > 0
             ? Container(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary,
                   shape: BoxShape.circle,
@@ -181,7 +181,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   unread.toString(),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -194,7 +194,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     Text(
                       time,
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         color: Color(0xFF727785),
                       ),
                     ),

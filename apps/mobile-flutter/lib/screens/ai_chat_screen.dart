@@ -245,7 +245,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       context: context,
       barrierDismissible: true,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Row(
           children: [
             Container(
@@ -264,7 +264,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             Expanded(
               child: Text(
                 title,
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ],
@@ -301,7 +301,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     child: Text(
                       'Esencial incluye 10 consultas IA al mes; Plus incluye 40 por familia al mes.',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF1E293B),
                       ),
@@ -477,7 +477,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: theme.colorScheme.onSurface,
-                    fontSize: 17,
+                    fontSize: 16,
                   ),
                 ),
               ],
@@ -485,7 +485,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             Text(
               'Asistente de redacción',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A),
                 fontWeight: FontWeight.w600,
               ),
@@ -588,12 +588,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
-                            vertical: 6,
+                            vertical: 8,
                           ),
                           child: Text(
                             'Ver planes',
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: isDark
                                   ? const Color(0xFF60A5FA)
@@ -638,8 +638,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
           if (_isTyping)
             Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 8.0,
+                horizontal: 16,
+                vertical: 8,
               ),
               child: Row(
                 children: [
@@ -689,7 +689,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       height: (42 * textScale).clamp(42.0, 56.0),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        padding: const EdgeInsets.symmetric(vertical: 4),
                         itemCount: _quickSuggestions.length,
                         separatorBuilder: (ctx, idx) => const SizedBox(width: 8),
                         itemBuilder: (_, i) {
@@ -712,7 +712,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                                   ? const Color(0xFF3B82F6).withValues(alpha: 0.4)
                                   : const Color(0xFFBFDBFE),
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
                             onPressed: () {
                               HapticFeedback.selectionClick();
                               _messageController.text = prompt;
@@ -724,7 +724,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         },
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                   ],
                   Row(
                 children: [
@@ -738,7 +738,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                           color: isDark
                               ? const Color(0xFF94A3B8)
                               : const Color(0xFF5A6678),
-                          fontSize: 13.5,
+                          fontSize: 14,
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
@@ -750,7 +750,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                             : Colors.grey.shade100,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
-                          vertical: 10,
+                          vertical: 8,
                         ),
                       ),
                       textCapitalization: TextCapitalization.sentences,
@@ -807,13 +807,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 color: isDark ? const Color(0xFF34D399) : Colors.green.shade700,
                 size: 18,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Text(
                 'Propuesta de Evento',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: isDark ? const Color(0xFF6EE7B7) : Colors.green.shade800,
-                  fontSize: 13,
+                  fontSize: 14,
                 ),
               ),
             ],
@@ -829,7 +829,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             _proposalRow(Icons.access_time, proposal['time'] as String, isDark),
           if (proposal['location'] != null)
             _proposalRow(Icons.location_on, proposal['location'] as String, isDark),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -840,7 +840,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 foregroundColor: Colors.white,
                 minimumSize: const Size(0, 44),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
               onPressed: () => _confirmEvent(proposal),
@@ -861,12 +861,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
             size: 14,
             color: isDark ? const Color(0xFF34D399) : Colors.green.shade700,
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 color: isDark ? const Color(0xFFECFDF5) : const Color(0xFF064E3B),
               ),
             ),
@@ -893,8 +893,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
               ? (isDark ? const Color(0xFF1D4ED8) : const Color(0xFF0058BE))
               : (theme.cardTheme.color ?? theme.colorScheme.surface),
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
+            topLeft: const Radius.circular(16),
+            topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isUser ? 18 : 4),
             bottomRight: Radius.circular(isUser ? 4 : 18),
           ),
@@ -928,7 +928,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
               text,
               style: TextStyle(
                 color: isUser ? Colors.white : theme.colorScheme.onSurface,
-                fontSize: 14.5,
+                fontSize: 14,
                 height: 1.4,
               ),
             ),
@@ -959,14 +959,14 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     semanticLabel: 'Insertar mensaje en el chat',
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 7,
+                        horizontal: 8,
+                        vertical: 8,
                       ),
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF3B0764)
                             : const Color(0xFFF3E8FF),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -982,7 +982,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                           Text(
                             'Insertar en chat',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: isDark
                                   ? const Color(0xFFD8B4FE)
@@ -993,7 +993,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   TouchableScale(
                     onTap: () {
                       HapticFeedback.lightImpact();
@@ -1008,7 +1008,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     scaleDown: 0.9,
                     semanticLabel: 'Copiar propuesta al portapapeles',
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1023,7 +1023,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                           Text(
                             'Copiar',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: isDark
                                   ? const Color(0xFFCBD5E1)
@@ -1042,7 +1042,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     color: isUser
                         ? Colors.white70
                         : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678)),
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ],

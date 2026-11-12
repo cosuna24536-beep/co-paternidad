@@ -145,7 +145,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
         tween: Tween(begin: 0.85, end: 1.0),
         builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -243,7 +243,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   Widget _buildStepControls(BuildContext context, ControlsDetails details, ThemeData theme) {
     final isLast = _currentStep == 2;
     return Padding(
-      padding: const EdgeInsets.only(top: 20),
+      padding: const EdgeInsets.only(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -253,7 +253,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
                 color: theme.colorScheme.errorContainer.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: theme.colorScheme.error.withValues(alpha: 0.5)),
               ),
               child: Row(
@@ -263,7 +263,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                   Expanded(
                     child: Text(
                       _error!,
-                      style: TextStyle(color: theme.colorScheme.error, fontSize: 13, fontWeight: FontWeight.w500),
+                      style: TextStyle(color: theme.colorScheme.error, fontSize: 14, fontWeight: FontWeight.w500),
                     ),
                   ),
                 ],
@@ -306,7 +306,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
         final val = t['value'] as String;
         final isSelected = _selectedType == val;
         return Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.only(bottom: 8),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -314,16 +314,16 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                 HapticFeedback.selectionClick();
                 setState(() { _selectedType = val; });
               },
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? theme.colorScheme.primaryContainer.withValues(alpha: 0.22)
                       : theme.colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: isSelected
                         ? theme.colorScheme.primary
@@ -340,7 +340,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                         color: isSelected
                             ? theme.colorScheme.primary.withValues(alpha: 0.15)
                             : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
                         t['icon'] as IconData,
@@ -360,7 +360,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                               color: isSelected ? theme.colorScheme.primary : null,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
                             t['desc'] as String,
                             style: theme.textTheme.bodySmall?.copyWith(
@@ -462,7 +462,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           selectedColor: color.withValues(alpha: 0.22),
           checkmarkColor: color,
           visualDensity: const VisualDensity(horizontal: 1, vertical: 1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           onSelected: (val) {
             HapticFeedback.selectionClick();
             setState(() => days[i] = val);
@@ -500,7 +500,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35)),
           ),
           child: Column(
@@ -511,7 +511,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Text('Base legal del acuerdo', style: theme.textTheme.labelLarge),
         const SizedBox(height: 8),
         DropdownButtonFormField<String?>(
@@ -519,7 +519,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           decoration: InputDecoration(
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
           items: _legalBasisOptions.map((opt) => DropdownMenuItem<String?>(
             value: opt['value'],
@@ -530,7 +530,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
             setState(() => _legalBasis = val);
           },
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -544,10 +544,10 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         // Barra visual proporcional de división de gastos
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(12),
           child: SizedBox(
             height: 12,
             child: Row(
@@ -570,7 +570,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         // Accesos rápidos (presets)
         Row(
           children: [
@@ -607,7 +607,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

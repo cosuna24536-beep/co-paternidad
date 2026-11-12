@@ -139,7 +139,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
           ),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           elevation: 0,
         ),
       ),
@@ -150,7 +150,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
           ),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         ),
       ),
       cardTheme: CardThemeData(
@@ -222,7 +222,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
           ),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           elevation: 0,
         ),
       ),
@@ -233,7 +233,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
           ),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         ),
       ),
       cardTheme: CardThemeData(

@@ -125,7 +125,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       appBar: AppBar(
         title: Text(
           'Bitácora y Reportes',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 18),
+          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
         ),
         actions: [
           IconButton(
@@ -143,7 +143,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelStyle: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13),
+          labelStyle: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
           indicatorColor: theme.colorScheme.primary,
           tabs: const [
             Tab(icon: Icon(Icons.swap_horiz_rounded, size: 20), text: 'Intercambios'),
@@ -197,7 +197,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -229,16 +229,16 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         Text(
           value,
           style: GoogleFonts.inter(
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: FontWeight.w800,
             color: color,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           label,
           style: GoogleFonts.inter(
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
           ),
@@ -328,7 +328,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
   Widget _buildFilterChip(String label, String value, String current, ValueChanged<String> onSelected) {
     final isSelected = current == value;
     return ChoiceChip(
-      label: Text(label, style: TextStyle(fontSize: 11.5, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      label: Text(label, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
       selected: isSelected,
       onSelected: (_) {
         AppHaptics.selection();
@@ -374,11 +374,11 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
     }
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.shade200),
       ),
       child: Column(
@@ -388,19 +388,19 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: badgeColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   badgeText,
-                  style: TextStyle(color: badgeColor, fontSize: 11, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: badgeColor, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
               Text(
                 'Solicitó: $requester',
-                style: TextStyle(fontSize: 11.5, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600),
+                style: TextStyle(fontSize: 12, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600),
               ),
             ],
           ),
@@ -434,7 +434,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
                 ),
                 child: Row(
@@ -444,7 +444,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                     const SizedBox(width: 4),
                     Text(
                       'Firma SHA-256: ${hash.substring(0, 14)}...',
-                      style: GoogleFonts.jetBrainsMono(fontSize: 11, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+                      style: GoogleFonts.jetBrainsMono(fontSize: 12, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
                     ),
                     const SizedBox(width: 4),
                     const Icon(Icons.copy_rounded, size: 11, color: Colors.grey),
@@ -475,11 +475,11 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
     }
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.shade200),
       ),
       child: Column(
@@ -489,25 +489,25 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: isConfirmed
                       ? const Color(0xFF10B981).withValues(alpha: 0.12)
                       : const Color(0xFF3B82F6).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   isConfirmed ? 'Entrega Confirmada' : 'En espera de recepción',
                   style: TextStyle(
                     color: isConfirmed ? const Color(0xFF10B981) : const Color(0xFF3B82F6),
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
               Text(
                 'Por: $userName',
-                style: TextStyle(fontSize: 11.5, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600),
+                style: TextStyle(fontSize: 12, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600),
               ),
             ],
           ),
@@ -515,8 +515,8 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
           Row(
             children: [
               const Icon(Icons.pin_drop_rounded, size: 16, color: Color(0xFF1E3A8A)),
-              const SizedBox(width: 6),
-              Text('Llegada: ${formatDt(checkinTime)}', style: GoogleFonts.inter(fontSize: 12.5, fontWeight: FontWeight.w600)),
+              const SizedBox(width: 8),
+              Text('Llegada: ${formatDt(checkinTime)}', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 4),
@@ -527,7 +527,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                 size: 16,
                 color: isConfirmed ? const Color(0xFF10B981) : Colors.grey,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Text(
                 'Recepción: ${formatDt(confirmedAt)}',
                 style: GoogleFonts.inter(

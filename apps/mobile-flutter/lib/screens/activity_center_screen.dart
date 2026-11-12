@@ -255,7 +255,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                     style: TextStyle(
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                       color: isSelected ? Colors.white : const Color(0xFF475569),
-                      fontSize: 13,
+                      fontSize: 14,
                     ),
                   ),
                   selected: isSelected,
@@ -263,7 +263,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                   backgroundColor: const Color(0xFFF1F5F9),
                   showCheckmark: false,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
                     side: BorderSide(
                       color: isSelected ? const Color(0xFF0E5CC9) : const Color(0xFFE2E8F0),
                     ),
@@ -325,7 +325,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                 : 24,
                           ),
                           itemCount: filteredItems.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) => const SizedBox(height: 8),
                           itemBuilder: (context, index) {
                             final item = filteredItems[index];
                             final desc = _describe(item);
@@ -337,10 +337,10 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                 : (isFather ? 'Papá' : null);
 
                             return Container(
-                              padding: const EdgeInsets.all(14),
+                              padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(16),
                                 border: Border.all(color: const Color(0xFFE8EBF4)),
                                 boxShadow: const [
                                   BoxShadow(
@@ -386,19 +386,19 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                                 padding:
                                                     const EdgeInsets.symmetric(
                                                   horizontal: 8,
-                                                  vertical: 2,
+                                                  vertical: 4,
                                                 ),
                                                 decoration: BoxDecoration(
                                                   color: isMother
                                                       ? const Color(0xFFFCE4EC)
                                                       : const Color(0xFFE3F2FD),
                                                   borderRadius:
-                                                      BorderRadius.circular(8),
+                                                      BorderRadius.circular(12),
                                                 ),
                                                 child: Text(
                                                   roleBadge,
                                                   style: TextStyle(
-                                                    fontSize: 11,
+                                                    fontSize: 12,
                                                     fontWeight: FontWeight.bold,
                                                     color: isMother
                                                         ? const Color(0xFFC2185B)
@@ -413,7 +413,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                           desc.body,
                                           style: const TextStyle(
                                             color: Color(0xFF546274),
-                                            fontSize: 13,
+                                            fontSize: 14,
                                           ),
                                         ),
                                         const SizedBox(height: 8),
@@ -427,7 +427,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                               ),
                                               style: const TextStyle(
                                                 color: Color(0xFF8A96A8),
-                                                fontSize: 11,
+                                                fontSize: 12,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
@@ -435,7 +435,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                               actor,
                                               style: const TextStyle(
                                                 color: Color(0xFF64748B),
-                                                fontSize: 11,
+                                                fontSize: 12,
                                                 fontStyle: FontStyle.italic,
                                               ),
                                             ),

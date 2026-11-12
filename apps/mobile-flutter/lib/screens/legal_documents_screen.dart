@@ -278,7 +278,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
         appBar: AppBar(title: const Text('Registros legales')),
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(32.0),
+            padding: const EdgeInsets.all(32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -316,7 +316,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
           : _documents.isEmpty
           ? Center(
               child: Padding(
-                padding: const EdgeInsets.all(32.0),
+                padding: const EdgeInsets.all(32),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -376,17 +376,17 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                         if (doc['child_name'] != null) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
+                              horizontal: 8,
+                              vertical: 4,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.blue.shade50,
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               'Hijo/a: ${doc['child_name']}',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: Colors.blue.shade700,
                               ),
                             ),

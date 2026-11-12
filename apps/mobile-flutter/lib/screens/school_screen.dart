@@ -138,25 +138,25 @@ class _SchoolScreenState extends State<SchoolScreen> {
           children: [
             Text(
               '¿Deseas enviar este pago escolar al registro de Gastos compartidos?',
-              style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+              style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
             ),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Concepto: $title', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  Text('Concepto: $title', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   const SizedBox(height: 4),
-                  Text('Monto total escolar: \$${amount.toStringAsFixed(2)} MXN', style: const TextStyle(fontSize: 13)),
+                  Text('Monto total escolar: \$${amount.toStringAsFixed(2)} MXN', style: const TextStyle(fontSize: 14)),
                   const SizedBox(height: 4),
                   Text(
                     'Corresponde a cada padre (50%): \$${half.toStringAsFixed(2)} MXN',
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green, fontSize: 13),
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green, fontSize: 14),
                   ),
                 ],
               ),
@@ -498,7 +498,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
-                  fontSize: 17,
+                  fontSize: 16,
                 ),
               ),
             ),
@@ -588,7 +588,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                     ),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(12),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -609,11 +609,11 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     item['title'] as String? ?? '',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 15,
+                                      fontSize: 16,
                                       color: Color(0xFF0B1C30),
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: 4),
                                   Row(
                                     children: [
                                       if (item['event_date'] != null) ...[
@@ -636,7 +636,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                         Text(
                                           'Por: ${item['creator_name']}',
                                           style: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: 12,
                                             color: Colors.grey.shade500,
                                           ),
                                         ),
@@ -662,7 +662,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                           Text(
                             item['description'] as String,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 14,
                               color: Colors.grey.shade800,
                               height: 1.3,
                             ),
@@ -673,7 +673,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                             null) ...[
                           const SizedBox(height: 8),
                           InkWell(
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(12),
                             onTap: () async {
                               final fileId =
                                   item['attachment_file_id'] ??
@@ -704,11 +704,11 @@ class _SchoolScreenState extends State<SchoolScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
-                                vertical: 6,
+                                vertical: 8,
                               ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFF1F5F9),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -718,7 +718,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     size: 14,
                                     color: Color(0xFF0058BE),
                                   ),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 8),
                                   Flexible(
                                     child: Text(
                                       (item['attachment_file_name'] ??
@@ -738,7 +738,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         const Divider(height: 1, color: Color(0xFFECEFF1)),
                         const SizedBox(height: 8),
                         Wrap(
@@ -758,7 +758,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     : isAcknowledged
                                     ? Colors.green.shade50
                                     : Colors.orange.shade50,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: isExpenseSplit
                                       ? Colors.blue.shade200
@@ -791,7 +791,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                         ? 'Enterado(a) ✓'
                                         : 'Pendiente de acuse',
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                       color: isExpenseSplit
                                           ? Colors.blue.shade800
@@ -807,7 +807,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                             OutlinedButton.icon(
                               style: OutlinedButton.styleFrom(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
+                                  horizontal: 8,
                                   vertical: 4,
                                 ),
                                 minimumSize: Size.zero,
@@ -828,7 +828,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     ? 'Desmarcar'
                                     : 'Confirmar enterado(a)',
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: isAcknowledged
                                       ? Colors.grey.shade600
                                       : const Color(0xFF0058BE),
@@ -846,7 +846,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                       ? Colors.grey.shade700
                                       : Colors.white,
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
+                                    horizontal: 8,
                                     vertical: 4,
                                   ),
                                   minimumSize: Size.zero,
@@ -860,7 +860,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 label: Text(
                                   'Dividir al 50% (\$${item['amount_mxn']} MXN)',
                                   style: const TextStyle(
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -885,7 +885,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
   Widget _buildEmptyState(String title, String body) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32.0),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -898,7 +898,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
             const SizedBox(height: 8),
             Text(
               body,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
               textAlign: TextAlign.center,
             ),
           ],
@@ -918,7 +918,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
       appBar: AppBar(title: const Text('Escuela')),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(32.0),
+          padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -935,10 +935,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
               Text(
                 body,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
               ),
               if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
                 ElevatedButton.icon(
                   onPressed: onAction,
                   icon: const Icon(Icons.person_add),

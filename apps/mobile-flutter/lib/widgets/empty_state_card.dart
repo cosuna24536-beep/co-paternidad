@@ -40,7 +40,7 @@ class EmptyStateCard extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B).withAlpha(140) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
         ),
@@ -83,20 +83,20 @@ class EmptyStateCard extends StatelessWidget {
             description,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               height: 1.4,
               color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
             ),
           ),
           if (actionLabel != null && onActionPressed != null) ...[
-            SizedBox(height: isCompact ? 12 : 20),
+            SizedBox(height: isCompact ? 12 : 16),
             Tactile3DButton(
               onTap: onActionPressed,
-              borderRadius: 14,
+              borderRadius: 16,
               depth: 2.8,
               padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? 18 : 24,
-                vertical: isCompact ? 11 : 13,
+                horizontal: isCompact ? 16 : 24,
+                vertical: isCompact ? 12 : 12,
               ),
               constraints: const BoxConstraints(minHeight: 48),
               backgroundColor: color,
@@ -126,7 +126,7 @@ class EmptyStateCard extends StatelessWidget {
                     actionLabel!,
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       letterSpacing: 0.2,
                       color: (isDark && accentColor == null)
                           ? const Color(0xFF090D16)

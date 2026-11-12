@@ -149,10 +149,10 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
     final borderColor = isDark ? const Color(0xFF334155) : Colors.grey.shade200;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
       child: Padding(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(24),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -161,7 +161,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF1E3A8A).withValues(alpha: 0.12),
                       shape: BoxShape.circle,
@@ -176,7 +176,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                         Text(
                           'Cambio de Custodia',
                           style: GoogleFonts.inter(
-                            fontSize: 17,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
@@ -193,24 +193,24 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
               // 1. Fecha original
               Text(
                 'DÍA QUE NECESITAS CAMBIAR',
                 style: GoogleFonts.inter(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
                   color: Colors.grey.shade600,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               InkWell(
                 onTap: () => _pickDate(isOriginal: true),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   decoration: BoxDecoration(
                     color: cardBg,
                     borderRadius: BorderRadius.circular(12),
@@ -219,11 +219,11 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   child: Row(
                     children: [
                       const Icon(Icons.calendar_today_rounded, size: 18, color: Color(0xFF3B82F6)),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _formatDate(_originalDate),
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                       ),
                       const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
@@ -237,18 +237,18 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
               Text(
                 'DÍA QUE PROPONES A CAMBIO (OPCIONAL)',
                 style: GoogleFonts.inter(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
                   color: Colors.grey.shade600,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               InkWell(
                 onTap: () => _pickDate(isOriginal: false),
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   decoration: BoxDecoration(
                     color: cardBg,
                     borderRadius: BorderRadius.circular(12),
@@ -257,13 +257,13 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   child: Row(
                     children: [
                       const Icon(Icons.swap_calls_rounded, size: 18, color: Color(0xFF10B981)),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _proposedDate != null ? _formatDate(_proposedDate!) : 'Sin fecha específica (día libre)',
                           style: TextStyle(
                             fontWeight: _proposedDate != null ? FontWeight.bold : FontWeight.normal,
-                            fontSize: 13.5,
+                            fontSize: 14,
                             color: _proposedDate != null ? null : Colors.grey.shade500,
                           ),
                         ),
@@ -291,7 +291,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                     child: Text(
                       'MOTIVO O MENSAJE',
                       style: GoogleFonts.inter(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                         color: Colors.grey.shade600,
@@ -300,9 +300,9 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   ),
                   InkWell(
                     onTap: _isAiPolishing ? null : _polishWithBiff,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -317,7 +317,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                           Text(
                             _isAiPolishing ? 'Mejorando...' : 'Pulir con IA',
                             style: const TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF7C3AED),
                             ),
@@ -328,53 +328,53 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               TextField(
                 controller: _reasonController,
                 maxLines: 2,
                 maxLength: 250,
                 decoration: InputDecoration(
                   hintText: 'Ej. Tengo viaje de trabajo, ¿podemos cambiarlo por el siguiente fin de semana?',
-                  hintStyle: TextStyle(fontSize: 12.5, color: Colors.grey.shade400),
+                  hintStyle: TextStyle(fontSize: 12, color: Colors.grey.shade400),
                   filled: true,
                   fillColor: cardBg,
                   contentPadding: const EdgeInsets.all(12),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: borderColor)),
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: borderColor)),
                 ),
-                style: const TextStyle(fontSize: 13),
+                style: const TextStyle(fontSize: 14),
               ),
               if (_aiTips.isNotEmpty) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFAF5FF),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFFE9D5FF)),
                   ),
                   child: Row(
                     children: [
                       const Icon(Icons.check_circle_outline, size: 14, color: Color(0xFF7C3AED)),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Tono BIFF: ${_aiTips.join(" · ")}',
-                          style: const TextStyle(fontSize: 11, color: Color(0xFF6B21A8), fontStyle: FontStyle.italic),
+                          style: const TextStyle(fontSize: 12, color: Color(0xFF6B21A8), fontStyle: FontStyle.italic),
                         ),
                       ),
                     ],
                   ),
                 ),
               ],
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
 
               // Expiración informativa
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
                 ),
                 child: const Row(
@@ -384,13 +384,13 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                     Expanded(
                       child: Text(
                         'La solicitud expira 24 horas antes del día solicitado si no hay respuesta.',
-                        style: TextStyle(fontSize: 11, color: Colors.amber),
+                        style: TextStyle(fontSize: 12, color: Colors.amber),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
               // Botones de acción
               Row(

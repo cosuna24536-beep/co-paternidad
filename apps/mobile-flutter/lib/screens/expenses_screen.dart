@@ -218,14 +218,14 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         decimal: true,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'División del gasto: $splitPctA% / ${100 - splitPctA}%',
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                          fontSize: 14,
                           fontFeatures: [FontFeature.tabularFigures()],
                           color: Colors.grey,
                         ),
@@ -242,7 +242,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           label: Text(
                             label,
                             style: const TextStyle(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               fontFeatures: [FontFeature.tabularFigures()],
                             ),
@@ -271,7 +271,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         'Evidencia (Opcional)',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 13,
+                          fontSize: 14,
                           color: Colors.grey,
                         ),
                       ),
@@ -279,12 +279,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     const SizedBox(height: 8),
                     if (selectedFileName != null)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: Theme.of(
                             context,
                           ).colorScheme.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
@@ -530,7 +530,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       children: [
                         Text(
                           'Estado de Cuenta Familiar',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                         ),
                         Text(
                           'Documento de Apoyo y Transparencia',
@@ -549,10 +549,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
@@ -562,7 +562,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               child: Text(
                                 'Folio: $folio',
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontFamily: 'monospace',
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF1E293B),
@@ -577,15 +577,15 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         children: [
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFEFF6FF),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('Registrado', style: TextStyle(fontSize: 11, color: Color(0xFF1E40AF))),
+                                  const Text('Registrado', style: TextStyle(fontSize: 12, color: Color(0xFF1E40AF))),
                                   const SizedBox(height: 4),
                                   Text(
                                     '\$${totalExpenses.toStringAsFixed(2)}',
@@ -598,15 +598,15 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFDCFCE7),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text('Liquidado', style: TextStyle(fontSize: 11, color: Color(0xFF166534))),
+                                  const Text('Liquidado', style: TextStyle(fontSize: 12, color: Color(0xFF166534))),
                                   const SizedBox(height: 4),
                                   Text(
                                     '\$${totalSettled.toStringAsFixed(2)}',
@@ -621,10 +621,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       const SizedBox(height: 8),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: totalPending > 0 ? const Color(0xFFFFF7ED) : const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: totalPending > 0 ? const Color(0xFFFFEDD5) : const Color(0xFFE2E8F0),
                           ),
@@ -654,7 +654,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       const SizedBox(height: 16),
                       const Text(
                         'Partidas de gasto registradas:',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       ...expenses.map((e) {
@@ -663,7 +663,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         final status = e['status'] as String? ?? 'pending';
                         final isSettled = status == 'settled';
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 6.0),
+                          padding: const EdgeInsets.only(bottom: 8),
                           child: Row(
                             children: [
                               Icon(
@@ -671,7 +671,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 size: 14,
                                 color: isSettled ? const Color(0xFF16A34A) : const Color(0xFFEA580C),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   desc,
@@ -694,7 +694,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       const SizedBox(height: 8),
                       Text(
                         report['legalNotice'] as String? ?? '',
-                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontStyle: FontStyle.italic),
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), fontStyle: FontStyle.italic),
                       ),
                     ],
                   ),
@@ -779,7 +779,7 @@ ${report['legalNotice']}
         final isSheetDark = sheetTheme.brightness == Brightness.dark;
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -787,7 +787,7 @@ ${report['legalNotice']}
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: isSheetDark
                             ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
@@ -800,7 +800,7 @@ ${report['legalNotice']}
                         size: 24,
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -825,11 +825,11 @@ ${report['legalNotice']}
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
                       color: isSheetDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                     ),
@@ -854,7 +854,7 @@ ${report['legalNotice']}
                   subtitle: Text(
                     'Guarda el archivo PDF directamente en tu carpeta de Descargas',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                     ),
                   ),
@@ -895,11 +895,11 @@ ${report['legalNotice']}
                     }
                   },
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
                       color: isSheetDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                     ),
@@ -924,7 +924,7 @@ ${report['legalNotice']}
                   subtitle: Text(
                     'Mensaje cordial pre-redactado + PDF informativo adjunto',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                     ),
                   ),
@@ -948,11 +948,11 @@ ${report['legalNotice']}
                     }
                   },
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
                       color: isSheetDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                     ),
@@ -975,7 +975,7 @@ ${report['legalNotice']}
                   subtitle: Text(
                     'Abre el diálogo nativo para compartir en Drive, correo o imprimir',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                     ),
                   ),
@@ -1077,7 +1077,7 @@ ${report['legalNotice']}
                   Expanded(
                     child: Text(
                       titleText,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                   ),
                 ],
@@ -1093,7 +1093,7 @@ ${report['legalNotice']}
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1106,7 +1106,7 @@ ${report['legalNotice']}
                             Text(
                               amountText,
                               style: const TextStyle(
-                                fontSize: 20,
+                                fontSize: 22,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF0F172A),
                               ),
@@ -1127,7 +1127,7 @@ ${report['legalNotice']}
                     const SizedBox(height: 16),
                     const Text(
                       'Comprobante de pago (Opcional):',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                     ),
                     const SizedBox(height: 8),
                     if (selectedFileName != null)
@@ -1135,7 +1135,7 @@ ${report['legalNotice']}
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
@@ -1145,7 +1145,7 @@ ${report['legalNotice']}
                               child: Text(
                                 selectedFileName!,
                                 style: const TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   color: Color(0xFF166534),
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -1170,21 +1170,21 @@ ${report['legalNotice']}
                         children: [
                           Expanded(
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               onTap: () => pickEvidenceImage(ImageSource.camera),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF8FAFC),
                                   border: Border.all(color: const Color(0xFFCBD5E1)),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: const [
                                     Icon(Icons.camera_alt_outlined, size: 20, color: Color(0xFF334155)),
                                     SizedBox(height: 4),
-                                    Text('Cámara', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                    Text('Cámara', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
                                   ],
                                 ),
                               ),
@@ -1193,21 +1193,21 @@ ${report['legalNotice']}
                           const SizedBox(width: 8),
                           Expanded(
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               onTap: () => pickEvidenceImage(ImageSource.gallery),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF8FAFC),
                                   border: Border.all(color: const Color(0xFFCBD5E1)),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: const [
                                     Icon(Icons.photo_outlined, size: 20, color: Color(0xFF334155)),
                                     SizedBox(height: 4),
-                                    Text('Galería', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                    Text('Galería', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
                                   ],
                                 ),
                               ),
@@ -1216,21 +1216,21 @@ ${report['legalNotice']}
                           const SizedBox(width: 8),
                           Expanded(
                             child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               onTap: pickEvidenceFile,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF8FAFC),
                                   border: Border.all(color: const Color(0xFFCBD5E1)),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: const [
                                     Icon(Icons.attach_file, size: 20, color: Color(0xFF334155)),
                                     SizedBox(height: 4),
-                                    Text('Archivo', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
+                                    Text('Archivo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF334155))),
                                   ],
                                 ),
                               ),
@@ -1358,7 +1358,7 @@ ${report['legalNotice']}
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: theme.colorScheme.onSurface,
-                fontSize: 18,
+                fontSize: 16,
               ),
             ),
           ],
@@ -1393,7 +1393,7 @@ ${report['legalNotice']}
       ),
       body: _isLoading
           ? Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(16),
               child: ListView(
                 physics: const NeverScrollableScrollPhysics(),
                 children: const [
@@ -1436,13 +1436,13 @@ ${report['legalNotice']}
                         Text(
                           'ESTADO DE CUENTA',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         Text(
                           'Balance del Mes',
                           style: TextStyle(
@@ -1500,7 +1500,7 @@ ${report['legalNotice']}
                             final pctO = 100 - pctM;
 
                             return Container(
-                              margin: const EdgeInsets.only(top: 14),
+                              margin: const EdgeInsets.only(top: 12),
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.06),
@@ -1518,7 +1518,7 @@ ${report['legalNotice']}
                                       Text(
                                         'Aporte mensual total: \$${totalSpent.toStringAsFixed(0)}',
                                         style: const TextStyle(
-                                          fontSize: 11,
+                                          fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           color: Color(0xFF94A3B8),
                                         ),
@@ -1526,7 +1526,7 @@ ${report['legalNotice']}
                                       Text(
                                         'Tú $pctM% · Otro $pctO%',
                                         style: const TextStyle(
-                                          fontSize: 11,
+                                          fontSize: 12,
                                           fontWeight: FontWeight.w700,
                                           color: Colors.white,
                                         ),
@@ -1535,7 +1535,7 @@ ${report['legalNotice']}
                                   ),
                                   const SizedBox(height: 8),
                                   ClipRRect(
-                                    borderRadius: BorderRadius.circular(999),
+                                    borderRadius: BorderRadius.circular(32),
                                     child: Row(
                                       children: [
                                         Expanded(
@@ -1572,7 +1572,7 @@ ${report['legalNotice']}
                                 style: const TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF0B1C30),
-                                  fontSize: 13,
+                                  fontSize: 14,
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
@@ -1580,13 +1580,13 @@ ${report['legalNotice']}
                                 foregroundColor: const Color(0xFF0B1C30),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                         ],
                         Row(
                           children: [
@@ -1599,15 +1599,15 @@ ${report['legalNotice']}
                                   ),
                                   foregroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
+                                    vertical: 8,
                                   ),
                                 ),
                                 child: const Text(
                                   'Consultar Balance',
-                                  style: TextStyle(fontSize: 13),
+                                  style: TextStyle(fontSize: 14),
                                 ),
                               ),
                             ),
@@ -1619,17 +1619,17 @@ ${report['legalNotice']}
                                   backgroundColor: AppTheme.primaryDark,
                                   foregroundColor: const Color(0xFF0B1C30),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   padding: const EdgeInsets.symmetric(
-                                    vertical: 10,
+                                    vertical: 8,
                                   ),
                                   elevation: 0,
                                 ),
                                 child: const Text(
                                   'Ver Reportes',
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -1669,14 +1669,14 @@ ${report['legalNotice']}
                             Text(
                               '$_custodySplitPctA% / ${100 - _custodySplitPctA}%',
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
                         Row(
                           children: [50, 60, 70, 100].map((pct) {
                             final isActive = _custodySplitPctA == pct;
@@ -1697,7 +1697,7 @@ ${report['legalNotice']}
                                       color: isActive
                                           ? (isDark ? const Color(0xFF242830) : const Color(0xFFEFF6FF))
                                           : (isDark ? const Color(0xFF181A1F) : const Color(0xFFF8FAFC)),
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
                                         color: isActive
                                             ? (isDark ? const Color(0xFF3B82F6) : const Color(0xFF2563EB))
@@ -1708,7 +1708,7 @@ ${report['legalNotice']}
                                     child: Text(
                                       '$pct/${100 - pct}',
                                       style: TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                                         color: isActive
                                             ? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8))
@@ -1725,14 +1725,14 @@ ${report['legalNotice']}
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Gastos Recientes',
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: theme.colorScheme.onSurface,
                           ),
@@ -1815,7 +1815,7 @@ ${report['legalNotice']}
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF242830) : const Color(0xFFF8FAFC),
         borderRadius: AppRadius.br16,
@@ -1829,7 +1829,7 @@ ${report['legalNotice']}
           Row(
             children: [
               Icon(trendIcon, size: 14, color: amountColor),
-              const SizedBox(width: 5),
+              const SizedBox(width: 4),
               Text(
                 title,
                 style: TextStyle(
@@ -1844,7 +1844,7 @@ ${report['legalNotice']}
           Text(
             amount,
             style: AppTypography.mono(
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: FontWeight.w700,
               color: amountColor,
             ),
@@ -1915,7 +1915,7 @@ ${report['legalNotice']}
           evidenceFileName: evidenceFileName,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
               Container(
@@ -1935,7 +1935,7 @@ ${report['legalNotice']}
                       title,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 15,
+                        fontSize: 16,
                         color: theme.colorScheme.onSurface,
                         decoration: isSettled ? TextDecoration.lineThrough : null,
                       ),
@@ -1951,7 +1951,7 @@ ${report['legalNotice']}
                           ),
                         ),
                         if (evidenceFileId != null) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           Icon(
                             Icons.attach_file,
                             size: 13,
@@ -1960,7 +1960,7 @@ ${report['legalNotice']}
                         ],
                         if (expense['settlementEvidenceFileId'] != null ||
                             expense['settlement_evidence_file_id'] != null) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           Icon(
                             Icons.check_circle,
                             size: 13,
@@ -1988,7 +1988,7 @@ ${report['legalNotice']}
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
-                      vertical: 3,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
                       color: statusBg,
@@ -1999,12 +1999,12 @@ ${report['legalNotice']}
                       children: [
                         if (isSettled) ...[
                           const Icon(Icons.check, size: 12, color: Color(0xFF16A34A)),
-                          const SizedBox(width: 2),
+                          const SizedBox(width: 4),
                         ],
                         Text(
                           statusLabel,
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: statusColor,
                           ),
@@ -2048,7 +2048,7 @@ ${report['legalNotice']}
       context: context,
       builder: (c) => AlertDialog(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
         ),
         title: Row(
           children: [
@@ -2057,7 +2057,7 @@ ${report['legalNotice']}
               decoration: BoxDecoration(
                 color: (isSettled ? const Color(0xFF16A34A) : const Color(0xFF0058BE))
                     .withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 isSettled ? Icons.check_circle : Icons.receipt_long,
@@ -2069,7 +2069,7 @@ ${report['legalNotice']}
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -2090,7 +2090,7 @@ ${report['legalNotice']}
                   Text(
                     amount,
                     style: const TextStyle(
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF0B1C30),
                     ),
@@ -2102,7 +2102,7 @@ ${report['legalNotice']}
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text('Parte de cada uno (50%):',
-                      style: TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+                      style: TextStyle(color: Color(0xFF64748B), fontSize: 14)),
                   Text(
                     '\$${halfAmount.toStringAsFixed(2)} MXN',
                     style: const TextStyle(
@@ -2133,7 +2133,7 @@ ${report['legalNotice']}
                 children: [
                   const Text('Estado:', style: TextStyle(color: Color(0xFF64748B))),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: statusBg,
                       borderRadius: BorderRadius.circular(12),
@@ -2153,10 +2153,10 @@ ${report['legalNotice']}
                 const SizedBox(height: 12),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
                   child: Column(
@@ -2164,12 +2164,12 @@ ${report['legalNotice']}
                     children: [
                       const Text(
                         'Detalle de Liquidación:',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         settlementNotes.toString(),
-                        style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A)),
+                        style: const TextStyle(fontSize: 14, color: Color(0xFF0F172A)),
                       ),
                     ],
                   ),
@@ -2206,7 +2206,7 @@ ${report['legalNotice']}
                       foregroundColor: const Color(0xFF0058BE),
                       side: const BorderSide(color: Color(0xFF0058BE)),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
@@ -2243,7 +2243,7 @@ ${report['legalNotice']}
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Color(0xFF16A34A)),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
@@ -2268,7 +2268,7 @@ ${report['legalNotice']}
                       backgroundColor: const Color(0xFF16A34A),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),

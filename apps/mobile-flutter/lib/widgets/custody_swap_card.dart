@@ -102,8 +102,8 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Elige la fecha que mejor te acomode:', style: TextStyle(fontSize: 13)),
-              const SizedBox(height: 10),
+              const Text('Elige la fecha que mejor te acomode:', style: TextStyle(fontSize: 14)),
+              const SizedBox(height: 8),
               InkWell(
                 onTap: () async {
                   final picked = await showDatePicker(
@@ -117,7 +117,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   }
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.shade300),
                     borderRadius: AppRadius.br12,
@@ -141,9 +141,9 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                 decoration: const InputDecoration(
                   hintText: 'Nota o motivo (opcional)',
                   border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.all(10),
+                  contentPadding: EdgeInsets.all(8),
                 ),
-                style: const TextStyle(fontSize: 12.5),
+                style: const TextStyle(fontSize: 12),
               ),
             ],
           ),
@@ -245,7 +245,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
         borderRadius: AppRadius.br16,
@@ -281,7 +281,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                     const SizedBox(width: 4),
                     Text(
                       statusLabel,
-                      style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: statusColor, fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),
@@ -290,7 +290,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
               Text(
                 _isRequester ? 'Tú solicitaste' : '$requesterName solicitó',
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                 ),
@@ -304,7 +304,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
             children: [
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(12),
@@ -313,8 +313,8 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('DÍA ORIGINAL', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blue)),
-                      const SizedBox(height: 2),
+                      const Text('DÍA ORIGINAL', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.blue)),
+                      const SizedBox(height: 4),
                       Text(
                         _formatDateShort(originalDate),
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
@@ -329,7 +329,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
               ),
               Expanded(
                 child: Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(12),
@@ -338,8 +338,8 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('CAMBIO PROPUESTO', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF10B981))),
-                      const SizedBox(height: 2),
+                      const Text('CAMBIO PROPUESTO', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF10B981))),
+                      const SizedBox(height: 4),
                       Text(
                         proposedDate != null ? _formatDateShort(proposedDate) : 'Día libre',
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
@@ -352,7 +352,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
           ),
 
           if (reason != null && reason.isNotEmpty) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Text(
               'Nota: "$reason"',
               style: TextStyle(
@@ -369,7 +369,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: Colors.amber.withValues(alpha: isDark ? 0.16 : 0.14),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
@@ -378,12 +378,12 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                     size: 16,
                     color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Contrapropuesta: ${_formatDateShort(counterDate)} ${counterReason != null ? "($counterReason)" : ""}',
                       style: TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
                       ),
@@ -396,9 +396,9 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
 
           // Acciones si está pendiente
           if (_status == 'pending' || _status == 'counter_proposed') ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             const Divider(height: 1),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             if (!_isRequester)
               _isLoading
                   ? const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(strokeWidth: 2)))
@@ -411,7 +411,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                               foregroundColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
                               side: BorderSide(color: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626)),
                               minimumSize: const Size(0, 44),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
                               shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                             ),
                             child: const Text('Rechazar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -425,7 +425,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                               foregroundColor: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB),
                               side: BorderSide(color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB)),
                               minimumSize: const Size(0, 44),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
                               shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                             ),
                             child: const Text('Otra fecha', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -439,7 +439,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                               backgroundColor: const Color(0xFF059669),
                               foregroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
                               shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                             ),
                             child: const Text('Aceptar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -454,7 +454,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   Text(
                     'Esperando respuesta de tu co-padre',
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       fontStyle: FontStyle.italic,
                       color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
                     ),

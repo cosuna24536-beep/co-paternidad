@@ -122,7 +122,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemBuilder: (context, index) {
                   final data = _onboardingData[index];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -184,7 +184,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   )
                                 : (data['image'] != null
                                     ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(28),
+                                        borderRadius: BorderRadius.circular(24),
                                         child: Image.asset(
                                           data['image'] as String,
                                           height: 260,
@@ -220,7 +220,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           data['description'] as String,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 16,
                             color: theme.colorScheme.onSurfaceVariant,
                             height: 1.5,
                           ),
@@ -234,7 +234,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
             // Indicadores y Botón
             Padding(
-              padding: const EdgeInsets.all(32.0),
+              padding: const EdgeInsets.all(32),
               child: Column(
                 children: [
                   // Dot Indicators
@@ -253,7 +253,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               : theme.colorScheme.primary.withValues(
                                   alpha: 0.2,
                                 ),
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                     ),
@@ -270,7 +270,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         backgroundColor: theme.colorScheme.primary,
                         foregroundColor: theme.colorScheme.onPrimary,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         elevation: 0,
                       ),

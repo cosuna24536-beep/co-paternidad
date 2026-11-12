@@ -56,7 +56,7 @@ class CustodyBanner extends StatelessWidget {
       color: isDark ? const Color(0xFF111827) : Colors.white,
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         child: Row(
           children: [
             Container(
@@ -68,7 +68,7 @@ class CustodyBanner extends StatelessWidget {
               ),
               child: Icon(Icons.balance, color: theme.colorScheme.primary, size: 26),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -77,7 +77,7 @@ class CustodyBanner extends StatelessWidget {
                     'Configura tu custodia',
                     style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     'Define el régimen para dar certeza y tranquilidad a tus hijos.',
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -100,9 +100,9 @@ class CustodyBanner extends StatelessWidget {
               style: FilledButton.styleFrom(
                 minimumSize: const Size(90, 44),
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
-              child: const Text('Configurar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              child: const Text('Configurar', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             ),
           ],
         ),
@@ -131,7 +131,7 @@ class CustodyBanner extends StatelessWidget {
       color: isDark ? const Color(0xFF1C1E22) : Colors.white,
       elevation: 0,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         child: Row(
           children: [
             Container(
@@ -156,7 +156,7 @@ class CustodyBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xFF242830)
@@ -175,16 +175,16 @@ class CustodyBanner extends StatelessWidget {
                         color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.4,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     isFlexible || turnoName == null ? 'Sin turno fijo programado hoy' : 'Turno de $turnoName',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                      fontSize: 14,
                       color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
                     ),
                   ),
@@ -201,7 +201,7 @@ class CustodyBanner extends StatelessWidget {
               },
               borderRadius: AppRadius.r16,
               depth: 2.2,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               constraints: const BoxConstraints(minHeight: 46),
               backgroundColor: isDark ? const Color(0xFF242830) : Colors.white,
               borderColor: isDark ? const Color(0xFF384358) : const Color(0xFFCBD5E1),
@@ -214,7 +214,7 @@ class CustodyBanner extends StatelessWidget {
                 child: Text(
                   'Cambiar',
                   style: GoogleFonts.inter(
-                    fontSize: 12.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
                   ),
@@ -272,7 +272,7 @@ class CustodyBanner extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         proposedByMe
                             ? 'Tu co-progenitor/a puede revisar y aceptar la propuesta.'
@@ -288,7 +288,7 @@ class CustodyBanner extends StatelessWidget {
               ],
             ),
             if (!proposedByMe) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -300,7 +300,7 @@ class CustodyBanner extends StatelessWidget {
                     ),
                     child: const Text('Rechazar'),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () {
                       HapticFeedback.mediumImpact();
@@ -363,7 +363,7 @@ class CustodyBanner extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
         ),
         if (!requestedByMe) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [

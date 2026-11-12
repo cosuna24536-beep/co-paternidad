@@ -246,7 +246,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       child: Text(
                         _monthNames[i].substring(0, 3),
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           color: isSelected
                               ? (Theme.of(context).brightness == Brightness.dark
@@ -730,7 +730,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       body: _isLoading
           ? Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(16),
               child: ListView(
                 physics: const NeverScrollableScrollPhysics(),
                 children: const [
@@ -770,7 +770,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     },
                     child: Container(
                       margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF451A03).withValues(alpha: 0.6)
@@ -784,14 +784,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       child: Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(6),
+                            padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.sync_rounded, size: 16, color: Color(0xFFD97706)),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
                           const Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -799,16 +799,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 Text(
                                   'Cambios recientes en tu agenda',
                                   style: TextStyle(
-                                    fontSize: 12.5,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF92400E),
                                   ),
                                 ),
-                                SizedBox(height: 1),
+                                SizedBox(height: 4),
                                 Text(
                                   'Toca aquí para actualizar los turnos en tu teléfono',
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     color: Color(0xFFB45309),
                                   ),
                                 ),
@@ -816,7 +816,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: const Color(0xFFD97706),
                               borderRadius: AppRadius.br12,
@@ -824,7 +824,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             child: const Text(
                               'Actualizar',
                               style: TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                               ),
@@ -838,7 +838,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 // ── Tarjeta unificada de Calendario (Mockup preview_mejoras_frontend.html) ──
                 Container(
                   margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1C1E22) : Colors.white,
                     borderRadius: AppRadius.br24,
@@ -858,7 +858,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           children: [
                             Flexible(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: isDark
                                       ? const Color(0xFF242830)
@@ -873,7 +873,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: isDark
                                         ? const Color(0xFFF1F5F9)
@@ -890,11 +890,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 _openRequestSwapDialog();
                               },
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                                 child: Text(
                                   'Cambiar',
                                   style: TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                     color: isDark
                                         ? const Color(0xFF60A5FA)
@@ -926,7 +926,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   behavior: HitTestBehavior.opaque,
                                   onTap: _showMonthYearPicker,
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 6),
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       mainAxisSize: MainAxisSize.min,
@@ -961,7 +961,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                       // Nombres de días
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
+                        padding: const EdgeInsets.only(bottom: 8),
                         child: Row(
                           children: _weekDayNames.map((name) {
                             final isSun = name == 'Dom';
@@ -970,7 +970,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 name,
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   color: isSun
                                       ? (isDark ? const Color(0xFFF87171) : const Color(0xFFB42318))
@@ -1025,7 +1025,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 setState(() => _selectedDay = day);
                               },
                               child: Container(
-                                margin: const EdgeInsets.all(2),
+                                margin: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? theme.colorScheme.primary
@@ -1052,7 +1052,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     Text(
                                       '${day.day}',
                                       style: TextStyle(
-                                        fontSize: 13.5,
+                                        fontSize: 14,
                                         fontWeight: isToday || isSelected ? FontWeight.bold : FontWeight.w500,
                                         color: isSelected
                                             ? theme.colorScheme.onPrimary
@@ -1067,7 +1067,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       Container(
                                         width: 4,
                                         height: 4,
-                                        margin: const EdgeInsets.only(top: 1.5),
+                                        margin: const EdgeInsets.only(top: 4),
                                         decoration: BoxDecoration(
                                           color: isSelected
                                               ? theme.colorScheme.onPrimary
@@ -1076,7 +1076,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                         ),
                                       )
                                     else
-                                      const SizedBox(height: 5.5),
+                                      const SizedBox(height: 8),
                                   ],
                                 ),
                               ),
@@ -1087,7 +1087,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                       const SizedBox(height: 8),
                       Container(
-                        padding: const EdgeInsets.only(top: 10),
+                        padding: const EdgeInsets.only(top: 8),
                         decoration: BoxDecoration(
                           border: Border(
                             top: BorderSide(
@@ -1146,7 +1146,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                         ? 'Actualizar en móvil'
                                         : 'Pasar a mi móvil',
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                       color: _exportStatus.state == CalendarSyncState.hasPendingUpdates
                                           ? const Color(0xFFD97706)
@@ -1177,7 +1177,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   Text(
                                     'Mochila e intercambio',
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                       color: _showHandoverProtocol
                                           ? const Color(0xFF10B981)
@@ -1199,7 +1199,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                     child: Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: isDark ? const Color(0xFF1C1E22) : Colors.white,
                         borderRadius: AppRadius.br16,
@@ -1221,7 +1221,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 'Protocolo de Pertenencias e Intercambio',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   color: theme.colorScheme.onSurface,
                                 ),
                               ),
@@ -1232,10 +1232,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                           ..._handoverItems.entries.map((entry) {
                             return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 2.0),
+                              padding: const EdgeInsets.symmetric(vertical: 4),
                               child: Row(
                                 children: [
                                   SizedBox(
@@ -1244,7 +1244,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     child: Checkbox(
                                       value: entry.value,
                                       activeColor: const Color(0xFF10B981),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                       onChanged: (val) {
                                         AppHaptics.selection();
                                         setState(() {
@@ -1257,7 +1257,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   Text(
                                     entry.key,
                                     style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: 12,
                                       color: entry.value
                                           ? (isDark ? Colors.white70 : Colors.black87)
                                           : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
@@ -1341,11 +1341,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
             border: Border.all(color: borderColor, width: 1.2),
           ),
         ),
-        const SizedBox(width: 5),
+        const SizedBox(width: 4),
         Text(
           label,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
           ),
@@ -1391,14 +1391,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Text(
                     time,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
                     ),
                   ),
                 ]),
               ],
               if (location != null && location.isNotEmpty) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Row(children: [
                   Icon(
                     Icons.location_on,
@@ -1409,7 +1409,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Text(
                     location,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
                     ),
                   ),

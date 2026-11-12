@@ -138,8 +138,8 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
       final arrivalTime = _formatTime(checkin['checkin_time']);
       final confirmTime = _formatTime(checkin['confirmed_at']);
       return Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : const Color(0xFFECFDF5),
           borderRadius: BorderRadius.circular(16),
@@ -160,16 +160,16 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                   Text(
                     'Entrega completada y confirmada',
                     style: GoogleFonts.inter(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : const Color(0xFF065F46),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     'Llegada: $arrivalTime hrs · Recepción: $confirmTime hrs',
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: isDark ? const Color(0xFFA7F3D0) : const Color(0xFF047857),
                     ),
                   ),
@@ -187,7 +187,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
       final arrivalTime = _formatTime(checkin['checkin_time']);
 
       return Container(
-        margin: const EdgeInsets.only(bottom: 14),
+        margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
@@ -211,7 +211,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                 Expanded(
                   child: Text(
                     '$otherName llegó al punto de entrega ($arrivalTime hrs)',
-                    style: GoogleFonts.inter(fontSize: 13.5, fontWeight: FontWeight.bold),
+                    style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -242,8 +242,8 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
     if (checkin != null && checkin['user_id'] == widget.currentUserId) {
       final arrivalTime = _formatTime(checkin['checkin_time']);
       return Container(
-        margin: const EdgeInsets.only(bottom: 14),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(16),
@@ -259,13 +259,13 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                 children: [
                   Text(
                     'Marcaste llegada a las $arrivalTime hrs',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     'Esperando que tu co-padre confirme la recepción',
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
                     ),
                   ),
@@ -279,8 +279,8 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
 
     // Caso 4: No hay check-in hoy -> Botón para marcar llegada
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -289,7 +289,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -303,12 +303,12 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
               children: [
                 Text(
                   'Entrega y Recepción',
-                  style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   'Registra la hora oficial de llegada al punto de entrega',
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
                   ),
                 ),
@@ -322,8 +322,8 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
               backgroundColor: const Color(0xFF1E3A8A),
               foregroundColor: Colors.white,
               minimumSize: const Size(76, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             child: _isActionLoading
                 ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))

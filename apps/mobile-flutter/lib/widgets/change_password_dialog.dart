@@ -89,11 +89,11 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
       labelText: label,
       labelStyle: TextStyle(
         color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-        fontSize: 13,
+        fontSize: 14,
       ),
       filled: true,
       fillColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       suffixIcon: IconButton(
         icon: Icon(
           obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
@@ -103,19 +103,19 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
         onPressed: onToggleObscure,
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(
           color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
         ),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         borderSide: BorderSide(
           color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: Color(0xFF0058BE), width: 1.5),
       ),
     );
@@ -131,9 +131,9 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
       child: Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         child: Padding(
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -141,7 +141,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF0058BE).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
@@ -160,7 +160,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                         Text(
                           'Cambiar contraseña',
                           style: GoogleFonts.inter(
-                            fontSize: 17,
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                           ),
@@ -177,7 +177,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                   ),
                 ],
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               if (_errorMessage != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -196,7 +196,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                         child: Text(
                           _errorMessage!,
                           style: GoogleFonts.inter(
-                            fontSize: 12.5,
+                            fontSize: 12,
                             color: isDark ? const Color(0xFFFDA4AF) : const Color(0xFF9F1239),
                           ),
                         ),
@@ -204,7 +204,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
               ],
               TextField(
                 controller: _currentPasswordController,
@@ -241,7 +241,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                   onToggleObscure: () => setState(() => _obscureConfirm = !_obscureConfirm),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -265,7 +265,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     ),
                     child: _isLoading
                         ? const SizedBox(
@@ -280,7 +280,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                             'Actualizar',
                             style: GoogleFonts.inter(
                               fontWeight: FontWeight.w700,
-                              fontSize: 13.5,
+                              fontSize: 14,
                             ),
                           ),
                   ),

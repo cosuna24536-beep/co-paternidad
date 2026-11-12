@@ -139,10 +139,10 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
             child: Container(
               width: 40,
               height: 4,
-              margin: const EdgeInsets.only(bottom: 20),
+              margin: const EdgeInsets.only(bottom: 16),
               decoration: BoxDecoration(
                 color: isDark ? Colors.white24 : Colors.black12,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
           ),
@@ -155,7 +155,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                 height: 48,
                 decoration: BoxDecoration(
                   color: primaryColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
                   isUpdate ? Icons.sync_rounded : Icons.phone_android_rounded,
@@ -175,15 +175,15 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                               ? 'Pasar al calendario del móvil'
                               : 'Agenda en tu teléfono',
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
                       'Google Calendar / Calendario de Android',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         color: theme.textTheme.bodySmall?.color,
                       ),
                     ),
@@ -193,18 +193,18 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
             ],
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
 
           // Tarjeta de estado
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: isUpdate
                   ? const Color(0xFFF59E0B).withValues(alpha: 0.1)
                   : isDark
                       ? const Color(0xFF1E293B)
                       : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isUpdate
                     ? const Color(0xFFF59E0B).withValues(alpha: 0.3)
@@ -236,7 +236,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                             ? 'Extrae tus turnos de custodia, días festivos y citas médicas para verlos directamente en tu calendario diario sin sincronizaciones complejas.'
                             : 'Tu calendario fue transferido ${_formatDate(_status.lastExportDate!)}. Puedes volver a extraerlo cuando desees.',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       height: 1.35,
                       color: isDark ? Colors.white70 : const Color(0xFF334155),
                     ),
@@ -246,7 +246,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
             ),
           ),
 
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
 
           // Selector de rango (3 meses / 6 meses)
           Row(
@@ -305,19 +305,19 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                   : isUpdate
                       ? 'Actualizar eventos en mi teléfono'
                       : 'Transferir a mi calendario',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             style: FilledButton.styleFrom(
               backgroundColor: primaryColor,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
               ),
             ),
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
           // Nota al pie amigable para Android
           Center(

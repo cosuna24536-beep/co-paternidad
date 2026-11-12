@@ -183,7 +183,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 17,
+                                fontSize: 16,
                                 color: theme.colorScheme.primary,
                               ),
                             ),
@@ -207,7 +207,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                           onPressed: _showSearchDialog,
                         ),
                         Padding(
-                          padding: const EdgeInsets.only(right: 16.0),
+                          padding: const EdgeInsets.only(right: 16),
                           child: CircleAvatar(
                             radius: 16,
                             backgroundColor: theme.colorScheme.primaryContainer,
@@ -225,7 +225,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -278,7 +278,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 Text(
                                   heroTitle,
                                   style: TextStyle(
-                                    fontSize: 24,
+                                    fontSize: 22,
                                     fontWeight: FontWeight.bold,
                                     color: theme.colorScheme.primary,
                                   ),
@@ -322,7 +322,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                               color: isDark
                                   ? const Color(0xFF111827)
                                   : Colors.white.withAlpha(204),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(24),
                               border: Border.all(
                                 color: isDark
                                     ? const Color(0xFF1F2937)
@@ -336,7 +336,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 Text(
                                   'Momentos de Hoy',
                                   style: TextStyle(
-                                    fontSize: 20,
+                                    fontSize: 22,
                                     fontWeight: FontWeight.bold,
                                     color: theme.colorScheme.onSurface,
                                   ),
@@ -369,7 +369,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                       vertical: 16,
                                     ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(30),
+                                      borderRadius: BorderRadius.circular(32),
                                     ),
                                     elevation: 4,
                                     minimumSize: const Size(
@@ -522,7 +522,7 @@ class _DiaryTimelineItem extends StatelessWidget {
           // Content Card
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 32.0, right: 16.0),
+              padding: const EdgeInsets.only(bottom: 32, right: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -538,7 +538,7 @@ class _DiaryTimelineItem extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       color: theme.cardTheme.color ?? theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(
                         color: theme.colorScheme.outline.withValues(alpha: 0.25),
                         width: 1.1,
@@ -740,7 +740,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -763,7 +763,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -779,7 +779,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           Text(
                             'Compartió un recuerdo especial',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
@@ -789,18 +789,18 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 3,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
                         color: isMother
                             ? const Color(0xFFFCE4EC)
                             : const Color(0xFFE3F2FD),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         authorRole,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: isMother
                             ? const Color(0xFFC2185B)
@@ -810,23 +810,23 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 // ── Contenido del Recuerdo ──
                 Text(
                   text,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     height: 1.45,
                     color: theme.colorScheme.onSurface,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 Divider(
                   color: theme.colorScheme.outlineVariant.withAlpha(80),
                   height: 1,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 // ── Pie con Acciones ──
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -834,16 +834,16 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 3,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.secondaryContainer.withAlpha(100),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         'RECUERDO',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: theme.colorScheme.secondary,
                           letterSpacing: 0.5,
@@ -860,7 +860,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           scaleDown: 0.88,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
+                              horizontal: 8,
                               vertical: 4,
                             ),
                             child: Row(
@@ -894,7 +894,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 8),
                         InkWell(
                           onTap: () => _sharePost(
                             text: text,
@@ -905,7 +905,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           borderRadius: BorderRadius.circular(16),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
+                              horizontal: 8,
                               vertical: 4,
                             ),
                             child: Icon(
@@ -931,7 +931,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
         children: [
           // ── Cabecera de Autor con Badge ──
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(16),
             child: Row(
               children: [
                 CircleAvatar(
@@ -950,7 +950,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -968,7 +968,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                             ? 'Compartió un video'
                             : 'Compartió una fotografía',
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: Color(0xFF667085),
                         ),
                       ),
@@ -978,18 +978,18 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 3,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: isMother
                         ? const Color(0xFFFCE4EC)
                         : const Color(0xFFE3F2FD),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     authorRole,
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: isMother
                           ? const Color(0xFFC2185B)
@@ -1004,11 +1004,11 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
             ClipRRect(borderRadius: BorderRadius.zero, child: mediaWidget),
           if (text.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(16),
               child: Text(
                 text,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: 16,
                   height: 1.45,
                   color: Color(0xFF1E293B),
                   fontWeight: FontWeight.w500,
@@ -1017,23 +1017,23 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
             ),
           // ── Pie con Acciones ──
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 3,
+                    vertical: 4,
                   ),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.tertiaryContainer.withAlpha(120),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
                     contentType?.startsWith('video/') == true ? 'VIDEO' : 'FOTO',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: theme.colorScheme.tertiary,
                       letterSpacing: 0.5,
@@ -1050,7 +1050,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       borderRadius: BorderRadius.circular(16),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                          horizontal: 8,
                           vertical: 4,
                         ),
                         child: Row(
@@ -1079,7 +1079,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     InkWell(
                       onTap: () => _sharePost(
                         text: text,
@@ -1090,7 +1090,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       borderRadius: BorderRadius.circular(16),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                          horizontal: 8,
                           vertical: 4,
                         ),
                         child: Icon(
@@ -1293,7 +1293,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
         children: [
           const Text(
             'Nuevo Recuerdo',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           TextField(

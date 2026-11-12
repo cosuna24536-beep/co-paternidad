@@ -52,18 +52,18 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
           final endStr = '${endDate.day}/${endDate.month}/${endDate.year}';
 
           return AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
             title: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(Icons.beach_access_rounded, color: Color(0xFFF59E0B), size: 20),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Text(
                   'Período Especial',
                   style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold),
@@ -79,7 +79,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                     'Registra temporadas vacacionales o días festivos que tienen prioridad sobre el régimen ordinario.',
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: nameCtrl,
                     decoration: const InputDecoration(
@@ -109,11 +109,11 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                           },
                           child: InputDecorator(
                             decoration: const InputDecoration(labelText: 'Inicio', border: OutlineInputBorder()),
-                            child: Text(startStr, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                            child: Text(startStr, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: InkWell(
                           onTap: () async {
@@ -129,7 +129,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                           },
                           child: InputDecorator(
                             decoration: const InputDecoration(labelText: 'Fin', border: OutlineInputBorder()),
-                            child: Text(endStr, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                            child: Text(endStr, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                           ),
                         ),
                       ),
@@ -285,7 +285,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
       appBar: AppBar(
         title: Text(
           'Vacaciones y Festivos',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 18),
+          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
         ),
         actions: [
           IconButton(
@@ -329,7 +329,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: isDark ? const Color(0xFF1E293B) : Colors.white,
                         borderRadius: BorderRadius.circular(16),
@@ -351,11 +351,11 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Icon(Icons.beach_access_rounded, size: 18, color: Color(0xFFF59E0B)),
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,31 +381,31 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                             decoration: BoxDecoration(
                               color: isDark ? const Color(0xFF0F172A) : const Color(0xFFFEF3C7),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               children: [
                                 const Icon(Icons.person_pin_circle_rounded, size: 15, color: Color(0xFFD97706)),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Asignación: ${_assignmentLabel(assignedTo)}',
-                                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                           if (notes != null && notes.isNotEmpty) ...[
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 8),
                             Text(
                               'Nota: "$notes"',
-                              style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+                              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
                             ),
                           ],
                         ],

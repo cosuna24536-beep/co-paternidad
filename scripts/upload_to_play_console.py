@@ -54,7 +54,7 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.4 (57)",
+                "name": "1.2.4 (58)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [

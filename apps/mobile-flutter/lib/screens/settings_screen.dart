@@ -385,12 +385,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           context: context,
           builder: (c) => AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(24),
             ),
             title: Row(
               children: const [
                 Icon(Icons.mark_email_read_outlined, color: Color(0xFF0058BE)),
-                SizedBox(width: 10),
+                SizedBox(width: 8),
                 Text('Código de Invitación'),
               ],
             ),
@@ -406,7 +406,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                    vertical: 14,
+                    vertical: 12,
                     horizontal: 16,
                   ),
                   decoration: BoxDecoration(
@@ -418,7 +418,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: SelectableText(
                       code,
                       style: const TextStyle(
-                        fontSize: 24,
+                        fontSize: 22,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 4,
                         color: Color(0xFF0B1C30),
@@ -472,7 +472,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   backgroundColor: const Color(0xFF25D366),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
@@ -505,7 +505,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 label: const Text('Enlace'),
                 style: OutlinedButton.styleFrom(
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
@@ -539,7 +539,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   backgroundColor: const Color(0xFF0058BE),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
@@ -698,7 +698,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
-                  fontSize: 17,
+                  fontSize: 16,
                 ),
               ),
             ),
@@ -717,9 +717,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
-          16.0,
-          16.0,
-          16.0,
+          16,
+          16,
+          16,
           bottomInset > 0 ? bottomInset + 48 : 48,
         ),
         children: [
@@ -738,16 +738,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           const Text(
             'Administración de Familia',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           if (familyService.familyId == null) ...[
             Container(
               margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isDark
                     ? const Color(0xFF2D2310)
@@ -777,13 +777,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'Aún no tienes una familia configurada',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 13,
+                            fontSize: 14,
                             color: isDark
                                 ? Colors.white
                                 : const Color(0xFF92400E),
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           'Utiliza el asistente para crear tu espacio o unirte con el código de tu co-padre.',
                           style: TextStyle(
@@ -858,12 +858,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 24),
             const Text(
               'Unirse a una Familia',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -894,15 +894,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ] else ...[
             _buildActiveFamilyManagementCard(theme, isDark),
           ],
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const Text(
             'Apariencia y Visualización',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -925,7 +925,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               'Tema de la aplicación',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 15,
+                                fontSize: 16,
                               ),
                             ),
                             Text(
@@ -940,7 +940,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(
@@ -976,14 +976,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 8),
           const Text(
             'Reportes y Documentación de Apoyo',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Card(
             child: ListTile(
               leading: const Icon(
@@ -998,7 +998,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: _exportCertifiedReport,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Card(
             child: ListTile(
               leading: const Icon(
@@ -1019,7 +1019,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Card(
             child: ListTile(
               leading: const Icon(
@@ -1040,14 +1040,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 8),
           const Text(
             'Seguridad y Acceso',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Card(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -1074,7 +1074,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _canBiometrics
                         ? 'Iniciar sesión rápido con huella o reconocimiento facial'
                         : 'No disponible en el hardware de este equipo',
-                    style: const TextStyle(fontSize: 12.5),
+                    style: const TextStyle(fontSize: 12),
                   ),
                   value: _canBiometrics && _biometricEnabled,
                   onChanged: _canBiometrics
@@ -1102,7 +1102,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     _hasPin
                         ? 'PIN configurado y activo como acceso rápido'
                         : 'Configura un PIN alternativo si no usas biometría',
-                    style: const TextStyle(fontSize: 12.5),
+                    style: const TextStyle(fontSize: 12),
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1143,7 +1143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   subtitle: const Text(
                     'Actualiza tu clave de acceso en este dispositivo',
-                    style: TextStyle(fontSize: 12.5),
+                    style: TextStyle(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
@@ -1178,7 +1178,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   subtitle: const Text(
                     'Administra qué teléfonos o equipos pueden entrar a tu cuenta',
-                    style: TextStyle(fontSize: 12.5),
+                    style: TextStyle(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
@@ -1208,7 +1208,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   subtitle: const Text(
                     'Aviso semanal (domingos 6:00 PM) para coordinar el turno de la semana',
-                    style: TextStyle(fontSize: 12.5),
+                    style: TextStyle(fontSize: 12),
                   ),
                   value: _custodyReminderEnabled,
                   onChanged: (val) => _toggleCustodyReminder(val),
@@ -1232,7 +1232,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   subtitle: const Text(
                     'Función opcional: registra la hora de llegada al punto de encuentro y confirmación mutua',
-                    style: TextStyle(fontSize: 12.5),
+                    style: TextStyle(fontSize: 12),
                   ),
                   value: _checkinEnabled,
                   onChanged: (val) => _toggleCheckin(val),
@@ -1240,12 +1240,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 8),
           const Text(
             'Cuenta',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           Card(
@@ -1319,7 +1319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(16),
@@ -1348,7 +1348,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 18,
+                            fontSize: 16,
                           ),
                         ),
                       ),
@@ -1359,13 +1359,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
-                          fontSize: 18,
+                          fontSize: 16,
                         ),
                       ),
                     ),
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1373,12 +1373,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Text(
                   user?.displayName ?? 'Usuario',
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.onSurface,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   user?.email ?? '',
                   style: TextStyle(
@@ -1404,7 +1404,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         height: 100,
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
         ),
         child: const Center(
           child: SizedBox(
@@ -1437,7 +1437,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: (isPlus || isTrial)
               ? const Color(0xFF7C3AED).withValues(alpha: 0.35)
@@ -1455,22 +1455,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           onTap: _openPlans,
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: (isPlus || isTrial)
                             ? const Color(0xFF7C3AED).withValues(alpha: 0.12)
                             : const Color(0xFF0058BE).withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
                         (isPlus || isTrial)
@@ -1482,7 +1482,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         size: 24,
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1502,16 +1502,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
-                              vertical: 3,
+                              vertical: 4,
                             ),
                             decoration: BoxDecoration(
                               color: badgeBg,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
                               statusBadge,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: badgeColor,
                               ),
@@ -1523,12 +1523,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const Icon(Icons.chevron_right, color: Color(0xFF94A3B8)),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 Text(
                   sub?.planBenefitsSummary ??
                       'Esencial desde \$69 MXN/mes · Asistente IA y finanzas familiares 50/50',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     height: 1.4,
                     color: isDark
                         ? const Color(0xFF94A3B8)
@@ -1538,7 +1538,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (isTrial && sub != null) ...[
                   const SizedBox(height: 12),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(12),
                     child: LinearProgressIndicator(
                       value: (sub.trialDaysLeft / 10.0).clamp(0.0, 1.0),
                       backgroundColor: isDark
@@ -1550,11 +1550,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       minHeight: 6,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     '${sub.trialDaysLeft} de 10 días de prueba restantes',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: isDark
                           ? const Color(0xFFA78BFA)
@@ -1581,7 +1581,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final isSheetDark = sheetTheme.brightness == Brightness.dark;
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1592,7 +1592,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: isSheetDark ? const Color(0xFF475569) : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
@@ -1604,12 +1604,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF1E3A8A),
                       size: 24,
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Reporte Informativo de Gastos',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: sheetTheme.colorScheme.onSurface,
                         ),
@@ -1617,7 +1617,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   'Documentación informativa de apoyo familiar y transparencia de cuentas. No tiene validez oficial por ley ni sustituye resoluciones judiciales.',
                   style: TextStyle(
@@ -1630,7 +1630,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: isSheetDark
                           ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
@@ -1720,7 +1720,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: isSheetDark
                           ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
@@ -1790,7 +1790,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isSheetDark
                         ? const Color(0xFF312E81).withValues(alpha: 0.45)
@@ -1895,7 +1895,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: surfaceElevated,
                   borderRadius: BorderRadius.circular(12),
@@ -1920,7 +1920,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: theme.colorScheme.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         Container(
@@ -1931,7 +1931,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             shape: BoxShape.circle,
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 8),
                         Text(
                           hasCoParent
                               ? 'Co-padres vinculados (2 de 2)'
@@ -1958,7 +1958,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 16),
           Divider(color: borderCol, height: 1),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
           // Sección de Hijos
           Row(
@@ -1967,7 +1967,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Text(
                 'Hijos registrados (${_children.length})',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: isDark
                       ? const Color(0xFF94A3B8)
@@ -2002,10 +2002,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           else if (_children.isEmpty)
             Container(
               padding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                  const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               decoration: BoxDecoration(
                 color: surfaceElevated,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
@@ -2043,10 +2043,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     (child['displayName'] ?? child['name'] ?? 'Hijo').toString();
                 return Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   decoration: BoxDecoration(
                     color: surfaceElevated,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: borderCol),
                   ),
                   child: Row(
@@ -2057,7 +2057,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         size: 16,
                         color: Color(0xFF3B82F6),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 8),
                       Text(
                         name,
                         style: TextStyle(
@@ -2074,20 +2074,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
           const SizedBox(height: 16),
           Divider(color: borderCol, height: 1),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
           // Co-padres / Miembros
           Text(
             'Miembros en este espacio',
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: isDark
                   ? const Color(0xFF94A3B8)
                   : const Color(0xFF64748B),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
 
           // Estado del co-padre si falta
           if (!hasCoParent)
@@ -2114,7 +2114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         : const Color(0xFFD97706),
                     size: 22,
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2123,17 +2123,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           'Invita a tu co-padre',
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            fontSize: 13,
+                            fontSize: 14,
                             color: isDark
                                 ? Colors.white
                                 : const Color(0xFF92400E),
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: 4),
                         Text(
                           'Comparte tu código o enlace directo para coordinar sin intermediarios.',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             color: isDark
                                 ? const Color(0xFFD1D5DB)
                                 : const Color(0xFFB45309),
@@ -2155,7 +2155,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: _generateInvite,
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(
                   children: [
                     Container(
@@ -2180,15 +2180,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             'Invitar a la familia / Co-padre',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 13,
+                              fontSize: 14,
                               color: theme.colorScheme.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
                             'Generar código o enlace de WhatsApp',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: isDark
                                   ? const Color(0xFF94A3B8)
                                   : const Color(0xFF64748B),
@@ -2227,7 +2227,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(
                   children: [
                     Container(
@@ -2252,15 +2252,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             'Régimen y Días Festivos',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 13,
+                              fontSize: 14,
                               color: theme.colorScheme.onSurface,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           Text(
                             'Configurar alternancia de festivos y turnos',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: isDark
                                   ? const Color(0xFF94A3B8)
                                   : const Color(0xFF64748B),
@@ -2281,7 +2281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
 
           // Zona discreta para cambiar de familia
           if (!_showSwitchFamilyInput)
@@ -2293,7 +2293,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Text(
                   '¿Deseas cambiar o unirte a otro espacio familiar?',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: isDark
                         ? const Color(0xFF64748B)
                         : const Color(0xFF94A3B8),

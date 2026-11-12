@@ -136,14 +136,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 32.0),
+            padding: const EdgeInsets.symmetric(horizontal: 32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
                   width: 80,
                   height: 80,
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : Colors.white,
                     borderRadius: BorderRadius.circular(24),
@@ -169,7 +169,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 Text(
                   'Crear Cuenta',
                   style: TextStyle(
-                    fontSize: 32,
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: theme.colorScheme.onSurface,
                   ),
@@ -207,7 +207,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   textCapitalization: TextCapitalization.words,
                   cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                     fontWeight: FontWeight.w500,
                   ),
@@ -251,7 +251,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   textCapitalization: TextCapitalization.none,
                   cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                     fontWeight: FontWeight.w500,
                   ),
@@ -294,7 +294,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   obscureText: _obscurePassword,
                   cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                     fontWeight: FontWeight.w500,
                   ),
@@ -376,7 +376,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 if (_showGoogleButton) ...[
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -404,7 +404,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   SizedBox(
                     height: 54,
                     width: double.infinity,
@@ -418,7 +418,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           color: isDark ? const Color(0xFF334155) : const Color(0xFFE1E7F0),
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                       child: Row(
@@ -429,7 +429,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             height: 26,
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(13),
+                              borderRadius: BorderRadius.circular(16),
                               border: Border.all(
                                 color: const Color(0xFFE1E7F0),
                               ),
@@ -444,7 +444,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
                           Text(
                             'Continuar con Google',
                             style: GoogleFonts.inter(

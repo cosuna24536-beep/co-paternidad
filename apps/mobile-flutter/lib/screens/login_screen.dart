@@ -300,7 +300,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       filled: true,
       fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       enabledBorder: OutlineInputBorder(
         borderRadius: AppRadius.br16,
         borderSide: BorderSide(
@@ -361,7 +361,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Container(
                         width: 72,
                         height: 72,
-                        padding: const EdgeInsets.all(10),
+                        padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: isDark ? const Color(0xFF1E293B) : Colors.white,
                           borderRadius: BorderRadius.circular(24),
@@ -389,24 +389,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       'CoParenting MX',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
-                        fontSize: 26,
+                        fontSize: 28,
                         fontWeight: FontWeight.w700,
                         color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       'Coordinación familiar clara, privada y sin fricción.',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
                     Container(
-                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF111827)
@@ -430,14 +430,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           ? _buildDeviceChallengeView(isDark, theme)
                           : _buildLoginForm(isDark, theme),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
                           '¿No tienes cuenta?',
                           style: GoogleFonts.inter(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF7A8798),
                           ),
                         ),
@@ -446,7 +446,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Text(
                             'Crear cuenta',
                             style: GoogleFonts.inter(
-                              fontSize: 13,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: theme.colorScheme.primary,
                             ),
@@ -476,11 +476,11 @@ class _LoginScreenState extends State<LoginScreen> {
             color: isDark ? Colors.white : const Color(0xFF0D1B2A),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
           'Accede a eventos, acuerdos, gastos y seguimiento familiar.',
           style: GoogleFonts.inter(
-            fontSize: 13,
+            fontSize: 14,
             height: 1.4,
             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
           ),
@@ -488,7 +488,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (_errorMessage != null) ...[
           const SizedBox(height: 16),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF3B1818) : const Color(0xFFFFF4F4),
               borderRadius: BorderRadius.circular(16),
@@ -504,12 +504,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFC43D3D),
                   size: 18,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _errorMessage!,
                     style: GoogleFonts.inter(
-                      fontSize: 13,
+                      fontSize: 14,
                       height: 1.4,
                       color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFF8F2F2F),
                     ),
@@ -519,14 +519,14 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ],
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         TextField(
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
           textCapitalization: TextCapitalization.none,
           cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
           style: GoogleFonts.inter(
-            fontSize: 15,
+            fontSize: 16,
             color: isDark ? Colors.white : const Color(0xFF0D1B2A),
             fontWeight: FontWeight.w500,
           ),
@@ -536,7 +536,7 @@ class _LoginScreenState extends State<LoginScreen> {
             isDark: isDark,
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         TextField(
           controller: _passwordController,
           obscureText: _obscurePassword,
@@ -544,7 +544,7 @@ class _LoginScreenState extends State<LoginScreen> {
           onSubmitted: (_) => _handleLogin(),
           cursorColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
           style: GoogleFonts.inter(
-            fontSize: 15,
+            fontSize: 16,
             color: isDark ? Colors.white : const Color(0xFF0D1B2A),
             fontWeight: FontWeight.w500,
           ),
@@ -567,12 +567,12 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             InkWell(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
               onTap: () {
                 setState(() {
                   _rememberEmail = !_rememberEmail;
@@ -592,7 +592,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           value: _rememberEmail,
                           activeColor: theme.colorScheme.primary,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           onChanged: (val) {
                             setState(() {
@@ -605,7 +605,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'Recordar correo',
                         style: GoogleFonts.inter(
-                          fontSize: 12.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF546274),
                         ),
@@ -618,13 +618,13 @@ class _LoginScreenState extends State<LoginScreen> {
             TextButton(
               onPressed: _isLoading ? null : _handlePasswordReset,
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 minimumSize: const Size(48, 48),
               ),
               child: Text(
                 '¿Olvidaste tu contraseña?',
                 style: GoogleFonts.inter(
-                  fontSize: 12.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.primary,
                 ),
@@ -632,7 +632,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         SizedBox(
           height: 52,
           child: ElevatedButton(
@@ -657,7 +657,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 : Text(
                     'Entrar',
                     style: GoogleFonts.inter(
-                      fontSize: 15,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -673,7 +673,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Text(
                   'o acceso rápido',
                   style: GoogleFonts.inter(
@@ -701,12 +701,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     label: Text(
                       'Huella / Rostro',
                       style: GoogleFonts.inter(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       side: BorderSide(
                         color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
                       ),
@@ -716,7 +716,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-              if (_canUseBiometrics && _hasPin) const SizedBox(width: 10),
+              if (_canUseBiometrics && _hasPin) const SizedBox(width: 8),
               if (_hasPin)
                 Expanded(
                   child: OutlinedButton.icon(
@@ -725,12 +725,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     label: Text(
                       'PIN (4 dígitos)',
                       style: GoogleFonts.inter(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       side: BorderSide(
                         color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
                       ),
@@ -770,7 +770,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           SizedBox(
             height: 50,
             child: OutlinedButton(
@@ -801,17 +801,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Text(
                       'G',
                       style: GoogleFonts.inter(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0E5CC9),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Text(
                     'Continuar con Google',
                     style: GoogleFonts.inter(
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                     ),
@@ -850,7 +850,7 @@ class _LoginScreenState extends State<LoginScreen> {
           'Autoriza este dispositivo',
           textAlign: TextAlign.center,
           style: GoogleFonts.inter(
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: FontWeight.w700,
             color: isDark ? Colors.white : const Color(0xFF0D1B2A),
           ),
@@ -860,15 +860,15 @@ class _LoginScreenState extends State<LoginScreen> {
           'Por seguridad, enviamos una notificación de autorización a $targetDevice.',
           textAlign: TextAlign.center,
           style: GoogleFonts.inter(
-            fontSize: 13.5,
+            fontSize: 14,
             height: 1.4,
             color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
             borderRadius: AppRadius.br24,
@@ -882,12 +882,12 @@ class _LoginScreenState extends State<LoginScreen> {
               Text(
                 'Comprueba que coincida este número:',
                 style: GoogleFonts.inter(
-                  fontSize: 12.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Text(
                 code,
                 style: AppTypography.mono(
@@ -900,7 +900,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -916,14 +916,14 @@ class _LoginScreenState extends State<LoginScreen> {
             Text(
               'Esperando confirmación en tu teléfono...',
               style: GoogleFonts.inter(
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 22),
+        const SizedBox(height: 24),
         SizedBox(
           width: double.infinity,
           height: 48,

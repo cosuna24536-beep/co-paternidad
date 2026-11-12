@@ -115,7 +115,7 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                 '¿Eres tú iniciando sesión?',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
-                  fontSize: 19,
+                  fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: isDark ? Colors.white : const Color(0xFF0D1B2A),
                 ),
@@ -125,12 +125,12 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                 'Se detectó un acceso desde:\n"${widget.deviceName}"${widget.platform != null ? ' (${widget.platform})' : ''}.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   height: 1.4,
                   color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -152,11 +152,11 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                         color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     Text(
                       widget.challengeCode,
                       style: GoogleFonts.inter(
-                        fontSize: 40,
+                        fontSize: 44,
                         letterSpacing: 4,
                         fontWeight: FontWeight.w800,
                         color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
@@ -165,7 +165,7 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                   ],
                 ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 24),
               if (_isSubmitting)
                 const Center(
                   child: Padding(
@@ -185,7 +185,7 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                         label: Text(
                           'Sí, autorizar acceso',
                           style: GoogleFonts.inter(
-                            fontSize: 14.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -194,12 +194,12 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     SizedBox(
                       height: 46,
                       child: OutlinedButton.icon(
@@ -216,7 +216,7 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                         style: OutlinedButton.styleFrom(
                           side: const BorderSide(color: Color(0xFFFCA5A5)),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
                       ),

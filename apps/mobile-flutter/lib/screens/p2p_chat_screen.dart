@@ -96,7 +96,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +107,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
@@ -115,12 +115,12 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
               const Row(
                 children: [
                   Icon(Icons.description_outlined, color: Color(0xFF1E3A8A), size: 24),
-                  SizedBox(width: 10),
+                  SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Reporte de Comunicaciones',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF1E3A8A),
                       ),
@@ -128,7 +128,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 'Documentación informativa de apoyo familiar para claridad en acuerdos. Carece de validez oficial por ley ni sustituye resoluciones judiciales.',
                 style: TextStyle(
@@ -141,7 +141,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: Colors.indigo.shade50,
                     borderRadius: BorderRadius.circular(12),
@@ -195,7 +195,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: Colors.blue.shade50,
                     borderRadius: BorderRadius.circular(12),
@@ -274,7 +274,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                   size: 24,
                 ),
                 const SizedBox(width: 8),
-                const Text('Revisa el tono', style: TextStyle(fontSize: 17)),
+                const Text('Revisa el tono', style: TextStyle(fontSize: 16)),
               ],
             ),
             content: Column(
@@ -290,14 +290,14 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                 if (suggestion != null) ...[
                   const SizedBox(height: 12),
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       suggestion,
-                      style: TextStyle(fontSize: 13, color: Colors.blue.shade800),
+                      style: TextStyle(fontSize: 14, color: Colors.blue.shade800),
                     ),
                   ),
                 ],
@@ -345,7 +345,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
             children: [
               Icon(Icons.family_restroom, size: 64, color: Colors.grey.shade300),
               const SizedBox(height: 16),
-              const Text('Sin familia registrada', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text('Sin familia registrada', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
               Text('Configura tu familia en Ajustes primero.', style: TextStyle(color: Colors.grey.shade500)),
             ],
@@ -444,10 +444,10 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
         decoration: BoxDecoration(
           color: isMe ? const Color(0xFF0058BE) : Colors.white,
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
-            bottomLeft: isMe ? const Radius.circular(18) : const Radius.circular(4),
-            bottomRight: isMe ? const Radius.circular(4) : const Radius.circular(18),
+            topLeft: const Radius.circular(16),
+            topRight: const Radius.circular(16),
+            bottomLeft: isMe ? const Radius.circular(16) : const Radius.circular(12),
+            bottomRight: isMe ? const Radius.circular(12) : const Radius.circular(16),
           ),
           boxShadow: [
             BoxShadow(
@@ -469,21 +469,21 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                     sender,
                     style: TextStyle(
                       color: theme.colorScheme.primary,
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: roleColor,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       roleBadge,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                         color: roleTextColor,
                       ),
@@ -491,13 +491,13 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
             ],
             Text(
               text,
               style: TextStyle(
                 color: isMe ? Colors.white : const Color(0xFF1F2937),
-                fontSize: 15,
+                fontSize: 16,
                 height: 1.3,
               ),
             ),
@@ -508,7 +508,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                 child: Text(
                   timeStr,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: isMe ? Colors.white.withValues(alpha: 0.7) : Colors.grey.shade500,
                   ),
                 ),

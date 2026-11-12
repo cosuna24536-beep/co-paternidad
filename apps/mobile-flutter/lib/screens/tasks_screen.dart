@@ -179,7 +179,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     children: [
                       Text(
                         editingTask == null ? 'Nueva Tarea Compartida' : 'Editar Tarea',
-                        style: GoogleFonts.inter(fontSize: 18, fontWeight: FontWeight.bold),
+                        style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
@@ -316,7 +316,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           const SizedBox(width: 8),
                           Text(
                             dueDate != null ? 'Fecha límite: $dueDate' : 'Sin fecha límite (Toca para fijar)',
-                            style: GoogleFonts.inter(fontSize: 13),
+                            style: GoogleFonts.inter(fontSize: 14),
                           ),
                           if (dueDate != null) ...[
                             const Spacer(),
@@ -329,9 +329,9 @@ class _TasksScreenState extends State<TasksScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Text('Pasos / Checklist:', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13)),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 12),
+                  Text('Pasos / Checklist:', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const SizedBox(height: 8),
                   ...checklist.asMap().entries.map((entry) {
                     final idx = entry.key;
                     final item = entry.value;
@@ -361,7 +361,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           decoration: const InputDecoration(
                             hintText: 'Añadir paso al checklist...',
                             isDense: true,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                           ),
                         ),
                       ),
@@ -379,14 +379,14 @@ class _TasksScreenState extends State<TasksScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2563EB),
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                       ),
                       onPressed: () async {
@@ -456,7 +456,7 @@ class _TasksScreenState extends State<TasksScreen> {
             const SizedBox(width: 8),
             Text(
               'Tareas Compartidas',
-              style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface, fontSize: 18),
+              style: TextStyle(fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface, fontSize: 16),
             ),
           ],
         ),
@@ -539,12 +539,12 @@ class _TasksScreenState extends State<TasksScreen> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
               ? const Color(0xFF2563EB)
               : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(32),
           border: Border.all(
             color: isSelected
                 ? const Color(0xFF2563EB)
@@ -554,7 +554,7 @@ class _TasksScreenState extends State<TasksScreen> {
         child: Text(
           label,
           style: GoogleFonts.inter(
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: isSelected
                 ? Colors.white
@@ -586,7 +586,7 @@ class _TasksScreenState extends State<TasksScreen> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -623,7 +623,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       Text(
                         title,
                         style: GoogleFonts.inter(
-                          fontSize: 14.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           decoration: isCompleted ? TextDecoration.lineThrough : null,
                           color: isCompleted
@@ -632,7 +632,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         ),
                       ),
                       if (desc != null && desc.isNotEmpty) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text(
                           desc,
                           style: GoogleFonts.inter(
@@ -678,14 +678,14 @@ class _TasksScreenState extends State<TasksScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 6,
               runSpacing: 4,
               children: [
                 // Categoría
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
                     borderRadius: AppRadius.br12,
@@ -697,14 +697,14 @@ class _TasksScreenState extends State<TasksScreen> {
                       const SizedBox(width: 4),
                       Text(
                         _categoryLabel(category),
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8)),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8)),
                       ),
                     ],
                   ),
                 ),
                 // Prioridad
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: _priorityColor(priority, isDark).withValues(alpha: 0.15),
                     borderRadius: AppRadius.br12,
@@ -712,7 +712,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   child: Text(
                     'Prioridad ${_priorityLabel(priority)}',
                     style: TextStyle(
-                      fontSize: 10.5,
+                      fontSize: 12,
                       fontWeight: FontWeight.bold,
                       color: _priorityColor(priority, isDark),
                     ),
@@ -721,33 +721,33 @@ class _TasksScreenState extends State<TasksScreen> {
                 // Hijo
                 if (childName != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF3B0764).withValues(alpha: 0.3) : const Color(0xFFF3E8FF),
                       borderRadius: AppRadius.br12,
                     ),
                     child: Text(
                       '👶 $childName',
-                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFFD8B4FE) : const Color(0xFF7E22CE)),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFFD8B4FE) : const Color(0xFF7E22CE)),
                     ),
                   ),
                 // Asignado
                 if (assignedTo != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : const Color(0xFFDCFCE7),
                       borderRadius: AppRadius.br12,
                     ),
                     child: Text(
                       '👤 $assignedTo',
-                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF15803D)),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF15803D)),
                     ),
                   ),
                 // Fecha
                 if (dueDate != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF1F2937) : const Color(0xFFF8FAFC),
                       borderRadius: AppRadius.br12,
@@ -760,7 +760,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         const SizedBox(width: 4),
                         Text(
                           dueDate,
-                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
                         ),
                       ],
                     ),
@@ -774,12 +774,12 @@ class _TasksScreenState extends State<TasksScreen> {
                 backgroundColor: isDark ? const Color(0xFF1F2937) : const Color(0xFFE2E8F0),
                 valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
                 minHeight: 4,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(12),
               ),
               const SizedBox(height: 4),
               Text(
                 '$completedItems de ${checklist.length} pasos completados',
-                style: GoogleFonts.inter(fontSize: 10.5, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                style: GoogleFonts.inter(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
               ),
             ],
           ],

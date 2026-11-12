@@ -171,7 +171,7 @@ class _SplashScreenState extends State<SplashScreen>
                     animation: _controller,
                     size: 175,
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   FadeTransition(
                     opacity: _nameOpacity,
                     child: SlideTransition(
@@ -182,14 +182,14 @@ class _SplashScreenState extends State<SplashScreen>
                           color: isDark
                               ? const Color(0xFF60A5FA)
                               : const Color(0xFF1768B7),
-                          fontSize: 29,
+                          fontSize: 28,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.7,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 7),
+                  const SizedBox(height: 8),
                   FadeTransition(
                     opacity: _taglineOpacity,
                     child: Text(
@@ -203,12 +203,12 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 42),
+                  const SizedBox(height: 32),
                   SizedBox(
                     width: 152,
                     height: 3,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(12),
                       child: Stack(
                         children: [
                           Positioned.fill(

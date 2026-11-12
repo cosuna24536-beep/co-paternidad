@@ -104,7 +104,7 @@ class ShimmerListCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B).withAlpha(120) : Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -116,19 +116,19 @@ class ShimmerListCard extends StatelessWidget {
         child: Row(
           children: [
             const ShimmerBox(width: 44, height: 44, borderRadius: 12),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: const [
-                  ShimmerBox(width: 140, height: 14, borderRadius: 4),
+                  ShimmerBox(width: 140, height: 14, borderRadius: 12),
                   SizedBox(height: 8),
-                  ShimmerBox(width: 90, height: 11, borderRadius: 4),
+                  ShimmerBox(width: 90, height: 12, borderRadius: 12),
                 ],
               ),
             ),
             const SizedBox(width: 12),
-            const ShimmerBox(width: 55, height: 18, borderRadius: 6),
+            const ShimmerBox(width: 55, height: 18, borderRadius: 12),
           ],
         ),
       ),

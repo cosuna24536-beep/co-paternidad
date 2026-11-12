@@ -578,7 +578,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             color: isDark ? const Color(0xFF1E293B) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          padding: EdgeInsets.fromLTRB(20, 16, 20, bottomInset > 0 ? bottomInset + 16 : 24),
+          padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 16 : 24),
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.85,
           ),
@@ -592,7 +592,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   height: 4,
                   decoration: BoxDecoration(
                     color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
@@ -600,7 +600,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFEE2E2),
                       borderRadius: BorderRadius.circular(12),
@@ -615,7 +615,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                         Text(
                           'Ficha de Emergencia — $childName',
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: isDark ? Colors.white : const Color(0xFF0F172A),
                           ),
@@ -636,7 +636,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFFBEB),
                           border: Border.all(color: const Color(0xFFFDE68A)),
@@ -648,7 +648,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                             const Row(
                               children: [
                                 Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFD97706)),
-                                SizedBox(width: 6),
+                                SizedBox(width: 8),
                                 Text(
                                   'Alergias Conocidas',
                                   style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
@@ -657,12 +657,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                             ),
                             const SizedBox(height: 8),
                             if (_allergies.isEmpty)
-                              const Text('Sin alergias registradas actualmente.', style: TextStyle(fontSize: 13, color: Color(0xFF78350F)))
+                              const Text('Sin alergias registradas actualmente.', style: TextStyle(fontSize: 14, color: Color(0xFF78350F)))
                             else
                               ..._allergies.map((a) => Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Text('• ${a['name']} (${a['severity']?.toString().toUpperCase() ?? 'LEVE'}) ${a['notes'] != null ? "- ${a['notes']}" : ""}',
-                                  style: const TextStyle(fontSize: 13, color: Color(0xFF78350F), fontWeight: FontWeight.w600),
+                                  style: const TextStyle(fontSize: 14, color: Color(0xFF78350F), fontWeight: FontWeight.w600),
                                 ),
                               )),
                           ],
@@ -670,7 +670,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       ),
                       const SizedBox(height: 12),
                       Container(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF0FDF4),
                           border: Border.all(color: const Color(0xFFBBF7D0)),
@@ -682,7 +682,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                             const Row(
                               children: [
                                 Icon(Icons.vaccines, size: 18, color: Color(0xFF16A34A)),
-                                SizedBox(width: 6),
+                                SizedBox(width: 8),
                                 Text(
                                   'Historial de Vacunación',
                                   style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF166534)),
@@ -691,7 +691,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                             ),
                             const SizedBox(height: 8),
                             if (_vaccines.isEmpty)
-                              const Text('Sin vacunas registradas.', style: TextStyle(fontSize: 13, color: Color(0xFF166534)))
+                              const Text('Sin vacunas registradas.', style: TextStyle(fontSize: 14, color: Color(0xFF166534)))
                             else
                               ..._vaccines.map((v) {
                                 final rawName = v['vaccine_name'] ?? v['name'];
@@ -703,7 +703,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
                                   child: Text('✓ $vName$dateInfo',
-                                    style: const TextStyle(fontSize: 13, color: Color(0xFF166534)),
+                                    style: const TextStyle(fontSize: 14, color: Color(0xFF166534)),
                                   ),
                                 );
                               }),
@@ -712,7 +712,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       ),
                       const SizedBox(height: 12),
                       Container(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
                           border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
@@ -725,7 +725,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               'Contactos Familiares Registrados:',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                                fontSize: 14,
                                 color: isDark ? Colors.white : Colors.black87,
                               ),
                             ),
@@ -751,7 +751,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF0058BE),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () {
@@ -837,7 +837,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
-                  fontSize: 17,
+                  fontSize: 16,
                 ),
               ),
             ),
@@ -962,7 +962,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
     return Container(
       color: theme.scaffoldBackgroundColor,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -982,9 +982,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
               borderRadius: AppRadius.br24,
@@ -1009,7 +1009,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                         size: 18,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1062,7 +1062,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                         bg: isDark ? const Color(0xFF451A1A).withValues(alpha: 0.5) : const Color(0xFFFFE9E9),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildMetricChip(
                         label: 'Próximas dosis',
@@ -1076,7 +1076,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ],
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -1090,7 +1090,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   isDark: isDark,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: _buildQuickTile(
                   Icons.description_outlined,
@@ -1107,7 +1107,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   isDark: isDark,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: _buildQuickTile(
                   Icons.event_available_outlined,
@@ -1136,7 +1136,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     required Color bg,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadius.br12,
@@ -1158,7 +1158,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               style: TextStyle(
                 color: color,
                 fontWeight: FontWeight.w600,
-                fontSize: 11,
+                fontSize: 12,
               ),
             ),
           ),
@@ -1183,7 +1183,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         onTap: onTap,
         borderRadius: AppRadius.br16,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           decoration: BoxDecoration(
             borderRadius: AppRadius.br16,
             border: Border.all(
@@ -1193,13 +1193,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           child: Column(
             children: [
               Icon(icon, color: color, size: 20),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: theme.colorScheme.onSurface,
                 ),
@@ -1209,7 +1209,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF727785),
                 ),
               ),
@@ -1272,7 +1272,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
-                      vertical: 2,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.12),
@@ -1282,7 +1282,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       label,
                       style: TextStyle(
                         color: color,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -1611,7 +1611,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     Text(
                       'ÚLTIMA MEDICIÓN',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                         color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
@@ -1620,7 +1620,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     Text(
                       _formatDate(latest['measurement_date'] as String?),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: isDark ? const Color(0xFFBFDBFE) : const Color(0xFF3B82F6),
                       ),
@@ -1636,7 +1636,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                            crossAxisAlignment: CrossAxisAlignment.start,
                            children: [
                              const Text('Estatura', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                             const SizedBox(height: 2),
+                             const SizedBox(height: 4),
                              Text(
                                '${latestHeight.toStringAsFixed(1)} cm',
                                style: AppTypography.mono(
@@ -1646,11 +1646,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                ),
                              ),
                              if (diffHeight != null && diffHeight != 0) ...[
-                               const SizedBox(height: 2),
+                               const SizedBox(height: 4),
                                Text(
                                  '${diffHeight > 0 ? '+' : ''}${diffHeight.toStringAsFixed(1)} cm vs anterior',
                                  style: TextStyle(
-                                   fontSize: 11,
+                                   fontSize: 12,
                                    fontWeight: FontWeight.w600,
                                    color: diffHeight >= 0 ? const Color(0xFF10B981) : Colors.orange,
                                  ),
@@ -1665,7 +1665,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                            crossAxisAlignment: CrossAxisAlignment.start,
                            children: [
                              const Text('Peso', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                             const SizedBox(height: 2),
+                             const SizedBox(height: 4),
                              Text(
                                '${latestWeight.toStringAsFixed(2)} kg',
                                style: AppTypography.mono(
@@ -1675,11 +1675,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                ),
                              ),
                             if (diffWeight != null && diffWeight != 0) ...[
-                              const SizedBox(height: 2),
+                              const SizedBox(height: 4),
                               Text(
                                 '${diffWeight > 0 ? '+' : ''}${diffWeight.toStringAsFixed(2)} kg vs anterior',
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: diffWeight >= 0 ? const Color(0xFF10B981) : Colors.orange,
                                 ),
@@ -1693,7 +1693,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           // Tarjeta de Percentiles OMS y Salud Pediátrica
           if (latestHeight != null && latestWeight != null && latestHeight > 0) ...[
             Builder(
@@ -1703,7 +1703,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 final bool isNormal = bmi >= 13.5 && bmi <= 18.5;
 
                 return Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : Colors.white,
                     borderRadius: AppRadius.br24,
@@ -1727,7 +1727,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(6),
+                                padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF10B981).withValues(alpha: 0.12),
                                   borderRadius: AppRadius.br12,
@@ -1738,7 +1738,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               Text(
                                 'Curva de Crecimiento OMS',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: isDark ? Colors.white : const Color(0xFF0F172A),
                                 ),
@@ -1746,7 +1746,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                             ],
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
                               color: isNormal
                                   ? const Color(0xFF10B981).withValues(alpha: 0.15)
@@ -1756,7 +1756,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                             child: Text(
                               isNormal ? 'Rango Saludable (P50)' : 'Requiere Consulta',
                               style: TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: isNormal ? const Color(0xFF059669) : Colors.orange.shade800,
                               ),
@@ -1764,7 +1764,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       Row(
                         children: [
                           Expanded(
@@ -1773,9 +1773,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               children: [
                                 const Text(
                                   'IMC Pediátrico Estimado',
-                                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 4),
                                 Text(
                                   '${bmi.toStringAsFixed(1)} kg/m²',
                                   style: AppTypography.mono(
@@ -1793,9 +1793,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               children: [
                                 const Text(
                                   'Percentil OMS (P15 - P85)',
-                                  style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: 4),
                                 Text(
                                   'Desarrollo Estándar',
                                   style: TextStyle(
@@ -1809,29 +1809,29 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(12),
                         child: SizedBox(
                           height: 8,
                           child: Row(
                             children: [
                               Expanded(flex: 15, child: Container(color: Colors.blue.withValues(alpha: 0.35))),
-                              const SizedBox(width: 2),
+                              const SizedBox(width: 4),
                               Expanded(flex: 70, child: Container(color: const Color(0xFF10B981))),
-                              const SizedBox(width: 2),
+                              const SizedBox(width: 4),
                               Expanded(flex: 15, child: Container(color: Colors.amber.withValues(alpha: 0.5))),
                             ],
                           ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: const [
-                          Text('P15 Bajo', style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8))),
-                          Text('P50 Saludable OMS', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: Color(0xFF10B981))),
-                          Text('P85 Alto', style: TextStyle(fontSize: 9.5, color: Color(0xFF94A3B8))),
+                          Text('P15 Bajo', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
+                          Text('P50 Saludable OMS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF10B981))),
+                          Text('P85 Alto', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
                         ],
                       ),
                     ],
@@ -1845,7 +1845,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             'Historial de Mediciones',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           ..._growth.map((g) {
             final item = g as Map<String, dynamic>;
             final h = item['height_cm'] != null ? '${(item['height_cm'] as num).toStringAsFixed(1)} cm' : null;
@@ -1856,7 +1856,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             final notes = item['notes'] as String?;
 
             return Card(
-              margin: const EdgeInsets.only(bottom: 10),
+              margin: const EdgeInsets.only(bottom: 8),
               color: theme.colorScheme.surface,
               elevation: 1,
               shape: RoundedRectangleBorder(
@@ -1879,17 +1879,17 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 4),
                     Text(
                       'Fecha: ${_formatDate(item['measurement_date'] as String?)}',
                       style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
                     ),
                     if (head != null) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(head, style: const TextStyle(fontSize: 12, color: Color(0xFF2563EB))),
                     ],
                     if (notes != null && notes.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(notes, style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
                     ],
                   ],
@@ -1910,7 +1910,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(80.0, 16.0, 80.0, 150.0),
+        padding: const EdgeInsets.fromLTRB(80.0, 16, 80.0, 150.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1934,7 +1934,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               body,
               style: TextStyle(
                 color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
-                fontSize: 13,
+                fontSize: 14,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1968,7 +1968,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
-                  fontSize: 17,
+                  fontSize: 16,
                 ),
               ),
             ),
@@ -1977,7 +1977,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       ),
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(32.0),
+          padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -1986,7 +1986,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onSurface,
                 ),

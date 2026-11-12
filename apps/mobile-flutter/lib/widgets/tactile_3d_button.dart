@@ -30,7 +30,7 @@ class Tactile3DButton extends StatefulWidget {
     this.shadowColor,
     this.borderRadius = AppRadius.r16,
     this.depth = 2.5,
-    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     this.constraints,
     this.semanticLabel,
   });

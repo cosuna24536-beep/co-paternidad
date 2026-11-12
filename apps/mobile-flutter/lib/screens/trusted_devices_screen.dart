@@ -108,7 +108,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
                       borderRadius: BorderRadius.circular(16),
@@ -128,7 +128,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                           child: Text(
                             'Estos son los dispositivos autorizados para acceder a tu cuenta sin requerir confirmación externa.',
                             style: GoogleFonts.inter(
-                              fontSize: 12.5,
+                              fontSize: 12,
                               color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF1E40AF),
                               height: 1.35,
                             ),
@@ -181,7 +181,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                           ),
                         ),
                         child: Padding(
-                          padding: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.all(12),
                           child: Row(
                             children: [
                               Container(
@@ -204,7 +204,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                   size: 24,
                                 ),
                               ),
-                              const SizedBox(width: 14),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -216,7 +216,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                             name,
                                             style: GoogleFonts.inter(
                                               fontWeight: FontWeight.w600,
-                                              fontSize: 14.5,
+                                              fontSize: 14,
                                             ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -226,16 +226,16 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                           Container(
                                             padding: const EdgeInsets.symmetric(
                                               horizontal: 8,
-                                              vertical: 2,
+                                              vertical: 4,
                                             ),
                                             decoration: BoxDecoration(
                                               color: const Color(0xFF16A34A).withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(8),
+                                              borderRadius: BorderRadius.circular(12),
                                             ),
                                             child: Text(
                                               'Este equipo',
                                               style: GoogleFonts.inter(
-                                                fontSize: 11,
+                                                fontSize: 12,
                                                 fontWeight: FontWeight.w600,
                                                 color: const Color(0xFF16A34A),
                                               ),

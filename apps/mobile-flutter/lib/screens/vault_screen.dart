@@ -22,7 +22,7 @@ class VaultScreen extends StatelessWidget {
       ),
       body: GridView.count(
         crossAxisCount: 2,
-        padding: EdgeInsets.fromLTRB(16.0, 16.0, 16.0, bottomInset > 0 ? bottomInset + 32 : 32),
+        padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 32 : 32),
         crossAxisSpacing: 16.0,
         mainAxisSpacing: 16.0,
         children: [
@@ -109,7 +109,7 @@ class VaultScreen extends StatelessWidget {
         onTap: onTap ?? () {},
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

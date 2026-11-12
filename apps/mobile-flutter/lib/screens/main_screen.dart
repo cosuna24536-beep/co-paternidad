@@ -128,7 +128,7 @@ class _MainScreenState extends State<MainScreen> {
       selectedIconTheme: IconThemeData(color: activeColor, size: 24),
       unselectedIconTheme: IconThemeData(color: inactiveColor, size: 24),
       leading: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Container(
           width: 44,
           height: 44,
@@ -203,13 +203,13 @@ class _MainScreenState extends State<MainScreen> {
 
     return Container(
       color: Colors.transparent,
-      padding: EdgeInsets.fromLTRB(14, 0, 14, bottomInset > 0 ? bottomInset + 4 : 12),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset + 4 : 12),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             decoration: BoxDecoration(
               color: isDark
                   ? const Color(0xF21C1E22)
@@ -249,7 +249,7 @@ class _MainScreenState extends State<MainScreen> {
                           ? Duration.zero
                           : const Duration(milliseconds: 180),
                       curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 1),
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                       decoration: BoxDecoration(
                         color: isSelected
                             ? (isDark ? const Color(0xFF252932) : Colors.white)
@@ -311,20 +311,20 @@ class _MainScreenState extends State<MainScreen> {
                               color: isSelected ? activeColor : inactiveColor,
                             ),
                           ),
-                          const SizedBox(height: 3),
+                          const SizedBox(height: 4),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               item.label,
                               maxLines: 1,
                               style: GoogleFonts.inter(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                                 color: isSelected ? activeColor : inactiveColor,
                               ),
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 4),
                           AnimatedContainer(
                             duration: disableAnimations
                                 ? Duration.zero
@@ -334,7 +334,7 @@ class _MainScreenState extends State<MainScreen> {
                             width: isSelected ? 12 : 0,
                             decoration: BoxDecoration(
                               color: isSelected ? activeColor : Colors.transparent,
-                              borderRadius: BorderRadius.circular(2),
+                              borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(
                                   color: isSelected
