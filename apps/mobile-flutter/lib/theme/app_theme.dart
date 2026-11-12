@@ -1,6 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+class AppSpacing {
+  static const double s4 = 4.0;
+  static const double s8 = 8.0;
+  static const double s12 = 12.0;
+  static const double s16 = 16.0;
+  static const double s24 = 24.0;
+  static const double s32 = 32.0;
+}
+
+class AppRadius {
+  static const double r12 = 12.0; // Chips, badges, tags
+  static const double r16 = 16.0; // Botones, inputs, selectores
+  static const double r24 = 24.0; // Tarjetas, tiles, containers, dock
+  static const double r32 = 32.0; // Modales, bottom sheets
+
+  static final BorderRadius br12 = BorderRadius.circular(r12);
+  static final BorderRadius br16 = BorderRadius.circular(r16);
+  static final BorderRadius br24 = BorderRadius.circular(r24);
+  static final BorderRadius br32 = BorderRadius.circular(r32);
+}
+
+class AppTypography {
+  static const double display44 = 44.0;
+  static const double headline28 = 28.0;
+  static const double title22 = 22.0;
+  static const double body16 = 16.0;
+  static const double label14 = 14.0;
+  static const double caption12 = 12.0;
+
+  static TextStyle sans({
+    double fontSize = body16,
+    FontWeight fontWeight = FontWeight.w400,
+    Color? color,
+    double? height,
+    double? letterSpacing,
+  }) {
+    return GoogleFonts.inter(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+    );
+  }
+
+  static TextStyle mono({
+    double fontSize = body16,
+    FontWeight fontWeight = FontWeight.w400,
+    Color? color,
+    double? height,
+    double? letterSpacing,
+  }) {
+    return GoogleFonts.jetBrainsMono(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+    );
+  }
+}
+
 class AppTheme {
   // Paleta Claro (Nordic Pure Paper & Calma)
   static const Color primaryLight = Color(0xFF1D4ED8);
@@ -61,7 +123,7 @@ class AppTheme {
           backgroundColor: primaryLight,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.br16,
           ),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
           elevation: 0,
@@ -72,7 +134,7 @@ class AppTheme {
           foregroundColor: onSurfaceLight,
           side: const BorderSide(color: outlineLight),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.br16,
           ),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
         ),
@@ -82,7 +144,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: AppRadius.br24,
           side: BorderSide(color: outlineLight.withValues(alpha: 0.6), width: 1),
         ),
       ),
@@ -93,15 +155,15 @@ class AppTheme {
         prefixIconColor: const Color(0xFF546274),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: primaryLight, width: 1.6),
         ),
       ),
@@ -144,7 +206,7 @@ class AppTheme {
           backgroundColor: primaryDark,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.br16,
           ),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
           elevation: 0,
@@ -155,7 +217,7 @@ class AppTheme {
           foregroundColor: onSurfaceDark,
           side: const BorderSide(color: outlineDark),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.br16,
           ),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
         ),
@@ -165,7 +227,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: AppRadius.br24,
           side: BorderSide(color: outlineDark.withValues(alpha: 0.9), width: 1),
         ),
       ),
@@ -176,15 +238,15 @@ class AppTheme {
         prefixIconColor: const Color(0xFF94A3B8),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: outlineDark),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: outlineDark),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: primaryDark, width: 1.6),
         ),
       ),

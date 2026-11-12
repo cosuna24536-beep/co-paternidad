@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/app_theme.dart';
 
 /// Botón con efecto táctil de relieve 3D futurista y minimalista.
 /// Simula una tecla física de alta precisión con bisel superior de luz,
@@ -27,7 +28,7 @@ class Tactile3DButton extends StatefulWidget {
     this.borderColor,
     this.highlightColor,
     this.shadowColor,
-    this.borderRadius = 14.0,
+    this.borderRadius = AppRadius.r16,
     this.depth = 2.5,
     this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
     this.constraints,

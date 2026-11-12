@@ -512,14 +512,14 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             final expenses = report['expenses'] as List<dynamic>? ?? [];
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br24),
               title: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF0E5CC9).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(Icons.description, color: Color(0xFF0E5CC9)),
                   ),
@@ -1062,14 +1062,14 @@ ${report['legalNotice']}
             }
 
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br24),
               title: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF16A34A).withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(Icons.payments_outlined, color: Color(0xFF16A34A)),
                   ),
@@ -1412,10 +1412,10 @@ ${report['legalNotice']}
                 children: [
                   Container(
                     margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppSpacing.s24),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF1C1E22) : Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: AppRadius.br24,
                       border: Border.all(
                         color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
                         width: 1.0,
@@ -1642,10 +1642,10 @@ ${report['legalNotice']}
                   ),
                   Container(
                     margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(AppSpacing.s16),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF1C1E22) : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       border: Border.all(
                         color: isDark
                             ? const Color(0xFF2B303A)
@@ -1818,7 +1818,7 @@ ${report['legalNotice']}
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF242830) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.br16,
         border: Border.all(
           color: isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0),
         ),
@@ -1835,7 +1835,7 @@ ${report['legalNotice']}
                 style: TextStyle(
                   color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                   fontWeight: FontWeight.w600,
-                  fontSize: 12,
+                  fontSize: AppTypography.caption12,
                 ),
               ),
             ],
@@ -1843,10 +1843,9 @@ ${report['legalNotice']}
           const SizedBox(height: 8),
           Text(
             amount,
-            style: TextStyle(
+            style: AppTypography.mono(
               fontSize: 20,
-              fontWeight: FontWeight.bold,
-              fontFeatures: const [FontFeature.tabularFigures()],
+              fontWeight: FontWeight.w700,
               color: amountColor,
             ),
           ),
@@ -1890,10 +1889,10 @@ ${report['legalNotice']}
 
     return Card(
       elevation: 0,
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppSpacing.s8),
       color: isDark ? const Color(0xFF111827) : Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.br16,
         side: BorderSide(
           color: isSettled
               ? (isDark ? const Color(0xFF065F46) : const Color(0xFFDCFCE7))
@@ -1901,7 +1900,7 @@ ${report['legalNotice']}
         ),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.br16,
         onTap: () => _showExpenseDetail(
           expense: expense,
           title: title,
@@ -1979,10 +1978,9 @@ ${report['legalNotice']}
                 children: [
                   Text(
                     _isBalanceVisible ? amount : '***',
-                    style: TextStyle(
+                    style: AppTypography.mono(
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontSize: AppTypography.body16,
                       color: theme.colorScheme.onSurface,
                     ),
                   ),
@@ -1994,7 +1992,7 @@ ${report['legalNotice']}
                     ),
                     decoration: BoxDecoration(
                       color: statusBg,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

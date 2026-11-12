@@ -24,6 +24,7 @@
 
 ## Siguiente
 
+- Paso 2 app-design: Armonizar pantallas restantes (Calendario, Ficha Médica/Salud, Ajustes y Tasks) con los tokens de AppTheme.
 - Reels v2 aprobados por el usuario (finales); mp4 en marketing/reels-remotion/out/.
 - Próxima release de app debe incluir: fix pantalla negra Ficha Médica (50721a8). El hotfix de API d23d2fe ya está desplegado en producción.
 

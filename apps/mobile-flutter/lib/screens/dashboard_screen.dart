@@ -26,6 +26,7 @@ import '../widgets/touchable_scale.dart';
 import '../widgets/tactile_3d_button.dart';
 import '../services/theme_service.dart';
 import '../models/subscription.dart';
+import '../theme/app_theme.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -665,10 +666,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1C1E22) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.br24,
         border: Border.all(
           color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
           width: 1.0,
@@ -781,7 +782,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 11),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: AppRadius.br16,
                   ),
                 ),
                 icon: const Icon(Icons.check_circle_outline, size: 18),
@@ -848,10 +849,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF242830) : const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: AppRadius.br16,
         border: Border.all(
           color: isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0),
         ),
@@ -862,18 +863,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Text(
             label,
             style: GoogleFonts.inter(
-              fontSize: 11,
+              fontSize: AppTypography.caption12,
               fontWeight: FontWeight.w600,
               color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: AppSpacing.s4),
           Text(
             value,
-            style: GoogleFonts.inter(
-              fontSize: 15,
+            style: AppTypography.mono(
+              fontSize: AppTypography.body16,
               fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
               color: accent,
             ),
           ),
@@ -1169,7 +1169,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: theme.cardTheme.color ?? theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: AppRadius.br24,
           border: Border.all(
             color: isDark
                 ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
@@ -1319,7 +1319,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1C1E22) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.br24,
         border: Border.all(
           color: isDark
               ? const Color(0xFF2B303A)
@@ -1403,7 +1403,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: isDark
                     ? const Color(0xFF181A1F)
                     : const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.br16,
                 border: Border.all(
                   color: isDark
                       ? const Color(0xFF242830)
@@ -1420,7 +1420,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       color: isDark
                           ? const Color(0xFF065F46).withValues(alpha: 0.3)
                           : const Color(0xFFEAF7F0),
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(
                       Icons.spa_outlined,
@@ -1476,7 +1476,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: isDark
                             ? const Color(0xFF1E293B).withValues(alpha: 0.7)
                             : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: AppRadius.br16,
                         border: Border.all(
                           color: isDark
                               ? const Color(0xFF334155)
@@ -1498,7 +1498,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF2563EB)
                                       .withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: AppRadius.br12,
                                 ),
                                 child: Text(
                                   time.toString(),
@@ -1560,7 +1560,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: isDark
                             ? const Color(0xFF1E293B).withValues(alpha: 0.7)
                             : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: AppRadius.br16,
                         border: Border.all(
                           color: isDark
                               ? const Color(0xFF334155)
@@ -1585,7 +1585,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           .withValues(alpha: 0.18)
                                       : const Color(0xFF0284C7)
                                           .withValues(alpha: 0.18),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: AppRadius.br12,
                                 ),
                                 child: Text(
                                   isHigh ? 'Urgente' : 'Pendiente',
@@ -1856,7 +1856,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 height: 34,
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF262B34) : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: AppRadius.br12,
                   border: Border.all(
                     color: isDark ? const Color(0xFF333B48) : const Color(0xFFE2E8F0),
                   ),
@@ -2005,7 +2005,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               color: isDark
                   ? const Color(0xFF315FD6).withValues(alpha: 0.2)
                   : const Color(0xFFEAF0FF),
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: AppRadius.br16,
             ),
             child: Icon(
               Icons.event_available_rounded,
@@ -2090,7 +2090,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: isDark
                       ? const Color(0xFF315FD6).withValues(alpha: 0.2)
                       : const Color(0xFFEAF0FF),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: AppRadius.br16,
                 ),
                 child: Icon(
                   Icons.event_rounded,
@@ -2135,7 +2135,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 color: isDark
                     ? const Color(0xFF0F172A)
                     : const Color(0xFFF7F9FC),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.br16,
               ),
               child: Row(
                 children: [
@@ -2209,10 +2209,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: theme.cardTheme.color ?? theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: AppRadius.br24,
         border: Border.all(
           color: isDark
               ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
@@ -2227,7 +2227,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             height: 40,
             decoration: BoxDecoration(
               color: isDark ? accent.withValues(alpha: 0.2) : accent,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: AppRadius.br16,
             ),
             child: Icon(icon, color: iconColor, size: 20),
           ),
