@@ -54,17 +54,17 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.2 (55)",
+                "name": "1.2.3 (56)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Pasar al Calendario Nativo: Extrae turnos de custodia y eventos familiares a tu calendario Android (.ics) en segundos.\n"
-                            "• Detección Inteligente de Cambios: Aviso interactivo para actualizar tu calendario móvil tras cualquier modificación.\n"
-                            "• Invitación Bilateral en 1 Toque: Enlaces profundos oficiales con autollenado de código al unirse.\n"
-                            "• Telemetría y Estabilidad: Medición de adopción familiar y mejoras de fluidez en autenticación."
+                            "• Blindaje y Estabilidad: Resuelto cierre al abrir invitaciones familiares desde enlaces externos en arranque en frío.\n"
+                            "• Rediseño Nórdico y Calma: Nueva paleta visual sobria en carbón mate, navegación optimizada y microinteracciones táctiles fluidas.\n"
+                            "• Tareas Compartidas y Salud: Módulo de pendientes familiares con checklist y curvas pediátricas OMS de crecimiento.\n"
+                            "• Modo Offline Resiliente: Registro de gastos y tareas sin conexión con sincronización automática en segundo plano."
                         )
                     }
                 ]

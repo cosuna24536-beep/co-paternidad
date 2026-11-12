@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-12 · CC
+Última actualización: 2026-11-12 · AG
 
 ## Snapshot
 
@@ -12,6 +12,7 @@
   - Microinteracciones de escala calibradas estilo Emil Kowalski (`scaleDown: 0.96-0.97`, 180ms, `Curves.easeOutCubic`).
   - Verificado y desplegado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`) y Samsung Galaxy S22 (`R5CTA0VZZ8B`).
 - Calidad: 0 issues en `flutter analyze`, 20/20 tests passing en `flutter test`.
+- Galería Google Play Store v1.2.3: Reemplazadas y subidas a Play Console las 6 láminas HD con tipografía calibrada, respiro superior de 140px, status bar 9:41 nórdica y cero solapes con el mockup (Edit ID 17006254860599530961 confirmado).
 
 ## Locks
 
@@ -19,12 +20,11 @@
 
 ## Haciendo
 
-- Ninguno (Release v1.2.3 build 56 publicado a PRODUCCIÓN en Google Play Console).
+- Ninguno.
 
 ## Siguiente
 
 - Reels v2 aprobados por el usuario (finales); mp4 en marketing/reels-remotion/out/.
-- Galería de Play Store ya actualizada con capturas v1.2.3 (2026-11-12, CC).
 - Próxima release de app debe incluir: fix pantalla negra Ficha Médica (50721a8). El hotfix de API d23d2fe ya está desplegado en producción.
 
 ## Bloqueado / en espera

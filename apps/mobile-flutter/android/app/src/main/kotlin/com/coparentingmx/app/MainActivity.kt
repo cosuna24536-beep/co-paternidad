@@ -89,6 +89,10 @@ class MainActivity : FlutterActivity() {
             }
     }
 
+    // Evita que Android trate los Deep Links / App Links como rutas internas del Router de Flutter en cold start,
+    // garantizando que la app siempre inicie en SplashScreen y los links se procesen vía DeepLinkService
+    override fun getInitialRoute(): String = "/"
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
