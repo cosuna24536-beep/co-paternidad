@@ -14,6 +14,7 @@ class MainScreen extends StatefulWidget {
 
   /// Cambia a la pestaña indicada si `MainScreen` está en el árbol actual.
   static bool switchTab(BuildContext context, int index) {
+    if (index < 0 || index >= _MainScreenState._screens.length) return false;
     final state = context.findAncestorStateOfType<_MainScreenState>();
     if (state != null) {
       state._onItemTapped(index);
@@ -38,6 +39,7 @@ class _MainScreenState extends State<MainScreen> {
   ];
 
   void _onItemTapped(int index) {
+    if (index < 0 || index >= _screens.length) return;
     if (_selectedIndex == index) return;
     setState(() {
       _previousIndex = _selectedIndex;

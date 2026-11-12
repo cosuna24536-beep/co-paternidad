@@ -1106,14 +1106,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.pop(ctx);
-                    if (!MainScreen.switchTab(context, 4)) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MedicalRecordScreen(),
-                        ),
-                      );
-                    }
+                    // Salud ya no es pestaña del dock: abrir siempre como pantalla propia
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const MedicalRecordScreen(),
+                      ),
+                    );
                   },
                 ),
                 ListTile(
