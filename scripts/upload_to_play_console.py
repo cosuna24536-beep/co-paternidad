@@ -54,17 +54,17 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.3 (56)",
+                "name": "1.2.4 (57)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Blindaje y Estabilidad: Resuelto cierre al abrir invitaciones familiares desde enlaces externos en arranque en frío.\n"
-                            "• Rediseño Nórdico y Calma: Nueva paleta visual sobria en carbón mate, navegación optimizada y microinteracciones táctiles fluidas.\n"
-                            "• Tareas Compartidas y Salud: Módulo de pendientes familiares con checklist y curvas pediátricas OMS de crecimiento.\n"
-                            "• Modo Offline Resiliente: Registro de gastos y tareas sin conexión con sincronización automática en segundo plano."
+                            "• Sistema de Diseño Armonizado: Escala precisa de radios (12/16/24/32px), espaciados uniformes y jerarquía visual limpia.\n"
+                            "• Tipografía Numérica Tabular: Saldos financieros, curvas OMS y códigos 2FA en fuente monoespaciada de alta legibilidad.\n"
+                            "• Ficha Médica y Salud: Acceso directo desde el perfil de cada hijo/a y mejoras en vacunas y mediciones.\n"
+                            "• Estabilidad en Custodia y Tareas: Sincronización optimizada de turnos y pendientes familiares."
                         )
                     }
                 ]
