@@ -25,7 +25,7 @@
 
 - Reels v2 aprobados por el usuario (finales); mp4 en marketing/reels-remotion/out/.
 - Galería de Play Store ya actualizada con capturas v1.2.3 (2026-11-12, CC).
-- Pendiente: diagnosticar RangeError (0..3: 4) al abrir Ficha Médica desde la hoja del hijo en v1.2.3 (pantalla negra; el módulo Salud Infantil sí funciona). El hotfix d23d2fe de API debe incluirse en la próxima release si se recompila.
+- Próxima release de app debe incluir: fix pantalla negra Ficha Médica (50721a8). El hotfix de API d23d2fe ya está desplegado en producción.
 
 ## Bloqueado / en espera
 
