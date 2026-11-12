@@ -3160,7 +3160,7 @@ app.get('/families/:familyId/tasks', { preHandler: requireAuth }, async (request
             t.status, to_char(t.due_date, 'YYYY-MM-DD') as due_date,
             t.assigned_to_user_id, t.created_by_user_id, t.completed_by_user_id,
             t.completed_at, t.checklist, t.created_at, t.updated_at,
-            c.name as child_name,
+            c.display_name as child_name,
             u_assigned.display_name as assigned_to_name,
             u_created.display_name as created_by_name
      from family_tasks t
@@ -4355,14 +4355,16 @@ function calcTurno(type: string, config: Record<string, unknown>, date: Date): {
   if (type === 'alternating_weeks') {
     const cycleWeek = Math.floor(diffDays / 7);
     const isParentA = ((cycleWeek % 2) + 2) % 2 === 0;
-    return { parentUserId: isParentA ? parentAId : (config.parent_b_user_id as string ?? '') };
+    const pid = isParentA ? parentAId : (config.parent_b_user_id as string ?? '');
+    return pid ? { parentUserId: pid } : null;
   }
 
   if (type === '5_2_2_5') {
     const dayInCycle = ((diffDays % 14) + 14) % 14;
     // Days 0-4 → A(5), Days 5-6 → B(2), Days 7-8 → A(2), Days 9-13 → B(5)
     const isParentA = dayInCycle <= 4 || (dayInCycle >= 7 && dayInCycle <= 8);
-    return { parentUserId: isParentA ? parentAId : (config.parent_b_user_id as string ?? '') };
+    const pid = isParentA ? parentAId : (config.parent_b_user_id as string ?? '');
+    return pid ? { parentUserId: pid } : null;
   }
 
   return null;
