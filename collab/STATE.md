@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-11 · CC
+Última actualización: 2026-11-12 · CC
 
 ## Snapshot
 
@@ -19,13 +19,13 @@
 
 ## Haciendo
 
-- Ninguno (APK debug instalado y lanzado en Samsung Galaxy S22).
+- Ninguno (Release v1.2.3 build 56 publicado a PRODUCCIÓN en Google Play Console).
 
 ## Siguiente
 
-- Reels v2 re-renderizados con capturas reales A55 (commit 4b5d07a); mp4 en marketing/reels-remotion/out/, entregados al usuario para revisión.
-- Preparación y carga de la nueva galería gráfica a Google Play Console cuando el usuario lo autorice.
-- Compilación de nueva versión para producción cuando se indique.
+- Reels v2 aprobados por el usuario (finales); mp4 en marketing/reels-remotion/out/.
+- Galería de Play Store ya actualizada con capturas v1.2.3 (2026-11-12, CC).
+- Pendiente: diagnosticar RangeError (0..3: 4) al abrir Ficha Médica desde la hoja del hijo en v1.2.3 (pantalla negra; el módulo Salud Infantil sí funciona). El hotfix d23d2fe de API debe incluirse en la próxima release si se recompila.
 
 ## Bloqueado / en espera
 
