@@ -18,13 +18,13 @@ export const HomeScene: React.FC = () => (
         [104, 1.17, 461, 1150],
       ]}
     >
-      <Ring x={72} y={1064} w={778} h={198} at={50} radius={52} />
-      <Tap x={460} y={1165} at={HOME_TAP} />
+      <Ring x={72} y={1130} w={778} h={168} at={50} radius={44} />
+      <Tap x={460} y={1208} at={HOME_TAP} />
     </Phone>
   </Stage>
 );
 
-const WEEK_ROWS = [545, 673, 802, 931, 1061];
+const WEEK_ROWS = [593, 683, 773, 863, 953];
 
 export const CalendarScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -35,8 +35,8 @@ export const CalendarScene: React.FC = () => {
         cam={[
           [0, 0.92, 461, 700],
           [40, 0.92, 461, 700],
-          [58, 1.1, 461, 330],
-          [84, 1.14, 461, 330],
+          [58, 1.1, 461, 292],
+          [84, 1.14, 461, 292],
         ]}
       >
         {WEEK_ROWS.map((top, i) => (
@@ -44,11 +44,11 @@ export const CalendarScene: React.FC = () => {
             key={top}
             style={{
               position: "absolute",
-              left: 12,
+              left: 64,
               top,
-              width: 898,
-              height: 122,
-              borderRadius: 34,
+              width: 794,
+              height: 86,
+              borderRadius: 28,
               backgroundColor: i % 2 === 0 ? C.coral : C.blue,
               opacity: 0.26,
               scale: `${ramp(frame, 6 + i * 5, 20 + i * 5)} 1`,
@@ -56,8 +56,8 @@ export const CalendarScene: React.FC = () => {
             }}
           />
         ))}
-        <Ring x={8} y={214} w={906} h={100} at={50} radius={26} />
-        <Tap x={770} y={262} at={CAL_TAP} />
+        <Ring x={70} y={248} w={784} h={88} at={50} radius={26} />
+        <Tap x={782} y={292} at={CAL_TAP} />
       </Phone>
     </Stage>
   );
@@ -65,13 +65,14 @@ export const CalendarScene: React.FC = () => {
 
 const fieldCover: React.CSSProperties = {
   position: "absolute",
-  left: 176,
-  width: 570,
-  backgroundColor: "white",
+  left: 186,
+  width: 540,
+  backgroundColor: "#2A2F3A",
+  borderRadius: 18,
   fontFamily: ui,
   fontWeight: 600,
   fontSize: 42,
-  color: C.ink,
+  color: "#E5EAF2",
   display: "flex",
   alignItems: "center",
   paddingLeft: 8,
@@ -84,33 +85,33 @@ export const ExpenseScene: React.FC = () => {
   return (
     <Stage a="Cada gasto," b="con comprobante." color={C.green}>
       <Phone
-        screen="expense"
+        screen="expense-form"
         cam={[
           [0, 0.98, 461, 990],
           [92, 1.08, 461, 1010],
         ]}
       >
         {frame >= 8 && (
-          <div style={{ ...fieldCover, top: 632, height: 84 }}>
+          <div style={{ ...fieldCover, top: 450, height: 80 }}>
             {typed(frame, "Uniforme escolar", 8, 26)}
-            {frame < 30 && <Caret color={C.blueDeep} />}
+            {frame < 30 && <Caret color={C.blue} />}
           </div>
         )}
         {frame >= 30 && (
-          <div style={{ ...fieldCover, top: 958, height: 86 }}>
+          <div style={{ ...fieldCover, top: 768, height: 80 }}>
             {typed(frame, "$850.00", 32, 42)}
-            {frame < EXP_TAPS[0] && <Caret color={C.blueDeep} />}
+            {frame < EXP_TAPS[0] && <Caret color={C.blue} />}
           </div>
         )}
         <div
           style={{
             position: "absolute",
             left: 184,
-            top: 1272,
+            top: 1482,
             padding: "12px 26px",
             borderRadius: 30,
-            backgroundColor: "#DCFCE7",
-            color: "#047857",
+            backgroundColor: "#0B3B2E",
+            color: "#34D399",
             fontFamily: ui,
             fontWeight: 700,
             fontSize: 30,
@@ -123,17 +124,17 @@ export const ExpenseScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: 540,
-            top: 1343,
-            width: 200,
-            height: 105,
-            borderRadius: 30,
+            left: 556,
+            top: 1545,
+            width: 205,
+            height: 102,
+            borderRadius: 34,
             backgroundColor: "white",
-            opacity: saved * 0.35,
+            opacity: saved * 0.25,
           }}
         />
-        <Tap x={293} y={1221} at={EXP_TAPS[0]} />
-        <Tap x={640} y={1395} at={EXP_TAPS[1]} />
+        <Tap x={285} y={1422} at={EXP_TAPS[0]} />
+        <Tap x={657} y={1595} at={EXP_TAPS[1]} />
       </Phone>
     </Stage>
   );
@@ -151,21 +152,22 @@ export const AssistantScene: React.FC = () => {
       <Phone
         screen="assistant"
         cam={[
-          [0, 1.1, 461, 1480],
-          [AI_SEND, 1.1, 461, 1480],
-          [AI_SEND + 18, 1.0, 461, 860],
-          [146, 1.06, 461, 900],
+          [0, 1.1, 461, 1460],
+          [AI_SEND, 1.1, 461, 1460],
+          [AI_SEND + 18, 1.0, 461, 940],
+          [146, 1.06, 461, 980],
         ]}
       >
         {frame >= 4 && (
           <div
             style={{
               position: "absolute",
-              left: 62,
-              top: 1582,
-              width: 690,
-              height: 82,
-              backgroundColor: "#21293e",
+              left: 70,
+              top: 1446,
+              width: 660,
+              height: 80,
+              borderRadius: 40,
+              backgroundColor: "#1C2433",
               color: "#E1E6EC",
               fontFamily: ui,
               fontWeight: 500,
@@ -185,7 +187,7 @@ export const AssistantScene: React.FC = () => {
           style={{
             position: "absolute",
             right: 38,
-            top: 712,
+            top: 790,
             maxWidth: 640,
             padding: "28px 34px",
             borderRadius: 36,
@@ -207,7 +209,7 @@ export const AssistantScene: React.FC = () => {
             style={{
               position: "absolute",
               left: 38,
-              top: 900,
+              top: 970,
               display: "flex",
               gap: 14,
               padding: "30px 36px",
@@ -234,7 +236,7 @@ export const AssistantScene: React.FC = () => {
           style={{
             position: "absolute",
             left: 38,
-            top: 900,
+            top: 970,
             width: 775,
             padding: "36px 40px",
             borderRadius: 36,
@@ -273,14 +275,14 @@ export const AssistantScene: React.FC = () => {
         </div>
         <Ring
           x={26}
-          y={888}
+          y={958}
           w={799}
           h={356}
           at={AI_SEND + 50}
           radius={46}
           color={C.green}
         />
-        <Tap x={840} y={1620} at={AI_SEND} />
+        <Tap x={840} y={1463} at={AI_SEND} />
       </Phone>
     </Stage>
   );

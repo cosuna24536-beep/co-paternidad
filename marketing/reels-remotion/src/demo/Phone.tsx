@@ -66,7 +66,7 @@ export const Phone: React.FC<{
         }}
       >
         <Img
-          src={staticFile(`screens/${screen}.jpg`)}
+          src={staticFile(`screens-v2/${screen}.png`)}
           style={{ width: SHOT_W, height: SHOT_H }}
         />
         {children}

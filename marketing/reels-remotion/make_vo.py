@@ -38,7 +38,7 @@ LIVELY = {
     "r4_h": "¿Alergias, vacunas, recetas? ¡Que no dependa de la memoria!",
     "r4_1": "Anota sus alergias y qué tan severas son.",
     "r4_2": "Lleva sus vacunas y la próxima dosis.",
-    "r4_3": "Y guarda recetas y diagnósticos con su archivo.",
+    "r4_3": "Y sigue su peso y estatura con curvas de crecimiento.",
     "r4_cta": "La misma información en los dos hogares. ¡Descarga Coparenting eme equis!",
     # Reel 5: invitar al otro adulto
     "r5_h": "¿Todo lo organizas tú? ¡Invita al otro adulto!",

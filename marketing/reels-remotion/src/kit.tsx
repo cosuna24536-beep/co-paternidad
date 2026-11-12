@@ -1,6 +1,12 @@
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
-import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
+import {
+  AbsoluteFill,
+  Img,
+  Sequence,
+  staticFile,
+  useCurrentFrame,
+} from "remotion";
 import { Sfx, Vo } from "./audio";
 import { Cta } from "./scenes/Cta";
 import { C, display, FPS, pop, ramp, ui } from "./theme";
@@ -21,6 +27,30 @@ export type ReelDef = {
   hook: { lines: string[]; bubbles: string[]; vo: VoKey };
   steps: Step[];
   cta: VoKey;
+};
+
+// Captura real (1080x2340) a pantalla completa dentro del teléfono, con
+// paneo vertical lento. from/to son objectPosition Y en %; >=32 oculta la
+// barra de estado de Android.
+export const shot = (src: string, from = 36, to = from + 12): React.FC => {
+  const Shot: React.FC = () => {
+    const frame = useCurrentFrame();
+    const y = from + (to - from) * ramp(frame, 6, 150);
+    return (
+      <AbsoluteFill>
+        <Img
+          src={staticFile(`screens-v2/${src}`)}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: `center ${y}%`,
+          }}
+        />
+      </AbsoluteFill>
+    );
+  };
+  return Shot;
 };
 
 const T = 10;
