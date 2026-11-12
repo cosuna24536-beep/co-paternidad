@@ -4,6 +4,7 @@ import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
 import '../services/analytics_service.dart';
 import '../services/play_services.dart';
+import '../theme/app_theme.dart';
 
 class CustodySwapCard extends StatefulWidget {
   final Map<String, dynamic> swap;
@@ -95,7 +96,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.br24),
           title: Text('Proponer otra fecha', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 16)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -119,7 +120,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.br12,
                   ),
                   child: Row(
                     children: [
@@ -247,7 +248,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.br16,
         border: Border.all(
           color: _status == 'pending'
               ? const Color(0xFF3B82F6).withValues(alpha: 0.4)
@@ -272,7 +273,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: AppRadius.br12,
                 ),
                 child: Row(
                   children: [
@@ -411,7 +412,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                               side: BorderSide(color: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626)),
                               minimumSize: const Size(0, 44),
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                             ),
                             child: const Text('Rechazar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                           ),
@@ -425,7 +426,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                               side: BorderSide(color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB)),
                               minimumSize: const Size(0, 44),
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                             ),
                             child: const Text('Otra fecha', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                           ),
@@ -439,7 +440,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                               foregroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                             ),
                             child: const Text('Aceptar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                           ),

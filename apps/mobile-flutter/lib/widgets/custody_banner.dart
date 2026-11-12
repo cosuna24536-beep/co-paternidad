@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../screens/custody_setup_screen.dart';
 import '../services/family_service.dart';
 import 'tactile_3d_button.dart';
+import '../theme/app_theme.dart';
 
 class CustodyBanner extends StatelessWidget {
   final Map<String, dynamic>? arrangement;
@@ -45,7 +46,7 @@ class CustodyBanner extends StatelessWidget {
       key: key,
       margin: const EdgeInsets.only(top: 12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.br24,
         side: BorderSide(
           color: isDark
               ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
@@ -63,7 +64,7 @@ class CustodyBanner extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.br12,
               ),
               child: Icon(Icons.balance, color: theme.colorScheme.primary, size: 26),
             ),
@@ -98,7 +99,7 @@ class CustodyBanner extends StatelessWidget {
               },
               style: FilledButton.styleFrom(
                 minimumSize: const Size(90, 44),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
               child: const Text('Configurar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
@@ -120,7 +121,7 @@ class CustodyBanner extends StatelessWidget {
       key: key,
       margin: const EdgeInsets.only(top: 12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.br24,
         side: BorderSide(
           color: isDark
               ? const Color(0xFF2B303A)
@@ -138,7 +139,7 @@ class CustodyBanner extends StatelessWidget {
               height: 40,
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF242830) : const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: AppRadius.br12,
                 border: Border.all(
                   color: isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0),
                 ),
@@ -160,7 +161,7 @@ class CustodyBanner extends StatelessWidget {
                       color: isDark
                           ? const Color(0xFF242830)
                           : const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: AppRadius.br12,
                       border: Border.all(
                         color: isDark
                             ? const Color(0xFF383F4D)
@@ -198,7 +199,7 @@ class CustodyBanner extends StatelessWidget {
                 );
                 if (result == true) onRefresh?.call();
               },
-              borderRadius: 11,
+              borderRadius: AppRadius.r16,
               depth: 2.2,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               constraints: const BoxConstraints(minHeight: 46),
@@ -235,7 +236,7 @@ class CustodyBanner extends StatelessWidget {
       key: key,
       margin: const EdgeInsets.only(top: 12),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.br24,
         side: BorderSide(
           color: isDark
               ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
@@ -256,7 +257,7 @@ class CustodyBanner extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: theme.colorScheme.secondary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: AppRadius.br12,
                   ),
                   child: Icon(Icons.hourglass_top_rounded, color: theme.colorScheme.secondary, size: 20),
                 ),
@@ -295,7 +296,7 @@ class CustodyBanner extends StatelessWidget {
                     onPressed: () => _confirmCancelDialog(context),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(90, 44),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                     ),
                     child: const Text('Rechazar'),
                   ),
@@ -307,7 +308,7 @@ class CustodyBanner extends StatelessWidget {
                     },
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(100, 44),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                     ),
                     child: const Text('Confirmar'),
                   ),

@@ -11,6 +11,7 @@ import '../widgets/pin_auth_dialog.dart';
 import 'family_setup_screen.dart';
 import 'main_screen.dart';
 import 'register_screen.dart';
+import '../theme/app_theme.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -301,20 +302,20 @@ class _LoginScreenState extends State<LoginScreen> {
       fillColor: isDark ? const Color(0xFF1E293B) : Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.br16,
         borderSide: BorderSide(
           color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.br16,
         borderSide: BorderSide(
           color: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
           width: 1.6,
         ),
       ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.br16,
         borderSide: BorderSide(
           color: isDark ? const Color(0xFF334155) : const Color(0xFFE3E9F3),
         ),
@@ -410,7 +411,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: isDark
                             ? const Color(0xFF111827)
                             : Colors.white.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: AppRadius.br24,
                         border: Border.all(
                           color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE4EAF3),
                           width: 1,
@@ -710,7 +711,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: AppRadius.br16,
                       ),
                     ),
                   ),
@@ -734,7 +735,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: AppRadius.br16,
                       ),
                     ),
                   ),
@@ -870,7 +871,7 @@ class _LoginScreenState extends State<LoginScreen> {
           padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: AppRadius.br24,
             border: Border.all(
               color: theme.colorScheme.primary.withValues(alpha: 0.3),
               width: 1.5,
@@ -889,8 +890,8 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 10),
               Text(
                 code,
-                style: GoogleFonts.inter(
-                  fontSize: 44,
+                style: AppTypography.mono(
+                  fontSize: AppTypography.display44,
                   letterSpacing: 6,
                   fontWeight: FontWeight.w800,
                   color: theme.colorScheme.primary,
@@ -933,7 +934,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
               ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: AppRadius.br16,
               ),
             ),
             child: Text(

@@ -8,6 +8,7 @@ import '../widgets/app_feedback.dart';
 import 'calendar_screen.dart';
 import 'legal_documents_screen.dart';
 import 'settings_screen.dart';
+import '../theme/app_theme.dart';
 
 class MedicalRecordScreen extends StatefulWidget {
   const MedicalRecordScreen({super.key});
@@ -986,7 +987,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppRadius.br24,
               border: Border.all(
                 color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE8EBF4),
               ),
@@ -1000,7 +1001,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: AppRadius.br12,
                       ),
                       child: Icon(
                         Icons.medical_information_outlined,
@@ -1138,7 +1139,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppRadius.br12,
       ),
       child: Row(
         children: [
@@ -1177,14 +1178,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   }) {
     return Material(
       color: theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadius.br16,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.br16,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.br16,
             border: Border.all(
               color: isDark ? const Color(0xFF1F2937) : const Color(0xFFE8EBF4),
             ),
@@ -1241,7 +1242,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             color: theme.colorScheme.surface,
             elevation: 1,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppRadius.br16,
               side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
             ),
             child: ListTile(
@@ -1275,7 +1276,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: Text(
                       label,
@@ -1325,7 +1326,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             color: theme.colorScheme.surface,
             elevation: 1,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppRadius.br16,
               side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
             ),
             child: ListTile(
@@ -1429,7 +1430,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           color: theme.colorScheme.surface,
           elevation: 1,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.br16,
             side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
           ),
           child: ListTile(
@@ -1596,7 +1597,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     ? [const Color(0xFF1E3A8A), const Color(0xFF1D4ED8)]
                     : [const Color(0xFFEFF6FF), const Color(0xFFDBEAFE)],
               ),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.br24,
               border: Border.all(
                 color: isDark ? const Color(0xFF3B82F6).withValues(alpha: 0.3) : const Color(0xFFBFDBFE),
               ),
@@ -1632,47 +1633,47 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     if (latestHeight != null)
                       Expanded(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Estatura', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${latestHeight.toStringAsFixed(1)} cm',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                              ),
-                            ),
-                            if (diffHeight != null && diffHeight != 0) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                '${diffHeight > 0 ? '+' : ''}${diffHeight.toStringAsFixed(1)} cm vs anterior',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: diffHeight >= 0 ? const Color(0xFF10B981) : Colors.orange,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    if (latestWeight != null)
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Peso', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${latestWeight.toStringAsFixed(2)} kg',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                              ),
-                            ),
+                           crossAxisAlignment: CrossAxisAlignment.start,
+                           children: [
+                             const Text('Estatura', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                             const SizedBox(height: 2),
+                             Text(
+                               '${latestHeight.toStringAsFixed(1)} cm',
+                               style: AppTypography.mono(
+                                 fontSize: AppTypography.title22,
+                                 fontWeight: FontWeight.bold,
+                                 color: isDark ? Colors.white : const Color(0xFF0F172A),
+                               ),
+                             ),
+                             if (diffHeight != null && diffHeight != 0) ...[
+                               const SizedBox(height: 2),
+                               Text(
+                                 '${diffHeight > 0 ? '+' : ''}${diffHeight.toStringAsFixed(1)} cm vs anterior',
+                                 style: TextStyle(
+                                   fontSize: 11,
+                                   fontWeight: FontWeight.w600,
+                                   color: diffHeight >= 0 ? const Color(0xFF10B981) : Colors.orange,
+                                 ),
+                               ),
+                             ],
+                           ],
+                         ),
+                       ),
+                     if (latestWeight != null)
+                       Expanded(
+                         child: Column(
+                           crossAxisAlignment: CrossAxisAlignment.start,
+                           children: [
+                             const Text('Peso', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                             const SizedBox(height: 2),
+                             Text(
+                               '${latestWeight.toStringAsFixed(2)} kg',
+                               style: AppTypography.mono(
+                                 fontSize: AppTypography.title22,
+                                 fontWeight: FontWeight.bold,
+                                 color: isDark ? Colors.white : const Color(0xFF0F172A),
+                               ),
+                             ),
                             if (diffWeight != null && diffWeight != 0) ...[
                               const SizedBox(height: 2),
                               Text(
@@ -1705,7 +1706,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: AppRadius.br24,
                     border: Border.all(
                       color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                     ),
@@ -1729,7 +1730,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: AppRadius.br12,
                                 ),
                                 child: const Icon(Icons.show_chart_rounded, color: Color(0xFF10B981), size: 18),
                               ),
@@ -1750,7 +1751,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               color: isNormal
                                   ? const Color(0xFF10B981).withValues(alpha: 0.15)
                                   : Colors.orange.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: AppRadius.br12,
                             ),
                             child: Text(
                               isNormal ? 'Rango Saludable (P50)' : 'Requiere Consulta',
@@ -1777,9 +1778,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                 const SizedBox(height: 2),
                                 Text(
                                   '${bmi.toStringAsFixed(1)} kg/m²',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
+                                  style: AppTypography.mono(
+                                    fontSize: AppTypography.body16,
+                                    fontWeight: FontWeight.w700,
                                     color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
                                   ),
                                 ),
@@ -1859,7 +1860,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               color: theme.colorScheme.surface,
               elevation: 1,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.br16,
                 side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
               ),
               child: ListTile(
@@ -1869,7 +1870,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ),
                 title: Text(
                   [h, w].where((s) => s != null).join(' · '),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  style: AppTypography.mono(
+                    fontSize: AppTypography.body16,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

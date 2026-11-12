@@ -12,6 +12,7 @@ import '../widgets/custody_swap_card.dart';
 import '../widgets/calendar_export_bottom_sheet.dart';
 import 'custody_history_screen.dart';
 import 'custody_holidays_screen.dart';
+import '../theme/app_theme.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -236,7 +237,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 : (Theme.of(context).brightness == Brightness.dark
                                     ? const Color(0xFF1E293B)
                                     : Colors.grey.shade100),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: AppRadius.br12,
                         border: isCurrentMonth && !isSelected
                             ? Border.all(color: Theme.of(context).colorScheme.primary, width: 1)
                             : null,
@@ -313,7 +314,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
             return AlertDialog(
               scrollable: true,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br24),
               title: const Text('Nuevo Evento Familiar'),
               content: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -774,7 +775,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         color: isDark
                             ? const Color(0xFF451A03).withValues(alpha: 0.6)
                             : const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: AppRadius.br16,
                         border: Border.all(
                           color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.4 : 0.8),
                           width: 1,
@@ -818,7 +819,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
                               color: const Color(0xFFD97706),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: AppRadius.br12,
                             ),
                             child: const Text(
                               'Actualizar',
@@ -840,7 +841,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1C1E22) : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: AppRadius.br24,
                     border: Border.all(
                       color: isDark
                           ? const Color(0xFF2B303A)
@@ -862,7 +863,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   color: isDark
                                       ? const Color(0xFF242830)
                                       : const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(8),
+                                  borderRadius: AppRadius.br12,
                                   border: Border.all(
                                     color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
                                   ),
@@ -1201,7 +1202,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: isDark ? const Color(0xFF1C1E22) : Colors.white,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.br16,
                         border: Border.all(
                           color: isDark
                               ? const Color(0xFF2B303A)
@@ -1360,12 +1361,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final location = event['location'] as String?;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      elevation: 1,
+      margin: const EdgeInsets.only(bottom: AppSpacing.s12),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+      elevation: 0,
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.br16,
           border: Border(left: BorderSide(color: theme.colorScheme.primary, width: 4)),
         ),
         child: ListTile(

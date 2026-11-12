@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
+import '../theme/app_theme.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -192,7 +193,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     decoration: InputDecoration(
                       labelText: 'Título de la tarea *',
                       hintText: 'Ej. Renovar pasaporte de Sofía',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(borderRadius: AppRadius.br16),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -201,7 +202,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     maxLines: 2,
                     decoration: InputDecoration(
                       labelText: 'Descripción o notas (opcional)',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      border: OutlineInputBorder(borderRadius: AppRadius.br16),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -212,7 +213,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           initialValue: category,
                           decoration: InputDecoration(
                             labelText: 'Categoría',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(borderRadius: AppRadius.br16),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           ),
                           items: const [
@@ -225,13 +226,13 @@ class _TasksScreenState extends State<TasksScreen> {
                           onChanged: (v) => setModalState(() => category = v ?? 'general'),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: priority,
                           decoration: InputDecoration(
                             labelText: 'Prioridad',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(borderRadius: AppRadius.br16),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           ),
                           items: const [
@@ -252,7 +253,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           initialValue: selectedChildId,
                           decoration: InputDecoration(
                             labelText: 'Hijo/a',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(borderRadius: AppRadius.br16),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           ),
                           items: [
@@ -265,13 +266,13 @@ class _TasksScreenState extends State<TasksScreen> {
                           onChanged: (v) => setModalState(() => selectedChildId = v),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<String?>(
                           initialValue: selectedUserId,
                           decoration: InputDecoration(
                             labelText: 'Asignar a',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            border: OutlineInputBorder(borderRadius: AppRadius.br16),
                             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           ),
                           items: [
@@ -307,7 +308,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         border: Border.all(color: theme.colorScheme.outlineVariant),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppRadius.br16,
                       ),
                       child: Row(
                         children: [
@@ -386,7 +387,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         backgroundColor: const Color(0xFF2563EB),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                       ),
                       onPressed: () async {
                         final title = titleController.text.trim();
@@ -512,7 +513,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
                           itemCount: _filteredTasks.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) => AppSpacing.v12,
                           itemBuilder: (ctx, idx) => _buildTaskCard(_filteredTasks[idx], isDark),
                         ),
                 ),
@@ -521,6 +522,7 @@ class _TasksScreenState extends State<TasksScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: const Color(0xFF2563EB),
         foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
         icon: const Icon(Icons.add_task_rounded),
         label: const Text('Nueva Tarea', style: TextStyle(fontWeight: FontWeight.bold)),
         onPressed: () => _showAddTaskDialog(),
@@ -578,7 +580,7 @@ class _TasksScreenState extends State<TasksScreen> {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? const Color(0xFF111827) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.br16,
         border: Border.all(
           color: isDark ? const Color(0xFF2D3D5D).withValues(alpha: 0.6) : const Color(0xFFE3E9F3),
         ),
@@ -686,7 +688,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: AppRadius.br12,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -705,7 +707,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: _priorityColor(priority, isDark).withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: AppRadius.br12,
                   ),
                   child: Text(
                     'Prioridad ${_priorityLabel(priority)}',
@@ -722,7 +724,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF3B0764).withValues(alpha: 0.3) : const Color(0xFFF3E8FF),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: Text(
                       '👶 $childName',
@@ -735,7 +737,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : const Color(0xFFDCFCE7),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: Text(
                       '👤 $assignedTo',
@@ -748,7 +750,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF1F2937) : const Color(0xFFF8FAFC),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: AppRadius.br12,
                       border: Border.all(color: isDark ? const Color(0xFF374151) : const Color(0xFFE2E8F0)),
                     ),
                     child: Row(

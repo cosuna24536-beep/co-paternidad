@@ -24,6 +24,7 @@ import '../widgets/pin_auth_dialog.dart';
 import '../widgets/change_password_dialog.dart';
 import '../services/deep_link_service.dart';
 import '../services/analytics_service.dart';
+import '../theme/app_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -2148,9 +2149,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // Botón destacado: Invitar al co-padre / Generar código
           Material(
             color: surfaceElevated,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.br16,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppRadius.br16,
               onTap: _generateInvite,
               child: Padding(
                 padding:
@@ -2162,7 +2163,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       decoration: BoxDecoration(
                         color:
                             const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: AppRadius.br12,
                       ),
                       child: const Icon(
                         Icons.share_rounded,
@@ -2213,9 +2214,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           // Botón secundario: Ajustar régimen de custodia
           Material(
             color: surfaceElevated,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.br16,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppRadius.br16,
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute(
@@ -2234,7 +2235,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       decoration: BoxDecoration(
                         color:
                             const Color(0xFF059669).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: AppRadius.br12,
                       ),
                       child: const Icon(
                         Icons.calendar_month_rounded,
@@ -2306,7 +2307,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: surfaceElevated,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.br16,
                 border: Border.all(color: borderCol),
               ),
               child: Column(
