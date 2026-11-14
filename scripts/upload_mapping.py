@@ -9,7 +9,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 CREDENTIALS_FILE = r'C:\Users\Cesar\.config\gcloud\play-console-mcp-co-paternidad.json'
 PACKAGE_NAME = 'com.coparentingmx.app'
 MAPPING_FILE = r'D:\03_Proyectos\co-paternidad\apps\mobile-flutter\build\app\outputs\mapping\release\mapping.txt'
-VERSION_CODE = 52
+VERSION_CODE = 58
 
 creds, _ = google.auth.load_credentials_from_file(
     CREDENTIALS_FILE,

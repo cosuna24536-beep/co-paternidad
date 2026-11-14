@@ -38,3 +38,9 @@ window_dump.xml
 .wrangler/
 apps/api/dist_deploy/
 marketing/video-drafts/
+.agents/
+.claude/skills/
+.github/hooks/
+skills-lock.json
+marketing/store-screenshots/
+docs/store_assets/v1.2.2_oficiales/
