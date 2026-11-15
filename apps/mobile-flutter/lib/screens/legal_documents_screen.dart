@@ -323,7 +323,12 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
           : _documents.isEmpty
           ? Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.s16),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.s16,
+                  AppSpacing.s16,
+                  AppSpacing.s16,
+                  bottomInset + 96,
+                ),
                 child: EmptyStateCard(
                   icon: Icons.insert_drive_file_outlined,
                   title: 'Sin registros legales',

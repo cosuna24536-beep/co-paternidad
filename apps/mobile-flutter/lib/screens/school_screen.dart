@@ -561,9 +561,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 16,
                 16,
                 16,
-                MediaQuery.of(context).padding.bottom > 0
-                    ? MediaQuery.of(context).padding.bottom + 32
-                    : 32,
+                MediaQuery.of(context).padding.bottom + 96,
               ),
               itemCount: _items.length,
               itemBuilder: (_, i) {
@@ -884,8 +882,8 @@ class _SchoolScreenState extends State<SchoolScreen> {
 
   Widget _buildEmptyState(String title, String body) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(32, 32, 32, 96),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

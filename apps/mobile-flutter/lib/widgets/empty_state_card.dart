@@ -32,7 +32,7 @@ class EmptyStateCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.symmetric(
         horizontal: isCompact ? 16 : 24,
-        vertical: isCompact ? 16 : 32,
+        vertical: isCompact ? 12 : 32,
       ),
       margin: EdgeInsets.symmetric(
         horizontal: isCompact ? 4 : 16,
@@ -56,19 +56,19 @@ class EmptyStateCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: isCompact ? 50 : 68,
-            height: isCompact ? 50 : 68,
+            width: isCompact ? 44 : 68,
+            height: isCompact ? 44 : 68,
             decoration: BoxDecoration(
               color: color.withAlpha(isDark ? 45 : 25),
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
-              size: isCompact ? 26 : 34,
+              size: isCompact ? 22 : 34,
               color: color,
             ),
           ),
-          SizedBox(height: isCompact ? 10 : 18),
+          SizedBox(height: isCompact ? 8 : 16),
           Text(
             title,
             textAlign: TextAlign.center,
@@ -78,7 +78,7 @@ class EmptyStateCard extends StatelessWidget {
               color: isDark ? Colors.white : const Color(0xFF0F172A),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: isCompact ? 4 : 8),
           Text(
             description,
             textAlign: TextAlign.center,

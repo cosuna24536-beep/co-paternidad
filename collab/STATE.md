@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-14 · AG
+Última actualización: 2026-11-15 · AG
 
 ## Snapshot
 
@@ -20,7 +20,7 @@
 
 ## Haciendo
 
-- Libre. Auditoría y remediación UI/UX (6 Leyes de UX + 20 Patrones de Diseño sobre `AppTheme`) completada en rama `ux/reglas-ux` (`flutter analyze` 0 issues, `flutter test` 20/20 passing); pendiente de revisión/aprobación del usuario para merge a `main`.
+- Libre. Rama `ux/reglas-ux` actualizada con corrección de 3 detalles UI (padding inferior/FAB por encima del dock en Calendario/Gastos y otras vistas vacías, despeje de botón `+` en Salud/Crecimiento sin tapar sello OMS ni historial, y renderizado Markdown en burbujas IA), compilada a APK debug (`229.62 MB`), validada en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`; `flutter analyze` 0 issues, `flutter test` 20/20 passing) y retomadas las 4 capturas `1080x2340` modo oscuro en `marketing/store-screenshots/ux-2026-11-15-v2/` (con gasto de ejemplo registrado en `reviewer@coparentingmx.test`); pendiente de revisión/aprobación del usuario para merge a `main`.
 
 ## Siguiente
 

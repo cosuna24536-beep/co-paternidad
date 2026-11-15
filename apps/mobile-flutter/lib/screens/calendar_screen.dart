@@ -744,8 +744,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ],
               ),
             )
-          : Column(
-              children: [
+          : RefreshIndicator(
+              onRefresh: _loadEvents,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.only(
+                  bottom: bottomInset > 0 ? bottomInset + 132 : 132,
+                ),
+                child: Column(
+                  children: [
                 // ── Solicitudes de intercambio de custodia pendientes ──
                 if (_custodySwaps.any((s) => s['status'] == 'pending')) ...[
                   Padding(
@@ -841,8 +848,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                 // ── Tarjeta unificada de Calendario (Mockup preview_mejoras_frontend.html) ──
                 Container(
-                  margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                  margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1C1E22) : Colors.white,
                     borderRadius: AppRadius.br24,
@@ -994,7 +1001,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         itemCount: cells.length,
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 7,
-                          childAspectRatio: 1.24,
+                          childAspectRatio: 1.36,
                         ),
                         itemBuilder: (context, index) {
                           final day = cells[index];
@@ -1323,45 +1330,39 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
 
                 // ── Eventos del día seleccionado ──
-                Expanded(
-                  child: _selectedDay == null
-                      ? const SizedBox.shrink()
-                      : selectedEvents.isEmpty
-                          ? SingleChildScrollView(
-                              padding: EdgeInsets.fromLTRB(
-                                16,
-                                4,
-                                16,
-                                bottomInset > 0 ? bottomInset + 100 : 100,
-                              ),
-                              child: EmptyStateCard(
-                                isCompact: true,
-                                icon: Icons.event_available_outlined,
-                                title: 'Día libre de actividades',
-                                description: 'Sin eventos el ${_selectedDay!.day} de ${_monthNames[_selectedDay!.month - 1]}. Puedes programar una visita, cita médica o evento escolar.',
-                                actionLabel: 'Programar Evento',
-                                onActionPressed: _showAddEventDialog,
-                              ),
-                            )
-                          : ListView.builder(
-                              padding: EdgeInsets.fromLTRB(
-                                16,
-                                16,
-                                16,
-                                bottomInset > 0 ? bottomInset + 115 : 115,
-                              ),
-                              itemCount: selectedEvents.length,
-                              itemBuilder: (context, index) {
-                                return _buildEventCard(selectedEvents[index], theme);
-                              },
-                            ),
+                if (_selectedDay != null)
+                  selectedEvents.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                          child: EmptyStateCard(
+                            isCompact: true,
+                            icon: Icons.event_available_outlined,
+                            title: 'Día libre de actividades',
+                            description: 'Sin eventos el ${_selectedDay!.day} de ${_monthNames[_selectedDay!.month - 1]}. Puedes programar una visita, cita médica o evento escolar.',
+                            actionLabel: 'Programar Evento',
+                            onActionPressed: _showAddEventDialog,
+                          ),
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: Column(
+                            children: selectedEvents
+                                .map((e) => _buildEventCard(e as Map<String, dynamic>, theme))
+                                .toList(),
+                          ),
+                        ),
+                  ],
                 ),
-              ],
+              ),
             ),
       floatingActionButton: selectedEvents.isEmpty
           ? null
           : Padding(
-              padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 72 : 76),
+              padding: EdgeInsets.only(
+                bottom: bottomInset > 80
+                    ? bottomInset - 20
+                    : (bottomInset > 0 ? bottomInset + 72 : 80),
+              ),
               child: FloatingActionButton.extended(
                 heroTag: null,
                 icon: const Icon(Icons.add),

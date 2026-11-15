@@ -501,7 +501,7 @@ class _TasksScreenState extends State<TasksScreen> {
                 Expanded(
                   child: _filteredTasks.isEmpty
                       ? SingleChildScrollView(
-                          padding: const EdgeInsets.all(24),
+                          padding: const EdgeInsets.fromLTRB(24, 24, 24, 104),
                           child: EmptyStateCard(
                             icon: Icons.task_alt_outlined,
                             title: 'Sin tareas en esta vista',
@@ -511,7 +511,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
                           itemCount: _filteredTasks.length,
                           separatorBuilder: (_, _) => AppSpacing.v12,
                           itemBuilder: (ctx, idx) => _buildTaskCard(_filteredTasks[idx], isDark),

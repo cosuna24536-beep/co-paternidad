@@ -271,10 +271,13 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         Expanded(
           child: list.isEmpty
               ? const Center(
-                  child: EmptyStateCard(
-                    icon: Icons.swap_horiz_rounded,
-                    title: 'Sin intercambios registrados',
-                    description: 'No hay solicitudes de intercambio que coincidan con el filtro seleccionado.',
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    child: EmptyStateCard(
+                      icon: Icons.swap_horiz_rounded,
+                      title: 'Sin intercambios registrados',
+                      description: 'No hay solicitudes de intercambio que coincidan con el filtro seleccionado.',
+                    ),
                   ),
                 )
               : ListView.builder(
@@ -309,10 +312,13 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         Expanded(
           child: list.isEmpty
               ? const Center(
-                  child: EmptyStateCard(
-                    icon: Icons.pin_drop_rounded,
-                    title: 'Sin registros de entrega',
-                    description: 'No hay marcas de llegada o recepción registradas con el filtro actual.',
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 96),
+                    child: EmptyStateCard(
+                      icon: Icons.pin_drop_rounded,
+                      title: 'Sin registros de entrega',
+                      description: 'No hay marcas de llegada o recepción registradas con el filtro actual.',
+                    ),
                   ),
                 )
               : ListView.builder(

@@ -1541,7 +1541,10 @@ ${report['legalNotice']}
                       AppSpacing.s16,
                       0,
                     ),
-                    padding: const EdgeInsets.all(AppSpacing.s24),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s24,
+                      vertical: AppSpacing.s16,
+                    ),
                     decoration: BoxDecoration(
                       color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
                       borderRadius: AppRadius.br24,
@@ -1612,7 +1615,7 @@ ${report['legalNotice']}
                             ),
                           ],
                         ),
-                        AppSpacing.v16,
+                        AppSpacing.v12,
                         Row(
                           children: [
                             Expanded(
@@ -1734,7 +1737,7 @@ ${report['legalNotice']}
                             );
                           },
                         ),
-                        AppSpacing.v16,
+                        AppSpacing.v12,
                         if (iOwe > 0) ...[
                           SizedBox(
                             width: double.infinity,
@@ -1857,8 +1860,11 @@ ${report['legalNotice']}
                     ),
                   ),
                   Container(
-                    margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    padding: const EdgeInsets.all(AppSpacing.s16),
+                    margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s16,
+                      vertical: AppSpacing.s12,
+                    ),
                     decoration: BoxDecoration(
                       color: isDark ? const Color(0xFF1C1E22) : Colors.white,
                       borderRadius: AppRadius.br16,
@@ -1941,7 +1947,7 @@ ${report['legalNotice']}
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1953,7 +1959,7 @@ ${report['legalNotice']}
                             color: theme.colorScheme.onSurface,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
                         if (_expenses.isEmpty)
                           EmptyStateCard(
                             isCompact: true,
@@ -1999,7 +2005,7 @@ ${report['legalNotice']}
                       ],
                     ),
                   ),
-                  SizedBox(height: bottomInset > 0 ? bottomInset + 120 : 120),
+                  SizedBox(height: bottomInset > 0 ? bottomInset + 144 : 144),
                 ],
               ),
             ),
@@ -2007,7 +2013,11 @@ ${report['legalNotice']}
       floatingActionButton: _expenses.isEmpty
           ? null
           : Padding(
-              padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset + 56 : 60),
+              padding: EdgeInsets.only(
+                bottom: bottomInset > 80
+                    ? bottomInset - 20
+                    : (bottomInset > 0 ? bottomInset + 72 : 80),
+              ),
               child: FloatingActionButton.extended(
                 heroTag: null,
                 onPressed: _showAddExpenseDialog,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/family_service.dart';
@@ -347,18 +348,33 @@ class _AiChatScreenState extends State<AiChatScreen> {
   }
 
   void _scrollToBottom() {
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (!mounted || !_scrollController.hasClients) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
-      } else {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-        );
-      }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 80), () {
+        if (!mounted || !_scrollController.hasClients) return;
+        final target = _scrollController.position.maxScrollExtent;
+        if (MediaQuery.disableAnimationsOf(context)) {
+          _scrollController.jumpTo(target);
+        } else {
+          _scrollController.animateTo(
+            target,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
     });
+  }
+
+  String _cleanMarkdownText(String input) {
+    return input
+        .replaceAllMapped(RegExp(r'\*\*(.+?)\*\*'), (m) => m.group(1)!)
+        .replaceAllMapped(RegExp(r'__(.+?)__'), (m) => m.group(1)!)
+        .replaceAllMapped(
+          RegExp(r'(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)'),
+          (m) => m.group(1)!,
+        )
+        .replaceAll(RegExp(r'^#{1,6}\s+', multiLine: true), '')
+        .trim();
   }
 
   void _confirmEvent(Map<String, dynamic> proposal) async {
@@ -665,7 +681,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
               12,
               8,
               12,
-              isEmbeddedInTabs ? (bottomInset > 0 ? bottomInset + 72 : 80) : 8,
+              isEmbeddedInTabs
+                  ? (bottomInset > 80
+                        ? bottomInset + AppSpacing.s8
+                        : bottomInset + 80)
+                  : AppSpacing.s8,
             ),
             decoration: BoxDecoration(
               color: theme.cardTheme.color ?? theme.colorScheme.surface,
@@ -909,14 +929,60 @@ class _AiChatScreenState extends State<AiChatScreen> {
               : CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              text,
-              style: TextStyle(
-                color: isUser ? Colors.white : theme.colorScheme.onSurface,
-                fontSize: 14,
-                height: 1.4,
+            if (isUser)
+              Text(
+                text,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              )
+            else
+              MarkdownBody(
+                data: text,
+                selectable: true,
+                styleSheet: MarkdownStyleSheet(
+                  p: AppTypography.sans(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: AppTypography.label14,
+                    height: 1.45,
+                  ),
+                  strong: AppTypography.sans(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: AppTypography.label14,
+                    fontWeight: FontWeight.w700,
+                    height: 1.45,
+                  ),
+                  em: AppTypography.sans(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: AppTypography.label14,
+                    height: 1.45,
+                  ).copyWith(fontStyle: FontStyle.italic),
+                  listBullet: AppTypography.sans(
+                    color: theme.colorScheme.primary,
+                    fontSize: AppTypography.label14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  h1: AppTypography.sans(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: AppTypography.body16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  h2: AppTypography.sans(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: AppTypography.body16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  h3: AppTypography.sans(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: AppTypography.label14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  blockSpacing: AppSpacing.s8,
+                  listIndent: 16.0,
+                ),
               ),
-            ),
             const SizedBox(height: 8),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -928,9 +994,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   TouchableScale(
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Clipboard.setData(ClipboardData(text: text));
+                      final cleanText = _cleanMarkdownText(text);
+                      Clipboard.setData(ClipboardData(text: cleanText));
                       if (Navigator.of(context).canPop()) {
-                        Navigator.of(context).pop(text);
+                        Navigator.of(context).pop(cleanText);
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -982,7 +1049,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   TouchableScale(
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Clipboard.setData(ClipboardData(text: text));
+                      Clipboard.setData(ClipboardData(text: _cleanMarkdownText(text)));
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Propuesta copiada al portapapeles'),
