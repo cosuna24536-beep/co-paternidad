@@ -12,6 +12,7 @@
   - Calidad: 0 issues en `flutter analyze`, 20/20 tests passing en `flutter test`.
 - Documentación y repositorio al día: `README.md` actualizado a `v1.2.4 (58)`, `.gitignore` limpiado y script temporal eliminado.
 - Galería Google Play Store v1.2.3/v1.2.4: 6 láminas HD activas en tienda (Edit ID `17006254860599530961`).
+- APK release `v1.2.4 (58)` instalado y verificado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`).
 
 ## Locks
 
@@ -19,7 +20,7 @@
 
 ## Haciendo
 
-- Libre para nuevas tareas.
+- Libre. Auditoría y remediación UI/UX (6 Leyes de UX + 20 Patrones de Diseño sobre `AppTheme`) completada en rama `ux/reglas-ux` (`flutter analyze` 0 issues, `flutter test` 20/20 passing); pendiente de revisión/aprobación del usuario para merge a `main`.
 
 ## Siguiente
 
