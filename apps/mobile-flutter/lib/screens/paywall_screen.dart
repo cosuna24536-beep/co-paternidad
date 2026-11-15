@@ -5,6 +5,7 @@ import '../models/subscription.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../services/purchases_service.dart';
+import '../theme/app_theme.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
@@ -366,7 +367,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: AppRadius.br24,
                     border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
                   ),
                   child: Row(
@@ -402,9 +403,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE),
                       foregroundColor: isDark ? const Color(0xFF090D16) : Colors.white,
-                      elevation: 2,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.br16,
                       ),
                     ),
                     child: _purchasing
@@ -468,12 +469,14 @@ class _PaywallScreenState extends State<PaywallScreen> {
         onTap: () => setState(() => _billingPeriod = period),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
             color: isActive
                 ? (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.br12,
           ),
           child: Text(
             label,
@@ -517,23 +520,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
           color: isSelected
               ? (isDark ? const Color(0xFF1E293B) : const Color(0xFFF0F7FF))
               : (isDark ? const Color(0xFF111827) : Colors.white),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.br24,
           border: Border.all(
             color: isSelected
                 ? (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
                 : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
             width: isSelected ? 2 : 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isSelected
-                  ? (isDark ? const Color(0xFF4D8EFF) : const Color(0xFF0058BE))
-                      .withValues(alpha: isDark ? 0.2 : 0.08)
-                  : Colors.transparent,
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -595,10 +588,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
               children: [
                 Text(
                   price,
-                  style: GoogleFonts.inter(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  style: AppTypography.mono(
+                    fontSize: AppTypography.headline28,
+                    fontWeight: FontWeight.w700,
                     color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
                   ),
                 ),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../app_features.dart';
 import '../services/family_service.dart';
+import '../theme/app_theme.dart';
 import 'ai_chat_screen.dart';
 import 'p2p_chat_screen.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/shimmer_loader.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
@@ -90,21 +92,21 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   );
                 },
               ),
-            _buildChatItem(
-              context,
-              name: 'Chat Familiar',
-              lastMessage: _isLoading
-                  ? 'Cargando conversacion...'
-                  : lastFamilyMessage,
-              time: lastFamilyTime,
-              unread: 0,
-              isAI: false,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const P2pChatScreen()),
-                );
-              },
-            ),
+            _isLoading
+                ? const ShimmerListCard()
+                : _buildChatItem(
+                    context,
+                    name: 'Chat Familiar',
+                    lastMessage: lastFamilyMessage,
+                    time: lastFamilyTime,
+                    unread: 0,
+                    isAI: false,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const P2pChatScreen()),
+                      );
+                    },
+                  ),
           ],
         ),
       ),
@@ -123,7 +125,15 @@ class _MessagesScreenState extends State<MessagesScreen> {
     final theme = Theme.of(context);
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.s16),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.br24,
+        side: BorderSide(
+          color: theme.brightness == Brightness.dark
+              ? AppTheme.outlineDark
+              : AppTheme.outlineLight,
+        ),
+      ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: Stack(
@@ -179,10 +189,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 ),
                 child: Text(
                   unread.toString(),
-                  style: const TextStyle(
+                  style: AppTypography.mono(
                     color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                    fontSize: AppTypography.caption12,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               )
@@ -193,9 +203,11 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   if (time.isNotEmpty)
                     Text(
                       time,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF727785),
+                      style: AppTypography.mono(
+                        fontSize: AppTypography.caption12,
+                        color: theme.brightness == Brightness.dark
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
                       ),
                     ),
                   const Icon(Icons.chevron_right),

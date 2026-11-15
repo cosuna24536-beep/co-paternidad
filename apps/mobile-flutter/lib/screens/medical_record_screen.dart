@@ -5,6 +5,8 @@ import '../services/family_attachment_picker.dart';
 import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/empty_state_card.dart';
+import '../widgets/shimmer_loader.dart';
 import 'calendar_screen.dart';
 import 'legal_documents_screen.dart';
 import 'settings_screen.dart';
@@ -575,8 +577,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         final isDark = Theme.of(context).brightness == Brightness.dark;
         return Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.r32)),
           ),
           padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 16 : 24),
           constraints: BoxConstraints(
@@ -903,7 +905,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       ),
       backgroundColor: theme.scaffoldBackgroundColor,
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              itemCount: 4,
+              itemBuilder: (_, _) => const ShimmerListCard(),
+            )
           : Column(
               children: [
                 _buildStitchHeader(theme),
@@ -1145,13 +1151,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         children: [
           Text(
             value,
-            style: TextStyle(
+            style: AppTypography.mono(
               color: color,
-              fontWeight: FontWeight.w800,
-              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              fontSize: AppTypography.body16,
             ),
           ),
-          const SizedBox(width: 8),
+          AppSpacing.h8,
           Expanded(
             child: Text(
               label,
@@ -1226,6 +1232,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildTabEmpty(
         'Sin alergias registradas',
         'Registra alergias conocidas para mantener al co-padre/madre informado/a.',
+        icon: Icons.warning_amber_rounded,
+        actionLabel: 'Registrar alergia',
+        onActionPressed: _showAddAllergyDialog,
       );
     }
     return RefreshIndicator(
@@ -1238,12 +1247,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           final sev = a['severity'] as String? ?? 'leve';
           final (label, color) = _severityLabels[sev] ?? ('Leve', Colors.green);
           return Card(
-            margin: const EdgeInsets.only(bottom: 12),
+            margin: const EdgeInsets.only(bottom: AppSpacing.s16),
             color: theme.colorScheme.surface,
-            elevation: 1,
+            elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: AppRadius.br16,
-              side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
+              borderRadius: AppRadius.br24,
+              side: BorderSide(
+                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+              ),
             ),
             child: ListTile(
               leading: CircleAvatar(
@@ -1310,6 +1321,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildTabEmpty(
         'Sin vacunas registradas',
         'Lleva el registro de la cartilla de vacunación de tu hijo/a.',
+        icon: Icons.vaccines_outlined,
+        actionLabel: 'Registrar vacuna',
+        onActionPressed: _showAddVaccineDialog,
       );
     }
     return RefreshIndicator(
@@ -1322,12 +1336,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           final applied = _formatDate(v['applied_date'] as String?);
           final next = _formatDate(v['next_dose_date'] as String?);
           return Card(
-            margin: const EdgeInsets.only(bottom: 12),
+            margin: const EdgeInsets.only(bottom: AppSpacing.s16),
             color: theme.colorScheme.surface,
-            elevation: 1,
+            elevation: 0,
             shape: RoundedRectangleBorder(
-              borderRadius: AppRadius.br16,
-              side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
+              borderRadius: AppRadius.br24,
+              side: BorderSide(
+                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+              ),
             ),
             child: ListTile(
               leading: CircleAvatar(
@@ -1412,6 +1428,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildTabEmpty(
         'Sin registros médicos',
         'Agrega citas, recetas o diagnósticos para compartirlos con el co-padre/madre.',
+        icon: Icons.medical_information_outlined,
+        actionLabel: 'Agregar registro médico',
+        onActionPressed: _showAddRecordDialog,
       );
     }
     return RefreshIndicator(
@@ -1426,12 +1445,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             _recordTypeIcons[type] ?? (Icons.folder_open, Colors.grey);
         final date = _formatDate(r['record_date'] as String?);
         return Card(
-          margin: const EdgeInsets.only(bottom: 12),
+          margin: const EdgeInsets.only(bottom: AppSpacing.s16),
           color: theme.colorScheme.surface,
-          elevation: 1,
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.br16,
-            side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
+            borderRadius: AppRadius.br24,
+            side: BorderSide(
+              color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+            ),
           ),
           child: ListTile(
             leading: CircleAvatar(
@@ -1569,6 +1590,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildTabEmpty(
         'Sin registros de crecimiento',
         'Registra la estatura y peso de tu hijo/a en cada consulta médica para visualizar su evolución.',
+        icon: Icons.straighten_outlined,
+        actionLabel: 'Registrar medición',
+        onActionPressed: _showAddGrowthDialog,
       );
     }
 
@@ -1590,16 +1614,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         children: [
           // Banner destacado del último crecimiento
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.s16),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isDark
-                    ? [const Color(0xFF1E3A8A), const Color(0xFF1D4ED8)]
-                    : [const Color(0xFFEFF6FF), const Color(0xFFDBEAFE)],
-              ),
+              color: isDark
+                  ? AppTheme.surfaceElevatedDark
+                  : theme.colorScheme.primary.withValues(alpha: 0.08),
               borderRadius: AppRadius.br24,
               border: Border.all(
-                color: isDark ? const Color(0xFF3B82F6).withValues(alpha: 0.3) : const Color(0xFFBFDBFE),
+                color: theme.colorScheme.primary.withValues(alpha: 0.25),
               ),
             ),
             child: Column(
@@ -1703,20 +1725,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 final bool isNormal = bmi >= 13.5 && bmi <= 18.5;
 
                 return Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.s16),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                    color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
                     borderRadius: AppRadius.br24,
                     border: Border.all(
-                      color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                      color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1856,12 +1871,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             final notes = item['notes'] as String?;
 
             return Card(
-              margin: const EdgeInsets.only(bottom: 8),
+              margin: const EdgeInsets.only(bottom: AppSpacing.s16),
               color: theme.colorScheme.surface,
-              elevation: 1,
+              elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: AppRadius.br16,
-                side: isDark ? const BorderSide(color: Color(0xFF1F2937)) : BorderSide.none,
+                borderRadius: AppRadius.br24,
+                side: BorderSide(
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                ),
               ),
               child: ListTile(
                 leading: CircleAvatar(
@@ -1906,39 +1923,22 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     );
   }
 
-  Widget _buildTabEmpty(String title, String body) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget _buildTabEmpty(
+    String title,
+    String body, {
+    IconData icon = Icons.folder_open_outlined,
+    String? actionLabel,
+    VoidCallback? onActionPressed,
+  }) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(80.0, 16, 80.0, 150.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.folder_open,
-              size: 60,
-              color: isDark ? Colors.grey.shade700 : Colors.grey.shade300,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              body,
-              style: TextStyle(
-                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
-                fontSize: 14,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.s16),
+        child: EmptyStateCard(
+          icon: icon,
+          title: title,
+          description: body,
+          actionLabel: actionLabel,
+          onActionPressed: onActionPressed,
         ),
       ),
     );

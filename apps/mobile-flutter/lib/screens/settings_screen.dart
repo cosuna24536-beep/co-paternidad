@@ -417,12 +417,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Center(
                     child: SelectableText(
                       code,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+                      style: AppTypography.mono(
+                        fontSize: AppTypography.title22,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 4,
-                        color: Color(0xFF0B1C30),
-                        fontFamily: 'monospace',
+                        color: const Color(0xFF0B1C30),
                       ),
                     ),
                   ),
@@ -466,13 +465,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     );
                   }
                 },
-                icon: const Icon(Icons.share, size: 18),
+                icon: const Icon(Icons.share, size: 20),
                 label: const Text('WhatsApp'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF25D366),
                   foregroundColor: Colors.white,
+                  minimumSize: const Size(44, 48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.br16,
                   ),
                 ),
               ),
@@ -490,7 +490,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Icon(
                             Icons.link_rounded,
                             color: Colors.greenAccent,
-                            size: 18,
+                            size: 20,
                           ),
                           SizedBox(width: 8),
                           Text('¡Enlace directo copiado al portapapeles!'),
@@ -501,15 +501,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   );
                 },
-                icon: const Icon(Icons.link_rounded, size: 18),
+                icon: const Icon(Icons.link_rounded, size: 20),
                 label: const Text('Enlace'),
                 style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(44, 48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.br16,
                   ),
                 ),
               ),
-              ElevatedButton.icon(
+              OutlinedButton.icon(
                 onPressed: () async {
                   analyticsService.logInviteShared(method: 'manual_code');
                   final messenger = ScaffoldMessenger.of(context);
@@ -522,7 +523,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Icon(
                             Icons.check_circle,
                             color: Colors.white,
-                            size: 18,
+                            size: 20,
                           ),
                           SizedBox(width: 8),
                           Text('¡Código copiado al portapapeles!'),
@@ -533,13 +534,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   );
                 },
-                icon: const Icon(Icons.copy, size: 18),
+                icon: const Icon(Icons.copy, size: 20),
                 label: const Text('Copiar'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0058BE),
-                  foregroundColor: Colors.white,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(44, 48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.br16,
                   ),
                 ),
               ),
@@ -639,34 +639,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  Future<void> _createFamily() async {
-    final name = await showTextInputDialog(
-      context: context,
-      title: 'Crear Nueva Familia',
-      labelText: 'Nombre de la familia (ej. Los López)',
-      textCapitalization: TextCapitalization.words,
-      confirmLabel: 'Crear',
-    );
-
-    if (name == null || name.isEmpty || !mounted) return;
-
-    final messenger = ScaffoldMessenger.of(context);
-    final success = await familyService.createFamily(name);
-    if (!mounted) return;
-
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          success ? 'Familia creada exitosamente' : 'Error al crear la familia',
-        ),
-      ),
-    );
-
-    if (success) {
-      setState(() {});
-    }
-  }
-
   @override
   void dispose() {
     _codeController.dispose();
@@ -746,149 +718,96 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 16),
           if (familyService.familyId == null) ...[
             Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.s16),
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF2D2310)
-                    : const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(16),
+                    ? AppTheme.surfaceElevatedDark
+                    : AppTheme.surfaceLight,
+                borderRadius: AppRadius.br24,
                 border: Border.all(
-                  color: isDark
-                      ? const Color(0xFFB45309)
-                      : const Color(0xFFFDE68A),
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                 ),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: isDark
-                        ? const Color(0xFFFBBF24)
-                        : const Color(0xFFD97706),
-                    size: 26,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.s12),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF2D2310)
+                          : const Color(0xFFFFFBEB),
+                      borderRadius: AppRadius.br12,
+                      border: Border.all(
+                        color: isDark
+                            ? const Color(0xFFB45309)
+                            : const Color(0xFFFDE68A),
+                      ),
+                    ),
+                    child: Row(
                       children: [
-                        Text(
-                          'Aún no tienes una familia configurada',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: isDark
-                                ? Colors.white
-                                : const Color(0xFF92400E),
-                          ),
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: isDark
+                              ? const Color(0xFFFBBF24)
+                              : const Color(0xFFD97706),
+                          size: 20,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Utiliza el asistente para crear tu espacio o unirte con el código de tu co-padre.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark
-                                ? const Color(0xFFD1D5DB)
-                                : const Color(0xFFB45309),
+                        const SizedBox(width: AppSpacing.s12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Aún no tienes una familia configurada',
+                                style: AppTypography.sans(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: AppTypography.label14,
+                                  color: isDark
+                                      ? AppTheme.onSurfaceDark
+                                      : const Color(0xFF92400E),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.s4),
+                              Text(
+                                'Crea tu espacio familiar o únete con el código de invitación de tu co-padre en un flujo guiado.',
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.caption12,
+                                  color: isDark
+                                      ? AppTheme.onSurfaceVariantDark
+                                      : const Color(0xFFB45309),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.25),
-                ),
-              ),
-              child: ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.family_restroom_rounded,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                title: const Text(
-                  'Configura tu Familia',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: const Text(
-                  'Asistente paso a paso para crear espacio, registrar hijos o unirte',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          const FamilySetupScreen(isDismissible: true),
-                    ),
-                  );
-                  if (mounted) {
-                    setState(() {});
-                    _loadFamilyData();
-                  }
-                },
-              ),
-            ),
-            const SizedBox(height: 8),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.add_home, color: Colors.green),
-                title: const Text('Crear una Familia'),
-                subtitle: const Text(
-                  'Comienza un nuevo espacio familiar compartido',
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () async {
-                  await _createFamily();
-                  _loadFamilyData();
-                },
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Unirse a una Familia',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Si tienes un código de invitación, ingrésalo aquí:',
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _codeController,
-                      decoration: const InputDecoration(
-                        labelText: 'Código de 8 caracteres',
-                        border: OutlineInputBorder(),
-                      ),
-                      maxLength: 8,
-                    ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
-                      onPressed: () async {
-                        _joinFamily();
+                  const SizedBox(height: AppSpacing.s16),
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const FamilySetupScreen(isDismissible: true),
+                        ),
+                      );
+                      if (mounted) {
+                        setState(() {});
                         _loadFamilyData();
-                      },
-                      child: const Text('Unirse'),
+                      }
+                    },
+                    icon: const Icon(Icons.family_restroom_rounded, size: 20),
+                    label: const Text('Configurar o Unirme a una Familia'),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.br16,
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ] else ...[
@@ -1436,26 +1355,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.surfaceLight,
+        borderRadius: AppRadius.br24,
         border: Border.all(
           color: (isPlus || isTrial)
               ? const Color(0xFF7C3AED).withValues(alpha: 0.35)
-              : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+              : (isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
           width: (isPlus || isTrial) ? 1.5 : 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: AppRadius.br24,
           onTap: _openPlans,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -1553,8 +1465,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     '${sub.trialDaysLeft} de 10 días de prueba restantes',
-                    style: TextStyle(
-                      fontSize: 12,
+                    style: AppTypography.mono(
+                      fontSize: AppTypography.caption12,
                       fontWeight: FontWeight.w600,
                       color: isDark
                           ? const Color(0xFFA78BFA)
@@ -1574,7 +1486,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.r32)),
       ),
       builder: (ctx) {
         final sheetTheme = Theme.of(ctx);
@@ -2324,11 +2236,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 18),
+                        icon: const Icon(Icons.close_rounded, size: 20),
                         onPressed: () =>
                             setState(() => _showSwitchFamilyInput = false),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
+                        constraints: const BoxConstraints(
+                          minWidth: 44,
+                          minHeight: 44,
+                        ),
                       ),
                     ],
                   ),

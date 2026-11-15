@@ -160,14 +160,14 @@ class _TasksScreenState extends State<TasksScreen> {
 
           return Container(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(modalCtx).viewInsets.bottom + 20,
-              top: 20,
-              left: 20,
-              right: 20,
+              bottom: MediaQuery.of(modalCtx).viewInsets.bottom + AppSpacing.s24,
+              top: AppSpacing.s24,
+              left: AppSpacing.s24,
+              right: AppSpacing.s24,
             ),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.r32)),
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -539,26 +539,31 @@ class _TasksScreenState extends State<TasksScreen> {
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s16,
+          vertical: AppSpacing.s12,
+        ),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected
               ? const Color(0xFF2563EB)
-              : (isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9)),
-          borderRadius: BorderRadius.circular(32),
+              : (isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFF1F5F9)),
+          borderRadius: AppRadius.br32,
           border: Border.all(
             color: isSelected
                 ? const Color(0xFF2563EB)
-                : (isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+                : (isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
           ),
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+          style: AppTypography.sans(
+            fontSize: AppTypography.caption12,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
             color: isSelected
                 ? Colors.white
-                : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569)),
+                : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
           ),
         ),
       ),
@@ -579,43 +584,52 @@ class _TasksScreenState extends State<TasksScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF111827) : Colors.white,
-        borderRadius: AppRadius.br16,
+        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+        borderRadius: AppRadius.br24,
         border: Border.all(
-          color: isDark ? const Color(0xFF2D3D5D).withValues(alpha: 0.6) : const Color(0xFFE3E9F3),
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                GestureDetector(
+                InkWell(
+                  borderRadius: AppRadius.br16,
                   onTap: () => _toggleTaskStatus(task),
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: isCompleted
-                          ? const Color(0xFF10B981)
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isCompleted
-                            ? const Color(0xFF10B981)
-                            : (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8)),
-                        width: 2,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Center(
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: isCompleted
+                              ? const Color(0xFF10B981)
+                              : Colors.transparent,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isCompleted
+                                ? const Color(0xFF10B981)
+                                : (isDark
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : AppTheme.onSurfaceVariantLight),
+                            width: 2,
+                          ),
+                        ),
+                        child: isCompleted
+                            ? const Icon(Icons.check, size: 16, color: Colors.white)
+                            : null,
                       ),
                     ),
-                    child: isCompleted
-                        ? const Icon(Icons.check, size: 16, color: Colors.white)
-                        : null,
                   ),
                 ),
-                const SizedBox(width: 12),
+                AppSpacing.h8,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -9,6 +9,7 @@ import '../services/family_service.dart';
 import '../services/play_services.dart';
 import '../services/analytics_service.dart';
 import '../services/deep_link_service.dart';
+import '../theme/app_theme.dart';
 import 'main_screen.dart';
 
 class FamilySetupScreen extends StatefulWidget {
@@ -350,33 +351,28 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                     });
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
                     decoration: BoxDecoration(
                       color: _selectedTab == 0
-                          ? (isDark ? const Color(0xFF0058BE) : Colors.white)
+                          ? (isDark ? theme.colorScheme.primary : AppTheme.surfaceLight)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: _selectedTab == 0
-                          ? [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.06),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              )
-                            ]
+                      borderRadius: AppRadius.br12,
+                      border: _selectedTab == 0
+                          ? Border.all(
+                              color: isDark ? Colors.transparent : AppTheme.outlineLight,
+                            )
                           : null,
                     ),
                     child: Center(
                       child: Text(
                         'Crear Familia',
-                        style: GoogleFonts.inter(
+                        style: AppTypography.sans(
                           fontWeight: FontWeight.w700,
-                          fontSize: 14,
+                          fontSize: AppTypography.label14,
                           color: _selectedTab == 0
-                              ? (_selectedTab == 0 && isDark
-                                  ? Colors.white
-                                  : const Color(0xFF0058BE))
-                              : (isDark ? Colors.grey : const Color(0xFF64748B)),
+                              ? (isDark ? Colors.white : theme.colorScheme.primary)
+                              : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                         ),
                       ),
                     ),
@@ -393,33 +389,28 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                     });
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
                     decoration: BoxDecoration(
                       color: _selectedTab == 1
-                          ? (isDark ? const Color(0xFF0058BE) : Colors.white)
+                          ? (isDark ? theme.colorScheme.primary : AppTheme.surfaceLight)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: _selectedTab == 1
-                          ? [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.06),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              )
-                            ]
+                      borderRadius: AppRadius.br12,
+                      border: _selectedTab == 1
+                          ? Border.all(
+                              color: isDark ? Colors.transparent : AppTheme.outlineLight,
+                            )
                           : null,
                     ),
                     child: Center(
                       child: Text(
                         'Tengo un Código',
-                        style: GoogleFonts.inter(
+                        style: AppTypography.sans(
                           fontWeight: FontWeight.w700,
-                          fontSize: 14,
+                          fontSize: AppTypography.label14,
                           color: _selectedTab == 1
-                              ? (_selectedTab == 1 && isDark
-                                  ? Colors.white
-                                  : const Color(0xFF0058BE))
-                              : (isDark ? Colors.grey : const Color(0xFF64748B)),
+                              ? (isDark ? Colors.white : theme.colorScheme.primary)
+                              : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                         ),
                       ),
                     ),
@@ -611,10 +602,10 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         TextField(
           controller: _inviteCodeController,
           textCapitalization: TextCapitalization.characters,
-          style: GoogleFonts.spaceMono(
-            fontSize: 22,
+          style: AppTypography.mono(
+            fontSize: AppTypography.title22,
             letterSpacing: 6,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w700,
           ),
           textAlign: TextAlign.center,
           decoration: InputDecoration(
@@ -638,9 +629,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Center(
           child: TextButton.icon(
             style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
+              minimumSize: const Size(44, 48),
             ),
-            icon: const Icon(Icons.paste_rounded, size: 16),
+            icon: const Icon(Icons.paste_rounded, size: 18),
             label: const Text('Pegar código o enlace del portapapeles'),
             onPressed: _pasteFromClipboard,
           ),
@@ -745,9 +736,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               const SizedBox(height: 8),
               SelectableText(
                 code,
-                style: GoogleFonts.spaceMono(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+                style: AppTypography.mono(
+                  fontSize: AppTypography.headline28,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 6,
                   color: isDark ? Colors.white : const Color(0xFF0B1C30),
                 ),
@@ -762,32 +753,40 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         ),
         const SizedBox(height: 24),
 
-        // Botón WhatsApp destacado
+        // Botón WhatsApp destacado (único botón primario)
         ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF25D366),
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            minimumSize: const Size(double.infinity, 48),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
             elevation: 0,
           ),
           icon: const Icon(Icons.share, size: 20),
           label: Text(
             'Invitar por WhatsApp (Enlace + Código)',
-            style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+            style: AppTypography.sans(
+              fontWeight: FontWeight.w700,
+              fontSize: AppTypography.body16,
+              color: Colors.white,
+            ),
           ),
           onPressed: () => _shareViaWhatsApp(code),
         ),
         const SizedBox(height: 12),
 
-        // Botón Copiar Enlace Directo
-        ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF0058BE),
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            elevation: 0,
+        // Botón Copiar Enlace Directo (matiz suave secundario)
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+            foregroundColor: Theme.of(context).colorScheme.primary,
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
+            ),
+            minimumSize: const Size(double.infinity, 48),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
           ),
           icon: const Icon(Icons.link_rounded, size: 20),
           label: const Text('Copiar Enlace Directo (Un Toque)'),

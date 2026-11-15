@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
 import 'diary_screen.dart';
 import 'legal_documents_screen.dart';
 import 'medical_record_screen.dart';
@@ -71,10 +72,10 @@ class VaultScreen extends StatelessWidget {
           ),
           _buildVaultCard(
             context,
-            Icons.photo_library,
+            Icons.photo_library_outlined,
             'Diario familiar',
             'Fotos, videos y recuerdos compartidos',
-            Colors.purple,
+            theme.colorScheme.primary,
             () {
               Navigator.push(
                 context,
@@ -100,26 +101,28 @@ class VaultScreen extends StatelessWidget {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.br24,
         side: BorderSide(
-          color: theme.colorScheme.outline.withValues(alpha: 0.2),
+          color: theme.brightness == Brightness.dark
+              ? AppTheme.outlineDark
+              : AppTheme.outlineLight,
         ),
       ),
       child: InkWell(
         onTap: onTap ?? () {},
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.br24,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.s12),
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: color, size: 28),
+                child: Icon(icon, color: color, size: 20),
               ),
               const Spacer(),
               Text(

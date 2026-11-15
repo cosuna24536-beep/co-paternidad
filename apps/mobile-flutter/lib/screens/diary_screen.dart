@@ -11,6 +11,9 @@ import 'package:video_player/video_player.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/api_client.dart';
+import '../theme/app_theme.dart';
+import '../widgets/empty_state_card.dart';
+import '../widgets/shimmer_loader.dart';
 import '../widgets/touchable_scale.dart';
 
 class DiaryScreen extends StatefulWidget {
@@ -70,7 +73,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.r32)),
       ),
       barrierColor: Colors.black.withAlpha(128),
       builder: (context) => _CreatePostSheet(onPostCreated: _loadPosts),
@@ -150,7 +153,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
           color: theme.scaffoldBackgroundColor,
         ),
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? SafeArea(
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(AppSpacing.s16),
+                  itemCount: 4,
+                  itemBuilder: (_, _) => const ShimmerListCard(),
+                ),
+              )
             : RefreshIndicator(
                 onRefresh: _loadPosts,
                 child: CustomScrollView(
@@ -225,195 +234,131 @@ class _DiaryScreenState extends State<DiaryScreen> {
                     ),
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Hero Section
-                          Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: isDark
-                                    ? [
-                                        const Color(0xFF1E293B),
-                                        const Color(0xFF0F172A),
-                                      ]
-                                    : [
-                                        theme.colorScheme.primaryContainer.withAlpha(50),
-                                        theme.colorScheme.secondaryContainer.withAlpha(50),
-                                      ],
-                              ),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: isDark
-                                    ? const Color(0xFF334155)
-                                    : Colors.white.withAlpha(128),
-                                width: 1.5,
-                              ),
-                            ),
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
+                      padding: const EdgeInsets.all(AppSpacing.s16),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+                          borderRadius: AppRadius.br24,
+                          border: Border.all(
+                            color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                            width: 1.0,
+                          ),
+                        ),
+                        padding: const EdgeInsets.all(AppSpacing.s24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
                                 Container(
-                                  width: 64,
-                                  height: 64,
+                                  width: 48,
+                                  height: 48,
                                   decoration: BoxDecoration(
-                                    color: isDark ? const Color(0xFF334155) : Colors.white,
+                                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
                                     shape: BoxShape.circle,
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Colors.black12,
-                                        blurRadius: 8,
-                                        offset: Offset(0, 2),
+                                  ),
+                                  child: Icon(
+                                    Icons.auto_stories_outlined,
+                                    size: 20,
+                                    color: theme.colorScheme.primary,
+                                  ),
+                                ),
+                                AppSpacing.h12,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'DIARIO FAMILIAR',
+                                        style: AppTypography.sans(
+                                          fontSize: AppTypography.caption12,
+                                          fontWeight: FontWeight.w400,
+                                          letterSpacing: 1.0,
+                                          color: isDark
+                                              ? AppTheme.onSurfaceVariantDark
+                                              : AppTheme.onSurfaceVariantLight,
+                                        ),
+                                      ),
+                                      AppSpacing.v4,
+                                      Text(
+                                        heroTitle,
+                                        style: AppTypography.sans(
+                                          fontSize: AppTypography.title22,
+                                          fontWeight: FontWeight.w700,
+                                          color: theme.colorScheme.onSurface,
+                                        ),
                                       ),
                                     ],
                                   ),
-                                  child: Icon(
-                                    Icons.face_6,
-                                    size: 36,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  heroTitle,
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.secondaryContainer,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Text(
-                                    'DIARIO FAMILIAR',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: theme
-                                          .colorScheme
-                                          .onSecondaryContainer,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  heroBody,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 32),
-                          // Momentos de Hoy Action Card
-                          Container(
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF111827)
-                                  : Colors.white.withAlpha(204),
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
+                            AppSpacing.v12,
+                            Text(
+                              heroBody,
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.label14,
                                 color: isDark
-                                    ? const Color(0xFF1F2937)
-                                    : theme.colorScheme.outlineVariant.withAlpha(128),
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : AppTheme.onSurfaceVariantLight,
+                                height: 1.4,
                               ),
                             ),
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Momentos de Hoy',
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                    color: theme.colorScheme.onSurface,
+                            if (visiblePosts.isNotEmpty) ...[
+                              AppSpacing.v16,
+                              ElevatedButton.icon(
+                                onPressed: _showAddPostBottomSheet,
+                                icon: const Icon(
+                                  Icons.add_a_photo_outlined,
+                                  size: 20,
+                                  color: Colors.white,
+                                ),
+                                label: Text(
+                                  'Nuevo Recuerdo',
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.label14,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Guarda un nuevo recuerdo para el futuro.',
-                                  style: TextStyle(
-                                    color: theme.colorScheme.onSurfaceVariant,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: theme.colorScheme.primary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: AppSpacing.s12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: AppRadius.br16,
+                                  ),
+                                  elevation: 0,
+                                  minimumSize: const Size(
+                                    double.infinity,
+                                    48,
                                   ),
                                 ),
-                                const SizedBox(height: 16),
-                                ElevatedButton.icon(
-                                  onPressed: _showAddPostBottomSheet,
-                                  icon: Icon(
-                                    Icons.add_a_photo,
-                                    color: theme.colorScheme.onPrimary,
-                                  ),
-                                  label: Text(
-                                    'Nuevo Recuerdo',
-                                    style: TextStyle(
-                                      color: theme.colorScheme.onPrimary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: theme.colorScheme.primary,
-                                    foregroundColor: theme.colorScheme.onPrimary,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 16,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(32),
-                                    ),
-                                    elevation: 4,
-                                    minimumSize: const Size(
-                                      double.infinity,
-                                      50,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 32),
-                        ],
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                   visiblePosts.isEmpty
                       ? SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 48.0),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 64,
-                                  height: 64,
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.surfaceContainer,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.history,
-                                    color: theme.colorScheme.outline,
-                                    size: 32,
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'No hay recuerdos aún.',
-                                  style: TextStyle(
-                                    color: theme.colorScheme.outline,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          child: EmptyStateCard(
+                            icon: Icons.photo_library_outlined,
+                            title: _searchQuery.isEmpty
+                                ? 'No hay recuerdos aún'
+                                : 'Sin coincidencias',
+                            description: _searchQuery.isEmpty
+                                ? 'Guarda fotos, videos o momentos importantes para compartir con tu familia.'
+                                : 'Intenta buscar con otra palabra o limpia el filtro.',
+                            actionLabel: _searchQuery.isEmpty
+                                ? 'Crear primer recuerdo'
+                                : 'Limpiar búsqueda',
+                            onActionPressed: _searchQuery.isEmpty
+                                ? _showAddPostBottomSheet
+                                : () => setState(() => _searchQuery = ''),
                           ),
                         )
                       : SliverList(
@@ -528,28 +473,23 @@ class _DiaryTimelineItem extends StatelessWidget {
                 children: [
                   Text(
                     date,
-                    style: TextStyle(
-                      color: theme.colorScheme.outline,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                    style: AppTypography.mono(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      fontSize: AppTypography.caption12,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  AppSpacing.v8,
                   Container(
                     decoration: BoxDecoration(
                       color: theme.cardTheme.color ?? theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: AppRadius.br24,
                       border: Border.all(
-                        color: theme.colorScheme.outline.withValues(alpha: 0.25),
-                        width: 1.1,
+                        color: theme.brightness == Brightness.dark
+                            ? AppTheme.outlineDark
+                            : AppTheme.outlineLight,
+                        width: 1.0,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 14,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
                     ),
                     child: _DiaryPostCardContent(post: post),
                   ),
@@ -957,19 +897,19 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     children: [
                       Text(
                         authorName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: Color(0xFF0D1B2A),
+                        style: AppTypography.sans(
+                          fontWeight: FontWeight.w700,
+                          fontSize: AppTypography.label14,
+                          color: theme.colorScheme.onSurface,
                         ),
                       ),
                       Text(
                         contentType?.startsWith('video/') == true
                             ? 'Compartió un video'
                             : 'Compartió una fotografía',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF667085),
+                        style: AppTypography.sans(
+                          fontSize: AppTypography.caption12,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -1004,14 +944,14 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
             ClipRRect(borderRadius: BorderRadius.zero, child: mediaWidget),
           if (text.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.s16),
               child: Text(
                 text,
-                style: const TextStyle(
-                  fontSize: 16,
+                style: AppTypography.sans(
+                  fontSize: AppTypography.body16,
                   height: 1.45,
-                  color: Color(0xFF1E293B),
-                  fontWeight: FontWeight.w500,
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
             ),
@@ -1340,28 +1280,48 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               IconButton(
-                icon: const Icon(Icons.camera_alt, color: Colors.purple),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  Icons.camera_alt_outlined,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onPressed: _isSubmitting
                     ? null
                     : () => _pickMedia(ImageSource.camera, isVideo: false),
                 tooltip: 'Tomar Foto',
               ),
               IconButton(
-                icon: const Icon(Icons.videocam, color: Colors.purple),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  Icons.videocam_outlined,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onPressed: _isSubmitting
                     ? null
                     : () => _pickMedia(ImageSource.camera, isVideo: true),
                 tooltip: 'Grabar Video',
               ),
               IconButton(
-                icon: const Icon(Icons.photo_library, color: Colors.purple),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  Icons.photo_library_outlined,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onPressed: _isSubmitting
                     ? null
                     : () => _pickMedia(ImageSource.gallery, isVideo: false),
                 tooltip: 'Subir Foto de Galería',
               ),
               IconButton(
-                icon: const Icon(Icons.video_library, color: Colors.purple),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(
+                  Icons.video_library_outlined,
+                  size: 20,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 onPressed: _isSubmitting
                     ? null
                     : () => _pickMedia(ImageSource.gallery, isVideo: true),
@@ -1369,13 +1329,15 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          AppSpacing.v24,
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              backgroundColor: Colors.purple,
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(double.infinity, 48),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.br16,
               ),
             ),
             onPressed: _isSubmitting ? null : _submitPost,

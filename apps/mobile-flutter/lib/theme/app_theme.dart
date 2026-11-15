@@ -136,6 +136,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryLight,
           foregroundColor: Colors.white,
+          minimumSize: const Size(44, 48),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
           ),
@@ -146,6 +147,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: onSurfaceLight,
+          minimumSize: const Size(44, 48),
           side: const BorderSide(color: outlineLight),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
@@ -168,6 +170,10 @@ class AppTheme {
         hintStyle: const TextStyle(color: Color(0xFF5A6678), fontSize: 14),
         prefixIconColor: const Color(0xFF546274),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        errorStyle: GoogleFonts.inter(
+          fontSize: AppTypography.caption12,
+          color: errorColor,
+        ),
         border: OutlineInputBorder(
           borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -179,6 +185,14 @@ class AppTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: primaryLight, width: 1.6),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: AppRadius.br16,
+          borderSide: const BorderSide(color: errorColor, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: AppRadius.br16,
+          borderSide: const BorderSide(color: errorColor, width: 2.0),
         ),
       ),
     );
@@ -219,6 +233,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryDark,
           foregroundColor: Colors.white,
+          minimumSize: const Size(44, 48),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
           ),
@@ -229,6 +244,7 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: onSurfaceDark,
+          minimumSize: const Size(44, 48),
           side: const BorderSide(color: outlineDark),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
@@ -251,6 +267,10 @@ class AppTheme {
         hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
         prefixIconColor: const Color(0xFF94A3B8),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        errorStyle: GoogleFonts.inter(
+          fontSize: AppTypography.caption12,
+          color: errorColor,
+        ),
         border: OutlineInputBorder(
           borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: outlineDark),
@@ -262,6 +282,14 @@ class AppTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.br16,
           borderSide: const BorderSide(color: primaryDark, width: 1.6),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: AppRadius.br16,
+          borderSide: const BorderSide(color: errorColor, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: AppRadius.br16,
+          borderSide: const BorderSide(color: errorColor, width: 2.0),
         ),
       ),
     );

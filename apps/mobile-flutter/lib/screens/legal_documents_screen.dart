@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../services/family_attachment_picker.dart';
 import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/empty_state_card.dart';
+import '../widgets/shimmer_loader.dart';
 
 class LegalDocumentsScreen extends StatefulWidget {
   const LegalDocumentsScreen({super.key});
@@ -312,34 +315,22 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
         ),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              itemCount: 4,
+              itemBuilder: (_, _) => const ShimmerListCard(),
+            )
           : _documents.isEmpty
           ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.insert_drive_file_outlined,
-                      size: 60,
-                      color: Colors.grey.shade300,
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Sin registros legales',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                child: EmptyStateCard(
+                  icon: Icons.insert_drive_file_outlined,
+                  title: 'Sin registros legales',
+                  description:
                       'Registra aquí referencias, notas y fechas de vencimiento de documentos importantes.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey.shade500),
-                    ),
-                  ],
+                  actionLabel: 'Añadir registro legal',
+                  onActionPressed: _showAddDialog,
                 ),
               ),
             )
@@ -488,14 +479,16 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                 );
               },
             ),
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 0),
-        child: FloatingActionButton(
-          heroTag: null,
-          onPressed: _showAddDialog,
-          child: const Icon(Icons.add),
-        ),
-      ),
+      floatingActionButton: (_isLoading || _documents.isEmpty)
+          ? null
+          : Padding(
+              padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 0),
+              child: FloatingActionButton(
+                heroTag: null,
+                onPressed: _showAddDialog,
+                child: const Icon(Icons.add),
+              ),
+            ),
     );
   }
 }

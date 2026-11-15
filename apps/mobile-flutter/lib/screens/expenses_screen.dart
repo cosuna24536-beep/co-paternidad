@@ -317,31 +317,140 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       )
                     else
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          IconButton(
-                            icon: const Icon(
-                              Icons.camera_alt,
-                              color: Colors.blueGrey,
+                          Expanded(
+                            child: InkWell(
+                              borderRadius: AppRadius.br16,
+                              onTap: () => pickImage(ImageSource.camera),
+                              child: Container(
+                                constraints: const BoxConstraints(minHeight: 56),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.s12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withValues(alpha: 0.08),
+                                  border: Border.all(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary
+                                        .withValues(alpha: 0.22),
+                                  ),
+                                  borderRadius: AppRadius.br16,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.camera_alt_outlined,
+                                      size: 20,
+                                      color: Theme.of(context).colorScheme.primary,
+                                    ),
+                                    AppSpacing.v4,
+                                    Text(
+                                      'Cámara',
+                                      style: AppTypography.sans(
+                                        fontSize: AppTypography.caption12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context).colorScheme.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            onPressed: () => pickImage(ImageSource.camera),
-                            tooltip: 'Cámara',
                           ),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.photo_library,
-                              color: Colors.blueGrey,
+                          AppSpacing.h8,
+                          Expanded(
+                            child: InkWell(
+                              borderRadius: AppRadius.br16,
+                              onTap: () => pickImage(ImageSource.gallery),
+                              child: Container(
+                                constraints: const BoxConstraints(minHeight: 56),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.s12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withValues(alpha: 0.08),
+                                  border: Border.all(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary
+                                        .withValues(alpha: 0.22),
+                                  ),
+                                  borderRadius: AppRadius.br16,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.photo_library_outlined,
+                                      size: 20,
+                                      color: Theme.of(context).colorScheme.primary,
+                                    ),
+                                    AppSpacing.v4,
+                                    Text(
+                                      'Galería',
+                                      style: AppTypography.sans(
+                                        fontSize: AppTypography.caption12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context).colorScheme.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            onPressed: () => pickImage(ImageSource.gallery),
-                            tooltip: 'Galería',
                           ),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.picture_as_pdf,
-                              color: Colors.blueGrey,
+                          AppSpacing.h8,
+                          Expanded(
+                            child: InkWell(
+                              borderRadius: AppRadius.br16,
+                              onTap: pickFile,
+                              child: Container(
+                                constraints: const BoxConstraints(minHeight: 56),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.s12,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withValues(alpha: 0.08),
+                                  border: Border.all(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary
+                                        .withValues(alpha: 0.22),
+                                  ),
+                                  borderRadius: AppRadius.br16,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.picture_as_pdf_outlined,
+                                      size: 20,
+                                      color: Theme.of(context).colorScheme.primary,
+                                    ),
+                                    AppSpacing.v4,
+                                    Text(
+                                      'Archivo',
+                                      style: AppTypography.sans(
+                                        fontSize: AppTypography.caption12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context).colorScheme.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            onPressed: pickFile,
-                            tooltip: 'Archivo',
                           ),
                         ],
                       ),
@@ -583,13 +692,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   const Text('Registrado', style: TextStyle(fontSize: 12, color: Color(0xFF1E40AF))),
                                   const SizedBox(height: 4),
                                   Text(
                                     '\$${totalExpenses.toStringAsFixed(2)}',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1E3A8A)),
+                                    textAlign: TextAlign.right,
+                                    style: AppTypography.mono(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: AppTypography.body16,
+                                      color: const Color(0xFF1E3A8A),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -604,13 +718,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   const Text('Liquidado', style: TextStyle(fontSize: 12, color: Color(0xFF166534))),
                                   const SizedBox(height: 4),
                                   Text(
                                     '\$${totalSettled.toStringAsFixed(2)}',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF14532D)),
+                                    textAlign: TextAlign.right,
+                                    style: AppTypography.mono(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: AppTypography.body16,
+                                      color: const Color(0xFF14532D),
+                                    ),
                                   ),
                                 ],
                               ),
@@ -642,9 +761,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             ),
                             Text(
                               '\$${totalPending.toStringAsFixed(2)} MXN',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                              textAlign: TextAlign.right,
+                              style: AppTypography.mono(
+                                fontSize: AppTypography.label14,
+                                fontWeight: FontWeight.w700,
                                 color: totalPending > 0 ? const Color(0xFF9A3412) : const Color(0xFF16A34A),
                               ),
                             ),
@@ -667,8 +787,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           child: Row(
                             children: [
                               Icon(
-                                isSettled ? Icons.check_circle : Icons.schedule,
-                                size: 14,
+                                isSettled ? Icons.check_circle_outline : Icons.schedule_outlined,
+                                size: 16,
                                 color: isSettled ? const Color(0xFF16A34A) : const Color(0xFFEA580C),
                               ),
                               const SizedBox(width: 8),
@@ -683,7 +803,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               ),
                               Text(
                                 '\$${amt.toStringAsFixed(2)}',
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                                textAlign: TextAlign.right,
+                                style: AppTypography.mono(
+                                  fontSize: AppTypography.caption12,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ],
                           ),
@@ -772,7 +896,7 @@ ${report['legalNotice']}
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.r32)),
       ),
       builder: (sheetCtx) {
         final sheetTheme = Theme.of(sheetCtx);
@@ -1105,10 +1229,10 @@ ${report['legalNotice']}
                             const SizedBox(height: 4),
                             Text(
                               amountText,
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF0F172A),
+                              style: AppTypography.mono(
+                                fontSize: AppTypography.title22,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF0F172A),
                               ),
                             ),
                           ],
@@ -1411,47 +1535,84 @@ ${report['legalNotice']}
                 child: Column(
                 children: [
                   Container(
-                    margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    margin: const EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s8,
+                      AppSpacing.s16,
+                      0,
+                    ),
                     padding: const EdgeInsets.all(AppSpacing.s24),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+                      color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
                       borderRadius: AppRadius.br24,
                       border: Border.all(
-                        color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
+                        color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                         width: 1.0,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: isDark
-                              ? Colors.black.withValues(alpha: 0.25)
-                              : const Color(0xFF0F172A).withValues(alpha: 0.04),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'ESTADO DE CUENTA',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.caption12,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : AppTheme.onSurfaceVariantLight,
                             letterSpacing: 1.2,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Balance del Mes',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
-                          ),
+                        AppSpacing.v8,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Balance del Mes',
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.title22,
+                                  fontWeight: FontWeight.w700,
+                                  color: isDark
+                                      ? AppTheme.onSurfaceDark
+                                      : AppTheme.onSurfaceLight,
+                                ),
+                              ),
+                            ),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: Text(
+                                  _isBalanceVisible
+                                      ? '\$${(theyOwe - iOwe).abs().toStringAsFixed(0)}'
+                                      : '***',
+                                  textAlign: TextAlign.right,
+                                  style: AppTypography.mono(
+                                    fontSize: AppTypography.display44,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.0,
+                                    color: (theyOwe - iOwe).abs() < 0.01
+                                        ? (isDark
+                                            ? AppTheme.onSurfaceDark
+                                            : AppTheme.onSurfaceLight)
+                                        : (theyOwe >= iOwe
+                                            ? (isDark
+                                                ? AppTheme.secondaryDark
+                                                : AppTheme.secondaryLight)
+                                            : (isDark
+                                                ? AppTheme.tertiaryDark
+                                                : AppTheme.tertiaryLight)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 16),
+                        AppSpacing.v16,
                         Row(
                           children: [
                             Expanded(
@@ -1461,11 +1622,11 @@ ${report['legalNotice']}
                                 _isBalanceVisible
                                     ? '\$${theyOwe.toStringAsFixed(2)}'
                                     : '***',
-                                isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+                                isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                                 Icons.arrow_downward,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            AppSpacing.h12,
                             Expanded(
                               child: _buildBalanceCard(
                                 context,
@@ -1500,13 +1661,17 @@ ${report['legalNotice']}
                             final pctO = 100 - pctM;
 
                             return Container(
-                              margin: const EdgeInsets.only(top: 12),
-                              padding: const EdgeInsets.all(12),
+                              margin: const EdgeInsets.only(top: AppSpacing.s12),
+                              padding: const EdgeInsets.all(AppSpacing.s12),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(12),
+                                color: isDark
+                                    ? AppTheme.surfaceElevatedDark
+                                    : const Color(0xFFF1F5F9),
+                                borderRadius: AppRadius.br12,
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.08),
+                                  color: isDark
+                                      ? AppTheme.outlineDark
+                                      : AppTheme.outlineLight,
                                 ),
                               ),
                               child: Column(
@@ -1515,41 +1680,50 @@ ${report['legalNotice']}
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(
-                                        'Aporte mensual total: \$${totalSpent.toStringAsFixed(0)}',
-                                        style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                          color: Color(0xFF94A3B8),
+                                      Expanded(
+                                        child: Text(
+                                          'Aporte mensual total: \$${totalSpent.toStringAsFixed(0)}',
+                                          style: AppTypography.sans(
+                                            fontSize: AppTypography.caption12,
+                                            fontWeight: FontWeight.w400,
+                                            color: isDark
+                                                ? AppTheme.onSurfaceVariantDark
+                                                : AppTheme.onSurfaceVariantLight,
+                                          ),
                                         ),
                                       ),
                                       Text(
                                         'Tú $pctM% · Otro $pctO%',
-                                        style: const TextStyle(
-                                          fontSize: 12,
+                                        textAlign: TextAlign.right,
+                                        style: AppTypography.mono(
+                                          fontSize: AppTypography.caption12,
                                           fontWeight: FontWeight.w700,
-                                          color: Colors.white,
+                                          color: isDark
+                                              ? AppTheme.onSurfaceDark
+                                              : AppTheme.onSurfaceLight,
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
+                                  AppSpacing.v8,
                                   ClipRRect(
-                                    borderRadius: BorderRadius.circular(32),
+                                    borderRadius: AppRadius.br32,
                                     child: Row(
                                       children: [
                                         Expanded(
                                           flex: pctM.clamp(1, 99),
                                           child: Container(
                                             height: 8,
-                                            color: const Color(0xFF3B82F6),
+                                            color: theme.colorScheme.primary,
                                           ),
                                         ),
                                         Expanded(
                                           flex: pctO.clamp(1, 99),
                                           child: Container(
                                             height: 8,
-                                            color: const Color(0xFFA855F7),
+                                            color: isDark
+                                                ? AppTheme.secondaryDark
+                                                : AppTheme.secondaryLight,
                                           ),
                                         ),
                                       ],
@@ -1560,33 +1734,34 @@ ${report['legalNotice']}
                             );
                           },
                         ),
-                        const SizedBox(height: 16),
+                        AppSpacing.v16,
                         if (iOwe > 0) ...[
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
-                              icon: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF0B1C30), size: 19),
+                              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
                               label: Text(
                                 'Saldar \$${iOwe.toStringAsFixed(2)} MXN vía SPEI / CoDi',
-                                style: const TextStyle(
+                                style: AppTypography.sans(
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0B1C30),
-                                  fontSize: 14,
+                                  fontSize: AppTypography.label14,
+                                  color: Colors.white,
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFFFB4AB),
-                                foregroundColor: const Color(0xFF0B1C30),
+                                backgroundColor: theme.colorScheme.primary,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(44, 48),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: AppRadius.br16,
                                 ),
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          AppSpacing.v12,
                         ],
                         Row(
                           children: [
@@ -1594,46 +1769,87 @@ ${report['legalNotice']}
                               child: OutlinedButton(
                                 onPressed: _loadExpenses,
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(
-                                    color: Color(0xFF8EABC8),
+                                  side: BorderSide(
+                                    color: isDark
+                                        ? AppTheme.outlineDark
+                                        : AppTheme.outlineLight,
                                   ),
-                                  foregroundColor: Colors.white,
+                                  foregroundColor: isDark
+                                      ? AppTheme.onSurfaceDark
+                                      : AppTheme.onSurfaceLight,
+                                  minimumSize: const Size(44, 48),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: AppRadius.br16,
                                   ),
                                   padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
+                                    vertical: AppSpacing.s12,
                                   ),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'Consultar Balance',
-                                  style: TextStyle(fontSize: 14),
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.label14,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? AppTheme.onSurfaceDark
+                                        : AppTheme.onSurfaceLight,
+                                  ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            AppSpacing.h12,
                             Expanded(
-                              child: ElevatedButton(
-                                onPressed: () => _showReportsDialog(context),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppTheme.primaryDark,
-                                  foregroundColor: const Color(0xFF0B1C30),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 8,
-                                  ),
-                                  elevation: 0,
-                                ),
-                                child: const Text(
-                                  'Ver Reportes',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
+                              child: iOwe > 0
+                                  ? OutlinedButton(
+                                      onPressed: () => _showReportsDialog(context),
+                                      style: OutlinedButton.styleFrom(
+                                        backgroundColor: theme.colorScheme.primary
+                                            .withValues(alpha: 0.08),
+                                        side: BorderSide(
+                                          color: theme.colorScheme.primary
+                                              .withValues(alpha: 0.28),
+                                        ),
+                                        foregroundColor: theme.colorScheme.primary,
+                                        minimumSize: const Size(44, 48),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: AppRadius.br16,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: AppSpacing.s12,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        'Ver Reportes',
+                                        style: AppTypography.sans(
+                                          fontSize: AppTypography.label14,
+                                          fontWeight: FontWeight.w600,
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                      ),
+                                    )
+                                  : ElevatedButton(
+                                      onPressed: () => _showReportsDialog(context),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: theme.colorScheme.primary,
+                                        foregroundColor: Colors.white,
+                                        minimumSize: const Size(44, 48),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: AppRadius.br16,
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: AppSpacing.s12,
+                                        ),
+                                        elevation: 0,
+                                      ),
+                                      child: Text(
+                                        'Ver Reportes',
+                                        style: AppTypography.sans(
+                                          fontSize: AppTypography.label14,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
                             ),
                           ],
                         ),
@@ -1824,29 +2040,36 @@ ${report['legalNotice']}
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(trendIcon, size: 14, color: amountColor),
-              const SizedBox(width: 4),
+              Icon(trendIcon, size: 16, color: amountColor),
+              AppSpacing.h4,
               Text(
                 title,
-                style: TextStyle(
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.sans(
+                  color: isDark
+                      ? AppTheme.onSurfaceVariantDark
+                      : AppTheme.onSurfaceVariantLight,
+                  fontWeight: FontWeight.w400,
                   fontSize: AppTypography.caption12,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            amount,
-            style: AppTypography.mono(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: amountColor,
+          AppSpacing.v8,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              amount,
+              textAlign: TextAlign.right,
+              style: AppTypography.mono(
+                fontSize: AppTypography.title22,
+                fontWeight: FontWeight.w700,
+                color: amountColor,
+              ),
             ),
           ),
         ],
@@ -1889,10 +2112,10 @@ ${report['legalNotice']}
 
     return Card(
       elevation: 0,
-      margin: const EdgeInsets.only(bottom: AppSpacing.s8),
+      margin: const EdgeInsets.only(bottom: AppSpacing.s16),
       color: isDark ? const Color(0xFF111827) : Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.br16,
+        borderRadius: AppRadius.br24,
         side: BorderSide(
           color: isSettled
               ? (isDark ? const Color(0xFF065F46) : const Color(0xFFDCFCE7))
@@ -1900,7 +2123,7 @@ ${report['legalNotice']}
         ),
       ),
       child: InkWell(
-        borderRadius: AppRadius.br16,
+        borderRadius: AppRadius.br24,
         onTap: () => _showExpenseDetail(
           expense: expense,
           title: title,
@@ -2046,7 +2269,10 @@ ${report['legalNotice']}
 
     showDialog(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) {
+        final theme = Theme.of(c);
+        final isDark = theme.brightness == Brightness.dark;
+        return AlertDialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
         ),
@@ -2086,29 +2312,46 @@ ${report['legalNotice']}
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Monto total:', style: TextStyle(color: Color(0xFF64748B))),
+                  Text(
+                    'Monto total:',
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.label14,
+                      color: isDark
+                          ? AppTheme.onSurfaceVariantDark
+                          : AppTheme.onSurfaceVariantLight,
+                    ),
+                  ),
                   Text(
                     amount,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF0B1C30),
+                    textAlign: TextAlign.right,
+                    style: AppTypography.mono(
+                      fontSize: AppTypography.title22,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              AppSpacing.v8,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Parte de cada uno (50%):',
-                      style: TextStyle(color: Color(0xFF64748B), fontSize: 14)),
+                  Text(
+                    'Parte de cada uno (50%):',
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.label14,
+                      color: isDark
+                          ? AppTheme.onSurfaceVariantDark
+                          : AppTheme.onSurfaceVariantLight,
+                    ),
+                  ),
                   Text(
                     '\$${halfAmount.toStringAsFixed(2)} MXN',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF334155),
+                    textAlign: TextAlign.right,
+                    style: AppTypography.mono(
+                      fontSize: AppTypography.label14,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -2284,7 +2527,8 @@ ${report['legalNotice']}
             child: const Text('Cerrar'),
           ),
         ],
-      ),
+        );
+      },
     );
   }
 }

@@ -1,8 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:animations/animations.dart';
 import '../app_features.dart';
+import '../theme/app_theme.dart';
 import '../widgets/touchable_scale.dart';
 import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
@@ -174,7 +174,6 @@ class _MainScreenState extends State<MainScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final activeColor = isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8);
     final inactiveColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
 
     final navItems = <_NavItemData>[
@@ -203,33 +202,27 @@ class _MainScreenState extends State<MainScreen> {
 
     return Container(
       color: Colors.transparent,
-      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset > 0 ? bottomInset + 4 : 12),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s12,
+        0,
+        AppSpacing.s12,
+        bottomInset > 0 ? bottomInset + AppSpacing.s4 : AppSpacing.s12,
+      ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: AppRadius.br24,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.all(AppSpacing.s8),
             decoration: BoxDecoration(
               color: isDark
                   ? const Color(0xF21C1E22)
                   : const Color(0xF8FFFFFF),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: AppRadius.br24,
               border: Border.all(
-                color: isDark
-                    ? const Color(0xFF2B303A)
-                    : const Color(0xFFE5E7EB),
+                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                 width: 1.0,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: isDark
-                      ? Colors.black.withValues(alpha: 0.35)
-                      : const Color(0xFF0F172A).withValues(alpha: 0.06),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -237,6 +230,10 @@ class _MainScreenState extends State<MainScreen> {
                 final item = navItems[index];
                 final isSelected = _selectedIndex == index;
                 final disableAnimations = MediaQuery.disableAnimationsOf(context);
+                final pillBgColor =
+                    isSelected ? theme.colorScheme.primary : Colors.transparent;
+                final itemFgColor =
+                    isSelected ? theme.colorScheme.onPrimary : inactiveColor;
 
                 return Expanded(
                   child: TouchableScale(
@@ -249,55 +246,21 @@ class _MainScreenState extends State<MainScreen> {
                           ? Duration.zero
                           : const Duration(milliseconds: 180),
                       curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                      constraints: const BoxConstraints(
+                        minHeight: 48,
+                        minWidth: 48,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.s8,
+                        horizontal: AppSpacing.s4,
+                      ),
                       decoration: BoxDecoration(
-                        color: isSelected
-                            ? (isDark ? const Color(0xFF252932) : Colors.white)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(16),
-                        border: isSelected
-                            ? Border.all(
-                                color: isDark
-                                    ? const Color(0xFF384358)
-                                    : const Color(0xFFE2E8F0),
-                                width: 1,
-                              )
-                            : null,
-                        gradient: isSelected
-                            ? LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  isDark
-                                      ? const Color(0xFF2E333E)
-                                      : const Color(0xFFFFFFFF),
-                                  isDark
-                                      ? const Color(0xFF22262E)
-                                      : const Color(0xFFF8FAFC),
-                                ],
-                              )
-                            : null,
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: isDark
-                                      ? const Color(0xFF121418)
-                                      : const Color(0xFFCBD5E1),
-                                  offset: const Offset(0, 2.0),
-                                  blurRadius: 0,
-                                ),
-                                BoxShadow(
-                                  color: isDark
-                                      ? Colors.black.withValues(alpha: 0.35)
-                                      : const Color(0xFF0F172A).withValues(alpha: 0.06),
-                                  offset: const Offset(0, 4.0),
-                                  blurRadius: 6,
-                                ),
-                              ]
-                            : null,
+                        color: pillBgColor,
+                        borderRadius: AppRadius.br16,
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           AnimatedScale(
                             scale: (isSelected && !disableAnimations) ? 1.05 : 1.0,
@@ -307,43 +270,21 @@ class _MainScreenState extends State<MainScreen> {
                             curve: Curves.easeOutCubic,
                             child: Icon(
                               isSelected ? item.activeIcon : item.icon,
-                              size: 22,
-                              color: isSelected ? activeColor : inactiveColor,
+                              size: 20,
+                              color: itemFgColor,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          AppSpacing.v4,
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               item.label,
                               maxLines: 1,
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                color: isSelected ? activeColor : inactiveColor,
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.caption12,
+                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                                color: itemFgColor,
                               ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          AnimatedContainer(
-                            duration: disableAnimations
-                                ? Duration.zero
-                                : const Duration(milliseconds: 220),
-                            curve: Curves.easeOutCubic,
-                            height: 3,
-                            width: isSelected ? 12 : 0,
-                            decoration: BoxDecoration(
-                              color: isSelected ? activeColor : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: isSelected
-                                      ? activeColor.withValues(alpha: 0.6)
-                                      : Colors.transparent,
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
                             ),
                           ),
                         ],

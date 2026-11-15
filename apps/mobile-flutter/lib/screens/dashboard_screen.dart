@@ -490,15 +490,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             border: Border.all(
               color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? Colors.black.withValues(alpha: 0.3)
-                    : const Color(0xFF0B1C30).withValues(alpha: 0.06),
-                blurRadius: 18,
-                offset: const Offset(0, 10),
-              ),
-            ],
           ),
           child: Image.asset(
             'assets/images/logo.png',
@@ -591,8 +582,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
         IconButton(
-          padding: const EdgeInsets.all(8),
-          constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+          padding: const EdgeInsets.all(AppSpacing.s8),
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           onPressed: () {
             HapticFeedback.lightImpact();
             themeService.toggleTheme(context);
@@ -682,25 +673,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ? '1 hijo registrado${childNames.isNotEmpty ? ' · ${childNames.first}' : ''}'
         : '${_children.length} hijos registrados${childNames.isNotEmpty ? ' · ${childNames.join(' y ')}' : ''}';
 
+    final netBalance = theyOwe - iOwe;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
         borderRadius: AppRadius.br24,
         border: Border.all(
-          color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
           width: 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.3)
-                : const Color(0xFF0F172A).withValues(alpha: 0.05),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -716,22 +700,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _hasFamily
                           ? 'Familia conectada'
                           : 'Configuración pendiente',
-                      style: GoogleFonts.inter(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.body16,
+                        fontWeight: FontWeight.w700,
                         color: isDark
-                            ? const Color(0xFFF1F5F9)
-                            : const Color(0xFF0F172A),
+                            ? AppTheme.onSurfaceDark
+                            : AppTheme.onSurfaceLight,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    AppSpacing.v4,
                     Text(
                       childrenSummary,
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.caption12,
                         color: isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF64748B),
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
                       ),
                     ),
                   ],
@@ -740,35 +724,81 @@ class _DashboardScreenState extends State<DashboardScreen> {
               if (_hasFamily)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: AppSpacing.s8,
+                    vertical: AppSpacing.s4,
                   ),
                   decoration: BoxDecoration(
                     color: isDark
-                        ? const Color(0xFF242830)
+                        ? AppTheme.surfaceElevatedDark
                         : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(32),
+                    borderRadius: AppRadius.br12,
                     border: Border.all(
                       color: isDark
-                          ? const Color(0xFF333842)
-                          : const Color(0xFFE2E8F0),
+                          ? AppTheme.outlineDark
+                          : AppTheme.outlineLight,
                     ),
                   ),
                   child: Text(
                     '$pctA% / $pctB%',
-                    style: GoogleFonts.inter(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    style: AppTypography.mono(
+                      fontSize: AppTypography.caption12,
+                      fontWeight: FontWeight.w600,
                       color: isDark
-                          ? const Color(0xFFE2E8F0)
-                          : const Color(0xFF334155),
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                          ? AppTheme.onSurfaceDark
+                          : AppTheme.onSurfaceLight,
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          if (_hasFamily) ...[
+            AppSpacing.v12,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  netBalance.abs() < 0.01
+                      ? 'Balance al día'
+                      : (netBalance >= 0 ? 'Saldo a favor' : 'Saldo por pagar'),
+                  style: AppTypography.sans(
+                    fontSize: AppTypography.label14,
+                    color: isDark
+                        ? AppTheme.onSurfaceVariantDark
+                        : AppTheme.onSurfaceVariantLight,
+                  ),
+                ),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      '\$${netBalance.abs().toStringAsFixed(0)}',
+                      textAlign: TextAlign.right,
+                      style: AppTypography.mono(
+                        fontSize: AppTypography.display44,
+                        fontWeight: FontWeight.w700,
+                        height: 1.0,
+                        color: netBalance.abs() < 0.01
+                            ? (isDark
+                                  ? AppTheme.onSurfaceDark
+                                  : AppTheme.onSurfaceLight)
+                            : (netBalance >= 0
+                                  ? (isDark
+                                        ? AppTheme.secondaryDark
+                                        : AppTheme.secondaryLight)
+                                  : (isDark
+                                        ? AppTheme.tertiaryDark
+                                        : AppTheme.tertiaryLight)),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          AppSpacing.v12,
           Row(
             children: [
               Expanded(
@@ -884,34 +914,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildHeroMetric(String label, String value, Color accent) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final isNumeric = value.startsWith('\$');
 
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF242830) : const Color(0xFFF8FAFC),
+        color: isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFF8FAFC),
         borderRadius: AppRadius.br16,
         border: Border.all(
-          color: isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0),
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             label,
-            style: GoogleFonts.inter(
+            style: AppTypography.sans(
               fontSize: AppTypography.caption12,
-              fontWeight: FontWeight.w600,
-              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              fontWeight: FontWeight.w400,
+              color: isDark
+                  ? AppTheme.onSurfaceVariantDark
+                  : AppTheme.onSurfaceVariantLight,
             ),
           ),
-          const SizedBox(height: AppSpacing.s4),
-          Text(
-            value,
-            style: AppTypography.mono(
-              fontSize: AppTypography.body16,
-              fontWeight: FontWeight.w700,
-              color: accent,
+          AppSpacing.v4,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: isNumeric ? Alignment.centerRight : Alignment.centerLeft,
+            child: Text(
+              value,
+              textAlign: isNumeric ? TextAlign.right : TextAlign.left,
+              style: isNumeric
+                  ? AppTypography.mono(
+                      fontSize: AppTypography.body16,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
+                    )
+                  : AppTypography.sans(
+                      fontSize: AppTypography.body16,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
+                    ),
             ),
           ),
         ],
@@ -1225,18 +1269,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           borderRadius: AppRadius.br24,
           border: Border.all(
             color: isDark
-                ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-                : const Color(0xFFE3E9F3),
+                ? AppTheme.outlineDark
+                : AppTheme.outlineLight,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: isDark
-                  ? Colors.black.withValues(alpha: 0.25)
-                  : const Color(0xFF0B1C30).withValues(alpha: 0.04),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -1382,21 +1417,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
         borderRadius: AppRadius.br24,
         border: Border.all(
-          color: isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB),
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
           width: 1.0,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.25)
-                : const Color(0xFF0F172A).withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1836,8 +1862,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       crossAxisCount: 2,
       childAspectRatio: (1.8 / textScale).clamp(1.1, 1.8),
       shrinkWrap: true,
-      crossAxisSpacing: 10,
-      mainAxisSpacing: 10,
+      crossAxisSpacing: AppSpacing.s12,
+      mainAxisSpacing: AppSpacing.s12,
       physics: const NeverScrollableScrollPhysics(),
       children: [
         _buildActionCard(
@@ -2065,57 +2091,93 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: theme.cardTheme.color ?? theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: AppRadius.br24,
         border: Border.all(
-          color: isDark
-              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-              : const Color(0xFFE3E9F3),
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
         ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xFF315FD6).withValues(alpha: 0.2)
-                  : const Color(0xFFEAF0FF),
-              borderRadius: AppRadius.br16,
-            ),
-            child: Icon(
-              Icons.event_available_rounded,
-              color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF315FD6),
-            ),
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                  borderRadius: AppRadius.br16,
+                ),
+                child: Icon(
+                  Icons.event_available_rounded,
+                  size: 20,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              AppSpacing.h12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sin eventos próximos',
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.body16,
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    AppSpacing.v4,
+                    Text(
+                      'Tu agenda está despejada. Crea el primer evento en tu calendario.',
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.label14,
+                        height: 1.4,
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Sin eventos próximos',
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.onSurface,
-                  ),
+          AppSpacing.v16,
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: theme.colorScheme.primary,
+                backgroundColor: theme.colorScheme.primary.withValues(
+                  alpha: 0.08,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Tu agenda está despejada. Puedes crear un evento nuevo desde aquí.',
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    height: 1.4,
-                    color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF667085),
-                  ),
+                side: BorderSide(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.25),
                 ),
-              ],
+                minimumSize: const Size(44, 48),
+                shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+              ),
+              icon: const Icon(Icons.calendar_today_outlined, size: 20),
+              label: Text(
+                'Ir al Calendario',
+                style: AppTypography.sans(
+                  fontSize: AppTypography.label14,
+                  fontWeight: FontWeight.w600,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              onPressed: () {
+                if (!MainScreen.switchTab(context, 1)) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CalendarScreen()),
+                  );
+                }
+              },
             ),
           ),
         ],

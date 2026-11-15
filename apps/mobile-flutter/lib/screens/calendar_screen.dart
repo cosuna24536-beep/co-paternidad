@@ -205,7 +205,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   Text(
                     '$tempYear',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: AppTypography.mono(
+                      fontSize: AppTypography.title22,
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(ctx).colorScheme.onSurface,
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.chevron_right),
@@ -1049,20 +1053,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text(
-                                      '${day.day}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: isToday || isSelected ? FontWeight.bold : FontWeight.w500,
-                                        color: isSelected
-                                            ? theme.colorScheme.onPrimary
-                                            : isSunday
-                                                ? (isDark ? const Color(0xFFF87171) : const Color(0xFFB42318))
-                                                : isPast
-                                                    ? (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678))
-                                                    : theme.colorScheme.onSurface,
+                                      Text(
+                                        '${day.day}',
+                                        style: AppTypography.mono(
+                                          fontSize: AppTypography.label14,
+                                          fontWeight: isToday || isSelected
+                                              ? FontWeight.w700
+                                              : FontWeight.w400,
+                                          color: isSelected
+                                              ? theme.colorScheme.onPrimary
+                                              : isSunday
+                                                  ? (isDark
+                                                      ? const Color(0xFFF87171)
+                                                      : const Color(0xFFB42318))
+                                                  : isPast
+                                                      ? (isDark
+                                                          ? AppTheme.onSurfaceVariantDark
+                                                          : AppTheme.onSurfaceVariantLight)
+                                                      : theme.colorScheme.onSurface,
+                                        ),
                                       ),
-                                    ),
                                     if (hasEvents)
                                       Container(
                                         width: 4,
@@ -1197,16 +1207,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 // ── Protocolo de Mochila e Intercambio ──
                 if (_showHandoverProtocol)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.s16,
+                      AppSpacing.s8,
+                      AppSpacing.s16,
+                      0,
+                    ),
                     child: Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(AppSpacing.s16),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1C1E22) : Colors.white,
-                        borderRadius: AppRadius.br16,
+                        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+                        borderRadius: AppRadius.br24,
                         border: Border.all(
                           color: isDark
-                              ? const Color(0xFF2B303A)
-                              : const Color(0xFFE5E7EB),
+                              ? AppTheme.outlineDark
+                              : AppTheme.outlineLight,
                           width: 1,
                         ),
                       ),
@@ -1215,56 +1230,90 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.backpack_rounded, color: Color(0xFF10B981), size: 18),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Protocolo de Pertenencias e Intercambio',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                  color: theme.colorScheme.onSurface,
+                              const Icon(Icons.backpack_outlined, color: Color(0xFF10B981), size: 20),
+                              AppSpacing.h8,
+                              Expanded(
+                                child: Text(
+                                  'Protocolo de Pertenencias e Intercambio',
+                                  style: AppTypography.sans(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: AppTypography.label14,
+                                    color: theme.colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
-                              const Spacer(),
-                              GestureDetector(
-                                onTap: () => setState(() => _showHandoverProtocol = false),
-                                child: const Icon(Icons.close_rounded, size: 18, color: Colors.grey),
+                              IconButton(
+                                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                                padding: EdgeInsets.zero,
+                                tooltip: 'Cerrar protocolo',
+                                onPressed: () => setState(() => _showHandoverProtocol = false),
+                                icon: Icon(
+                                  Icons.close_rounded,
+                                  size: 20,
+                                  color: isDark
+                                      ? AppTheme.onSurfaceVariantDark
+                                      : AppTheme.onSurfaceVariantLight,
+                                ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          AppSpacing.v4,
                           ..._handoverItems.entries.map((entry) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4),
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: Checkbox(
-                                      value: entry.value,
-                                      activeColor: const Color(0xFF10B981),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                      onChanged: (val) {
-                                        AppHaptics.selection();
-                                        setState(() {
-                                          _handoverItems[entry.key] = val ?? false;
-                                        });
-                                      },
-                                    ),
+                            return InkWell(
+                              borderRadius: AppRadius.br12,
+                              onTap: () {
+                                AppHaptics.selection();
+                                setState(() {
+                                  _handoverItems[entry.key] = !entry.value;
+                                });
+                              },
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(minHeight: 44),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.s4,
+                                    vertical: AppSpacing.s4,
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    entry.key,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: entry.value
-                                          ? (isDark ? Colors.white70 : Colors.black87)
-                                          : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-                                      decoration: entry.value ? TextDecoration.lineThrough : null,
-                                    ),
+                                  child: Row(
+                                    children: [
+                                      SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: Checkbox(
+                                          value: entry.value,
+                                          activeColor: const Color(0xFF10B981),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: AppRadius.br12,
+                                          ),
+                                          onChanged: (val) {
+                                            AppHaptics.selection();
+                                            setState(() {
+                                              _handoverItems[entry.key] = val ?? false;
+                                            });
+                                          },
+                                        ),
+                                      ),
+                                      AppSpacing.h12,
+                                      Expanded(
+                                        child: Text(
+                                          entry.key,
+                                          style: AppTypography.sans(
+                                            fontSize: AppTypography.label14,
+                                            color: entry.value
+                                                ? theme.colorScheme.onSurface
+                                                : (isDark
+                                                    ? AppTheme.onSurfaceVariantDark
+                                                    : AppTheme.onSurfaceVariantLight),
+                                          ).copyWith(
+                                            decoration: entry.value
+                                                ? TextDecoration.lineThrough
+                                                : null,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             );
                           }),
@@ -1361,56 +1410,76 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final location = event['location'] as String?;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.s12),
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+      margin: const EdgeInsets.only(bottom: AppSpacing.s16),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.br24,
+        side: BorderSide(
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+          width: 1,
+        ),
+      ),
       elevation: 0,
+      clipBehavior: Clip.antiAlias,
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: AppRadius.br16,
-          border: Border(left: BorderSide(color: theme.colorScheme.primary, width: 4)),
+          border: Border(
+            left: BorderSide(color: theme.colorScheme.primary, width: 4),
+          ),
         ),
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s16,
+            vertical: AppSpacing.s8,
+          ),
           leading: CircleAvatar(
             backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
-            child: Icon(Icons.event, color: theme.colorScheme.primary, size: 20),
+            child: Icon(Icons.event_outlined, color: theme.colorScheme.primary, size: 20),
           ),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          title: Text(
+            title,
+            style: AppTypography.sans(
+              fontSize: AppTypography.body16,
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (time.isNotEmpty) ...[
-                const SizedBox(height: 4),
+                AppSpacing.v4,
                 Row(children: [
                   Icon(
-                    Icons.access_time,
-                    size: 13,
-                    color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                    Icons.access_time_outlined,
+                    size: 16,
+                    color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                   ),
-                  const SizedBox(width: 4),
+                  AppSpacing.h4,
                   Text(
                     time,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                    style: AppTypography.mono(
+                      fontSize: AppTypography.label14,
+                      color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
                 ]),
               ],
               if (location != null && location.isNotEmpty) ...[
-                const SizedBox(height: 4),
+                AppSpacing.v4,
                 Row(children: [
                   Icon(
-                    Icons.location_on,
-                    size: 13,
-                    color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                    Icons.location_on_outlined,
+                    size: 16,
+                    color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                   ),
-                  const SizedBox(width: 4),
-                  Text(
-                    location,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: isDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                  AppSpacing.h4,
+                  Expanded(
+                    child: Text(
+                      location,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.label14,
+                        color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+                      ),
                     ),
                   ),
                 ]),

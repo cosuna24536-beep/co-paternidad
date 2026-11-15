@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/family_service.dart';
 import '../services/theme_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/touchable_scale.dart';
 import 'paywall_screen.dart';
@@ -583,7 +584,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       );
                     },
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 38),
+                      constraints: const BoxConstraints(minHeight: 44),
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -668,15 +669,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
             ),
             decoration: BoxDecoration(
               color: theme.cardTheme.color ?? theme.colorScheme.surface,
-              boxShadow: [
-                BoxShadow(
-                  color: isDark
-                      ? Colors.black.withValues(alpha: 0.3)
-                      : Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 6,
-                  offset: const Offset(0, -2),
+              border: Border(
+                top: BorderSide(
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                  width: 1,
                 ),
-              ],
+              ),
             ),
             child: SafeArea(
               top: false,
@@ -686,7 +684,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 children: [
                   if (_messages.length <= 1) ...[
                     SizedBox(
-                      height: (42 * textScale).clamp(42.0, 56.0),
+                      height: (48 * textScale).clamp(48.0, 60.0),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -901,22 +899,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
           border: isUser
               ? null
               : Border.all(
-                  color: isDark
-                      ? const Color(0xFF2D3D5D).withValues(alpha: 0.5)
-                      : const Color(0xFFE2E8F0),
-                  width: 1.1,
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                  width: 1.0,
                 ),
-          boxShadow: isUser
-              ? []
-              : [
-                  BoxShadow(
-                    color: isDark
-                        ? Colors.black.withValues(alpha: 0.2)
-                        : Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
         ),
         child: Column(
           crossAxisAlignment: isUser
