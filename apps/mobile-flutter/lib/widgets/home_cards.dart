@@ -1,0 +1,453 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../models/home_summary.dart';
+import '../theme/app_theme.dart';
+
+BoxDecoration _cardDecoration(BuildContext context, {Color? border}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return BoxDecoration(
+    color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+    borderRadius: AppRadius.br24,
+    border: Border.all(
+      color: border ?? (isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
+    ),
+  );
+}
+
+/// Tarjeta prioritaria: de quien es la custodia hoy y cuando es la entrega.
+class HomePriorityCard extends StatelessWidget {
+  final CustodyRun? run;
+  final String Function(String? userId) nameOf;
+  final String? myUserId;
+  final String childrenLabel;
+  final bool flexibleOrNoTurn;
+  final DateTime now;
+  final VoidCallback onTap;
+
+  const HomePriorityCard({
+    super.key,
+    required this.run,
+    required this.nameOf,
+    required this.myUserId,
+    required this.childrenLabel,
+    required this.flexibleOrNoTurn,
+    required this.now,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final r = run;
+    final String headline;
+    final List<String> lines = [];
+    if (r == null) {
+      headline = 'Hoy sin turno fijo';
+      lines.add(
+        flexibleOrNoTurn
+            ? 'El régimen es flexible: acuerden los días en el calendario.'
+            : 'Aún no hay un régimen de custodia activo.',
+      );
+    } else {
+      final mine = r.holderId == myUserId;
+      headline = mine ? 'Hoy están contigo' : 'Hoy están con ${nameOf(r.holderId)}';
+      if (r.since != null) {
+        lines.add('Desde ${relativeDayLabel(r.since!, now)}');
+      }
+      if (r.handoffDay != null && r.nextHolderId != null) {
+        lines.add(
+          'Próxima entrega ${relativeDayLabel(r.handoffDay!, now)} · '
+          '${nameOf(r.holderId)} → ${nameOf(r.nextHolderId)}',
+        );
+      } else if (r.handoffDay != null) {
+        lines.add('Termina ${relativeDayLabel(r.handoffDay!, now)}');
+      }
+    }
+
+    return Semantics(
+      button: true,
+      label: '$headline. ${lines.join('. ')}',
+      child: InkWell(
+        borderRadius: AppRadius.br24,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 88),
+          padding: const EdgeInsets.all(AppSpacing.s16),
+          decoration: _cardDecoration(context, border: cs.primary),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: cs.primary.withValues(alpha: 0.12),
+                  borderRadius: AppRadius.br12,
+                ),
+                child: Icon(Icons.swap_horiz_rounded, color: cs.primary),
+              ),
+              AppSpacing.h12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      childrenLabel.toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.caption12,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                        color: cs.onSurfaceVariant,
+                      ),
+                    ),
+                    AppSpacing.v4,
+                    Text(
+                      headline,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.title22,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                      ),
+                    ),
+                    for (final l in lines) ...[
+                      AppSpacing.v4,
+                      Text(
+                        l,
+                        style: AppTypography.sans(
+                          fontSize: AppTypography.label14,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class HomeMetric {
+  final IconData icon;
+  final String label;
+  final String value;
+  final String detail;
+  final VoidCallback onTap;
+  const HomeMetric({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.detail,
+    required this.onTap,
+  });
+}
+
+/// Fila de 3 metricas tocables.
+class HomeMetricsRow extends StatelessWidget {
+  final List<HomeMetric> metrics;
+  const HomeMetricsRow({super.key, required this.metrics});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < metrics.length; i++) ...[
+            if (i > 0) AppSpacing.h8,
+            Expanded(
+              child: Semantics(
+                button: true,
+                label: '${metrics[i].label}: ${metrics[i].value}, '
+                    '${metrics[i].detail}',
+                child: InkWell(
+                  borderRadius: AppRadius.br16,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    metrics[i].onTap();
+                  },
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 96),
+                    padding: const EdgeInsets.all(AppSpacing.s12),
+                    decoration: _cardDecoration(context).copyWith(
+                      borderRadius: AppRadius.br16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(metrics[i].icon, size: 16, color: cs.primary),
+                            AppSpacing.h4,
+                            Expanded(
+                              child: Text(
+                                metrics[i].label,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.caption12,
+                                  fontWeight: FontWeight.w600,
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        AppSpacing.v8,
+                        Text(
+                          metrics[i].value,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.title22,
+                            fontWeight: FontWeight.w700,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        Text(
+                          metrics[i].detail,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.caption12,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class PlanItem {
+  final IconData icon;
+  final String title;
+  final String detail;
+  const PlanItem(this.icon, this.title, this.detail);
+}
+
+/// "Plan de hoy" + tira de hitos de los proximos 7 dias.
+class TodayPlanCard extends StatelessWidget {
+  final DateTime now;
+  final List<PlanItem> items;
+  final List<Milestone> milestones;
+  final VoidCallback onOpenCalendar;
+  final Widget? footer;
+
+  const TodayPlanCard({
+    super.key,
+    required this.now,
+    required this.items,
+    required this.milestones,
+    required this.onOpenCalendar,
+    this.footer,
+  });
+
+  static IconData _milestoneIcon(String kind) => switch (kind) {
+    'entrega' => Icons.swap_horiz_rounded,
+    'gasto' => Icons.receipt_long_outlined,
+    _ => Icons.event_rounded,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: _cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Plan de hoy',
+                  style: AppTypography.sans(
+                    fontSize: AppTypography.body16,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+              Text(
+                _todayLabel(now),
+                style: AppTypography.sans(
+                  fontSize: AppTypography.caption12,
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          AppSpacing.v12,
+          if (items.isEmpty)
+            Row(
+              children: [
+                Icon(Icons.check_circle_outline_rounded, color: cs.secondary),
+                AppSpacing.h12,
+                Expanded(
+                  child: Text(
+                    'Nada programado para hoy.',
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.label14,
+                      color: cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            for (final it in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(it.icon, size: 20, color: cs.primary),
+                    AppSpacing.h12,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            it.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.label14,
+                              fontWeight: FontWeight.w600,
+                              color: cs.onSurface,
+                            ),
+                          ),
+                          if (it.detail.isNotEmpty)
+                            Text(
+                              it.detail,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.caption12,
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          if (milestones.isNotEmpty) ...[
+            AppSpacing.v4,
+            Text(
+              'Próximos 7 días',
+              style: AppTypography.sans(
+                fontSize: AppTypography.caption12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+                color: cs.onSurfaceVariant,
+              ),
+            ),
+            AppSpacing.v8,
+            SizedBox(
+              height: 64,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: milestones.length,
+                separatorBuilder: (_, _) => AppSpacing.h8,
+                itemBuilder: (_, i) {
+                  final m = milestones[i];
+                  return Semantics(
+                    button: true,
+                    label: '${relativeDayLabel(m.day, now)}: ${m.title}',
+                    child: InkWell(
+                      borderRadius: AppRadius.br16,
+                      onTap: onOpenCalendar,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minWidth: 132,
+                          maxWidth: 200,
+                          minHeight: 48,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.s12,
+                          vertical: AppSpacing.s8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cs.primary.withValues(alpha: 0.08),
+                          borderRadius: AppRadius.br16,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  _milestoneIcon(m.kind),
+                                  size: 14,
+                                  color: cs.primary,
+                                ),
+                                AppSpacing.h4,
+                                Text(
+                                  relativeDayLabel(m.day, now),
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.caption12,
+                                    fontWeight: FontWeight.w700,
+                                    color: cs.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              m.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.caption12,
+                                color: cs.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+          if (footer != null) ...[AppSpacing.v12, footer!],
+        ],
+      ),
+    );
+  }
+
+  static String _todayLabel(DateTime now) {
+    const dias = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+    const meses = [
+      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+      'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+    ];
+    return '${dias[now.weekday - 1]} ${now.day} ${meses[now.month - 1]}';
+  }
+}

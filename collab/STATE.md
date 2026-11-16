@@ -41,6 +41,12 @@ Formulario nuevo (expense_form_screen: titulo, fecha compra, categoria, reparto,
 Solo UI en paywall_screen.dart (logica de compra/RevenueCat/precios sin tocar). Heroe 'Escribe sin pelear' con captura real de la revision BIFF (assets/images/paywall_hero.png), selector Mensual/Anual, tarjetas Plus IA (MAS POPULAR) y Esencial en MXN con equivalente por semana y por mes, tarjeta Gratis (5 gastos), linea de tiempo Hoy / Dia 5 / Dia 7 con primer cobro dinamico, garantia 30 dias, 'una cuenta, un precio para toda la familia', CTA 'Comienza gratis', salida 'Quizá después'. Todo con colorScheme/AppTheme, sin gradientes, toque >=48. analyze 0, test 67/67 (2 nuevos). Verificado en Oppo A38 (A55 desconectado de ADB en esta corrida), capturas f5_*.png.
 Pendiente/confirmar con Cesar: garantia 30 dias y 'recordatorio Dia 5' son del briefing; la app no los implementa (Play no garantiza recordatorio ni reembolso propio). Verificar en A55 cuando vuelva a conectarse.
 
+## Fase 6 Inicio (2026-11-16, autorizado; Fase 2 sigue saltada)
+
+Inicio rehecho con datos reales: tarjeta prioritaria (con quien estan hoy, desde cuando, proxima entrega y quien->quien), 3 metricas tocables (dias contigo este mes, gastos pendientes $ y n solicitudes, mensajes sin leer), 'Plan de hoy' (custodia, eventos y tareas de hoy) y tira de hitos 7 dias (eventos, entrega, fechas limite de gastos). Logica pura en models/home_summary.dart (port de calcTurno del servidor), UI en widgets/home_cards.dart, AppTheme sin gradientes, toque >=44. Se retiro el heroe 'Familia conectada' (saldo ahora en la metrica y la linea 'Te deben/Debes'). analyze 0, test 74/74 (7 nuevos), APK debug en A55, capturas f6_*.png.
+Limites honestos: el regimen no guarda hora ni lugar de entrega, por eso no se muestran; los intercambios aceptados no cambian el calculo de turno.
+PENDIENTE DEPLOY (requiere autorizacion de Cesar): nuevo GET /families/:id/chat/unread (solo lectura, tsc ok). Hasta desplegarlo la metrica 'Mensajes sin leer' muestra '-' / 'Sin datos' (el GET /chat existente marca como leido, no sirve para contar).
+
 ## Locks
 
 - Ninguno.

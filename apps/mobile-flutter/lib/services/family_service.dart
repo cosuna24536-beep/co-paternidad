@@ -1010,6 +1010,24 @@ class FamilyService {
     return [];
   }
 
+  /// Mensajes sin leer del otro padre/madre, sin marcarlos como leidos.
+  /// null si el servidor no lo soporta o falla (la tarjeta se oculta).
+  Future<({int count, String? senderName})?> fetchChatUnread() async {
+    if (_familyId == null) return null;
+    try {
+      final r = await ApiClient.request('/families/$_familyId/chat/unread');
+      if (r != null && r['count'] is num) {
+        return (
+          count: (r['count'] as num).toInt(),
+          senderName: r['senderName']?.toString(),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error fetching chat unread: $e');
+    }
+    return null;
+  }
+
   Future<bool> sendChatMessage(String content) async {
     if (_familyId == null) return false;
     try {

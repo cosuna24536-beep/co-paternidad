@@ -1815,6 +1815,29 @@ app.get('/families/:familyId/chat', { preHandler: requireAuth }, async (request)
   return { messages: result.rows };
 });
 
+app.get('/families/:familyId/chat/unread', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  // Solo lectura: no marca como leidos (eso lo hace GET /chat al abrir la conversacion).
+  const result = await pool.query<{ count: string; last_at: Date | null; sender_name: string | null }>(
+    `select count(*)::text as count, max(cm.created_at) as last_at,
+            (array_agg(u.display_name order by cm.created_at desc))[1] as sender_name
+     from chat_messages cm
+     join users u on u.id = cm.sender_user_id
+     where cm.family_id = $1 and cm.sender_user_id != $2 and cm.is_read = false`,
+    [familyId, user.id]
+  );
+  const row = result.rows[0];
+  return {
+    count: Number(row?.count ?? 0),
+    lastAt: row?.last_at ? row.last_at.toISOString() : null,
+    senderName: row?.sender_name ?? null
+  };
+});
+
 app.post('/families/:familyId/chat', { preHandler: requireAuth }, async (request) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);

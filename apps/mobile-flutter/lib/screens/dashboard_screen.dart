@@ -4,13 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../models/expense_logic.dart';
+import '../models/home_summary.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import 'calendar_screen.dart';
 import 'diary_screen.dart';
 import 'expenses_screen.dart';
-import 'family_setup_screen.dart';
 import 'main_screen.dart';
+import 'p2p_chat_screen.dart';
 import 'medical_record_screen.dart';
 import 'profile_screen.dart';
 import 'school_screen.dart';
@@ -21,6 +22,7 @@ import '../widgets/app_input_dialog.dart';
 import '../widgets/custody_banner.dart';
 import '../widgets/expense_receipt_actions.dart';
 import '../widgets/family_alert_card.dart';
+import '../widgets/home_cards.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
 import '../widgets/request_swap_dialog.dart';
@@ -45,6 +47,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _custodyData;
   List<dynamic> _custodySwaps = [];
   List<dynamic> _expenses = [];
+  List<Map<String, dynamic>> _members = [];
+  ({int count, String? senderName})? _unread;
   List<Map<String, dynamic>> _tasks = [];
   bool _checkinEnabled = false;
   bool _hasFamily = false;
@@ -79,6 +83,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchCheckinSettings(),
         familyService.fetchTasks(),
         familyService.fetchExpenses(),
+        familyService.fetchMembers(),
+        familyService.fetchChatUnread(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -92,6 +98,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
         _tasks = results[6] as List<Map<String, dynamic>>? ?? [];
         _expenses = results[7] as List<dynamic>? ?? [];
+        _members = results[8] as List<Map<String, dynamic>>? ?? [];
+        _unread = results[9] as ({int count, String? senderName})?;
       });
     } catch (_) {}
   }
@@ -112,6 +120,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _custodySwaps = [];
         _tasks = [];
         _expenses = [];
+        _members = [];
+        _unread = null;
         _checkinEnabled = false;
         _isLoading = false;
       });
@@ -128,6 +138,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchCheckinSettings(),
         familyService.fetchTasks(),
         familyService.fetchExpenses(),
+        familyService.fetchMembers(),
+        familyService.fetchChatUnread(),
       ]);
 
       if (!mounted) return;
@@ -142,6 +154,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
         _tasks = results[6] as List<Map<String, dynamic>>? ?? [];
         _expenses = results[7] as List<dynamic>? ?? [];
+        _members = results[8] as List<Map<String, dynamic>>? ?? [];
+        _unread = results[9] as ({int count, String? senderName})?;
         _isLoading = false;
       });
     } catch (e) {
@@ -214,7 +228,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       _buildTopBar(context, initial),
                       const SizedBox(height: 12),
-                      _buildHeroCard(context, theyOwe, iOwe),
+                      if (_hasFamily)
+                        ..._buildHomeTop(context, theyOwe, iOwe)
+                      else
+                        _buildNoFamilyCard(),
                       if (_hasFamily && _alerts.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         ..._alerts
@@ -520,317 +537,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildHeroCard(BuildContext context, double theyOwe, double iOwe) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final arr = _custodyData?['arrangement'] as Map<String, dynamic>?;
-    final pctA =
-        (arr?['expenseSplitPctA'] ?? arr?['expense_split_pct_a'] as num?)
-            ?.toInt() ??
-        50;
-    final pctB = 100 - pctA;
-    final childNames = _children
-        .map((c) => (c['displayName'] ?? c['name'] ?? '').toString().trim())
-        .where((s) => s.isNotEmpty)
-        .toList();
-    final childrenSummary = !_hasFamily
-        ? 'Aún falta crear o unirse a una familia'
-        : _children.isEmpty
-        ? 'Sin hijos registrados aún'
-        : _children.length == 1
-        ? '1 hijo registrado${childNames.isNotEmpty ? ' · ${childNames.first}' : ''}'
-        : '${_children.length} hijos registrados${childNames.isNotEmpty ? ' · ${childNames.join(' y ')}' : ''}';
-
-    final netBalance = theyOwe - iOwe;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.s16),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-        borderRadius: AppRadius.br24,
-        border: Border.all(
-          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-          width: 1.0,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _hasFamily
-                          ? 'Familia conectada'
-                          : 'Configuración pendiente',
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.body16,
-                        fontWeight: FontWeight.w700,
-                        color: isDark
-                            ? AppTheme.onSurfaceDark
-                            : AppTheme.onSurfaceLight,
-                      ),
-                    ),
-                    AppSpacing.v4,
-                    Text(
-                      childrenSummary,
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.caption12,
-                        color: isDark
-                            ? AppTheme.onSurfaceVariantDark
-                            : AppTheme.onSurfaceVariantLight,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_hasFamily)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.s8,
-                    vertical: AppSpacing.s4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppTheme.surfaceElevatedDark
-                        : const Color(0xFFF1F5F9),
-                    borderRadius: AppRadius.br12,
-                    border: Border.all(
-                      color: isDark
-                          ? AppTheme.outlineDark
-                          : AppTheme.outlineLight,
-                    ),
-                  ),
-                  child: Text(
-                    '$pctA% / $pctB%',
-                    style: AppTypography.mono(
-                      fontSize: AppTypography.caption12,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? AppTheme.onSurfaceDark
-                          : AppTheme.onSurfaceLight,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          if (_hasFamily) ...[
-            AppSpacing.v12,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  netBalance.abs() < 0.01
-                      ? 'Balance al día'
-                      : (netBalance >= 0 ? 'Saldo a favor' : 'Saldo por pagar'),
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.label14,
-                    color: isDark
-                        ? AppTheme.onSurfaceVariantDark
-                        : AppTheme.onSurfaceVariantLight,
-                  ),
-                ),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '\$${netBalance.abs().toStringAsFixed(0)}',
-                      textAlign: TextAlign.right,
-                      style: AppTypography.mono(
-                        fontSize: AppTypography.display44,
-                        fontWeight: FontWeight.w700,
-                        height: 1.0,
-                        color: netBalance.abs() < 0.01
-                            ? (isDark
-                                  ? AppTheme.onSurfaceDark
-                                  : AppTheme.onSurfaceLight)
-                            : (netBalance >= 0
-                                  ? (isDark
-                                        ? AppTheme.secondaryDark
-                                        : AppTheme.secondaryLight)
-                                  : (isDark
-                                        ? AppTheme.tertiaryDark
-                                        : AppTheme.tertiaryLight)),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-          AppSpacing.v12,
-          Row(
-            children: [
-              Expanded(
-                child: _buildHeroMetric(
-                  'Te deben',
-                  '\$${theyOwe.toStringAsFixed(0)}',
-                  theyOwe > 0
-                      ? (isDark
-                            ? const Color(0xFF34D399)
-                            : const Color(0xFF059669))
-                      : (isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF64748B)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildHeroMetric(
-                  'Debes',
-                  '\$${iOwe.toStringAsFixed(0)}',
-                  iOwe > 0
-                      ? (isDark
-                            ? const Color(0xFFFB923C)
-                            : const Color(0xFFEA580C))
-                      : (isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF64748B)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildHeroMetric(
-                  'Estado',
-                  !_hasFamily
-                      ? 'Sin familia'
-                      : (iOwe == 0 ? 'Al día' : 'Pendiente'),
-                  isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
-                ),
-              ),
-            ],
-          ),
-          if (_hasFamily && iOwe > 0) ...[
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFC097),
-                  foregroundColor: const Color(0xFF7C2D12),
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-                ),
-                icon: const Icon(Icons.check_circle_outline, size: 18),
-                label: Text(
-                  'Saldar deuda pendiente (\$${iOwe.toStringAsFixed(2)})',
-                  style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-                onPressed: () {
-                  if (!MainScreen.switchTab(context, 2)) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-                    );
-                  }
-                },
-              ),
-            ),
-          ],
-          if (!_hasFamily) ...[
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF0E5CC9),
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                icon: const Icon(Icons.add_home_outlined, size: 20),
-                label: Text(
-                  'Configurar familia ahora',
-                  style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          const FamilySetupScreen(isDismissible: true),
-                    ),
-                  );
-                  _loadData();
-                },
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeroMetric(String label, String value, Color accent) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final isNumeric = value.startsWith('\$');
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s12),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFF8FAFC),
-        borderRadius: AppRadius.br16,
-        border: Border.all(
-          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            label,
-            style: AppTypography.sans(
-              fontSize: AppTypography.caption12,
-              fontWeight: FontWeight.w400,
-              color: isDark
-                  ? AppTheme.onSurfaceVariantDark
-                  : AppTheme.onSurfaceVariantLight,
-            ),
-          ),
-          AppSpacing.v4,
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: isNumeric ? Alignment.centerRight : Alignment.centerLeft,
-            child: Text(
-              value,
-              textAlign: isNumeric ? TextAlign.right : TextAlign.left,
-              style: isNumeric
-                  ? AppTypography.mono(
-                      fontSize: AppTypography.body16,
-                      fontWeight: FontWeight.w700,
-                      color: accent,
-                    )
-                  : AppTypography.sans(
-                      fontSize: AppTypography.body16,
-                      fontWeight: FontWeight.w700,
-                      color: accent,
-                    ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1232,378 +938,182 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildNowAndNextSection(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+  String _nameOf(String? id) {
+    if (id == null) return 'el otro padre o madre';
+    if (id == authService.currentUser?.id) return 'Tú';
+    for (final m in _members) {
+      if ((m['userId'] ?? m['id'])?.toString() == id) {
+        final n = (m['displayName'] ?? '').toString().trim();
+        if (n.isNotEmpty) return n.split(' ').first;
+      }
+    }
+    return 'el otro padre o madre';
+  }
+
+  Map<String, dynamic>? get _arrangement =>
+      _custodyData?['arrangement'] as Map<String, dynamic>?;
+
+  List<Widget> _buildHomeTop(
+    BuildContext context,
+    double theyOwe,
+    double iOwe,
+  ) {
     final now = DateTime.now();
+    final myId = authService.currentUser?.id;
+    final arr = _arrangement;
+    final run = currentCustodyRun(arr, now);
+    final childNames = _children
+        .map((c) => (c['displayName'] ?? c['name'] ?? '').toString().trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    final childrenLabel = childNames.isEmpty
+        ? 'Custodia actual'
+        : 'Custodia de ${childNames.join(' y ')}';
+    final type = arr?['arrangement_type']?.toString();
+    final days = custodyDaysThisMonth(arr, myId, now);
+    final open = openExpenses(_expenses);
+    final owed = theyOwe + iOwe;
+    final pendingAmount = owed > 0
+        ? owed
+        : open.fold<double>(0, (t, e) => t + expenseAmount(e));
+    String money(double v) => '\$${v.toStringAsFixed(v % 1 == 0 ? 0 : 2)}';
+    void openCalendar() => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CalendarScreen()),
+    );
 
-    const dayNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-    const monthNames = [
-      'Ene',
-      'Feb',
-      'Mar',
-      'Abr',
-      'May',
-      'Jun',
-      'Jul',
-      'Ago',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dic',
-    ];
-    final todayLabel =
-        '${dayNames[now.weekday - 1]} ${now.day} ${monthNames[now.month - 1]}';
-
-    // Filtrar eventos de hoy
-    final todayEvents = _nextEvents.where((e) {
-      final dateStr = (e['eventDate'] ?? e['date'] ?? '').toString();
-      if (dateStr.isEmpty) return false;
-      try {
-        final d = DateTime.parse(dateStr);
-        return d.year == now.year && d.month == now.month && d.day == now.day;
-      } catch (_) {
-        return false;
-      }
-    }).toList();
-
-    // Filtrar tareas pendientes relevantes (hoy o prioridad alta)
-    final todayTasks = _tasks.where((t) {
-      if (t['status'] == 'completed') return false;
-      final dueDate = t['due_date']?.toString();
-      if (dueDate != null && dueDate.isNotEmpty) {
-        try {
-          final d = DateTime.parse(dueDate);
-          if (d.year == now.year && d.month == now.month && d.day == now.day) {
-            return true;
-          }
-        } catch (_) {}
-      }
-      return t['priority'] == 'high';
-    }).toList();
-
-    final hasItems = todayEvents.isNotEmpty || todayTasks.isNotEmpty;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-        borderRadius: AppRadius.br24,
-        border: Border.all(
-          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-          width: 1.0,
+    return [
+      const SizedBox(height: 12),
+      if (arr != null && arr['status'] == 'active') ...[
+        HomePriorityCard(
+          run: run,
+          nameOf: _nameOf,
+          myUserId: myId,
+          childrenLabel: childrenLabel,
+          flexibleOrNoTurn: type == 'flexible' || type == 'custom',
+          now: now,
+          onTap: openCalendar,
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Encabezado editorial de la sección
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF3B82F6),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Logística de Hoy',
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? const Color(0xFFF1F5F9)
-                          : const Color(0xFF0F172A),
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF242830)
-                      : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF2E3440)
-                        : const Color(0xFFE2E8F0),
-                    width: 0.8,
-                  ),
-                ),
-                child: Text(
-                  todayLabel,
-                  style: GoogleFonts.inter(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF475569),
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ],
+        const SizedBox(height: 12),
+      ],
+      HomeMetricsRow(
+        metrics: [
+          HomeMetric(
+            icon: Icons.event_available_rounded,
+            label: 'Días contigo este mes',
+            value: days == null ? '-' : '${days.mine} de ${days.assigned}',
+            detail: days == null ? 'Sin turnos fijos' : 'hasta hoy',
+            onTap: openCalendar,
           ),
-          const SizedBox(height: 12),
-
-          // Carrusel horizontal o empty state sereno
-          if (!hasItems)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF181A1F)
-                    : const Color(0xFFF8FAFC),
-                borderRadius: AppRadius.br16,
-                border: Border.all(
-                  color: isDark
-                      ? const Color(0xFF242830)
-                      : const Color(0xFFE2E8F0),
-                  width: 0.8,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF065F46).withValues(alpha: 0.3)
-                          : const Color(0xFFEAF7F0),
-                      borderRadius: AppRadius.br12,
-                    ),
-                    child: const Icon(
-                      Icons.spa_outlined,
-                      size: 17,
-                      color: Color(0xFF10B981),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Día despejado de pendientes',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: theme.colorScheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Sin citas médicas ni tareas programadas para hoy.',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: isDark
-                                ? const Color(0xFF94A3B8)
-                                : const Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            SizedBox(
-              height: 98,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                children: [
-                  ...todayEvents.map((ev) {
-                    final title = ev['title'] as String? ?? 'Evento';
-                    final time = ev['eventTime'] ?? ev['time'] ?? 'Hoy';
-                    final loc = ev['location'] as String? ?? '';
-                    return Container(
-                      width: 215,
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF1E293B).withValues(alpha: 0.7)
-                            : const Color(0xFFF1F5F9),
-                        borderRadius: AppRadius.br16,
-                        border: Border.all(
-                          color: isDark
-                              ? const Color(0xFF334155)
-                              : const Color(0xFFCBD5E1),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(
-                                    0xFF2563EB,
-                                  ).withValues(alpha: 0.2),
-                                  borderRadius: AppRadius.br12,
-                                ),
-                                child: Text(
-                                  time.toString(),
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF60A5FA),
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const Spacer(),
-                              const Icon(
-                                Icons.calendar_today_rounded,
-                                size: 14,
-                                color: Color(0xFF60A5FA),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                          if (loc.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              loc,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
-                                fontSize: 12,
-                                color: isDark
-                                    ? const Color(0xFF94A3B8)
-                                    : const Color(0xFF64748B),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    );
-                  }),
-                  ...todayTasks.map((t) {
-                    final title = t['title'] as String? ?? 'Tarea';
-                    final isHigh = t['priority'] == 'high';
-                    return Container(
-                      width: 215,
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF1E293B).withValues(alpha: 0.7)
-                            : const Color(0xFFF1F5F9),
-                        borderRadius: AppRadius.br16,
-                        border: Border.all(
-                          color: isDark
-                              ? const Color(0xFF334155)
-                              : const Color(0xFFCBD5E1),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isHigh
-                                      ? const Color(
-                                          0xFFEF4444,
-                                        ).withValues(alpha: 0.18)
-                                      : const Color(
-                                          0xFF0284C7,
-                                        ).withValues(alpha: 0.18),
-                                  borderRadius: AppRadius.br12,
-                                ),
-                                child: Text(
-                                  isHigh ? 'Urgente' : 'Pendiente',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: isHigh
-                                        ? const Color(0xFFF87171)
-                                        : const Color(0xFF38BDF8),
-                                  ),
-                                ),
-                              ),
-                              const Spacer(),
-                              const Icon(
-                                Icons.task_alt_rounded,
-                                size: 15,
-                                color: Color(0xFF38BDF8),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Tarea familiar',
-                            style: GoogleFonts.inter(
-                              fontSize: 12,
-                              color: isDark
-                                  ? const Color(0xFF94A3B8)
-                                  : const Color(0xFF64748B),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-          const SizedBox(height: 12),
-
-          // Banda de 3 accesos rápidos contextuales
-          _buildQuickActionsStrip(context),
+          HomeMetric(
+            icon: Icons.receipt_long_outlined,
+            label: 'Gastos pendientes',
+            value: open.isEmpty ? '\$0' : money(pendingAmount),
+            detail: open.isEmpty
+                ? 'Al día'
+                : '${open.length} ${open.length == 1 ? 'solicitud' : 'solicitudes'}',
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+              );
+              _loadData();
+            },
+          ),
+          HomeMetric(
+            icon: Icons.mark_chat_unread_outlined,
+            label: 'Mensajes sin leer',
+            value: _unread == null ? '-' : '${_unread!.count}',
+            detail: _unread == null
+                ? 'Sin datos'
+                : _unread!.count == 0
+                ? 'Al día'
+                : 'de ${(_unread!.senderName ?? 'el otro padre o madre').split(' ').first}',
+            onTap: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const P2pChatScreen()),
+              );
+              _loadData();
+            },
+          ),
         ],
       ),
+      if (theyOwe > 0 || iOwe > 0) ...[
+        const SizedBox(height: 8),
+        Text(
+          [
+            if (theyOwe > 0) 'Te deben ${money(theyOwe)}',
+            if (iOwe > 0) 'Debes ${money(iOwe)}',
+          ].join(' · '),
+          style: AppTypography.sans(
+            fontSize: AppTypography.caption12,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    ];
+  }
+
+  Widget _buildNowAndNextSection(BuildContext context) {
+    final now = DateTime.now();
+    final today = dayOnly(now);
+    final run = currentCustodyRun(_arrangement, now);
+
+    final items = <PlanItem>[];
+    if (run != null) {
+      final mine = run.holderId == authService.currentUser?.id;
+      items.add(
+        PlanItem(
+          Icons.swap_horiz_rounded,
+          mine ? 'Custodia: contigo' : 'Custodia: ${_nameOf(run.holderId)}',
+          run.handoffDay == today ? 'Hay entrega hoy' : '',
+        ),
+      );
+    }
+    for (final e in _nextEvents.whereType<Map>()) {
+      if (eventDay(e) != today) continue;
+      final time = (e['eventTime'] ?? e['time'] ?? '').toString();
+      final loc = (e['location'] ?? '').toString();
+      items.add(
+        PlanItem(
+          Icons.event_rounded,
+          (e['title'] ?? 'Evento').toString(),
+          [if (time.isNotEmpty) time, if (loc.isNotEmpty) loc].join(' · '),
+        ),
+      );
+    }
+    for (final t in _tasks) {
+      if (t['status'] == 'completed') continue;
+      final due = DateTime.tryParse((t['due_date'] ?? '').toString());
+      final isToday = due != null && dayOnly(due.toLocal()) == today;
+      if (!isToday && t['priority'] != 'high') continue;
+      items.add(
+        PlanItem(
+          Icons.task_alt_rounded,
+          (t['title'] ?? 'Tarea').toString(),
+          t['priority'] == 'high' ? 'Urgente' : 'Tarea familiar',
+        ),
+      );
+    }
+
+    final milestones = upcomingMilestones(
+      events: _nextEvents,
+      expenses: _expenses,
+      run: run,
+      nameOf: _nameOf,
+      now: now,
+    );
+
+    return TodayPlanCard(
+      now: now,
+      items: items,
+      milestones: milestones,
+      onOpenCalendar: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CalendarScreen()),
+      ),
+      footer: _buildQuickActionsStrip(context),
     );
   }
 
