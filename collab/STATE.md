@@ -45,7 +45,7 @@ Pendiente/confirmar con Cesar: garantia 30 dias y 'recordatorio Dia 5' son del b
 
 Inicio rehecho con datos reales: tarjeta prioritaria (con quien estan hoy, desde cuando, proxima entrega y quien->quien), 3 metricas tocables (dias contigo este mes, gastos pendientes $ y n solicitudes, mensajes sin leer), 'Plan de hoy' (custodia, eventos y tareas de hoy) y tira de hitos 7 dias (eventos, entrega, fechas limite de gastos). Logica pura en models/home_summary.dart (port de calcTurno del servidor), UI en widgets/home_cards.dart, AppTheme sin gradientes, toque >=44. Se retiro el heroe 'Familia conectada' (saldo ahora en la metrica y la linea 'Te deben/Debes'). analyze 0, test 74/74 (7 nuevos), APK debug en A55, capturas f6_*.png.
 Limites honestos: el regimen no guarda hora ni lugar de entrega, por eso no se muestran; los intercambios aceptados no cambian el calculo de turno.
-PENDIENTE DEPLOY (requiere autorizacion de Cesar): nuevo GET /families/:id/chat/unread (solo lectura, tsc ok). Hasta desplegarlo la metrica 'Mensajes sin leer' muestra '-' / 'Sin datos' (el GET /chat existente marca como leido, no sirve para contar).
+API DESPLEGADA (2026-11-16 ~16:08, autorizado): GET /families/:id/chat/unread en prod (401 sin token). Sin migracion. Respaldo pre_deploy_unread_20261116_160647.sql.gz; imagen deploy-api:latest = 24c1684f3edb, previa deploy-api:pre-unread-20261116 (e43e030994f4), dist previo dist.bak-pre-unread-20261116.
 
 ## Fase 7 Expediente (2026-11-16, autorizado; Fase 2 sigue saltada)
 
