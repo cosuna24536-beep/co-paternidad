@@ -85,12 +85,11 @@ La suscripción es por espacio familiar: quien contrata invita al otro progenito
 
 | Plan | Precio | Prueba | Incluye |
 | :--- | ---: | :--- | :--- |
-| Gratis | $0 MXN | Permanente | Crear/vincular familia, calendario y chat familiar básico (sin IA, sin anuncios) |
-| Familiar Esencial | $69 MXN/mes | 14 días | Organización completa, gastos, diario, expediente médico, reportes y 10 consultas IA/mes por familia |
-| Familiar Plus IA (Mensual) | $139 MXN/mes | 10 días | Todo Esencial y cupo ampliado de consultas IA por familia/mes |
-| Familiar Plus IA (Anual) | $999 MXN/año | 10 días | Todo Plus; ahorro aproximado del 40.1% frente al pago mensual |
+| Gratis | $0 MXN | Permanente | Crear/vincular familia, calendario, chat familiar básico y hasta 5 gastos al mes (sin IA, sin anuncios) |
+| Esencial | $69 MXN/mes o $599 MXN/año | 7 días | Organización completa, gastos, diario, expediente médico, reportes y 10 consultas IA/mes por familia |
+| Plus IA | $119 MXN/mes o $899 MXN/año | 7 días | Todo Esencial y 40 consultas IA/mes por familia |
 
-Durante el periodo de prueba de Plus el límite de consultas de IA es de 10 por familia. Para el alcance completo y condiciones de tienda consulta [`docs/plan-comercial.md`](docs/plan-comercial.md).
+Durante el periodo de prueba el límite de consultas de IA es de 10 por familia. Para el alcance completo y condiciones de tienda consulta [`docs/plan-comercial.md`](docs/plan-comercial.md).
 
 ---
 

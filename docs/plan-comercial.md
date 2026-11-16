@@ -28,19 +28,23 @@ Precios en MXN por familia:
 
 | Plan | Precio | IA | Anuncios |
 | --- | ---: | --- | --- |
-| Gratis | $0 | Sin IA | Sin anuncios; integración publicitaria cancelada |
-| Esencial | $69/mes | 10 consultas por familia y mes | Sin anuncios |
-| Plus mensual | $139/mes | 25 consultas por familia y mes | Sin anuncios |
-| Plus anual | $999/año | 25 consultas por familia y mes | Sin anuncios |
+| Gratis | $0 | Sin IA; hasta 5 gastos al mes | Sin anuncios; integración publicitaria cancelada |
+| Esencial mensual | $69/mes | 10 consultas por familia y mes | Sin anuncios |
+| Esencial anual | $599/año | 10 consultas por familia y mes | Sin anuncios |
+| Plus IA mensual | $119/mes | 40 consultas por familia y mes | Sin anuncios |
+| Plus IA anual | $899/año | 40 consultas por familia y mes | Sin anuncios |
 
-Esencial tiene prueba de 14 días. Plus mensual y anual tienen prueba de 10 días;
-durante la prueba de Plus se permiten hasta 10 consultas de IA por familia.
-Google Play determina la elegibilidad para ofertas de prueba y administra el
-cobro y la cancelación.
+Esencial y Plus tienen prueba de 7 días (mensual y anual). Durante la prueba se
+permiten hasta 10 consultas de IA por familia. Google Play determina la
+elegibilidad para ofertas de prueba y administra el cobro y la cancelación. En
+el copy orientado al usuario no se menciona el conteo de días: usar "Comienza
+gratis" o "Pruébala gratis".
 
-El precio anual Plus equivale a $83.25/mes y ahorra $669 frente a doce pagos
-mensuales de $139 (40.1%). Tratar $999/año como precio de lanzamiento y evaluar
-costos, conversión y retención antes de fijarlo permanentemente.
+El precio anual Esencial equivale a $49.92/mes y ahorra $229 frente a doce pagos
+mensuales de $69 (27.7%). El anual Plus IA equivale a $74.92/mes y ahorra $529
+frente a doce pagos mensuales de $119 (37.0%). Tratar estos precios como precio
+de lanzamiento y evaluar costos, conversión y retención antes de fijarlos
+permanentemente.
 
 ## Diferenciación funcional
 
@@ -49,6 +53,7 @@ costos, conversión y retención antes de fijarlo permanentemente.
 - Crear una familia e invitar al otro progenitor.
 - Perfiles de hijos y coordinación básica.
 - Calendario compartido y chat familiar básico.
+- Hasta 5 gastos al mes.
 - Sin acceso a IA.
 - Gratis funciona sin anuncios.
 
@@ -63,8 +68,8 @@ costos, conversión y retención antes de fijarlo permanentemente.
 ### Plus
 
 - Todo lo incluido en Esencial.
-- 25 consultas de IA por familia y mes.
-- Durante la prueba de 10 días: máximo 10 consultas de IA.
+- 40 consultas de IA por familia y mes.
+- Durante la prueba: máximo 10 consultas de IA.
 
 Los límites de IA se aplican en el backend, no solo en el cliente. Las consultas
 son por familia. Al agotarlas, las otras funciones del plan siguen disponibles;
@@ -72,11 +77,10 @@ la cuota se restablece al iniciar el siguiente mes calendario UTC.
 
 ## Prueba, conversión y cancelación
 
-- Esencial: el usuario elige Esencial e inicia la oferta de 14 días en Google
-  Play. Tras la prueba, se cobra $69 MXN/mes si no cancela.
-- Plus mensual: oferta de 10 días; después, $139 MXN/mes.
-- Plus anual: oferta de 10 días; después, $999 MXN/año. Mostrar el cargo anual
-  total de forma prominente, además de cualquier equivalente mensual.
+- Esencial: el usuario elige Esencial e inicia la oferta de 7 días en Google
+  Play. Tras la prueba, se cobra $69 MXN/mes o $599 MXN/año si no cancela.
+- Plus IA: oferta de 7 días; después, $119 MXN/mes o $899 MXN/año. Mostrar el
+  cargo anual total de forma prominente, además de cualquier equivalente mensual.
 - Antes de comprar, indicar duración, precio, periodicidad, renovación
   automática y cómo cancelar.
 - Al cancelar o vencer, conservar acceso de lectura y exportación a información

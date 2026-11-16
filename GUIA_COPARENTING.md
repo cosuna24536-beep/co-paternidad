@@ -71,9 +71,10 @@ CoParenting MX fue concebida para transformar una relación de separación en un
 ### 🤖 E. Asistente de IA
 - **Cómo ayuda:** Puede ayudarte a redactar mensajes neutrales y a organizar ideas para la coordinación familiar. No decide por la familia ni ofrece asesoría legal, psicológica o médica.
 - **Proveedor:** El texto que envías al asistente se procesa mediante Groq Cloud AI.
-- **Cuotas por familia:** Gratis no incluye IA; Esencial incluye hasta 10 consultas por mes; Plus incluye hasta 25 consultas por mes. Las cuotas de Esencial y Plus se renuevan al comenzar el siguiente mes calendario UTC.
-- **Pruebas:** Esencial ofrece 14 días de prueba. Plus ofrece 10 días y permite hasta 10 consultas durante la prueba. Google Play muestra la elegibilidad y condiciones aplicables.
-- **Al agotar el cupo:** La IA queda temporalmente indisponible; las demás funciones incluidas en el plan siguen disponibles. Durante la prueba de Plus, el cupo de prueba no se renueva antes de terminar ese período.
+- **Cuotas por familia:** Gratis no incluye IA; Esencial incluye hasta 10 consultas por mes; Plus incluye hasta 40 consultas por mes. Las cuotas de Esencial y Plus se renuevan al comenzar el siguiente mes calendario UTC.
+- **Prueba gratis:** Esencial y Plus se pueden probar gratis. Durante la prueba se permiten hasta 10 consultas de IA. Google Play muestra la elegibilidad y condiciones aplicables.
+- **Plan Gratis:** Incluye hasta 5 gastos al mes.
+- **Al agotar el cupo:** La IA queda temporalmente indisponible; las demás funciones incluidas en el plan siguen disponibles. Durante la prueba, el cupo de prueba no se renueva antes de terminar ese período.
 
 ### ⚖️ F. Reportes Legales Certificados en PDF
 - Puedes descargar en cualquier momento un reporte en formato PDF que recopila:
