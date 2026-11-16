@@ -11,6 +11,7 @@ import 'expenses_screen.dart';
 import 'family_setup_screen.dart';
 import 'main_screen.dart';
 import 'medical_record_screen.dart';
+import 'profile_screen.dart';
 import 'school_screen.dart';
 import 'settings_screen.dart';
 import 'tasks_screen.dart';
@@ -20,7 +21,6 @@ import '../widgets/custody_banner.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
 import '../widgets/request_swap_dialog.dart';
-import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/touchable_scale.dart';
 import '../widgets/tactile_3d_button.dart';
@@ -140,231 +140,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (!mounted) return;
       setState(() => _isLoading = false);
     }
-  }
-
-  void _showProfileDialog(BuildContext context) {
-    final user = authService.currentUser;
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text('Perfil'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: 0.1),
-                  border: Border.all(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.3),
-                    width: 2,
-                  ),
-                ),
-                child: ClipOval(
-                  child: (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
-                      ? Image.network(
-                          user.photoUrl!,
-                          width: 76,
-                          height: 76,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Center(
-                            child: Text(
-                              user.displayName.isNotEmpty == true
-                                  ? user.displayName[0].toUpperCase()
-                                  : 'U',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                          ),
-                        )
-                      : Center(
-                          child: Text(
-                            user?.displayName.isNotEmpty == true
-                                ? user!.displayName[0].toUpperCase()
-                                : 'U',
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                user?.displayName ?? 'Usuario',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                user?.email ?? '',
-                style: const TextStyle(color: Colors.grey, fontSize: 14),
-              ),
-              const SizedBox(height: 8),
-              FutureBuilder<Subscription?>(
-                future: familyService.fetchSubscription(),
-                builder: (context, snapshot) {
-                  final sub = snapshot.data;
-                  final planName = sub?.planDisplayName ?? 'Plan Gratuito';
-                  final isTrial = sub?.isTrialing ?? false;
-                  final hasPlus = sub?.hasAiAccess ?? false;
-
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: (hasPlus || isTrial)
-                          ? const Color(0xFFF3E8FF)
-                          : const Color(0xFFEBF3FF),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: (hasPlus || isTrial)
-                            ? const Color(0xFFD8B4FE)
-                            : const Color(0xFFBFDBFE),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          (hasPlus || isTrial)
-                              ? Icons.auto_awesome
-                              : Icons.workspace_premium,
-                          size: 15,
-                          color: (hasPlus || isTrial)
-                              ? const Color(0xFF7C3AED)
-                              : const Color(0xFF0058BE),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          planName,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: (hasPlus || isTrial)
-                                ? const Color(0xFF7C3AED)
-                                : const Color(0xFF0058BE),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              const Divider(),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    themeService.isDarkMode
-                        ? Icons.dark_mode
-                        : Icons.light_mode,
-                    size: 16,
-                    color: themeService.isDarkMode
-                        ? Colors.amber
-                        : const Color(0xFF0058BE),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    'Tema de la app:',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              SegmentedButton<ThemeMode>(
-                segments: const [
-                  ButtonSegment(
-                    value: ThemeMode.light,
-                    icon: Icon(Icons.wb_sunny_outlined, size: 16),
-                    label: Text('Claro', style: TextStyle(fontSize: 12)),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.dark,
-                    icon: Icon(Icons.nightlight_round, size: 16),
-                    label: Text('Oscuro', style: TextStyle(fontSize: 12)),
-                  ),
-                  ButtonSegment(
-                    value: ThemeMode.system,
-                    icon: Icon(Icons.brightness_auto, size: 16),
-                    label: Text('Auto', style: TextStyle(fontSize: 12)),
-                  ),
-                ],
-                selected: {themeService.themeMode},
-                onSelectionChanged: (newSelection) {
-                  HapticFeedback.lightImpact();
-                  themeService.setThemeMode(newSelection.first);
-                  (context as Element).markNeedsBuild();
-                },
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0058BE),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: const Icon(Icons.settings, size: 18),
-                  label: const Text(
-                    'Ajustes de Familia',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cerrar'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade50,
-              foregroundColor: Colors.red,
-            ),
-            onPressed: () async {
-              Navigator.of(context).pop();
-              // Usar el context de la pantalla o rootNavigatorKey asegurará que no se pierda la sesión
-              await showLogoutConfirmationDialog(context);
-            },
-            child: const Text('Cerrar sesión'),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -595,10 +370,54 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
           tooltip: 'Cambiar tema claro/oscuro',
         ),
+        PopupMenuButton<String>(
+          padding: const EdgeInsets.all(AppSpacing.s8),
+          tooltip: 'Ajustes de familia',
+          icon: Icon(
+            Icons.more_vert_rounded,
+            color: isDark ? const Color(0xFFE5E7EB) : const Color(0xFF5A6678),
+            size: 20,
+          ),
+          onSelected: (value) {
+            HapticFeedback.lightImpact();
+            switch (value) {
+              case 'family_settings':
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                );
+                break;
+              case 'add_child':
+                _promptAddChild();
+                break;
+            }
+          },
+          itemBuilder: (context) => const [
+            PopupMenuItem(
+              value: 'family_settings',
+              child: ListTile(
+                leading: Icon(Icons.family_restroom_rounded),
+                title: Text('Ajustes de Familia'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+            PopupMenuItem(
+              value: 'add_child',
+              child: ListTile(
+                leading: Icon(Icons.child_care_rounded),
+                title: Text('Registrar hijo/a'),
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(width: 4),
         TouchableScale(
-          onTap: () => _showProfileDialog(context),
-          semanticLabel: 'Perfil y ajustes de cuenta',
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ProfileScreen()),
+          ),
+          semanticLabel: 'Mi perfil',
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: Container(

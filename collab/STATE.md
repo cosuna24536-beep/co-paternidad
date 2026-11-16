@@ -21,7 +21,7 @@
 
 ## Haciendo
 
-- Libre. Rama `ux/reglas-ux` mergeada a `main` (fast-forward, `d1597a5`) con autorización del usuario: 3 detalles UI corregidos (padding inferior/FAB por encima del dock en Calendario/Gastos y otras vistas vacías, despeje de botón `+` en Salud/Crecimiento sin tapar sello OMS ni historial, y renderizado Markdown en burbujas IA), `flutter analyze` 0 issues y `flutter test` 20/20 passing reverificados en `main`. Pendiente: push a `origin/main`.
+- Libre. CC: separado el ícono de perfil (ahora solo personal: foto, tema, PIN, biometría, contraseña, dispositivos de confianza, notificación de custodia, cerrar sesión, eliminar cuenta — nueva `ProfileScreen`) de los ajustes de familia (invitación, split 50/50, registrar hijo, exportes, check-in — se quedan en `SettingsScreen`), con un menú de 3 puntos nuevo en el Dashboard ("Ajustes de Familia" / "Registrar hijo/a"). `flutter analyze` 0 issues, `flutter test` 20/20 passing. Pendiente: probar en vivo con `/deploy-local` (el usuario debe ejecutarlo) y push a `origin/main` del merge anterior de `ux/reglas-ux`.
 
 ## Siguiente
 
