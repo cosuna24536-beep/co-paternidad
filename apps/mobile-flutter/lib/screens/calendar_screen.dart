@@ -573,8 +573,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
           : const Color(0xFFDBEAFE);
     } else {
       return isDark
-          ? const Color(0xFF7C3AED).withValues(alpha: 0.18)
-          : const Color(0xFFEDE9FE);
+          ? AppTheme.secondaryDark.withValues(alpha: 0.18)
+          : AppTheme.secondaryLight.withValues(alpha: 0.14);
     }
   }
 
@@ -1057,8 +1057,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                       : (!isSelected && isMyTurn == false
                                           ? Border.all(
                                               color: isDark
-                                                  ? const Color(0xFFA78BFA).withValues(alpha: 0.35)
-                                                  : const Color(0xFF7C3AED).withValues(alpha: 0.28),
+                                                  ? AppTheme.secondaryDark.withValues(alpha: 0.35)
+                                                  : AppTheme.secondaryLight.withValues(alpha: 0.28),
                                               width: 1,
                                             )
                                           : null),
@@ -1133,9 +1133,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             ),
                             _buildLegendItem(
                               color: isDark
-                                  ? const Color(0xFF7C3AED).withValues(alpha: 0.38)
-                                  : const Color(0xFFEDE9FE),
-                              borderColor: const Color(0xFF7C3AED),
+                                  ? AppTheme.secondaryDark.withValues(alpha: 0.38)
+                                  : AppTheme.secondaryLight.withValues(alpha: 0.14),
+                              borderColor: AppTheme.secondaryLight,
                               label: 'Co-padre/madre',
                               isDark: isDark,
                             ),
@@ -1354,7 +1354,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       setState(() => _selectedDay = d);
                     },
                     mineColor: theme.colorScheme.primary,
-                    otherColor: const Color(0xFF7C3AED),
+                    otherColor: AppTheme.secondaryLight,
                   ),
                 ),
 

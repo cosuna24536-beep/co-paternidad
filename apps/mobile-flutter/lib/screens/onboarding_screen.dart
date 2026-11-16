@@ -52,7 +52,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         'iconColor': const Color(0xFF6A1B9A),
       },
     {
-      'title': '7 días gratis\npara tu familia',
+      'title': 'Comienza gratis\npara tu familia',
       'description':
           'Prueba todas las funciones de pago sin compromisos. Sin necesidad de tarjeta de crédito para iniciar.',
       'icon': Icons.card_giftcard_rounded,
@@ -279,7 +279,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         children: [
                           Text(
                             _currentPage == _onboardingData.length - 1
-                                ? 'Empezar prueba gratis'
+                                ? 'Comienza gratis'
                                 : 'Siguiente',
                             style: const TextStyle(
                               fontSize: 16,

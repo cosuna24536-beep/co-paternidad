@@ -15,6 +15,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
   bool _isLoading = true;
   List<Map<String, dynamic>> _items = [];
   String _selectedCategory = 'Todos';
+  String? _childName;
   Timer? _autoRefreshTimer;
 
   static const List<String> _categories = [
@@ -51,10 +52,17 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
 
   Future<void> _load() async {
     setState(() => _isLoading = true);
-    final items = await familyService.fetchActivity();
+    final results = await Future.wait([
+      familyService.fetchActivity(),
+      familyService.fetchChildren(),
+    ]);
     if (!mounted) return;
+    final children = results[1];
     setState(() {
-      _items = items;
+      _items = results[0];
+      _childName = children.isNotEmpty
+          ? children.first['displayName'] as String?
+          : null;
       _isLoading = false;
     });
   }
@@ -84,7 +92,9 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
           icon: Icons.receipt_long,
           color: const Color(0xFF0E5CC9),
           title: 'Nuevo gasto registrado',
-          body: '$actor registró un gasto para Mateo.',
+          body: _childName == null
+              ? '$actor registró un gasto.'
+              : '$actor registró un gasto para $_childName.',
           category: 'Finanzas',
         );
       case 'expense.settled':

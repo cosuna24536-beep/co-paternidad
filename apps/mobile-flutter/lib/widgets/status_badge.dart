@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-enum BadgeTone { success, warning, info, neutral }
+enum BadgeTone { success, warning, info, neutral, danger }
 
 /// Badge plano de estado (Pagado / Pendiente ...). Sin gradientes.
 class StatusBadge extends StatelessWidget {
@@ -18,6 +18,8 @@ class StatusBadge extends StatelessWidget {
         return isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight;
       case BadgeTone.info:
         return isDark ? AppTheme.primaryDark : AppTheme.primaryLight;
+      case BadgeTone.danger:
+        return AppTheme.errorColor;
       case BadgeTone.neutral:
         return isDark
             ? AppTheme.onSurfaceVariantDark

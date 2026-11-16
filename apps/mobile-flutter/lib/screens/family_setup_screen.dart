@@ -11,6 +11,7 @@ import '../services/analytics_service.dart';
 import '../services/deep_link_service.dart';
 import '../theme/app_theme.dart';
 import 'main_screen.dart';
+import 'setup_assistant_screen.dart';
 
 class FamilySetupScreen extends StatefulWidget {
   final bool isDismissible;
@@ -223,7 +224,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
 
   void _finishAndGoToApp() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const MainScreen()),
+      MaterialPageRoute(builder: (_) => const SetupAssistantScreen()),
       (route) => false,
     );
   }

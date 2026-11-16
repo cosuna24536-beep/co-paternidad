@@ -101,6 +101,17 @@ class AppTheme {
 
   static const Color errorColor = Color(0xFFEF4444);
 
+  /// Paleta plana para categorías de gasto (donas / leyendas).
+  static const List<Color> categoryPalette = [
+    Color(0xFF1D4ED8),
+    Color(0xFF059669),
+    Color(0xFFD97706),
+    Color(0xFF0EA5E9),
+    Color(0xFF475569),
+    Color(0xFF0F766E),
+    Color(0xFF94A3B8),
+  ];
+
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
+import '../models/expense_logic.dart';
 import '../services/notification_service.dart';
 import '../services/pdf_report_service.dart';
 import '../services/family_service.dart';
@@ -17,6 +18,7 @@ import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/error_retry_card.dart';
+import '../widgets/expense_receipt_actions.dart';
 import '../widgets/app_empty_state.dart';
 import '../widgets/filter_chips_bar.dart';
 import '../widgets/quick_actions_row.dart';
@@ -27,7 +29,9 @@ import 'paywall_screen.dart';
 
 enum ExpenseTab { all, pending, settled }
 
-enum ExpenseStatusFilter { paid, pending }
+enum ExpenseStatusFilter { paid, pending, overdue, draft }
+
+enum ExpenseView { balance, category }
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -47,20 +51,44 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   Timer? _autoRefreshTimer;
   ExpenseTab _tab = ExpenseTab.all;
   ExpenseStatusFilter? _statusFilter;
+  ExpenseView _view = ExpenseView.balance;
+  ExpenseDraft? _draft;
 
-  bool _isSettledExpense(dynamic e) =>
-      ((e['status'] as String?) ?? 'pending').toLowerCase() == 'settled';
+  bool _isSettledExpense(dynamic e) => isExpenseSettled(e as Map);
 
   List<dynamic> get _visibleExpenses => _expenses.where((e) {
         final settled = _isSettledExpense(e);
+        if (_statusFilter == ExpenseStatusFilter.draft) return false;
         if (_tab == ExpenseTab.pending && settled) return false;
         if (_tab == ExpenseTab.settled && !settled) return false;
         if (_statusFilter == ExpenseStatusFilter.paid && !settled) return false;
         if (_statusFilter == ExpenseStatusFilter.pending && settled) {
           return false;
         }
+        if (_statusFilter == ExpenseStatusFilter.overdue &&
+            !isExpenseOverdue(e as Map, DateTime.now())) {
+          return false;
+        }
         return true;
       }).toList();
+
+  /// El borrador solo se lista sin filtros de estado ni pestañas de pagado.
+  bool get _showDraftInList =>
+      _draft != null &&
+      _tab != ExpenseTab.settled &&
+      (_statusFilter == null || _statusFilter == ExpenseStatusFilter.draft);
+
+  int get _shownCount =>
+      _visibleExpenses.length + (_showDraftInList ? 1 : 0);
+  int get _totalCount => _expenses.length + (_draft != null ? 1 : 0);
+
+  Future<void> _reloadDraft() async {
+    final familyId = familyService.familyId;
+    if (familyId == null) return;
+    final d = await ExpenseDraftStore.load(familyId);
+    if (!mounted) return;
+    setState(() => _draft = d);
+  }
 
   @override
   void initState() {
@@ -103,6 +131,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       familyService.fetchCustody(),
     ]);
     if (!mounted) return;
+    _reloadDraft();
     final rawCustody = results[3] as Map<String, dynamic>?;
     final custody = (rawCustody?['arrangement'] as Map<String, dynamic>?) ?? rawCustody;
     final pctA = custody?['expenseSplitPctA'] ?? custody?['expense_split_pct_a'];
@@ -117,23 +146,54 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     });
   }
 
-  void _showAddExpenseDialog() {
-    final descriptionController = TextEditingController();
-    final amountController = TextEditingController();
+  String _ymd(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  Future<void> _saveDraft(ExpenseDraft d) async {
+    final familyId = familyService.familyId;
+    if (familyId == null) return;
+    await ExpenseDraftStore.save(familyId, d);
+    if (mounted) setState(() => _draft = d.isEmpty ? null : d);
+  }
+
+  /// Gasto en vuelo (retraso de Deshacer o envio en curso).
+  ExpenseDraft? _sendingDraft;
+
+  void _showAddExpenseDialog({ExpenseDraft? from}) {
+    final resume = from ?? (_sendingDraft == null ? _draft : null);
+    final descriptionController = TextEditingController(
+      text: resume?.description ?? '',
+    );
+    final amountController = TextEditingController(
+      text: resume?.amountText ?? '',
+    );
 
     String? selectedFileName;
     Uint8List? selectedFileBytes;
-    String? selectedChildId = _children.isNotEmpty
-        ? _children.first['id'] as String?
-        : null;
-    int splitPctA = _custodySplitPctA; // pre-fill from custody arrangement
+    String? selectedChildId =
+        resume?.childId ??
+        (_children.isNotEmpty ? _children.first['id'] as String? : null);
+    int splitPctA = resume?.splitPctA ?? _custodySplitPctA;
+    String category = resume?.category ?? 'otros';
+    DateTime? dueDate = resume?.dueDate == null
+        ? null
+        : DateTime.tryParse(resume!.dueDate!);
+    bool submitted = false;
+
+    ExpenseDraft currentDraft() => ExpenseDraft(
+      description: descriptionController.text,
+      amountText: amountController.text,
+      childId: selectedChildId,
+      splitPctA: splitPctA,
+      category: category,
+      dueDate: dueDate == null ? null : _ymd(dueDate!),
+      updatedAt: DateTime.now(),
+    );
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) {
-        bool isSubmitting = false;
-        String submitStep = 'Guardando gasto...';
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             Future<void> pickImage(ImageSource source) async {
@@ -151,6 +211,18 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   selectedFileBytes = bytes;
                 });
               }
+            }
+
+            Future<void> pickDueDate() async {
+              final now = DateTime.now();
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: dueDate ?? now,
+                firstDate: DateTime(now.year - 1),
+                lastDate: DateTime(now.year + 3),
+                helpText: 'Fecha límite de pago',
+              );
+              if (picked != null) setStateDialog(() => dueDate = picked);
             }
 
             Future<void> pickFile() async {
@@ -175,8 +247,15 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               }
             }
 
-            return AlertDialog(
-              title: const Text('Registrar Gasto'),
+            return PopScope(
+              canPop: true,
+              onPopInvokedWithResult: (didPop, _) {
+                if (didPop && !submitted) _saveDraft(currentDraft());
+              },
+              child: AlertDialog(
+              title: Text(
+                resume == null ? 'Registrar Gasto' : 'Registrar Gasto (borrador)',
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -243,6 +322,64 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       ),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Categoría',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: kExpenseCategories.map((c) {
+                        return ChoiceChip(
+                          label: Text(
+                            c.label,
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          selected: category == c.key,
+                          onSelected: (_) {
+                            HapticFeedback.selectionClick();
+                            setStateDialog(() => category = c.key);
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+                    InkWell(
+                      borderRadius: AppRadius.br12,
+                      onTap: pickDueDate,
+                      child: InputDecorator(
+                        decoration: InputDecoration(
+                          labelText: 'Fecha límite (opcional)',
+                          suffixIcon: dueDate == null
+                              ? const Icon(Icons.event_outlined)
+                              : IconButton(
+                                  icon: const Icon(Icons.close),
+                                  tooltip: 'Quitar fecha límite',
+                                  constraints: const BoxConstraints(
+                                    minWidth: 48,
+                                    minHeight: 48,
+                                  ),
+                                  onPressed: () =>
+                                      setStateDialog(() => dueDate = null),
+                                ),
+                        ),
+                        child: Text(
+                          dueDate == null ? 'Sin fecha límite' : _ymd(dueDate!),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -486,148 +623,161 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: isSubmitting ? null : () => Navigator.pop(context),
+                  onPressed: () => Navigator.pop(context),
                   child: const Text('Cancelar'),
                 ),
                 ElevatedButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () async {
-                          final description = descriptionController.text.trim();
-                          final amountText = amountController.text.trim();
-                          final amount = double.tryParse(amountText);
-
-                          if (description.isEmpty ||
-                              amount == null ||
-                              selectedChildId == null) {
-                            if (selectedChildId == null && context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Primero agrega un hijo o hija en la familia para registrar gastos.',
-                                  ),
-                                ),
-                              );
-                            }
-                            return;
-                          }
-
-                          setStateDialog(() {
-                            isSubmitting = true;
-                            submitStep = selectedFileBytes != null
-                                ? 'Subiendo recibo...'
-                                : 'Guardando gasto...';
-                          });
-
-                          String? uploadedFileId;
-                          if (selectedFileBytes != null &&
-                              selectedFileName != null) {
-                            uploadedFileId = await familyService
-                                .uploadFamilyFile(
-                                  'receipts',
-                                  selectedFileBytes!,
-                                  selectedFileName!,
-                                );
-                            if (uploadedFileId == null) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Error al subir la evidencia.',
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
-                          }
-
-                          if (selectedFileBytes != null &&
-                              uploadedFileId != null) {
-                            setStateDialog(
-                              () => submitStep = 'Verificando recibo...',
-                            );
-                          }
-                          setStateDialog(() => submitStep = 'Guardando gasto...');
-                          final success = await familyService.createExpense(
-                            childId: selectedChildId!,
-                            description: description,
-                            amountMXN: amount,
-                            evidenceFileId: uploadedFileId,
-                            splitPctA: splitPctA,
-                          );
-                          setStateDialog(() => isSubmitting = false);
-
-                          if (success) {
-                            analyticsService.logExpenseCreated(amountMXN: amount);
-                            HapticFeedback.mediumImpact();
-                            if (context.mounted) {
-                              final messenger = ScaffoldMessenger.of(context);
-                              Navigator.pop(context);
-                              messenger.showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Gasto guardado. Ya aparece en el balance 50/50.',
-                                  ),
-                                ),
-                              );
-                            }
-                            _loadExpenses();
-                            notificationService.showExpenseNotification(
-                              paidBy: 'Tú',
-                              description: description,
-                              amount: amount,
-                            );
-                          } else {
-                            if (context.mounted) {
-                              final limitReached =
-                                  (familyService.lastExpenseError ?? '')
-                                      .contains('free_expense_limit_reached');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    limitReached
-                                        ? 'Llegaste al límite de gastos del plan Gratis este mes. Con Esencial registras gastos sin límite y con 7 días de prueba.'
-                                        : 'Error al crear gasto (¿Falta registrar un hijo en la familia?)',
-                                  ),
-                                  action: limitReached
-                                      ? SnackBarAction(
-                                          label: 'Ver planes',
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const PaywallScreen(),
-                                              ),
-                                            );
-                                          },
-                                        )
-                                      : null,
-                                ),
-                              );
-                            }
-                          }
-                        },
-                  child: isSubmitting
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                            AppSpacing.h8,
-                            Text(submitStep),
-                          ],
-                        )
-                      : const Text('Guardar'),
+                  onPressed: () {
+                    final description = descriptionController.text.trim();
+                    final amount = double.tryParse(amountController.text.trim());
+                    if (selectedChildId == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Primero agrega un hijo o hija en la familia para registrar gastos.',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    if (description.isEmpty || amount == null) return;
+                    submitted = true;
+                    final draft = currentDraft();
+                    Navigator.pop(context);
+                    _scheduleExpenseSend(
+                      draft: draft,
+                      amount: amount,
+                      fileBytes: selectedFileBytes,
+                      fileName: selectedFileName,
+                    );
+                  },
+                  child: const Text('Guardar'),
                 ),
               ],
+              ),
             );
           },
         );
       },
     );
+  }
+
+  /// Guarda el borrador local y envia a la API tras 5 s; Deshacer cancela.
+  void _scheduleExpenseSend({
+    required ExpenseDraft draft,
+    required double amount,
+    Uint8List? fileBytes,
+    String? fileName,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+    _saveDraft(draft); // red de seguridad si se cierra la app
+    _sendingDraft = draft;
+    final send = DelayedSend(
+      action: () => _sendExpense(draft, amount, fileBytes, fileName, messenger),
+    );
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 5),
+        persist: false,
+        content: const Text('Gasto guardado. Se envía en 5 segundos.'),
+        action: SnackBarAction(
+          label: 'Deshacer',
+          onPressed: () {
+            if (send.cancel()) {
+              _sendingDraft = null;
+              HapticFeedback.selectionClick();
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text('Envío cancelado. Quedó como borrador.'),
+                ),
+              );
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _sendExpense(
+    ExpenseDraft d,
+    double amount,
+    Uint8List? bytes,
+    String? name,
+    ScaffoldMessengerState messenger,
+  ) async {
+    String? fileId;
+    if (bytes != null && name != null) {
+      fileId = await familyService.uploadFamilyFile('receipts', bytes, name);
+      if (fileId == null) {
+        _sendingDraft = null;
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No se pudo subir el recibo. El gasto quedó como borrador.',
+            ),
+          ),
+        );
+        return;
+      }
+    }
+    final ok = await familyService.createExpense(
+      childId: d.childId!,
+      description: d.description.trim(),
+      amountMXN: amount,
+      evidenceFileId: fileId,
+      splitPctA: d.splitPctA,
+      category: d.category,
+      dueDate: d.dueDate,
+    );
+    _sendingDraft = null;
+    if (ok) {
+      final familyId = familyService.familyId;
+      if (familyId != null) {
+        final stored = await ExpenseDraftStore.load(familyId);
+        if (stored != null && stored.updatedAt == d.updatedAt) {
+          await ExpenseDraftStore.clear(familyId);
+        }
+      }
+      analyticsService.logExpenseCreated(amountMXN: amount);
+      HapticFeedback.mediumImpact();
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Gasto registrado. Ya aparece en el balance.'),
+        ),
+      );
+      if (mounted) _loadExpenses();
+      notificationService.showExpenseNotification(
+        paidBy: 'Tú',
+        description: d.description,
+        amount: amount,
+      );
+    } else {
+      final limitReached = (familyService.lastExpenseError ?? '').contains(
+        'free_expense_limit_reached',
+      );
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            limitReached
+                ? 'Llegaste al límite de gastos del plan Gratis este mes. Con Esencial registras gastos sin límite y con 7 días de prueba.'
+                : 'No se pudo enviar el gasto. Quedó como borrador.',
+          ),
+          action: limitReached
+              ? SnackBarAction(
+                  label: 'Ver planes',
+                  onPressed: () {
+                    if (!mounted) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const PaywallScreen()),
+                    );
+                  },
+                )
+              : null,
+        ),
+      );
+      if (mounted) setState(() {});
+    }
   }
 
   void _showReportsDialog(BuildContext context) {
@@ -1701,7 +1851,16 @@ ${report['legalNotice']}
                             ),
                           ],
                         ),
-                        // Dona de reparto por quien pago
+                        AppSpacing.v12,
+                        AppSegmentedTabs<ExpenseView>(
+                          values: ExpenseView.values,
+                          value: _view,
+                          labelOf: (v) => v == ExpenseView.balance
+                              ? 'Balance'
+                              : 'Por categoría',
+                          onChanged: (v) => setState(() => _view = v),
+                        ),
+                        // Dona de reparto por quien pago / por categoria
                         Builder(
                           builder: (context) {
                             double totalMine = 0;
@@ -1736,7 +1895,9 @@ ${report['legalNotice']}
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Reparto: aporte total \$${totalSpent.toStringAsFixed(0)}',
+                                    _view == ExpenseView.balance
+                                        ? 'Reparto: aporte total \$${totalSpent.toStringAsFixed(0)}'
+                                        : 'Gasto por categoría: \$${totalSpent.toStringAsFixed(0)}',
                                     style: AppTypography.sans(
                                       fontSize: AppTypography.caption12,
                                       color: isDark
@@ -1745,7 +1906,9 @@ ${report['legalNotice']}
                                     ),
                                   ),
                                   AppSpacing.v8,
-                                  SplitDonut(
+                                  _view == ExpenseView.category
+                                      ? _buildCategoryDonut()
+                                      : SplitDonut(
                                     centerLabel: '$pctM%',
                                     segments: [
                                       DonutSegment('Tú', totalMine, theme.colorScheme.primary),
@@ -1985,7 +2148,20 @@ ${report['legalNotice']}
                             QuickAction(
                               icon: Icons.upload_file_outlined,
                               label: 'Subir comprobante',
-                              onTap: _showAddExpenseDialog,
+                              onTap: () async {
+                                final target = await pickExpenseWithoutReceipt(
+                                  context,
+                                  _expenses,
+                                  myUserId,
+                                );
+                                if (target == null || !context.mounted) return;
+                                if (await attachReceiptToExpense(
+                                  context,
+                                  target,
+                                )) {
+                                  _loadExpenses();
+                                }
+                              },
                             ),
                             QuickAction(
                               icon: Icons.handshake_outlined,
@@ -2019,13 +2195,19 @@ ${report['legalNotice']}
                         FilterChipsBar<ExpenseStatusFilter>(
                           options: ExpenseStatusFilter.values,
                           selected: _statusFilter,
-                          labelOf: (f) => f == ExpenseStatusFilter.paid ? 'Pagado' : 'Pendiente',
+                          labelOf: (f) => switch (f) {
+                            ExpenseStatusFilter.paid => 'Pagado',
+                            ExpenseStatusFilter.pending => 'Pendiente',
+                            ExpenseStatusFilter.overdue => 'Vencido',
+                            ExpenseStatusFilter.draft => 'Borrador',
+                          },
                           onChanged: (f) => setState(() => _statusFilter = f),
-                          shown: _visibleExpenses.length,
-                          total: _expenses.length,
+                          shown: _shownCount,
+                          total: _totalCount,
                         ),
                         AppSpacing.v8,
-                        if (_expenses.isEmpty)
+                        if (_showDraftInList) _buildDraftItem(context),
+                        if (_expenses.isEmpty && _draft == null)
                           AppEmptyState(
                             icon: Icons.receipt_long_outlined,
                             title: 'Aún no hay gastos',
@@ -2033,7 +2215,7 @@ ${report['legalNotice']}
                             actionLabel: 'Agrega tu primer gasto',
                             onAction: _showAddExpenseDialog,
                           )
-                        else if (_visibleExpenses.isEmpty)
+                        else if (_visibleExpenses.isEmpty && !_showDraftInList)
                           AppEmptyState(
                             icon: Icons.filter_list_off,
                             title: 'Sin gastos con este filtro',
@@ -2107,6 +2289,156 @@ ${report['legalNotice']}
     );
   }
 
+  Widget _buildCategoryDonut() {
+    final totals = <String, double>{};
+    for (final e in _expenses) {
+      final k = expenseCategoryKey(e as Map);
+      totals[k] = (totals[k] ?? 0) + expenseAmount(e);
+    }
+    final segments = <DonutSegment>[];
+    for (var i = 0; i < kExpenseCategories.length; i++) {
+      final c = kExpenseCategories[i];
+      final v = totals[c.key] ?? 0;
+      if (v > 0) {
+        segments.add(
+          DonutSegment(
+            c.label,
+            v,
+            AppTheme.categoryPalette[i % AppTheme.categoryPalette.length],
+          ),
+        );
+      }
+    }
+    segments.sort((a, b) => b.value.compareTo(a.value));
+    final total = segments.fold<double>(0, (s, e) => s + e.value);
+    final top = segments.isEmpty ? 0 : (segments.first.value / total * 100).round();
+    return SplitDonut(centerLabel: '$top%', segments: segments);
+  }
+
+  Widget _buildDraftItem(BuildContext context) {
+    final d = _draft!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final amount = double.tryParse(d.amountText.trim());
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: AppSpacing.s16),
+      color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.br24,
+        side: BorderSide(
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: AppRadius.br24,
+        onTap: () {
+          if (_sendingDraft != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Este gasto se está enviando.')),
+            );
+            return;
+          }
+          _showAddExpenseDialog(from: d);
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s16,
+            vertical: AppSpacing.s12,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      d.description.trim().isEmpty
+                          ? 'Gasto sin descripción'
+                          : d.description.trim(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.body16,
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    AppSpacing.v4,
+                    Text(
+                      'Sin enviar · ${expenseCategoryLabel(d.category)}',
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.caption12,
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              AppSpacing.h8,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    amount == null ? '-' : '\$${amount.toStringAsFixed(2)}',
+                    style: AppTypography.mono(
+                      fontWeight: FontWeight.bold,
+                      fontSize: AppTypography.body16,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  AppSpacing.v4,
+                  const StatusBadge(label: 'Borrador', tone: BadgeTone.neutral),
+                ],
+              ),
+              IconButton(
+                tooltip: 'Descartar borrador',
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (c) => AlertDialog(
+                      title: const Text('Descartar borrador'),
+                      content: const Text(
+                        'Se borra este gasto sin enviar. No afecta el libro compartido.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(c, false),
+                          child: const Text('Cancelar'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(c, true),
+                          child: const Text('Descartar'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok == true) {
+                    await _saveDraft(
+                      ExpenseDraft(
+                        description: '',
+                        amountText: '',
+                        childId: null,
+                        splitPctA: 50,
+                        category: 'otros',
+                        dueDate: null,
+                        updatedAt: DateTime.now(),
+                      ),
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBalanceCard(
     BuildContext context,
     String title,
@@ -2160,6 +2492,15 @@ ${report['legalNotice']}
         ],
       ),
     );
+  }
+
+  String _itemSubtitleLine(Map<dynamic, dynamic> e, String who) {
+    final cat = expenseCategoryLabel(expenseCategoryKey(e));
+    final due = expenseDueDate(e);
+    final dueText = (due != null && !isExpenseSettled(e))
+        ? ' · Vence ${due.day.toString().padLeft(2, '0')}/${due.month.toString().padLeft(2, '0')}'
+        : '';
+    return '$who · $cat$dueText';
   }
 
   Widget _buildExpenseItem(
@@ -2251,11 +2592,15 @@ ${report['legalNotice']}
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
+                        Flexible(
+                          child: Text(
+                            _itemSubtitleLine(expense, subtitle),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
+                            ),
                           ),
                         ),
                         if (evidenceFileId != null) ...[
@@ -2293,9 +2638,18 @@ ${report['legalNotice']}
                     ),
                   ),
                   const SizedBox(height: 4),
-                  StatusBadge(
-                    label: isSettled ? 'Pagado' : 'Pendiente',
-                    tone: isSettled ? BadgeTone.success : BadgeTone.warning,
+                  Builder(
+                    builder: (_) {
+                      final overdue = isExpenseOverdue(expense, DateTime.now());
+                      return StatusBadge(
+                        label: isSettled
+                            ? 'Pagado'
+                            : (overdue ? 'Vencido' : 'Pendiente'),
+                        tone: isSettled
+                            ? BadgeTone.success
+                            : (overdue ? BadgeTone.danger : BadgeTone.warning),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -2454,6 +2808,35 @@ ${report['legalNotice']}
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Categoría:', style: TextStyle(color: Color(0xFF64748B))),
+                  Text(
+                    expenseCategoryLabel(expenseCategoryKey(expense)),
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+              if (expenseDueDate(expense) != null) ...[
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Fecha límite:', style: TextStyle(color: Color(0xFF64748B))),
+                    Text(
+                      '${_ymd(expenseDueDate(expense)!)}${isExpenseOverdue(expense, DateTime.now()) ? ' (vencido)' : ''}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: isExpenseOverdue(expense, DateTime.now())
+                            ? AppTheme.errorColor
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               if (settlementNotes != null && settlementNotes.toString().isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Container(
@@ -2512,6 +2895,33 @@ ${report['legalNotice']}
                       side: const BorderSide(color: Color(0xFF0058BE)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
+              if (evidenceFileId == null && expenseId != null) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(c);
+                      final ok = isMine
+                          ? await attachReceiptToExpense(context, expense)
+                          : await requestReceiptFromOtherParent(context, expense);
+                      if (ok && isMine) _loadExpenses();
+                    },
+                    icon: Icon(
+                      isMine ? Icons.upload_file_outlined : Icons.mark_email_unread_outlined,
+                    ),
+                    label: Text(
+                      isMine ? 'Adjuntar comprobante' : 'Solicitar comprobante',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(44, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.br12,
                       ),
                     ),
                   ),

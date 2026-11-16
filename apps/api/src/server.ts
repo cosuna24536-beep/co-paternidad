@@ -915,16 +915,43 @@ app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (req
   }
 
   const result = await pool.query<{ id: string }>(
-    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id, evidence_file_id, split_pct_a)
-     values ($1, $2, $3, $4, $5, $6, $7)
+    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id, evidence_file_id, split_pct_a, category, due_date)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      returning id`,
-    [familyId, input.childId, input.description, input.amountMXN, user.id, input.evidenceFileId ?? null, splitPctA]
+    [familyId, input.childId, input.description, input.amountMXN, user.id, input.evidenceFileId ?? null, splitPctA, input.category ?? null, input.dueDate ?? null]
   );
   await writeAudit(pool, familyId, user.id, 'expense.created', 'expenses', result.rows[0].id);
 
   return {
     expenseId: result.rows[0].id
   };
+});
+
+app.post('/families/:familyId/expenses/:expenseId/evidence', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, expenseId } = z.object({ familyId: uuidSchema, expenseId: uuidSchema }).parse(request.params);
+  const input = attachExpenseEvidenceSchema.parse(request.body);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+
+  const file = await pool.query(`select id from family_files where id = $1 and family_id = $2`, [input.evidenceFileId, familyId]);
+  if (file.rowCount === 0) {
+    return reply.code(404).send({ error: 'Archivo no encontrado' });
+  }
+  const result = await pool.query(
+    `update expenses set evidence_file_id = $1, updated_at = now()
+     where id = $2 and family_id = $3 and evidence_file_id is null
+     returning id`,
+    [input.evidenceFileId, expenseId, familyId]
+  );
+  if (result.rowCount === 0) {
+    const exists = await pool.query(`select id from expenses where id = $1 and family_id = $2`, [expenseId, familyId]);
+    if (exists.rowCount === 0) return reply.code(404).send({ error: 'Gasto no encontrado' });
+    return reply.code(409).send({ error: 'El gasto ya tiene comprobante' });
+  }
+  await writeAudit(pool, familyId, user.id, 'expense.evidence_attached', 'expenses', expenseId);
+
+  return { success: true, expenseId };
 });
 
 app.post('/families/:familyId/expenses/:expenseId/settle', { preHandler: requireAuth }, async (request, reply) => {
@@ -3912,6 +3939,9 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       id: row.id,
       paidByUserId: row.paid_by_user_id,
       evidenceFileId: row.evidence_file_id ?? null,
+      category: row.category ? String(row.category) : 'otros',
+      dueDate: safeDateString(row.due_date),
+      createdAt: safeIsoString(row.created_at),
       splitPctA: Number(row.split_pct_a ?? 50),
       status: row.status,
       settledByUserId: row.settled_by_user_id ?? null,
@@ -4117,13 +4147,17 @@ const createEventSchema = z.object({
   time: z.string().trim().max(20).optional(),
   title: z.string().trim().min(1).max(120)
 });
+const EXPENSE_CATEGORIES = ['colegiatura', 'salud', 'alimentacion', 'ropa', 'transporte', 'actividades', 'otros'] as const;
 const createExpenseSchema = z.object({
   amountMXN: z.number().nonnegative().max(1000000),
   childId: uuidSchema,
   description: z.string().trim().min(1).max(240),
   evidenceFileId: uuidSchema.optional(),
-  splitPctA: z.number().int().min(1).max(99).optional()
+  splitPctA: z.number().int().min(1).max(99).optional(),
+  category: z.enum(EXPENSE_CATEGORIES).optional(),
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
 });
+const attachExpenseEvidenceSchema = z.object({ evidenceFileId: uuidSchema });
 const settleExpenseSchema = z.object({
   settlementEvidenceFileId: uuidSchema.optional(),
   settlementNotes: z.string().trim().max(500).optional()

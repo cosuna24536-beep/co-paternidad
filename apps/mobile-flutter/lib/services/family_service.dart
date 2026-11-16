@@ -162,6 +162,8 @@ class FamilyService {
     required double amountMXN,
     String? evidenceFileId,
     int? splitPctA,
+    String? category,
+    String? dueDate,
   }) async {
     lastExpenseError = null;
     if (_familyId == null) return false;
@@ -173,6 +175,8 @@ class FamilyService {
       };
       if (evidenceFileId != null) body['evidenceFileId'] = evidenceFileId;
       if (splitPctA != null) body['splitPctA'] = splitPctA;
+      if (category != null) body['category'] = category;
+      if (dueDate != null) body['dueDate'] = dueDate;
       final response = await ApiClient.request(
         '/families/$_familyId/expenses',
         method: 'POST',
@@ -182,6 +186,25 @@ class FamilyService {
     } catch (e) {
       debugPrint('Error creating expense: $e');
       lastExpenseError = e.toString();
+      return false;
+    }
+  }
+
+  /// Adjunta un comprobante a un gasto ya registrado.
+  Future<bool> attachExpenseEvidence(
+    String expenseId,
+    String evidenceFileId,
+  ) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/expenses/$expenseId/evidence',
+        method: 'POST',
+        body: {'evidenceFileId': evidenceFileId},
+      );
+      return response != null && response['success'] == true;
+    } catch (e) {
+      debugPrint('Error attaching expense evidence: $e');
       return false;
     }
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../models/expense_logic.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import 'calendar_screen.dart';
@@ -18,6 +19,8 @@ import 'tasks_screen.dart';
 import 'vault_screen.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/custody_banner.dart';
+import '../widgets/expense_receipt_actions.dart';
+import '../widgets/family_alert_card.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
 import '../widgets/request_swap_dialog.dart';
@@ -41,6 +44,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _balance;
   Map<String, dynamic>? _custodyData;
   List<dynamic> _custodySwaps = [];
+  List<dynamic> _expenses = [];
   List<Map<String, dynamic>> _tasks = [];
   bool _checkinEnabled = false;
   bool _hasFamily = false;
@@ -74,6 +78,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchCustodySwaps(),
         familyService.fetchCheckinSettings(),
         familyService.fetchTasks(),
+        familyService.fetchExpenses(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -86,6 +91,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ? results[5] as bool
             : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
         _tasks = results[6] as List<Map<String, dynamic>>? ?? [];
+        _expenses = results[7] as List<dynamic>? ?? [];
       });
     } catch (_) {}
   }
@@ -105,6 +111,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _custodyData = null;
         _custodySwaps = [];
         _tasks = [];
+        _expenses = [];
         _checkinEnabled = false;
         _isLoading = false;
       });
@@ -120,6 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchCustodySwaps(),
         familyService.fetchCheckinSettings(),
         familyService.fetchTasks(),
+        familyService.fetchExpenses(),
       ]);
 
       if (!mounted) return;
@@ -133,12 +141,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ? results[5] as bool
             : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
         _tasks = results[6] as List<Map<String, dynamic>>? ?? [];
+        _expenses = results[7] as List<dynamic>? ?? [];
         _isLoading = false;
       });
     } catch (e) {
       debugPrint('Error cargando datos del dashboard: $e');
       if (!mounted) return;
       setState(() => _isLoading = false);
+    }
+  }
+
+  List<FamilyAlert> get _alerts => deriveAlerts(
+    expenses: _expenses,
+    swaps: _custodySwaps,
+    myUserId: authService.currentUser?.id,
+    now: DateTime.now(),
+  );
+
+  Future<void> _runAlertAction(AlertAction action, FamilyAlert alert) async {
+    switch (action) {
+      case AlertAction.settle:
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+        );
+        _loadData();
+      case AlertAction.attachReceipt:
+        if (alert.expense != null &&
+            await attachReceiptToExpense(context, alert.expense!)) {
+          _loadData();
+        }
+      case AlertAction.requestReceipt:
+        if (alert.expense != null) {
+          await requestReceiptFromOtherParent(context, alert.expense!);
+        }
+      case AlertAction.openCalendar:
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const CalendarScreen()),
+        );
     }
   }
 
@@ -174,6 +215,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _buildTopBar(context, initial),
                       const SizedBox(height: 12),
                       _buildHeroCard(context, theyOwe, iOwe),
+                      if (_hasFamily && _alerts.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        ..._alerts
+                            .take(3)
+                            .map(
+                              (a) => FamilyAlertCard(
+                                alert: a,
+                                onAction: _runAlertAction,
+                              ),
+                            ),
+                      ],
                       if (_hasFamily) ...[
                         if (_custodySwaps.any(
                           (s) =>
