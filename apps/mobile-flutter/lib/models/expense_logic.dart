@@ -58,6 +58,74 @@ bool isExpenseOverdue(Map<dynamic, dynamic> e, DateTime now) {
 bool expenseHasReceipt(Map<dynamic, dynamic> e) =>
     (e['evidenceFileId'] ?? e['evidence_file_id']) != null;
 
+// ── Estados y reparto ─────────────────────────────────────────────────────
+
+/// Estado visible del gasto. La API guarda `status` (pending/settled) y
+/// `approvalStatus` (open/approved/rejected/suggested); aqui se combinan.
+enum ExpenseState { open, approved, rejected, paid, suggested }
+
+String _approval(Map<dynamic, dynamic> e) =>
+    (e['approvalStatus'] ?? e['approval_status'] ?? 'open')
+        .toString()
+        .toLowerCase();
+
+ExpenseState expenseState(Map<dynamic, dynamic> e) {
+  if (isExpenseSettled(e)) return ExpenseState.paid;
+  switch (_approval(e)) {
+    case 'rejected':
+      return ExpenseState.rejected;
+    case 'approved':
+      return ExpenseState.approved;
+    case 'suggested':
+      return ExpenseState.suggested;
+    default:
+      return ExpenseState.open;
+  }
+}
+
+String expenseStateLabel(ExpenseState s) => switch (s) {
+  ExpenseState.open => 'Abierto',
+  ExpenseState.approved => 'Aprobado',
+  ExpenseState.rejected => 'Rechazado',
+  ExpenseState.paid => 'Pagado',
+  ExpenseState.suggested => 'Sugerido',
+};
+
+/// Rechazados y sugerencias no entran al balance ni a las graficas.
+bool expenseCounts(Map<dynamic, dynamic> e) {
+  final s = expenseState(e);
+  return s != ExpenseState.rejected && s != ExpenseState.suggested;
+}
+
+bool expenseIsPrivate(Map<dynamic, dynamic> e) =>
+    (e['isPrivate'] ?? e['is_private']) == true;
+
+String? expenseNotes(Map<dynamic, dynamic> e) {
+  final n = (e['notes'] ?? '').toString().trim();
+  return n.isEmpty ? null : n;
+}
+
+DateTime? expensePurchaseDate(Map<dynamic, dynamic> e) =>
+    _dateOnly(e['purchaseDate'] ?? e['purchase_date']);
+
+int expenseSplitPctA(Map<dynamic, dynamic> e) {
+  final v = e['splitPctA'] ?? e['split_pct_a'];
+  final n = v is num ? v.toInt() : int.tryParse('$v');
+  return (n ?? 50).clamp(1, 99);
+}
+
+/// Reparte [amount] en centavos: (quien registra, el otro). Siempre suman
+/// exactamente [amount]; el centavo sobrante se queda con quien registra.
+({double payer, double other}) splitAmount(double amount, int pctPayer) {
+  final cents = (amount * 100).round();
+  final other = (cents * (100 - pctPayer) / 100).floor();
+  return (payer: (cents - other) / 100, other: other / 100);
+}
+
+/// Lo que debe el otro padre/madre de este gasto (parte que no pago).
+double expenseOtherShare(Map<dynamic, dynamic> e) =>
+    splitAmount(expenseAmount(e), expenseSplitPctA(e)).other;
+
 // ── Borrador local ────────────────────────────────────────────────────────
 
 /// Formulario de gasto en curso. Vive solo en el teléfono hasta que se guarda.
@@ -69,6 +137,9 @@ class ExpenseDraft {
   final String category;
   final String? dueDate; // yyyy-MM-dd
   final DateTime updatedAt;
+  final String? purchaseDate; // yyyy-MM-dd
+  final String notes;
+  final bool isPrivate;
 
   const ExpenseDraft({
     required this.description,
@@ -78,6 +149,9 @@ class ExpenseDraft {
     required this.category,
     required this.dueDate,
     required this.updatedAt,
+    this.purchaseDate,
+    this.notes = '',
+    this.isPrivate = false,
   });
 
   /// Un borrador vacío no se guarda.
@@ -94,6 +168,9 @@ class ExpenseDraft {
         'category': category,
         'dueDate': dueDate,
         'updatedAt': updatedAt.toIso8601String(),
+        'purchaseDate': purchaseDate,
+        'notes': notes,
+        'isPrivate': isPrivate,
       };
 
   factory ExpenseDraft.fromJson(Map<String, dynamic> j) => ExpenseDraft(
@@ -106,6 +183,9 @@ class ExpenseDraft {
         updatedAt:
             DateTime.tryParse((j['updatedAt'] ?? '').toString()) ??
             DateTime.now(),
+        purchaseDate: j['purchaseDate']?.toString(),
+        notes: (j['notes'] ?? '').toString(),
+        isPrivate: j['isPrivate'] == true,
       );
 }
 

@@ -164,6 +164,10 @@ class FamilyService {
     int? splitPctA,
     String? category,
     String? dueDate,
+    String? purchaseDate,
+    String? notes,
+    bool isPrivate = false,
+    bool suggested = false,
   }) async {
     lastExpenseError = null;
     if (_familyId == null) return false;
@@ -177,6 +181,10 @@ class FamilyService {
       if (splitPctA != null) body['splitPctA'] = splitPctA;
       if (category != null) body['category'] = category;
       if (dueDate != null) body['dueDate'] = dueDate;
+      if (purchaseDate != null) body['purchaseDate'] = purchaseDate;
+      if (notes != null && notes.trim().isNotEmpty) body['notes'] = notes.trim();
+      if (isPrivate) body['isPrivate'] = true;
+      if (suggested) body['suggested'] = true;
       final response = await ApiClient.request(
         '/families/$_familyId/expenses',
         method: 'POST',
@@ -186,6 +194,46 @@ class FamilyService {
     } catch (e) {
       debugPrint('Error creating expense: $e');
       lastExpenseError = e.toString();
+      return false;
+    }
+  }
+
+  /// Aprueba o rechaza un gasto del otro padre/madre. Devuelve true si ok.
+  Future<bool> reviewExpense(
+    String expenseId, {
+    required bool approve,
+    String? reason,
+  }) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/expenses/$expenseId/review',
+        method: 'POST',
+        body: {
+          'decision': approve ? 'approve' : 'reject',
+          if (!approve && reason != null && reason.trim().isNotEmpty)
+            'reason': reason.trim(),
+        },
+      );
+      return response != null && response['success'] == true;
+    } catch (e) {
+      debugPrint('Error reviewing expense: $e');
+      return false;
+    }
+  }
+
+  /// Pide al otro padre/madre el comprobante (push + marca en el gasto).
+  Future<bool> requestExpenseReceipt(String expenseId) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/expenses/$expenseId/request-receipt',
+        method: 'POST',
+        body: const {},
+      );
+      return response != null && response['success'] == true;
+    } catch (e) {
+      debugPrint('Error requesting receipt: $e');
       return false;
     }
   }

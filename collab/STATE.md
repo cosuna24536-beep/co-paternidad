@@ -31,6 +31,11 @@ RESUELTO (ver Fase 3/B abajo). Antes: tras recrear el contenedor cloudflared dio
 - C) docs a precios v2 (commit a0f3ae8): README, GUIA, docs/plan-comercial.md.
 - Pendiente: Fase 2; el chat solo se abre desde Mensajes si ya hay mensajes (sin pareja vinculada no hay acceso al compositor).
 
+## Fase 4 Gastos 50/50 (2026-11-16, autorizado; Fase 2 sigue saltada)
+
+Formulario nuevo (expense_form_screen: titulo, fecha compra, categoria, reparto, monto, hijo/a, comprobante con 'Tomar foto' + 'Escanear o adjuntar' y vista previa, notas, privado). Estados Abierto/Aprobado/Rechazado/Pagado/Sugerido (approval_status, migracion 023). API: POST expenses/:id/review (aprobar/rechazar), /request-receipt (push), 'suggested' al crear, privado oculto al otro padre, balance excluye rechazados/sugeridos. App: Sugerir compra, detalle con notas y 'Comprobante: Adjunto/Falta', Aprobar/Rechazar, grafica por padre 7D/1M/3M/1A. analyze 0, test 65/65 (12 nuevos), APK debug en A55, capturas f4_*.png.
+**PENDIENTE: la migracion 023 y el codigo API NO estan en prod** (sin autorizacion de deploy). Hasta desplegar, aprobar/rechazar/solicitar y 'sugerir' fallan o se guardan como gasto normal en prod.
+
 ## Locks
 
 - Ninguno.

@@ -867,8 +867,15 @@ app.get('/families/:familyId/core/:collection', { preHandler: requireAuth }, asy
     [params.familyId]
   );
 
+  const visible = params.collection === 'expenses'
+    ? result.rows.filter((row) => {
+        const r = row as unknown as Record<string, unknown>;
+        return !r.is_private || r.paid_by_user_id === user.id;
+      })
+    : result.rows;
+
   return {
-    items: result.rows.map((row) => mapCoreRow(params.collection, row))
+    items: visible.map((row) => mapCoreRow(params.collection, row))
   };
 });
 
@@ -915,12 +922,21 @@ app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (req
   }
 
   const result = await pool.query<{ id: string }>(
-    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id, evidence_file_id, split_pct_a, category, due_date)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    `insert into expenses (family_id, child_id, description, amount_mxn, paid_by_user_id, evidence_file_id, split_pct_a, category, due_date, purchase_date, notes, is_private, approval_status)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
      returning id`,
-    [familyId, input.childId, input.description, input.amountMXN, user.id, input.evidenceFileId ?? null, splitPctA, input.category ?? null, input.dueDate ?? null]
+    [familyId, input.childId, input.description, input.amountMXN, user.id, input.evidenceFileId ?? null, splitPctA, input.category ?? null, input.dueDate ?? null,
+      input.purchaseDate ?? null, input.notes ?? null, input.isPrivate ?? false, input.suggested ? 'suggested' : 'open']
   );
-  await writeAudit(pool, familyId, user.id, 'expense.created', 'expenses', result.rows[0].id);
+  await writeAudit(pool, familyId, user.id, input.suggested ? 'expense.suggested' : 'expense.created', 'expenses', result.rows[0].id);
+
+  if (!input.isPrivate) {
+    notifyOtherParent(familyId, user.id, {
+      title: input.suggested ? 'Compra sugerida' : 'Nuevo gasto registrado',
+      body: `${input.description} · $${input.amountMXN.toFixed(2)} MXN`,
+      data: { type: input.suggested ? 'expense_suggested' : 'expense_created', expenseId: result.rows[0].id }
+    });
+  }
 
   return {
     expenseId: result.rows[0].id
@@ -950,6 +966,64 @@ app.post('/families/:familyId/expenses/:expenseId/evidence', { preHandler: requi
     return reply.code(409).send({ error: 'El gasto ya tiene comprobante' });
   }
   await writeAudit(pool, familyId, user.id, 'expense.evidence_attached', 'expenses', expenseId);
+
+  return { success: true, expenseId };
+});
+
+app.post('/families/:familyId/expenses/:expenseId/review', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, expenseId } = z.object({ familyId: uuidSchema, expenseId: uuidSchema }).parse(request.params);
+  const input = reviewExpenseSchema.parse(request.body);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+
+  const existing = await pool.query<{ paid_by_user_id: string; description: string }>(
+    `select paid_by_user_id, description from expenses where id = $1 and family_id = $2`,
+    [expenseId, familyId]
+  );
+  const row = existing.rows[0];
+  if (!row) return reply.code(404).send({ error: 'Gasto no encontrado' });
+  if (row.paid_by_user_id === user.id) {
+    return reply.code(403).send({ error: 'Solo el otro padre o madre puede aprobar o rechazar' });
+  }
+  const newStatus = input.decision === 'approve' ? 'approved' : 'rejected';
+  await pool.query(
+    `update expenses
+     set approval_status = $1, reviewed_by_user_id = $2, reviewed_at = now(), reject_reason = $3, updated_at = now()
+     where id = $4 and family_id = $5`,
+    [newStatus, user.id, input.decision === 'reject' ? (input.reason ?? null) : null, expenseId, familyId]
+  );
+  await writeAudit(pool, familyId, user.id, `expense.${newStatus}`, 'expenses', expenseId);
+  notifyOtherParent(familyId, user.id, {
+    title: input.decision === 'approve' ? 'Gasto aprobado' : 'Gasto rechazado',
+    body: row.description,
+    data: { type: 'expense_reviewed', expenseId, decision: newStatus }
+  });
+
+  return { success: true, expenseId, approvalStatus: newStatus };
+});
+
+app.post('/families/:familyId/expenses/:expenseId/request-receipt', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, expenseId } = z.object({ familyId: uuidSchema, expenseId: uuidSchema }).parse(request.params);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+
+  const result = await pool.query<{ description: string }>(
+    `update expenses set receipt_requested_at = now(), updated_at = now()
+     where id = $1 and family_id = $2 and evidence_file_id is null and paid_by_user_id <> $3
+     returning description`,
+    [expenseId, familyId, user.id]
+  );
+  if (result.rowCount === 0) {
+    return reply.code(404).send({ error: 'Gasto no encontrado, ya tiene comprobante o es tuyo' });
+  }
+  await writeAudit(pool, familyId, user.id, 'expense.receipt_requested', 'expenses', expenseId);
+  notifyOtherParent(familyId, user.id, {
+    title: 'Te piden un comprobante',
+    body: result.rows[0].description,
+    data: { type: 'expense_receipt_requested', expenseId }
+  });
 
   return { success: true, expenseId };
 });
@@ -1425,7 +1499,7 @@ app.get('/families/:familyId/core/expenses/balance', { preHandler: requireAuth }
        count(*) filter (where status = 'settled') as settled_count,
        count(*) as total_count
      from expenses
-     where family_id = $1`,
+     where family_id = $1 and is_private = false and approval_status not in ('rejected', 'suggested')`,
     [familyId, user.id]
   );
   const row = result.rows[0];
@@ -3947,7 +4021,14 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       settledByUserId: row.settled_by_user_id ?? null,
       settledAt: safeIsoString(row.settled_at),
       settlementEvidenceFileId: row.settlement_evidence_file_id ?? null,
-      settlementNotes: row.settlement_notes ?? null
+      settlementNotes: row.settlement_notes ?? null,
+      purchaseDate: safeDateString(row.purchase_date),
+      notes: row.notes ?? null,
+      isPrivate: row.is_private === true,
+      approvalStatus: row.approval_status ? String(row.approval_status) : 'open',
+      reviewedByUserId: row.reviewed_by_user_id ?? null,
+      rejectReason: row.reject_reason ?? null,
+      receiptRequestedAt: safeIsoString(row.receipt_requested_at)
     };
   }
 
@@ -4155,7 +4236,15 @@ const createExpenseSchema = z.object({
   evidenceFileId: uuidSchema.optional(),
   splitPctA: z.number().int().min(1).max(99).optional(),
   category: z.enum(EXPENSE_CATEGORIES).optional(),
-  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  purchaseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  notes: z.string().trim().max(1000).optional(),
+  isPrivate: z.boolean().optional(),
+  suggested: z.boolean().optional()
+});
+const reviewExpenseSchema = z.object({
+  decision: z.enum(['approve', 'reject']),
+  reason: z.string().trim().max(500).optional()
 });
 const attachExpenseEvidenceSchema = z.object({ evidenceFileId: uuidSchema });
 const settleExpenseSchema = z.object({
@@ -4402,6 +4491,12 @@ function calcTurno(type: string, config: Record<string, unknown>, date: Date): {
   }
 
   return null;
+}
+
+function notifyOtherParent(familyId: string, userId: string, payload: { title: string; body: string; data?: Record<string, string> }) {
+  getCustodyCoParents(familyId, userId)
+    .then((co) => sendFcmNotification(co.other.fcmToken, payload))
+    .catch(() => {});
 }
 
 async function sendFcmNotification(fcmToken: string | null, payload: { title: string; body: string; data?: Record<string, string> }): Promise<void> {

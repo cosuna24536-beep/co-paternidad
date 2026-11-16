@@ -171,6 +171,13 @@ Future<bool> requestReceiptFromOtherParent(
   final desc = (expense['description'] ?? 'gasto').toString();
   final amount = expenseAmount(expense).toStringAsFixed(2);
   final messenger = ScaffoldMessenger.of(context);
+  final id = expense['id']?.toString();
+  if (id != null && await familyService.requestExpenseReceipt(id)) {
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Solicitud enviada. Le llegó una notificación.')),
+    );
+    return true;
+  }
   final ok = await familyService.sendChatMessage(
     'Hola, ¿puedes subir el comprobante del gasto "$desc" (\$$amount)? Gracias.',
   );

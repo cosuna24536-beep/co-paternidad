@@ -25,6 +25,8 @@ import '../widgets/quick_actions_row.dart';
 import '../widgets/segmented_tabs.dart';
 import '../widgets/split_donut.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/expense_chart.dart';
+import 'expense_form_screen.dart';
 import 'paywall_screen.dart';
 
 enum ExpenseTab { all, pending, settled }
@@ -159,506 +161,31 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   /// Gasto en vuelo (retraso de Deshacer o envio en curso).
   ExpenseDraft? _sendingDraft;
 
-  void _showAddExpenseDialog({ExpenseDraft? from}) {
-    final resume = from ?? (_sendingDraft == null ? _draft : null);
-    final descriptionController = TextEditingController(
-      text: resume?.description ?? '',
-    );
-    final amountController = TextEditingController(
-      text: resume?.amountText ?? '',
-    );
-
-    String? selectedFileName;
-    Uint8List? selectedFileBytes;
-    String? selectedChildId =
-        resume?.childId ??
-        (_children.isNotEmpty ? _children.first['id'] as String? : null);
-    int splitPctA = resume?.splitPctA ?? _custodySplitPctA;
-    String category = resume?.category ?? 'otros';
-    DateTime? dueDate = resume?.dueDate == null
+  Future<void> _showAddExpenseDialog({
+    ExpenseDraft? from,
+    bool suggestion = false,
+  }) async {
+    final resume = suggestion
         ? null
-        : DateTime.tryParse(resume!.dueDate!);
-    bool submitted = false;
-
-    ExpenseDraft currentDraft() => ExpenseDraft(
-      description: descriptionController.text,
-      amountText: amountController.text,
-      childId: selectedChildId,
-      splitPctA: splitPctA,
-      category: category,
-      dueDate: dueDate == null ? null : _ymd(dueDate!),
-      updatedAt: DateTime.now(),
+        : (from ?? (_sendingDraft == null ? _draft : null));
+    final result = await Navigator.of(context).push<ExpenseFormResult>(
+      MaterialPageRoute(
+        builder: (_) => ExpenseFormScreen(
+          children: _children,
+          defaultSplitPctA: _custodySplitPctA,
+          resume: resume,
+          suggestion: suggestion,
+          onSaveDraft: _saveDraft,
+        ),
+      ),
     );
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setStateDialog) {
-            Future<void> pickImage(ImageSource source) async {
-              final picker = ImagePicker();
-              final pickedFile = await picker.pickImage(
-                source: source,
-                imageQuality: 85,
-                maxWidth: 1920,
-                maxHeight: 1920,
-              );
-              if (pickedFile != null) {
-                final bytes = await pickedFile.readAsBytes();
-                setStateDialog(() {
-                  selectedFileName = pickedFile.name;
-                  selectedFileBytes = bytes;
-                });
-              }
-            }
-
-            Future<void> pickDueDate() async {
-              final now = DateTime.now();
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: dueDate ?? now,
-                firstDate: DateTime(now.year - 1),
-                lastDate: DateTime(now.year + 3),
-                helpText: 'Fecha límite de pago',
-              );
-              if (picked != null) setStateDialog(() => dueDate = picked);
-            }
-
-            Future<void> pickFile() async {
-              FilePickerResult? result = await FilePicker.pickFiles(
-                type: FileType.custom,
-                allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
-              );
-              if (result != null && result.files.single.bytes != null) {
-                setStateDialog(() {
-                  selectedFileName = result.files.single.name;
-                  selectedFileBytes = result.files.single.bytes;
-                });
-              } else if (result != null && result.files.single.path != null) {
-                // For mobile platforms if bytes are null
-                final bytes = await XFile(
-                  result.files.single.path!,
-                ).readAsBytes();
-                setStateDialog(() {
-                  selectedFileName = result.files.single.name;
-                  selectedFileBytes = bytes;
-                });
-              }
-            }
-
-            return PopScope(
-              canPop: true,
-              onPopInvokedWithResult: (didPop, _) {
-                if (didPop && !submitted) _saveDraft(currentDraft());
-              },
-              child: AlertDialog(
-              title: Text(
-                resume == null ? 'Registrar Gasto' : 'Registrar Gasto (borrador)',
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: descriptionController,
-                      decoration: const InputDecoration(
-                        labelText: 'Descripción',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    if (_children.isEmpty)
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.person_add_outlined),
-                        label: const Text('Agregar hijo/a para asociar gasto'),
-                        onPressed: () async {
-                          final name = await showTextInputDialog(
-                            context: context,
-                            title: 'Agregar hijo/a',
-                            labelText: 'Nombre del hijo/a (ej. Mateo)',
-                            textCapitalization: TextCapitalization.words,
-                          );
-                          if (name != null && name.isNotEmpty) {
-                            final id = await familyService.createChild(name);
-                            if (id != null) {
-                              final refreshed =
-                                  await familyService.fetchChildren();
-                              setState(() {
-                                _children = refreshed;
-                              });
-                              setStateDialog(() {
-                                selectedChildId = id;
-                              });
-                            }
-                          }
-                        },
-                      )
-                    else
-                      DropdownButtonFormField<String>(
-                        initialValue: selectedChildId,
-                        decoration: const InputDecoration(
-                          labelText: 'Hijo/a',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: _children.map((child) {
-                          return DropdownMenuItem<String>(
-                            value: child['id'] as String,
-                            child: Text(
-                              child['displayName'] as String? ?? 'Hijo/a',
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          setStateDialog(() {
-                            selectedChildId = value;
-                          });
-                        },
-                      ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: amountController,
-                      decoration: const InputDecoration(
-                        labelText: 'Monto (\$)',
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Categoría',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: kExpenseCategories.map((c) {
-                        return ChoiceChip(
-                          label: Text(
-                            c.label,
-                            style: AppTypography.sans(
-                              fontSize: AppTypography.caption12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          selected: category == c.key,
-                          onSelected: (_) {
-                            HapticFeedback.selectionClick();
-                            setStateDialog(() => category = c.key);
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                    InkWell(
-                      borderRadius: AppRadius.br12,
-                      onTap: pickDueDate,
-                      child: InputDecorator(
-                        decoration: InputDecoration(
-                          labelText: 'Fecha límite (opcional)',
-                          suffixIcon: dueDate == null
-                              ? const Icon(Icons.event_outlined)
-                              : IconButton(
-                                  icon: const Icon(Icons.close),
-                                  tooltip: 'Quitar fecha límite',
-                                  constraints: const BoxConstraints(
-                                    minWidth: 48,
-                                    minHeight: 48,
-                                  ),
-                                  onPressed: () =>
-                                      setStateDialog(() => dueDate = null),
-                                ),
-                        ),
-                        child: Text(
-                          dueDate == null ? 'Sin fecha límite' : _ymd(dueDate!),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'División del gasto: $splitPctA% / ${100 - splitPctA}%',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          fontFeatures: [FontFeature.tabularFigures()],
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [50, 60, 70, 99].map((preset) {
-                        final isSelected = splitPctA == preset;
-                        final label = preset == 99 ? '100/0' : '$preset/${100 - preset}';
-                        return ChoiceChip(
-                          label: Text(
-                            label,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: [FontFeature.tabularFigures()],
-                            ),
-                          ),
-                          selected: isSelected,
-                          visualDensity: VisualDensity.compact,
-                          onSelected: (_) {
-                            HapticFeedback.selectionClick();
-                            setStateDialog(() => splitPctA = preset);
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    Slider(
-                      value: splitPctA.toDouble(),
-                      min: 1,
-                      max: 99,
-                      divisions: 98,
-                      label: '$splitPctA%',
-                      onChanged: (v) => setStateDialog(() => splitPctA = v.round()),
-                    ),
-                    const SizedBox(height: 8),
-                    const Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Evidencia (Opcional)',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (selectedFileName != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.attach_file, size: 16),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                selectedFileName!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12),
-                              ),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.close, size: 18),
-                              tooltip: 'Quitar archivo adjunto',
-                              onPressed: () {
-                                setStateDialog(() {
-                                  selectedFileName = null;
-                                  selectedFileBytes = null;
-                                });
-                              },
-                              constraints: const BoxConstraints(
-                                minWidth: 40,
-                                minHeight: 40,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
-                      Row(
-                        children: [
-                          Expanded(
-                            child: InkWell(
-                              borderRadius: AppRadius.br16,
-                              onTap: () => pickImage(ImageSource.camera),
-                              child: Container(
-                                constraints: const BoxConstraints(minHeight: 56),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: AppSpacing.s12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .primary
-                                      .withValues(alpha: 0.08),
-                                  border: Border.all(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withValues(alpha: 0.22),
-                                  ),
-                                  borderRadius: AppRadius.br16,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.camera_alt_outlined,
-                                      size: 20,
-                                      color: Theme.of(context).colorScheme.primary,
-                                    ),
-                                    AppSpacing.v4,
-                                    Text(
-                                      'Cámara',
-                                      style: AppTypography.sans(
-                                        fontSize: AppTypography.caption12,
-                                        fontWeight: FontWeight.w600,
-                                        color: Theme.of(context).colorScheme.primary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          AppSpacing.h8,
-                          Expanded(
-                            child: InkWell(
-                              borderRadius: AppRadius.br16,
-                              onTap: () => pickImage(ImageSource.gallery),
-                              child: Container(
-                                constraints: const BoxConstraints(minHeight: 56),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: AppSpacing.s12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .primary
-                                      .withValues(alpha: 0.08),
-                                  border: Border.all(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withValues(alpha: 0.22),
-                                  ),
-                                  borderRadius: AppRadius.br16,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.photo_library_outlined,
-                                      size: 20,
-                                      color: Theme.of(context).colorScheme.primary,
-                                    ),
-                                    AppSpacing.v4,
-                                    Text(
-                                      'Galería',
-                                      style: AppTypography.sans(
-                                        fontSize: AppTypography.caption12,
-                                        fontWeight: FontWeight.w600,
-                                        color: Theme.of(context).colorScheme.primary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          AppSpacing.h8,
-                          Expanded(
-                            child: InkWell(
-                              borderRadius: AppRadius.br16,
-                              onTap: pickFile,
-                              child: Container(
-                                constraints: const BoxConstraints(minHeight: 56),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: AppSpacing.s12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .primary
-                                      .withValues(alpha: 0.08),
-                                  border: Border.all(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withValues(alpha: 0.22),
-                                  ),
-                                  borderRadius: AppRadius.br16,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.picture_as_pdf_outlined,
-                                      size: 20,
-                                      color: Theme.of(context).colorScheme.primary,
-                                    ),
-                                    AppSpacing.v4,
-                                    Text(
-                                      'Archivo',
-                                      style: AppTypography.sans(
-                                        fontSize: AppTypography.caption12,
-                                        fontWeight: FontWeight.w600,
-                                        color: Theme.of(context).colorScheme.primary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    final description = descriptionController.text.trim();
-                    final amount = double.tryParse(amountController.text.trim());
-                    if (selectedChildId == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Primero agrega un hijo o hija en la familia para registrar gastos.',
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-                    if (description.isEmpty || amount == null) return;
-                    submitted = true;
-                    final draft = currentDraft();
-                    Navigator.pop(context);
-                    _scheduleExpenseSend(
-                      draft: draft,
-                      amount: amount,
-                      fileBytes: selectedFileBytes,
-                      fileName: selectedFileName,
-                    );
-                  },
-                  child: const Text('Guardar'),
-                ),
-              ],
-              ),
-            );
-          },
-        );
-      },
+    if (result == null || !mounted) return;
+    _scheduleExpenseSend(
+      draft: result.draft,
+      amount: result.amount,
+      fileBytes: result.fileBytes,
+      fileName: result.fileName,
+      suggested: result.suggested,
     );
   }
 
@@ -668,19 +195,23 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     required double amount,
     Uint8List? fileBytes,
     String? fileName,
+    bool suggested = false,
   }) {
     final messenger = ScaffoldMessenger.of(context);
     _saveDraft(draft); // red de seguridad si se cierra la app
     _sendingDraft = draft;
     final send = DelayedSend(
-      action: () => _sendExpense(draft, amount, fileBytes, fileName, messenger),
+      action: () => _sendExpense(
+        draft, amount, fileBytes, fileName, messenger, suggested),
     );
     messenger.clearSnackBars();
     messenger.showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 5),
         persist: false,
-        content: const Text('Gasto guardado. Se envía en 5 segundos.'),
+        content: Text(suggested
+            ? 'Sugerencia guardada. Se envía en 5 segundos.'
+            : 'Gasto guardado. Se envía en 5 segundos.'),
         action: SnackBarAction(
           label: 'Deshacer',
           onPressed: () {
@@ -705,6 +236,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     Uint8List? bytes,
     String? name,
     ScaffoldMessengerState messenger,
+    bool suggested,
   ) async {
     String? fileId;
     if (bytes != null && name != null) {
@@ -729,6 +261,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       splitPctA: d.splitPctA,
       category: d.category,
       dueDate: d.dueDate,
+      purchaseDate: d.purchaseDate,
+      notes: d.notes,
+      isPrivate: d.isPrivate,
+      suggested: suggested,
     );
     _sendingDraft = null;
     if (ok) {
@@ -742,8 +278,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       analyticsService.logExpenseCreated(amountMXN: amount);
       HapticFeedback.mediumImpact();
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Gasto registrado. Ya aparece en el balance.'),
+        SnackBar(
+          content: Text(
+            suggested
+                ? 'Compra sugerida. Le avisamos al otro padre o madre.'
+                : 'Gasto registrado. Ya aparece en el balance.',
+          ),
         ),
       );
       if (mounted) _loadExpenses();
@@ -1866,6 +1406,7 @@ ${report['legalNotice']}
                             double totalMine = 0;
                             double totalOther = 0;
                             for (final e in _expenses) {
+                              if (!expenseCounts(e as Map)) continue;
                               final isM = (e['paidByUserId'] ?? e['paid_by_user_id']) == myUserId;
                               final a = double.tryParse((e['amountMXN'] ?? e['amount_mxn'] ?? '0').toString()) ?? 0.0;
                               if (isM) {
@@ -1924,6 +1465,8 @@ ${report['legalNotice']}
                             );
                           },
                         ),
+                        AppSpacing.v12,
+                        ExpenseChart(expenses: _expenses, myUserId: myUserId),
                         AppSpacing.v12,
                         if (iOwe > 0) ...[
                           SizedBox(
@@ -2144,6 +1687,11 @@ ${report['legalNotice']}
                               icon: Icons.add_circle_outline,
                               label: 'Agregar gasto',
                               onTap: _showAddExpenseDialog,
+                            ),
+                            QuickAction(
+                              icon: Icons.add_a_photo_outlined,
+                              label: 'Sugerir compra',
+                              onTap: () => _showAddExpenseDialog(suggestion: true),
                             ),
                             QuickAction(
                               icon: Icons.upload_file_outlined,
@@ -2641,10 +2189,20 @@ ${report['legalNotice']}
                   Builder(
                     builder: (_) {
                       final overdue = isExpenseOverdue(expense, DateTime.now());
+                      final st = expenseState(expense);
+                      if (st == ExpenseState.rejected) {
+                        return const StatusBadge(label: 'Rechazado', tone: BadgeTone.danger);
+                      }
+                      if (st == ExpenseState.suggested) {
+                        return const StatusBadge(label: 'Sugerido', tone: BadgeTone.neutral);
+                      }
+                      if (st == ExpenseState.approved) {
+                        return const StatusBadge(label: 'Aprobado', tone: BadgeTone.success);
+                      }
                       return StatusBadge(
                         label: isSettled
                             ? 'Pagado'
-                            : (overdue ? 'Vencido' : 'Pendiente'),
+                            : (overdue ? 'Vencido' : 'Abierto'),
                         tone: isSettled
                             ? BadgeTone.success
                             : (overdue ? BadgeTone.danger : BadgeTone.warning),
@@ -2658,6 +2216,14 @@ ${report['legalNotice']}
         ),
       ),
     );
+  }
+
+  void _afterReview(bool ok, String done) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(ok ? done : 'No se pudo guardar la decisión.')),
+    );
+    if (ok) _loadExpenses();
   }
 
   void _showExpenseDetail({
@@ -2677,11 +2243,15 @@ ${report['legalNotice']}
     final settlementNotes = expense['settlementNotes'] ?? expense['settlement_notes'];
     final settlementEvidenceFileId =
         expense['settlementEvidenceFileId'] ?? expense['settlement_evidence_file_id'];
-    final halfAmount = (double.tryParse(
-              (expense['amountMXN'] ?? expense['amount_mxn'] ?? '0').toString(),
-            ) ??
-            0.0) /
-        2;
+    final halfAmount = expenseOtherShare(expense);
+    final otherPct = 100 - expenseSplitPctA(expense);
+    final state = expenseState(expense);
+    final notes = expenseNotes(expense);
+    final purchase = expensePurchaseDate(expense);
+    final rejectReason = (expense['rejectReason'] ?? '').toString();
+    final canReview = !isMine &&
+        expenseId != null &&
+        (state == ExpenseState.open || state == ExpenseState.suggested);
 
     showDialog(
       context: context,
@@ -2753,7 +2323,7 @@ ${report['legalNotice']}
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Parte de cada uno (50%):',
+                    'Parte del otro ($otherPct%):',
                     style: AppTypography.sans(
                       fontSize: AppTypography.label14,
                       color: isDark
@@ -2779,9 +2349,9 @@ ${report['legalNotice']}
                   const Text('Responsable:', style: TextStyle(color: Color(0xFF64748B))),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF0B1C30),
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                 ],
@@ -2798,7 +2368,9 @@ ${report['legalNotice']}
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      statusLabel,
+                      state == ExpenseState.open
+                          ? statusLabel
+                          : expenseStateLabel(state),
                       style: TextStyle(
                         color: statusColor,
                         fontWeight: FontWeight.bold,
@@ -2819,6 +2391,65 @@ ${report['legalNotice']}
                   ),
                 ],
               ),
+              if (purchase != null) ...[
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Fecha de compra:', style: TextStyle(color: Color(0xFF64748B))),
+                    Text(_ymd(purchase), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Comprobante:', style: TextStyle(color: Color(0xFF64748B))),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        evidenceFileId != null ? Icons.attach_file : Icons.warning_amber_rounded,
+                        size: 16,
+                        color: evidenceFileId != null
+                            ? const Color(0xFF16A34A)
+                            : const Color(0xFFEA580C),
+                      ),
+                      AppSpacing.h4,
+                      Text(
+                        evidenceFileId != null ? 'Adjunto' : 'Falta',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              if (notes != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: isDark ? AppTheme.outlineDark : const Color(0xFFE2E8F0)),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Notas:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF64748B))),
+                      const SizedBox(height: 4),
+                      Text(notes, style: const TextStyle(fontSize: 14)),
+                    ],
+                  ),
+                ),
+              ],
+              if (state == ExpenseState.rejected && rejectReason.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text('Motivo del rechazo: $rejectReason',
+                    style: const TextStyle(color: Color(0xFFDC2626), fontWeight: FontWeight.w600)),
+              ],
               if (expenseDueDate(expense) != null) ...[
                 const SizedBox(height: 12),
                 Row(
@@ -2965,7 +2596,62 @@ ${report['legalNotice']}
                 ),
                 const SizedBox(height: 8),
               ],
-              if (!isSettled && !isMine && expenseId != null) ...[
+              if (canReview) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          final reason = await showTextInputDialog(
+                            context: c,
+                            title: 'Rechazar gasto',
+                            labelText: 'Motivo (opcional)',
+                            confirmLabel: 'Rechazar',
+                          );
+                          if (reason == null || !c.mounted) return;
+                          final ok = await familyService.reviewExpense(
+                            expenseId,
+                            approve: false,
+                            reason: reason,
+                          );
+                          if (!c.mounted) return;
+                          Navigator.pop(c);
+                          _afterReview(ok, 'Gasto rechazado.');
+                        },
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(44, 48),
+                          foregroundColor: const Color(0xFFDC2626),
+                          side: const BorderSide(color: Color(0xFFDC2626)),
+                          shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
+                        ),
+                        child: const Text('Rechazar'),
+                      ),
+                    ),
+                    AppSpacing.h12,
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          final ok = await familyService.reviewExpense(
+                            expenseId,
+                            approve: true,
+                          );
+                          if (!c.mounted) return;
+                          Navigator.pop(c);
+                          _afterReview(ok, 'Gasto aprobado.');
+                        },
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(44, 48),
+                          backgroundColor: const Color(0xFF16A34A),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
+                        ),
+                        child: const Text('Aprobar'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (!isSettled && !isMine && expenseId != null && state != ExpenseState.rejected && state != ExpenseState.suggested) ...[
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
