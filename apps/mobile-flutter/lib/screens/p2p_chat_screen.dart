@@ -8,6 +8,8 @@ import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/empty_state_card.dart';
+import '../widgets/biff_composer.dart';
+import '../models/biff_analyzer.dart';
 import 'package:open_filex/open_filex.dart';
 import 'ai_chat_screen.dart';
 
@@ -26,6 +28,8 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   bool _isSending = false;
   bool _isExporting = false;
   Timer? _pollTimer;
+  final _composerKey = GlobalKey<BiffComposerState>();
+  final List<Map<String, dynamic>> _failed = [];
 
   @override
   void initState() {
@@ -278,75 +282,40 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     }
   }
 
+  Future<bool> _confirmHostile() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Revisa el tono'),
+        content: const Text(
+          'Este mensaje suena hostil. ¿Seguro que quieres enviarlo?',
+        ),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('No'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(64, 48)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sí'),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
   Future<void> _sendMessage() async {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
 
-    if (text.length > 20) {
-      setState(() => _isSending = true);
-      final toneResult = await familyService.checkMessageTone(text);
-      setState(() => _isSending = false);
-
-      final risk = toneResult?['risk'] as String? ?? 'low';
-      if ((risk == 'medium' || risk == 'high') && mounted) {
-        final suggestion = toneResult?['suggestion'] as String?;
-        final shouldSend = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Row(
-              children: [
-                Icon(
-                  risk == 'high' ? Icons.warning_rounded : Icons.info_outline,
-                  color: risk == 'high' ? Colors.red.shade600 : Colors.orange.shade700,
-                  size: 24,
-                ),
-                const SizedBox(width: 8),
-                const Text('Revisa el tono', style: TextStyle(fontSize: 16)),
-              ],
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  risk == 'high'
-                      ? 'Este mensaje puede parecer agresivo o hiriente.'
-                      : 'Este mensaje podría generar tensión.',
-                  style: const TextStyle(fontSize: 14),
-                ),
-                if (suggestion != null) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      suggestion,
-                      style: TextStyle(fontSize: 14, color: Colors.blue.shade800),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Editar'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(
-                  'Enviar de todas formas',
-                  style: TextStyle(color: Colors.grey.shade600),
-                ),
-              ),
-            ],
-          ),
-        );
-        if (shouldSend != true) return;
-      }
+    final composer = _composerKey.currentState;
+    if (composer != null && composer.reviewOn) {
+      final a = analyzeMessage(text, mode: composer.mode);
+      if (a.isHostile && !await _confirmHostile()) return;
+      if (!mounted) return;
     }
 
     setState(() => _isSending = true);
@@ -357,13 +326,131 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       await _loadMessages();
     } else if (mounted) {
       HapticFeedback.heavyImpact();
+      _messageController.clear();
+      setState(() {
+        _failed.add({
+          'content': text,
+          'created_at': DateTime.now().toIso8601String(),
+        });
+      });
+      _scrollToBottom();
+    }
+    if (mounted) setState(() => _isSending = false);
+  }
+
+  Future<void> _retryFailed(Map<String, dynamic> msg) async {
+    setState(() => _isSending = true);
+    final ok = await familyService.sendChatMessage(msg['content'] as String);
+    if (!mounted) return;
+    if (ok) {
+      HapticFeedback.lightImpact();
+      _failed.remove(msg);
+      await _loadMessages();
+    } else {
+      HapticFeedback.heavyImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('No se envió el mensaje. Tu texto sigue aquí; inténtalo de nuevo.'),
+          content: Text(
+            'Sigue sin enviarse. Revisa tu conexión e inténtalo de nuevo.',
+          ),
         ),
       );
     }
     if (mounted) setState(() => _isSending = false);
+  }
+
+  static const _meses = [
+    'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+    'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+  ];
+
+  DateTime? _msgDate(dynamic msg) {
+    final raw = msg['created_at'] ?? msg['createdAt'];
+    if (raw == null) return null;
+    try {
+      return DateTime.parse(raw.toString()).toLocal();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _dayLabel(DateTime d) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) return 'Hoy';
+    if (diff == 1) return 'Ayer';
+    return '${d.day} ${_meses[d.month - 1]} ${d.year}';
+  }
+
+  Widget _dateSeparator(DateTime d, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s12,
+            vertical: AppSpacing.s4,
+          ),
+          decoration: BoxDecoration(
+            color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight,
+            borderRadius: AppRadius.br12,
+          ),
+          child: Text(
+            _dayLabel(d),
+            style: AppTypography.sans(
+              fontSize: AppTypography.caption12,
+              fontWeight: FontWeight.w600,
+              color: isDark
+                  ? AppTheme.onSurfaceVariantDark
+                  : AppTheme.onSurfaceVariantLight,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _failedBubble(Map<String, dynamic> msg, ThemeData theme, bool isDark) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: AppSpacing.s12),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.78,
+        ),
+        padding: const EdgeInsets.all(AppSpacing.s12),
+        decoration: BoxDecoration(
+          color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.surfaceLight,
+          borderRadius: AppRadius.br16,
+          border: Border.all(color: AppTheme.errorColor),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              msg['content'] as String,
+              style: AppTypography.sans(
+                fontSize: AppTypography.body16,
+                color: theme.colorScheme.onSurface,
+                height: 1.35,
+              ),
+            ),
+            AppSpacing.v8,
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(44, 44),
+                foregroundColor: AppTheme.errorColor,
+              ),
+              onPressed: _isSending ? null : () => _retryFailed(msg),
+              icon: const Icon(Icons.error_outline_rounded, size: 20),
+              label: const Text('No enviado · Reintentar'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -424,7 +511,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                     itemCount: 4,
                     itemBuilder: (_, _) => const ShimmerListCard(),
                   )
-                : _messages.isEmpty
+                : (_messages.isEmpty && _failed.isEmpty)
                     ? Center(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.all(AppSpacing.s16),
@@ -451,20 +538,45 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                     : ListView.builder(
                         controller: _scrollController,
                         padding: const EdgeInsets.all(AppSpacing.s16),
-                        itemCount: _messages.length,
+                        itemCount: _messages.length + _failed.length,
                         itemBuilder: (context, index) {
+                          if (index >= _messages.length) {
+                            return _failedBubble(
+                              _failed[index - _messages.length],
+                              theme,
+                              isDark,
+                            );
+                          }
                           final msg = _messages[index];
                           final isMe = msg['sender_user_id'] == myUserId;
-                          return _buildMessageBubble(
+                          final d = _msgDate(msg);
+                          final prev = index > 0
+                              ? _msgDate(_messages[index - 1])
+                              : null;
+                          final newDay = d != null &&
+                              (prev == null ||
+                                  prev.year != d.year ||
+                                  prev.month != d.month ||
+                                  prev.day != d.day);
+                          final bubble = _buildMessageBubble(
                             msg,
                             isMe,
                             theme,
                             isDark,
                           );
+                          if (!newDay) return bubble;
+                          return Column(
+                            children: [_dateSeparator(d, isDark), bubble],
+                          );
                         },
                       ),
           ),
-          _buildMessageInput(theme, isDark),
+          BiffComposer(
+            key: _composerKey,
+            controller: _messageController,
+            isSending: _isSending,
+            onSend: _sendMessage,
+          ),
         ],
       ),
     );
@@ -586,105 +698,4 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     );
   }
 
-  Widget _buildMessageInput(ThemeData theme, bool isDark) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.s16,
-        vertical: AppSpacing.s12,
-      ),
-      decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-            width: 1,
-          ),
-        ),
-      ),
-      child: SafeArea(
-        child: Row(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                icon: Icon(Icons.auto_awesome_outlined, color: theme.colorScheme.primary, size: 20),
-                tooltip: 'Asistente BIFF de Mediación IA',
-                onPressed: () async {
-                  final result = await Navigator.of(context).push<String>(
-                    MaterialPageRoute(
-                      builder: (_) => AiChatScreen(initialDraft: _messageController.text),
-                    ),
-                  );
-                  if (result != null && result.isNotEmpty && mounted) {
-                    setState(() {
-                      _messageController.text = result;
-                    });
-                  }
-                },
-              ),
-            ),
-            AppSpacing.h8,
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFF5F7FA),
-                  borderRadius: AppRadius.br24,
-                  border: Border.all(
-                    color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-                  ),
-                ),
-                child: TextField(
-                  controller: _messageController,
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.label14,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Escribe un mensaje...',
-                    hintStyle: AppTypography.sans(
-                      fontSize: AppTypography.label14,
-                      color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-                    ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    filled: false,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.s16,
-                      vertical: AppSpacing.s12,
-                    ),
-                  ),
-                  maxLines: null,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => _sendMessage(),
-                ),
-              ),
-            ),
-            AppSpacing.h12,
-            Container(
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: _isSending
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-                onPressed: _isSending ? null : _sendMessage,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
