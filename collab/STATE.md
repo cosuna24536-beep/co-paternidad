@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-16 · CC (Fase 1 completa; API prod desplegada y verificada)
+Última actualización: 2026-11-16 · CC (Fase 3 BIFF + red caddy_proxy + docs de precios)
 
 ## Snapshot
 
@@ -22,7 +22,14 @@ Las 8 decisiones de Cesar aplicadas y vistas en dispositivo: borrador local, fec
 ## API prod DESPLEGADA (2026-11-16 04:44-04:52, autorizado por Cesar)
 
 Codigo de da9f312 en prod. Respaldo: servidor-ubuntu:~/coparenting/backups_manual/pre_deploy_fase1_20261116_044407.sql.gz (19502 B). Migracion 022 aplicada (category text, due_date date; registrada en _schema_migrations). Imagen deploy-api:latest = 5556bde8ed74; previa = deploy-api:pre-fase1-20261116 (fb17c01bd2b3); dist previo en ~/coparenting/api/dist.bak-pre-fase1-20261116. Verif: health 200, POST evidence 401 (antes 404), insert de gasto con categoria/fecha OK (rollback), logs sin 500.
-ATENCION: tras recrear el contenedor cloudflared dio 502 ~3 min porque coparenting-api perdio la red caddy_proxy (se conecto a mano, no esta en el compose). Fix aplicado: `docker network connect --alias coparenting-api caddy_proxy coparenting-api`. Se repetira en cada recreate hasta agregar caddy_proxy (external) al compose del servidor.
+RESUELTO (ver Fase 3/B abajo). Antes: tras recrear el contenedor cloudflared dio 502 ~3 min porque coparenting-api perdio la red caddy_proxy (se conecto a mano, no esta en el compose). Fix aplicado: `docker network connect --alias coparenting-api caddy_proxy coparenting-api`. Se repetira en cada recreate hasta agregar caddy_proxy (external) al compose del servidor.
+
+## Fase 3 BIFF + B + C (2026-11-16, autorizado por Cesar; Fase 2 calendario SALTADA a peticion suya, pendiente)
+
+- A) Compositor BIFF en Chat Familiar (commit c169462): `models/biff_analyzer.dart` (motor LOCAL en espanol, sin red ni cuota IA), `widgets/biff_composer.dart` (pildora, modos BIFF/Directo/Cordial/Firme con frase, chip 'Confrontativo • Medio', interruptor, enviar 48 px), `widgets/biff_review_sheet.dart` (Analisis > Hallazgos con prioridad/frase/por que > Revisar: 'Sugerencia 1 de 3', 3 estilos con nombre, 'Modificar tono', Volver a generar, Ver original, pulgares, reescaneo, Aplicar). Dialogo hostil Si/No, separadores de fecha, reenvio de fallido. analyze 0, test 53/53 (10 nuevos). Verificado en A55 con capturas f3_*.png (marketing/store-screenshots, ignoradas por git). Limite: reescritura solo quita/sustituye frases y agrega cortesia; hallazgos sin reemplazo son aviso. Interruptor/modo no se persisten. tone-check del servidor ya no se usa en el chat.
+- B) compose del servidor (~/coparenting/deploy/docker-compose.yml, respaldo .bak-pre-caddy-20261116): api con red externa caddy_proxy + alias coparenting-api; recreado sin connect manual. Verif: health 200 x3, evidence 401, redes caddy_proxy [coparenting-api api] + internal.
+- C) docs a precios v2 (commit a0f3ae8): README, GUIA, docs/plan-comercial.md.
+- Pendiente: Fase 2; el chat solo se abre desde Mensajes si ya hay mensajes (sin pareja vinculada no hay acceso al compositor).
 
 ## Locks
 
