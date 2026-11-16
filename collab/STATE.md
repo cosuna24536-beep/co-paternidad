@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-16 · CC (Fase 1 completa y verificada; API prod pendiente de despliegue)
+Última actualización: 2026-11-16 · CC (Fase 1 completa; API prod desplegada y verificada)
 
 ## Snapshot
 
@@ -19,10 +19,10 @@
 
 Las 8 decisiones de Cesar aplicadas y vistas en dispositivo: borrador local, fecha limite/Vencido, Deshacer 5 s, categoria fija (7), comprobante a gasto existente, alertas derivadas (tarjeta "Gasto sin comprobante" en Inicio), onboarding "Comienza gratis" + asistente post-registro omitible con nombre real del hijo/a, calendario sin morado. analyze 0, test 43/43. Capturas: marketing/store-screenshots/f1v_*.png.
 
-## PENDIENTE DE DESPLIEGUE API (produccion NO tiene los cambios)
+## API prod DESPLEGADA (2026-11-16 04:44-04:52, autorizado por Cesar)
 
-Verificado: POST .../expenses/:id/evidence responde 404 en https://coparenting-api.caalisolutions.com (health 200). Sin esto, categoria, fecha limite y adjuntar comprobante no persisten en prod. Pasos (requieren autorizacion de Cesar; no se hicieron):
-1. Backup de la BD de prod. 2. Aplicar apps/api/src/migrations/022_expense_category_due_date.sql (ADD COLUMN IF NOT EXISTS, segura). 3. Reconstruir y reiniciar contenedor coparenting-api en el homeserver con apps/api de da9f312. 4. Probar: POST evidence debe dar 401 (no 404) y crear un gasto con category/dueDate.
+Codigo de da9f312 en prod. Respaldo: servidor-ubuntu:~/coparenting/backups_manual/pre_deploy_fase1_20261116_044407.sql.gz (19502 B). Migracion 022 aplicada (category text, due_date date; registrada en _schema_migrations). Imagen deploy-api:latest = 5556bde8ed74; previa = deploy-api:pre-fase1-20261116 (fb17c01bd2b3); dist previo en ~/coparenting/api/dist.bak-pre-fase1-20261116. Verif: health 200, POST evidence 401 (antes 404), insert de gasto con categoria/fecha OK (rollback), logs sin 500.
+ATENCION: tras recrear el contenedor cloudflared dio 502 ~3 min porque coparenting-api perdio la red caddy_proxy (se conecto a mano, no esta en el compose). Fix aplicado: `docker network connect --alias coparenting-api caddy_proxy coparenting-api`. Se repetira en cada recreate hasta agregar caddy_proxy (external) al compose del servidor.
 
 ## Locks
 
@@ -30,7 +30,7 @@ Verificado: POST .../expenses/:id/evidence responde 404 en https://coparenting-a
 
 ## Haciendo
 
-- Fase 1 HECHO y verificado (ver arriba). Rama main, sin push. Pendiente solo despliegue API.
+- Fase 1 HECHO, verificado y API desplegada. Rama main, sin push.
 - Libre. CC: separado el ícono de perfil (ahora solo personal: foto, tema, PIN, biometría, contraseña, dispositivos de confianza, notificación de custodia, cerrar sesión, eliminar cuenta — nueva `ProfileScreen`) de los ajustes de familia (invitación, split 50/50, registrar hijo, exportes, check-in — se quedan en `SettingsScreen`), con un menú de 3 puntos nuevo en el Dashboard ("Ajustes de Familia" / "Registrar hijo/a"). Verificado EN VIVO en Samsung Galaxy A55 (capturas de pantalla ADB): ambas pantallas quedan correctamente separadas, sin mezcla. `flutter analyze` 0 issues, `flutter test` 20/20 passing. Commit `6e45d62` ya en `origin/main`. Documentación actualizada (`README.md`, `docs/store-readiness-status.md`). **No se compiló AAB ni se tocó Play Console** — próxima versión espera autorización explícita de Cesar.
 
 ## Siguiente
