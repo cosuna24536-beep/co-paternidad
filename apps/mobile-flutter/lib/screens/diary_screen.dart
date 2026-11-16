@@ -8,13 +8,16 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
+import '../models/expediente.dart';
 import '../services/family_service.dart';
+import '../widgets/expediente_widgets.dart';
 import '../services/auth_service.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/error_retry_card.dart';
+import '../widgets/status_badge.dart';
 import '../widgets/touchable_scale.dart';
 
 class DiaryScreen extends StatefulWidget {
@@ -79,6 +82,20 @@ class _DiaryScreenState extends State<DiaryScreen> {
       barrierColor: Colors.black.withAlpha(128),
       builder: (context) => _CreatePostSheet(onPostCreated: _loadPosts),
     );
+  }
+
+  Future<void> _logDaily(DailyCategory c) async {
+    final ok = await showDailyLogSheet(
+      context,
+      category: c,
+      children: _children,
+    );
+    if (ok && mounted) await _loadPosts();
+  }
+
+  Future<void> _logMilestone() async {
+    final ok = await showMilestoneSheet(context, children: _children);
+    if (ok && mounted) await _loadPosts();
   }
 
   void _showSearchDialog() {
@@ -346,6 +363,31 @@ class _DiaryScreenState extends State<DiaryScreen> {
                       ),
                     ),
                   ),
+                  if (_children.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.s16,
+                          0,
+                          AppSpacing.s16,
+                          AppSpacing.s16,
+                        ),
+                        child: DailySummaryCard(
+                          summary: dailySummary(
+                            _posts,
+                            DateTime.now(),
+                            childName: _children.length == 1
+                                ? _children.first['displayName'] as String?
+                                : null,
+                          ),
+                          childName: _children.length == 1
+                              ? _children.first['displayName'] as String?
+                              : null,
+                          onCategory: _logDaily,
+                          onMilestone: _logMilestone,
+                        ),
+                      ),
+                    ),
                   visiblePosts.isEmpty
                       ? SliverToBoxAdapter(
                           child: EmptyStateCard(
@@ -786,8 +828,28 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                 ),
                 const SizedBox(height: 12),
                 // ── Contenido del Recuerdo ──
+                if (parseDiaryTag(text) != null) ...[
+                  Wrap(
+                    spacing: AppSpacing.s8,
+                    runSpacing: AppSpacing.s4,
+                    children: [
+                      StatusBadge(
+                        label: parseDiaryTag(text)!.tag,
+                        tone: parseDiaryTag(text)!.tag == milestoneTag
+                            ? BadgeTone.success
+                            : BadgeTone.info,
+                      ),
+                      if (parseDiaryTag(text)!.child != null)
+                        StatusBadge(
+                          label: parseDiaryTag(text)!.child!,
+                          tone: BadgeTone.neutral,
+                        ),
+                    ],
+                  ),
+                  AppSpacing.v8,
+                ],
                 Text(
-                  text,
+                  parseDiaryTag(text)?.text ?? text,
                   style: TextStyle(
                     fontSize: 16,
                     height: 1.45,

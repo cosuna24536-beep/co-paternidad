@@ -8,6 +8,7 @@ import '../services/family_service.dart';
 import '../services/theme_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/expediente_widgets.dart';
 import '../widgets/touchable_scale.dart';
 import 'paywall_screen.dart';
 
@@ -37,6 +38,38 @@ class _AiChatScreenState extends State<AiChatScreen> {
     ('Responder con calma', '¿Podrías ayudarme a reformular un mensaje de forma calmada y constructiva?'),
     ('Proponer actividad escolar', '¿Podrías ayudarme a redactar un mensaje para coordinar una actividad escolar importante?'),
   ];
+  static const _healthShortcuts = [
+    ('Registrar síntoma', 'symptom', Icons.thermostat_outlined),
+    ('Registrar cita', 'appointment', Icons.event_available_outlined),
+    ('Registrar medicamento', 'medication', Icons.medication_outlined),
+  ];
+
+  Future<void> _registerHealth(String kind) async {
+    final children = await familyService.fetchChildren();
+    if (!mounted) return;
+    if (children.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Agrega a tu hijo/a en Ajustes de Familia para registrar su salud.'),
+        ),
+      );
+      return;
+    }
+    final bool ok;
+    if (kind == 'symptom') {
+      ok = await showSymptomSheet(context, children: children);
+    } else if (kind == 'appointment') {
+      ok = await showAppointmentSheet(context, children: children);
+    } else {
+      ok = await showMedicationSheet(context, children: children);
+    }
+    if (ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Guardado en el expediente de salud.')),
+      );
+    }
+  }
+
   static const _privacyPolicyUrl =
       'https://coparentingmx-legal.web.app/legal/privacy.html';
 
@@ -705,10 +738,23 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(vertical: 4),
-                        itemCount: _quickSuggestions.length,
+                        itemCount: _quickSuggestions.length + _healthShortcuts.length,
                         separatorBuilder: (ctx, idx) => const SizedBox(width: 8),
                         itemBuilder: (_, i) {
-                          final (label, prompt) = _quickSuggestions[i];
+                          if (i < _healthShortcuts.length) {
+                            final (label, kind, icon) = _healthShortcuts[i];
+                            return ActionChip(
+                              avatar: Icon(icon, size: 18),
+                              label: Text(label, style: const TextStyle(fontSize: 12)),
+                              materialTapTargetSize: MaterialTapTargetSize.padded,
+                              onPressed: () {
+                                HapticFeedback.selectionClick();
+                                _registerHealth(kind);
+                              },
+                            );
+                          }
+                          final (label, prompt) =
+                              _quickSuggestions[i - _healthShortcuts.length];
                           return ActionChip(
                             label: Text(
                               label,

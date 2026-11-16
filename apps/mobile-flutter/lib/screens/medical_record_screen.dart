@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import '../models/expediente.dart';
 import '../services/family_attachment_picker.dart';
 import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/empty_state_card.dart';
+import '../widgets/expediente_widgets.dart';
 import '../widgets/shimmer_loader.dart';
 import 'calendar_screen.dart';
 import 'legal_documents_screen.dart';
@@ -35,6 +37,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   List<dynamic> _vaccines = [];
   List<dynamic> _records = [];
   List<dynamic> _growth = [];
+  List<dynamic> _posts = [];
 
   static const _severityLabels = {
     'leve': ('Leve', Colors.green),
@@ -52,7 +55,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 4, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
     _init();
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 8), (_) {
       if (mounted) _silentReloadMedical();
@@ -106,8 +109,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   Future<void> _loadMedical() async {
     if (_selectedChildId == null) return;
     setState(() => _isLoading = true);
-    final data = await familyService.fetchMedical(_selectedChildId!);
+    final results = await Future.wait([
+      familyService.fetchMedical(_selectedChildId!),
+      familyService.fetchDiary(),
+    ]);
+    final data = results[0] as Map<String, dynamic>?;
+    if (!mounted) return;
     setState(() {
+      _posts = results[1] as List<dynamic>;
       _allergies = data?['allergies'] as List? ?? [];
       _vaccines = data?['vaccines'] as List? ?? [];
       _records = data?['records'] as List? ?? [];
@@ -853,6 +862,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           tabs: const [
+            Tab(icon: Icon(Icons.dashboard_outlined, size: 18), text: 'Resumen'),
             Tab(
               icon: Icon(Icons.warning_amber_rounded, size: 18),
               text: 'Alergias',
@@ -917,6 +927,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   child: TabBarView(
                     controller: _tabController,
                     children: [
+                      _buildSummaryTab(theme, bottomInset),
                       _buildAllergyTab(theme, bottomInset),
                       _buildVaccineTab(theme, bottomInset),
                       _buildRecordsTab(theme, bottomInset),
@@ -931,17 +942,91 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         onPressed: () {
           switch (_tabController.index) {
             case 0:
-              _showAddAllergyDialog();
+              _logSymptom();
             case 1:
-              _showAddVaccineDialog();
+              _showAddAllergyDialog();
             case 2:
-              _showAddRecordDialog();
+              _showAddVaccineDialog();
             case 3:
+              _showAddRecordDialog();
+            case 4:
               _showAddGrowthDialog();
           }
         },
         backgroundColor: theme.colorScheme.primary,
         child: Icon(Icons.add, color: theme.colorScheme.onPrimary),
+      ),
+    );
+  }
+
+  String get _selectedChildName {
+    for (final c in _children) {
+      if (c['id'] == _selectedChildId) return c['displayName'] as String? ?? 'Hijo/a';
+    }
+    return 'Hijo/a';
+  }
+
+  Future<void> _afterSave(Future<bool> Function() open) async {
+    final ok = await open();
+    if (ok && mounted) await _loadMedical();
+  }
+
+  Future<void> _logSymptom() => _afterSave(
+    () => showSymptomSheet(context, children: _children, childId: _selectedChildId),
+  );
+
+  Widget _buildSummaryTab(ThemeData theme, double bottomInset) {
+    final name = _selectedChildName;
+    return RefreshIndicator(
+      onRefresh: _loadMedical,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(16, 8, 16, bottomInset + 104),
+        children: [
+          ChildHealthCard(
+            childName: name,
+            allergies: _allergies,
+            vaccines: _vaccines,
+            records: _records,
+            onTapAllergies: () => _tabController.animateTo(1),
+            onTapVaccines: () => _tabController.animateTo(2),
+          ),
+          AppSpacing.v16,
+          HealthQuickActions(
+            onSymptom: _logSymptom,
+            onAppointment: () => _afterSave(
+              () => showAppointmentSheet(context, children: _children, childId: _selectedChildId),
+            ),
+            onMedication: () => _afterSave(
+              () => showMedicationSheet(context, children: _children, childId: _selectedChildId),
+            ),
+          ),
+          AppSpacing.v24,
+          GrowthTimeline(
+            childName: name,
+            events: growthTimeline(growth: _growth, posts: _posts, childName: name),
+          ),
+          AppSpacing.v24,
+          Text(
+            'Historial de salud',
+            style: AppTypography.sans(
+              fontSize: AppTypography.body16,
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          AppSpacing.v8,
+          HealthHistory(records: _records),
+          AppSpacing.v16,
+          Text(
+            'Esto es un registro familiar. No sustituye la opinión de un profesional de la salud.',
+            style: AppTypography.sans(
+              fontSize: AppTypography.caption12,
+              color: theme.brightness == Brightness.dark
+                  ? AppTheme.onSurfaceVariantDark
+                  : AppTheme.onSurfaceVariantLight,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1088,7 +1173,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   'Contactos',
                   'Registros',
                   const Color(0xFF0058BE),
-                  () => _tabController.animateTo(2),
+                  () => _tabController.animateTo(3),
                   theme: theme,
                   isDark: isDark,
                 ),

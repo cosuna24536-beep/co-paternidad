@@ -47,6 +47,11 @@ Inicio rehecho con datos reales: tarjeta prioritaria (con quien estan hoy, desde
 Limites honestos: el regimen no guarda hora ni lugar de entrega, por eso no se muestran; los intercambios aceptados no cambian el calculo de turno.
 PENDIENTE DEPLOY (requiere autorizacion de Cesar): nuevo GET /families/:id/chat/unread (solo lectura, tsc ok). Hasta desplegarlo la metrica 'Mensajes sin leer' muestra '-' / 'Sin datos' (el GET /chat existente marca como leido, no sirve para contar).
 
+## Fase 7 Expediente (2026-11-16, autorizado; Fase 2 sigue saltada)
+
+Sin cambios de API (cero deploy): se reutilizan registros medicos (sintoma = tipo otro + titulo 'Sintoma: ...'; medicamento = receta 'Medicamento: ...') y diario (etiqueta '[Categoria|Hijo] texto'). Logica pura en models/expediente.dart, UI en widgets/expediente_widgets.dart. Salud: nueva pestana Resumen (tarjeta de salud: alergias, vacunas, proxima cita; atajos Registrar sintoma/cita/medicamento con chips; linea de tiempo de crecimiento = medidas + hitos; historial por fecha). Diario: 'Resumen de hoy' con anillo (categorias Comida/Sueno/Escuela/Juego/Animo con temporizador + Hito). Chat IA: atajos Registrar sintoma/cita/medicamento. AppTheme, sin gradientes, toque >=44, sin promesas medicas. analyze 0, test 82/82 (8 nuevos), APK debug en A55 (192.168.1.64:5555), capturas f7_*.png con cuenta de prueba.
+Limites: hitos/categorias viven en el diario (texto etiquetado), por eso no hay metricas por hijo en servidor; recuerdos viejos sin etiqueta se muestran igual.
+
 ## Locks
 
 - Ninguno.
