@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-15 · CC (UX-1 hecho, UX-2 parcial)
+Última actualización: 2026-11-15 · CC (UX-1 hecho, UX-2 casi completo)
 
 ## Snapshot
 
@@ -26,7 +26,7 @@
 ## Siguiente
 
 - UX-1 HECHO (commit "Mensajes quinto destino"), verificado en A55: 5 destinos caben, toque >=48dp. S22 no conectado.
-- UX-2 PARCIAL: ShimmerList en actividad, escuela, dispositivos; skeleton de media en diario; typing 'Pensando...' en chat IA; texto de paso en reporte de gastos. Falta: estados vacios con CTA (gastos/diario/calendario), errores con Reintentar (0 hoy), pasos PDF/recibo, hero fotos/recibos, haptica en confirmaciones.
+- UX-2 casi completo: ErrorRetryCard (Reintentar) en Gastos/Calendario/Diario/Mensajes via FamilyService.failedFetches; vacio con CTA en Mensajes (Gastos/Diario/Calendario ya lo tenian); pasos de recibo (Subiendo/Verificando/Guardando) + confirmacion al guardar gasto; haptica y error al enviar mensaje; Hero+visor en fotos del diario; pasos Preparando/Generando en PDF de gastos. Falta: Hero de recibos (se abren como archivo externo, no inline), paso 'Verificando' del PDF, haptica en confirmar custodia (ya existe en custody_banner), calculando 50/50 en liquidacion, verificar en A55.
 
 - Reels v2 aprobados por el usuario (finales); mp4 en `marketing/reels-remotion/out/`.
 

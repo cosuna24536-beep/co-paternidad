@@ -14,6 +14,7 @@ import '../services/api_client.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/error_retry_card.dart';
 import '../widgets/touchable_scale.dart';
 
 class DiaryScreen extends StatefulWidget {
@@ -160,6 +161,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   itemBuilder: (_, _) => const ShimmerListCard(),
                 ),
               )
+            : (familyService.failedFetches.contains('diary') && _posts.isEmpty)
+            ? SafeArea(child: ErrorRetryCard(onRetry: _loadPosts))
             : RefreshIndicator(
                 onRefresh: _loadPosts,
                 child: CustomScrollView(
@@ -652,12 +655,43 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
         }
       } else {
         // Image
-        mediaWidget = Image.network(
-          url,
-          headers: {'Authorization': 'Bearer $_token'},
-          width: double.infinity,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => const SizedBox(),
+        final heroTag = 'diary-media-$mediaFileId';
+        final headers = {'Authorization': 'Bearer $_token'};
+        mediaWidget = GestureDetector(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            Navigator.of(context).push(
+              PageRouteBuilder<void>(
+                opaque: false,
+                barrierColor: Colors.black87,
+                pageBuilder: (_, _, _) => Scaffold(
+                  backgroundColor: Colors.transparent,
+                  appBar: AppBar(
+                    backgroundColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                  ),
+                  body: Center(
+                    child: Hero(
+                      tag: heroTag,
+                      child: InteractiveViewer(
+                        child: Image.network(url, headers: headers),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+          child: Hero(
+            tag: heroTag,
+            child: Image.network(
+              url,
+              headers: headers,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => const SizedBox(),
+            ),
+          ),
         );
       }
     }

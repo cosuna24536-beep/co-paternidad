@@ -975,7 +975,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   final messenger = ScaffoldMessenger.of(context);
                   messenger.showSnackBar(
                     const SnackBar(
-                      content: Text('Generando y descargando PDF...'),
+                      content: Text('Preparando datos...'),
                       duration: Duration(seconds: 2),
                     ),
                   );
@@ -983,6 +983,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     final expenses = await familyService.fetchExpenses();
                     final balance = await familyService.fetchExpensesBalance();
                     final children = await familyService.fetchChildren();
+                    messenger.hideCurrentSnackBar();
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Generando PDF...'),
+                        duration: Duration(seconds: 3),
+                      ),
+                    );
                     final childName = children.isNotEmpty
                         ? (children.first['displayName'] as String? ?? 'Hijo/a')
                         : 'Familia';

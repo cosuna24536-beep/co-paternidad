@@ -5,6 +5,9 @@ import 'offline_cache_service.dart';
 import '../models/subscription.dart';
 
 class FamilyService {
+  /// Claves de cargas que fallaron sin cache (para mostrar Reintentar).
+  final Set<String> failedFetches = {};
+
   String? get _familyId => authService.activeFamilyId;
   String? get familyId => _familyId;
   String? get currentUserId => authService.currentUser?.id;
@@ -112,6 +115,7 @@ class FamilyService {
       if (response != null && response['items'] != null) {
         final items = response['items'] as List<dynamic>;
         offlineCache.set('expenses_$_familyId', items);
+        failedFetches.remove('expenses');
         return items;
       }
     } catch (e) {
@@ -120,6 +124,7 @@ class FamilyService {
       if (cached != null && cached.data is List) {
         return cached.data as List<dynamic>;
       }
+      failedFetches.add('expenses');
     }
     return [];
   }
@@ -134,6 +139,7 @@ class FamilyService {
       if (response != null && response['items'] != null) {
         final items = response['items'] as List<dynamic>;
         offlineCache.set('events_$_familyId', items);
+        failedFetches.remove('events');
         return items;
       }
     } catch (e) {
@@ -142,6 +148,7 @@ class FamilyService {
       if (cached != null && cached.data is List) {
         return cached.data as List<dynamic>;
       }
+      failedFetches.add('events');
     }
     return [];
   }
@@ -387,10 +394,12 @@ class FamilyService {
     try {
       final response = await ApiClient.request('/families/$_familyId/diary');
       if (response != null && response['items'] != null) {
+        failedFetches.remove('diary');
         return response['items'] as List<dynamic>;
       }
     } catch (e) {
       debugPrint('Error fetching diary: $e');
+      failedFetches.add('diary');
     }
     return [];
   }
@@ -920,10 +929,12 @@ class FamilyService {
     try {
       final response = await ApiClient.request('/families/$_familyId/chat');
       if (response != null && response['messages'] != null) {
+        failedFetches.remove('chat');
         return response['messages'] as List<dynamic>;
       }
     } catch (e) {
       debugPrint('Error fetching chat messages: $e');
+      failedFetches.add('chat');
     }
     return [];
   }

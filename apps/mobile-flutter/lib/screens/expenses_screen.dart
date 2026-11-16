@@ -16,6 +16,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/error_retry_card.dart';
 import '../widgets/empty_state_card.dart';
 import 'paywall_screen.dart';
 
@@ -107,6 +108,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       barrierDismissible: false,
       builder: (context) {
         bool isSubmitting = false;
+        String submitStep = 'Guardando gasto...';
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             Future<void> pickImage(ImageSource source) async {
@@ -485,7 +487,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             return;
                           }
 
-                          setStateDialog(() => isSubmitting = true);
+                          setStateDialog(() {
+                            isSubmitting = true;
+                            submitStep = selectedFileBytes != null
+                                ? 'Subiendo recibo...'
+                                : 'Guardando gasto...';
+                          });
 
                           String? uploadedFileId;
                           if (selectedFileBytes != null &&
@@ -509,6 +516,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             }
                           }
 
+                          if (selectedFileBytes != null &&
+                              uploadedFileId != null) {
+                            setStateDialog(
+                              () => submitStep = 'Verificando recibo...',
+                            );
+                          }
+                          setStateDialog(() => submitStep = 'Guardando gasto...');
                           final success = await familyService.createExpense(
                             childId: selectedChildId!,
                             description: description,
@@ -521,7 +535,17 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           if (success) {
                             analyticsService.logExpenseCreated(amountMXN: amount);
                             HapticFeedback.mediumImpact();
-                            if (context.mounted) Navigator.pop(context);
+                            if (context.mounted) {
+                              final messenger = ScaffoldMessenger.of(context);
+                              Navigator.pop(context);
+                              messenger.showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Gasto guardado. Ya aparece en el balance 50/50.',
+                                  ),
+                                ),
+                              );
+                            }
                             _loadExpenses();
                             notificationService.showExpenseNotification(
                               paidBy: 'Tú',
@@ -559,10 +583,17 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           }
                         },
                   child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                            AppSpacing.h8,
+                            Text(submitStep),
+                          ],
                         )
                       : const Text('Guardar'),
                 ),
@@ -1528,6 +1559,8 @@ ${report['legalNotice']}
                 ],
               ),
             )
+          : (familyService.failedFetches.contains('expenses') && _expenses.isEmpty)
+          ? ErrorRetryCard(onRetry: _loadExpenses)
           : RefreshIndicator(
               onRefresh: _loadExpenses,
               child: SingleChildScrollView(

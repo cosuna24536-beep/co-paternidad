@@ -6,6 +6,7 @@ import '../services/haptic_feedback_service.dart';
 import '../services/calendar_export_service.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/error_retry_card.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/request_swap_dialog.dart';
 import '../widgets/custody_swap_card.dart';
@@ -744,6 +745,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ],
               ),
             )
+          : (familyService.failedFetches.contains('events') && _events.isEmpty)
+          ? ErrorRetryCard(onRetry: _loadEvents)
           : RefreshIndicator(
               onRefresh: _loadEvents,
               child: SingleChildScrollView(

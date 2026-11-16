@@ -93,3 +93,4 @@
 2026-11-15 · CC · Verificado en vivo en Samsung Galaxy A55 (capturas ADB) el split perfil/familia: Mi Perfil y Ajustes de Familia correctamente separados, sin mezcla. Documentacion actualizada (README.md, docs/store-readiness-status.md). Sin AAB compilado; pendiente autorizacion de Cesar para proxima version.
 2026-11-15 · CC · Diagnostico UX (solo lectura): dock+rail ya visibles con etiquetas; Mensajes sin acceso (huerfano); 31 CircularProgressIndicator en 21 archivos. analyze 0 issues, test 20/20. Sin cambios de codigo.
 2026-11-15 · CC · UX-1: Mensajes como 5to destino (dock+rail), verificado en A55. UX-2 parcial: ShimmerList, TypingIndicator, pasos en reporte. analyze 0, test 20/20. Debug APK en A55, sin AAB.
+2026-11-15 · CC · UX-2: Reintentar en 4 pantallas, vacio Mensajes, pasos recibo/PDF, haptica chat, Hero diario. analyze 0, test 20/20. Debug APK a A55, sin AAB.

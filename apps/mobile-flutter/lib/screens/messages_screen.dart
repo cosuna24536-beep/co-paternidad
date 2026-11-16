@@ -6,6 +6,8 @@ import 'ai_chat_screen.dart';
 import 'p2p_chat_screen.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/empty_state_card.dart';
+import '../widgets/error_retry_card.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
@@ -99,6 +101,29 @@ class _MessagesScreenState extends State<MessagesScreen> {
               ),
             _isLoading
                 ? const ShimmerListCard()
+                : familyService.failedFetches.contains('chat') && _familyMessages.isEmpty
+                ? SizedBox(
+                    height: 280,
+                    child: ErrorRetryCard(
+                      message: 'No pudimos cargar tus mensajes. Revisa tu conexión e inténtalo de nuevo.',
+                      onRetry: () {
+                        setState(() => _isLoading = true);
+                        _loadMessages();
+                      },
+                    ),
+                  )
+                : _familyMessages.isEmpty
+                ? EmptyStateCard(
+                    icon: Icons.chat_bubble_outline_rounded,
+                    title: 'Aún no hay mensajes',
+                    description: 'Aquí vive la comunicación con tu coparent, con registro claro y sin malentendidos. Escribe el primer mensaje.',
+                    actionLabel: 'Enviar primer mensaje',
+                    onActionPressed: () {
+                      Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => const P2pChatScreen()))
+                          .then((_) => _loadMessages());
+                    },
+                  )
                 : _buildChatItem(
                     context,
                     name: 'Chat Familiar',

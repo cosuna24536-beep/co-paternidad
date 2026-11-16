@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/pdf_report_service.dart';
@@ -351,10 +352,18 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     setState(() => _isSending = true);
     final success = await familyService.sendChatMessage(text);
     if (success) {
+      HapticFeedback.lightImpact();
       _messageController.clear();
       await _loadMessages();
+    } else if (mounted) {
+      HapticFeedback.heavyImpact();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se envió el mensaje. Tu texto sigue aquí; inténtalo de nuevo.'),
+        ),
+      );
     }
-    setState(() => _isSending = false);
+    if (mounted) setState(() => _isSending = false);
   }
 
   @override
