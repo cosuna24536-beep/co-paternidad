@@ -37,7 +37,7 @@ La aplicación sigue una arquitectura visual estricta en [app_theme.dart](apps/m
   - `AppSpacing`: escala única `4, 8, 12, 16, 24, 32` (y helpers `v4..v32`, `h4..h32`).
   - `AppRadius`: escala de 4 radios `12` (chips/badges), `16` (botones/inputs), `24` (tarjetas/tiles/dock) y `32` (sheets/modales).
   - `AppTypography`: `Inter` para texto general y `JetBrains Mono` con figuras tabulares (`tabularFigures`) para saldos, métricas OMS, fechas y códigos 2FA en la escala `12, 14, 16, 22, 28, 44`.
-- **Interacción y Navegación Adaptable:** Botones táctiles con micro-relieve y respuesta háptica (`Tactile3DButton`), transiciones Material Motion (`animations`) y navegación adaptable en [main_screen.dart](apps/mobile-flutter/lib/screens/main_screen.dart) (`Floating Dock` de 4 pestañas en móvil y `NavigationRail` en pantallas con ancho `>= 720px`).
+- **Interacción y Navegación Adaptable:** Botones táctiles con micro-relieve y respuesta háptica (`Tactile3DButton`), transiciones Material Motion (`animations`) y navegación adaptable en [main_screen.dart](apps/mobile-flutter/lib/screens/main_screen.dart) (`Floating Dock` de 4 pestañas en móvil y `NavigationRail` en pantallas con ancho `>= 720px`). El header del Dashboard separa el ícono de perfil (`ProfileScreen`: foto, tema, seguridad y cuenta — solo personal) de un menú de 3 puntos (`PopupMenuButton`) con los ajustes de familia (`SettingsScreen`: invitación, hijos, split 50/50, reportes, check-in).
 
 ---
 

@@ -21,7 +21,7 @@
 
 ## Haciendo
 
-- Libre. CC: separado el ícono de perfil (ahora solo personal: foto, tema, PIN, biometría, contraseña, dispositivos de confianza, notificación de custodia, cerrar sesión, eliminar cuenta — nueva `ProfileScreen`) de los ajustes de familia (invitación, split 50/50, registrar hijo, exportes, check-in — se quedan en `SettingsScreen`), con un menú de 3 puntos nuevo en el Dashboard ("Ajustes de Familia" / "Registrar hijo/a"). `flutter analyze` 0 issues, `flutter test` 20/20 passing. Pendiente: probar en vivo con `/deploy-local` (el usuario debe ejecutarlo) y push a `origin/main` del merge anterior de `ux/reglas-ux`.
+- Libre. CC: separado el ícono de perfil (ahora solo personal: foto, tema, PIN, biometría, contraseña, dispositivos de confianza, notificación de custodia, cerrar sesión, eliminar cuenta — nueva `ProfileScreen`) de los ajustes de familia (invitación, split 50/50, registrar hijo, exportes, check-in — se quedan en `SettingsScreen`), con un menú de 3 puntos nuevo en el Dashboard ("Ajustes de Familia" / "Registrar hijo/a"). Verificado EN VIVO en Samsung Galaxy A55 (capturas de pantalla ADB): ambas pantallas quedan correctamente separadas, sin mezcla. `flutter analyze` 0 issues, `flutter test` 20/20 passing. Commit `6e45d62` ya en `origin/main`. Documentación actualizada (`README.md`, `docs/store-readiness-status.md`). **No se compiló AAB ni se tocó Play Console** — próxima versión espera autorización explícita de Cesar.
 
 ## Siguiente
 

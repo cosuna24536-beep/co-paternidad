@@ -90,3 +90,4 @@
 2026-11-15 · CC · Merge fast-forward de `ux/reglas-ux` a `main` (`d1597a5`) con autorización del usuario; `flutter analyze` 0 issues y `flutter test` 20/20 reverificados en `main` previo al merge. Commit `d1597a5`.
 
 2026-11-15 · CC · Separados perfil personal y ajustes de familia: nueva ProfileScreen (foto, tema, PIN, biometria, contraseña, dispositivos de confianza, notificaciones, cerrar sesion, eliminar cuenta) accesible desde el avatar; SettingsScreen queda solo-familia (invitacion, hijos, split 50/50, reportes, check-in); nuevo menu de 3 puntos en Dashboard para Ajustes de Familia y Registrar hijo/a. flutter analyze 0 issues, flutter test 20/20 passing.
+2026-11-15 · CC · Verificado en vivo en Samsung Galaxy A55 (capturas ADB) el split perfil/familia: Mi Perfil y Ajustes de Familia correctamente separados, sin mezcla. Documentacion actualizada (README.md, docs/store-readiness-status.md). Sin AAB compilado; pendiente autorizacion de Cesar para proxima version.

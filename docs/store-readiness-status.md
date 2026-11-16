@@ -1,6 +1,10 @@
 # CoParenting MX — Estado de preparación para Google Play
 
-## Nota 2026-11-15
+## Nota 2026-11-15 (b) — Split Perfil / Ajustes de Familia
+
+Cambio de UI/UX en código, aún **sin publicar**: el ícono de perfil del Dashboard ahora abre `ProfileScreen` (solo personal: foto, tema, PIN, biometría, contraseña, dispositivos de confianza, notificación de custodia, privacidad/términos/soporte, cerrar sesión, eliminar cuenta); `SettingsScreen` quedó solo-familia (invitación, hijos, split 50/50, reportes, check-in) y se agregó un menú de 3 puntos en el Dashboard ("Ajustes de Familia" / "Registrar hijo/a"). Verificado con `flutter analyze` (0 issues), `flutter test` (20/20) y en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`). Commit `6e45d62` en `main`, ya en `origin/main`. **No se compiló AAB ni se tocó Play Console** — la siguiente versión (número de build a incrementar) espera autorización explícita de Cesar.
+
+## Nota 2026-11-15 (a)
 
 Todo lo que sigue en este documento (hasta e incluyendo "Verificación actual — 2026-10-26") es **registro histórico**, no el estado vigente. El estado actual es: `v1.2.4 (58)` publicado al 100% en el track de **Producción** de Google Play Console (release 2026-11-14/15, ver `README.md` y `collab/STATE.md`). No hay AAB pendiente de compilar ni subir — la próxima versión queda a la espera de autorización explícita del usuario.
 
