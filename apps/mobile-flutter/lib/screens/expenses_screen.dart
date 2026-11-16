@@ -17,8 +17,17 @@ import '../widgets/app_feedback.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/error_retry_card.dart';
-import '../widgets/empty_state_card.dart';
+import '../widgets/app_empty_state.dart';
+import '../widgets/filter_chips_bar.dart';
+import '../widgets/quick_actions_row.dart';
+import '../widgets/segmented_tabs.dart';
+import '../widgets/split_donut.dart';
+import '../widgets/status_badge.dart';
 import 'paywall_screen.dart';
+
+enum ExpenseTab { all, pending, settled }
+
+enum ExpenseStatusFilter { paid, pending }
 
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
@@ -36,6 +45,22 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   // Split % for party A from active custody arrangement (default 50)
   int _custodySplitPctA = 50;
   Timer? _autoRefreshTimer;
+  ExpenseTab _tab = ExpenseTab.all;
+  ExpenseStatusFilter? _statusFilter;
+
+  bool _isSettledExpense(dynamic e) =>
+      ((e['status'] as String?) ?? 'pending').toLowerCase() == 'settled';
+
+  List<dynamic> get _visibleExpenses => _expenses.where((e) {
+        final settled = _isSettledExpense(e);
+        if (_tab == ExpenseTab.pending && settled) return false;
+        if (_tab == ExpenseTab.settled && !settled) return false;
+        if (_statusFilter == ExpenseStatusFilter.paid && !settled) return false;
+        if (_statusFilter == ExpenseStatusFilter.pending && settled) {
+          return false;
+        }
+        return true;
+      }).toList();
 
   @override
   void initState() {
@@ -1676,7 +1701,7 @@ ${report['legalNotice']}
                             ),
                           ],
                         ),
-                        // Barra de Equilibrio Bipolar Visual
+                        // Dona de reparto por quien pago
                         Builder(
                           builder: (context) {
                             double totalMine = 0;
@@ -1692,10 +1717,7 @@ ${report['legalNotice']}
                             }
                             final totalSpent = totalMine + totalOther;
                             if (totalSpent <= 0) return const SizedBox.shrink();
-
                             final pctM = ((totalMine / totalSpent) * 100).round();
-                            final pctO = 100 - pctM;
-
                             return Container(
                               margin: const EdgeInsets.only(top: AppSpacing.s12),
                               padding: const EdgeInsets.all(AppSpacing.s12),
@@ -1703,7 +1725,7 @@ ${report['legalNotice']}
                                 color: isDark
                                     ? AppTheme.surfaceElevatedDark
                                     : const Color(0xFFF1F5F9),
-                                borderRadius: AppRadius.br12,
+                                borderRadius: AppRadius.br16,
                                 border: Border.all(
                                   color: isDark
                                       ? AppTheme.outlineDark
@@ -1713,57 +1735,26 @@ ${report['legalNotice']}
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          'Aporte mensual total: \$${totalSpent.toStringAsFixed(0)}',
-                                          style: AppTypography.sans(
-                                            fontSize: AppTypography.caption12,
-                                            fontWeight: FontWeight.w400,
-                                            color: isDark
-                                                ? AppTheme.onSurfaceVariantDark
-                                                : AppTheme.onSurfaceVariantLight,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        'Tú $pctM% · Otro $pctO%',
-                                        textAlign: TextAlign.right,
-                                        style: AppTypography.mono(
-                                          fontSize: AppTypography.caption12,
-                                          fontWeight: FontWeight.w700,
-                                          color: isDark
-                                              ? AppTheme.onSurfaceDark
-                                              : AppTheme.onSurfaceLight,
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    'Reparto: aporte total \$${totalSpent.toStringAsFixed(0)}',
+                                    style: AppTypography.sans(
+                                      fontSize: AppTypography.caption12,
+                                      color: isDark
+                                          ? AppTheme.onSurfaceVariantDark
+                                          : AppTheme.onSurfaceVariantLight,
+                                    ),
                                   ),
                                   AppSpacing.v8,
-                                  ClipRRect(
-                                    borderRadius: AppRadius.br32,
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          flex: pctM.clamp(1, 99),
-                                          child: Container(
-                                            height: 8,
-                                            color: theme.colorScheme.primary,
-                                          ),
-                                        ),
-                                        Expanded(
-                                          flex: pctO.clamp(1, 99),
-                                          child: Container(
-                                            height: 8,
-                                            color: isDark
-                                                ? AppTheme.secondaryDark
-                                                : AppTheme.secondaryLight,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                  SplitDonut(
+                                    centerLabel: '$pctM%',
+                                    segments: [
+                                      DonutSegment('Tú', totalMine, theme.colorScheme.primary),
+                                      DonutSegment(
+                                        'Otro padre/madre',
+                                        totalOther,
+                                        isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -1984,25 +1975,76 @@ ${report['legalNotice']}
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Gastos Recientes',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.onSurface,
-                          ),
+                        QuickActionsRow(
+                          actions: [
+                            QuickAction(
+                              icon: Icons.add_circle_outline,
+                              label: 'Agregar gasto',
+                              onTap: _showAddExpenseDialog,
+                            ),
+                            QuickAction(
+                              icon: Icons.upload_file_outlined,
+                              label: 'Subir comprobante',
+                              onTap: _showAddExpenseDialog,
+                            ),
+                            QuickAction(
+                              icon: Icons.handshake_outlined,
+                              label: 'Liquidar',
+                              onTap: () {
+                                if (iOwe > 0) {
+                                  _showSettleDialog(amount: iOwe.toDouble());
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('No tienes saldo por liquidar.'),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
+                        AppSpacing.v16,
+                        AppSegmentedTabs<ExpenseTab>(
+                          values: ExpenseTab.values,
+                          value: _tab,
+                          labelOf: (t) => switch (t) {
+                            ExpenseTab.all => 'Todos',
+                            ExpenseTab.pending => 'Pendientes',
+                            ExpenseTab.settled => 'Liquidados',
+                          },
+                          onChanged: (t) => setState(() => _tab = t),
+                        ),
+                        AppSpacing.v8,
+                        FilterChipsBar<ExpenseStatusFilter>(
+                          options: ExpenseStatusFilter.values,
+                          selected: _statusFilter,
+                          labelOf: (f) => f == ExpenseStatusFilter.paid ? 'Pagado' : 'Pendiente',
+                          onChanged: (f) => setState(() => _statusFilter = f),
+                          shown: _visibleExpenses.length,
+                          total: _expenses.length,
+                        ),
+                        AppSpacing.v8,
                         if (_expenses.isEmpty)
-                          EmptyStateCard(
-                            isCompact: true,
-                            icon: Icons.account_balance_wallet_outlined,
-                            title: 'Cuentas claras y al día',
-                            description: 'No hay gastos pendientes este mes. Registra colegiaturas, medicamentos o uniformes compartidos para conciliar con transparencia.',
-                            actionLabel: 'Registrar Gasto',
-                            onActionPressed: _showAddExpenseDialog,
+                          AppEmptyState(
+                            icon: Icons.receipt_long_outlined,
+                            title: 'Aún no hay gastos',
+                            message: 'Registren juntos lo que necesita su hijo/a y el reparto queda claro para ambos.',
+                            actionLabel: 'Agrega tu primer gasto',
+                            onAction: _showAddExpenseDialog,
+                          )
+                        else if (_visibleExpenses.isEmpty)
+                          AppEmptyState(
+                            icon: Icons.filter_list_off,
+                            title: 'Sin gastos con este filtro',
+                            message: 'Cambia o limpia los filtros para ver el resto.',
+                            actionLabel: 'Limpiar filtros',
+                            onAction: () => setState(() {
+                              _tab = ExpenseTab.all;
+                              _statusFilter = null;
+                            }),
                           ),
-                        ..._expenses.map((expense) {
+                        ..._visibleExpenses.map((expense) {
                           final isMine =
                               (expense['paidByUserId'] ??
                                   expense['paid_by_user_id']) ==
@@ -2251,32 +2293,9 @@ ${report['legalNotice']}
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusBg,
-                      borderRadius: AppRadius.br12,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isSettled) ...[
-                          const Icon(Icons.check, size: 12, color: Color(0xFF16A34A)),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                          statusLabel,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: statusColor,
-                          ),
-                        ),
-                      ],
-                    ),
+                  StatusBadge(
+                    label: isSettled ? 'Pagado' : 'Pendiente',
+                    tone: isSettled ? BadgeTone.success : BadgeTone.warning,
                   ),
                 ],
               ),

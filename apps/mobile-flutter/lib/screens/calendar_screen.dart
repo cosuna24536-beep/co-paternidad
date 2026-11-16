@@ -14,6 +14,9 @@ import '../widgets/calendar_export_bottom_sheet.dart';
 import 'custody_history_screen.dart';
 import 'custody_holidays_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_empty_state.dart';
+import '../widgets/week_strip.dart';
+import 'custody_setup_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -1332,8 +1335,44 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ),
 
+                // ── Tira semanal por padre ──
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s16,
+                    AppSpacing.s12,
+                    AppSpacing.s16,
+                    0,
+                  ),
+                  child: WeekStrip(
+                    weekStart: startOfWeek(_selectedDay ?? today),
+                    today: today,
+                    selected: _selectedDay,
+                    ownerOf: _isParentADay,
+                    hasEvents: (d) => _eventsForDay(d).isNotEmpty,
+                    onSelect: (d) {
+                      AppHaptics.selection();
+                      setState(() => _selectedDay = d);
+                    },
+                    mineColor: theme.colorScheme.primary,
+                    otherColor: const Color(0xFF7C3AED),
+                  ),
+                ),
+
                 // ── Eventos del día seleccionado ──
-                if (_selectedDay != null)
+                if (_selectedDay != null && _events.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: AppEmptyState(
+                      icon: Icons.event_outlined,
+                      title: 'Aún no hay eventos',
+                      message: 'Configura el horario de custodia y verán los turnos de su hijo/a en un solo lugar.',
+                      actionLabel: 'Configura tu horario de custodia',
+                      onAction: () => Navigator.of(context)
+                          .push(MaterialPageRoute(builder: (_) => const CustodySetupScreen()))
+                          .then((_) => _loadEvents()),
+                    ),
+                  )
+                else if (_selectedDay != null)
                   selectedEvents.isEmpty
                       ? Padding(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
@@ -1354,6 +1393,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 .toList(),
                           ),
                         ),
+                if (_events.isNotEmpty) _buildAgenda(theme, today),
                   ],
                 ),
               ),
@@ -1373,6 +1413,32 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 onPressed: _showAddEventDialog,
               ),
             ),
+    );
+  }
+
+  /// Agenda de los próximos 14 días agrupada por día (Hoy / Mañana / fecha).
+  Widget _buildAgenda(ThemeData theme, DateTime today) {
+    final groups = groupByDay<dynamic>(
+      _events,
+      (e) => DateTime.tryParse(
+        (e['eventDate'] as String? ?? e['date'] as String? ?? ''),
+      ),
+      today,
+      14,
+    );
+    if (groups.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s8, AppSpacing.s16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final g in groups) ...[
+            AgendaDayHeader(label: agendaDayLabel(g.key, today)),
+            for (final e in g.value)
+              _buildEventCard(e as Map<String, dynamic>, theme),
+          ],
+        ],
+      ),
     );
   }
 

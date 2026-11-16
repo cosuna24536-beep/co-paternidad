@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+
+/// Estado vacío plano: icono neutro en círculo, una frase y CTA primario.
+class AppEmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback? onAction;
+
+  const AppEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    this.onAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final muted = isDark
+        ? AppTheme.onSurfaceVariantDark
+        : AppTheme.onSurfaceVariantLight;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.s24),
+      decoration: BoxDecoration(
+        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+        borderRadius: AppRadius.br24,
+        border: Border.all(
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isDark
+                  ? AppTheme.surfaceElevatedDark
+                  : const Color(0xFFF1F5F9),
+            ),
+            child: Icon(icon, size: 28, color: muted),
+          ),
+          AppSpacing.v16,
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTypography.sans(
+              fontSize: AppTypography.body16,
+              fontWeight: FontWeight.w700,
+              color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
+            ),
+          ),
+          AppSpacing.v8,
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.sans(
+              fontSize: AppTypography.label14,
+              height: 1.4,
+              color: muted,
+            ),
+          ),
+          if (onAction != null) ...[
+            AppSpacing.v16,
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: onAction,
+                child: Text(actionLabel),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

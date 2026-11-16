@@ -31,11 +31,13 @@ void main() {
         },
       };
 
+      final holidayDay = DateTime.now().add(const Duration(days: 1));
+      final holidayStr = holidayDay.toIso8601String().substring(0, 10);
       final holidays = [
         {
           'name': 'Día de la Madre',
-          'start_date': '2026-11-15',
-          'end_date': '2026-11-15',
+          'start_date': holidayStr,
+          'end_date': holidayStr,
           'assigned_to': 'parentA',
         }
       ];

@@ -94,3 +94,6 @@
 2026-11-15 · CC · Diagnostico UX (solo lectura): dock+rail ya visibles con etiquetas; Mensajes sin acceso (huerfano); 31 CircularProgressIndicator en 21 archivos. analyze 0 issues, test 20/20. Sin cambios de codigo.
 2026-11-15 · CC · UX-1: Mensajes como 5to destino (dock+rail), verificado en A55. UX-2 parcial: ShimmerList, TypingIndicator, pasos en reporte. analyze 0, test 20/20. Debug APK en A55, sin AAB.
 2026-11-15 · CC · UX-2: Reintentar en 4 pantallas, vacio Mensajes, pasos recibo/PDF, haptica chat, Hero diario. analyze 0, test 20/20. Debug APK a A55, sin AAB.
+
+2026-11-16 · CC · Fase 1 parcial: widgets nuevos (StatusBadge, FilterChipsBar, AppSegmentedTabs, QuickActionsRow, SplitDonut, AppEmptyState, WeekStrip/agenda Hoy-Mañana) en Gastos, Calendario y Mensajes; test calendar_export corregido (fecha fija vencida). analyze 0, test 30/30, APK debug en A55 verificado, capturas en marketing/store-screenshots/fase1-2026-11-16/. Pendientes y 6 preguntas en STATE.md. Sin push, sin AAB.
+Reporte final: hechos puntos 6 y 7 completos y 4 completo; 1, 3 y 5 con lo que permiten los datos (Pagado/Pendiente, pestañas, dona por quien pago); 2, 8 y 9 detenidos esperando decision de Cesar.

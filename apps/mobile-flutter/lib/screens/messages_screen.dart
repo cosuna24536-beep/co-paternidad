@@ -6,7 +6,8 @@ import 'ai_chat_screen.dart';
 import 'p2p_chat_screen.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/shimmer_loader.dart';
-import '../widgets/empty_state_card.dart';
+import '../widgets/app_empty_state.dart';
+import 'settings_screen.dart';
 import '../widgets/error_retry_card.dart';
 
 class MessagesScreen extends StatefulWidget {
@@ -113,14 +114,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     ),
                   )
                 : _familyMessages.isEmpty
-                ? EmptyStateCard(
+                ? AppEmptyState(
                     icon: Icons.chat_bubble_outline_rounded,
-                    title: 'Aún no hay mensajes',
-                    description: 'Aquí vive la comunicación con tu coparent, con registro claro y sin malentendidos. Escribe el primer mensaje.',
-                    actionLabel: 'Enviar primer mensaje',
-                    onActionPressed: () {
+                    title: 'Sin mensajes aún',
+                    message: 'Invita al otro padre o madre para comunicarse con registro claro, siempre pensando en su hijo/a.',
+                    actionLabel: 'Invita al otro padre',
+                    onAction: () {
                       Navigator.of(context)
-                          .push(MaterialPageRoute(builder: (_) => const P2pChatScreen()))
+                          .push(MaterialPageRoute(builder: (_) => const SettingsScreen()))
                           .then((_) => _loadMessages());
                     },
                   )
