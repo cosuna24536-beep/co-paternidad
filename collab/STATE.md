@@ -1,9 +1,10 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-15 · AG
+Última actualización: 2026-11-15 · CC
 
 ## Snapshot
 
+- Rama `main` actualizada con merge fast-forward de `ux/reglas-ux` (`d1597a5`); pendiente push a `origin/main`.
 - Rama `main` sincronizada con `origin/main` (árbol de trabajo limpio).
 - **Release v1.2.4 (58) publicado a PRODUCCIÓN en Google Play Console** (Edit ID `09138104642151066519`, SHA1 `e8486e2e70be1f42159b3cbfab8f9e5de1388687`):
   - Incluye la normalización exhaustiva sobre 25 screens y 14 widgets (`799fdeb` — 0 desviaciones en radios `12/16/24/32`, espaciados `4..32` y fuentes `12..44`), fix de pantalla negra en Ficha Médica (`50721a8`) y hotfix API (`d23d2fe`).
@@ -20,7 +21,7 @@
 
 ## Haciendo
 
-- Libre. Rama `ux/reglas-ux` actualizada con corrección de 3 detalles UI (padding inferior/FAB por encima del dock en Calendario/Gastos y otras vistas vacías, despeje de botón `+` en Salud/Crecimiento sin tapar sello OMS ni historial, y renderizado Markdown en burbujas IA), compilada a APK debug (`229.62 MB`), validada en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`; `flutter analyze` 0 issues, `flutter test` 20/20 passing) y completadas las 5 capturas `1080x2340` modo oscuro en `marketing/store-screenshots/ux-2026-11-15-v2/` (`00_inicio.png` a `04_expediente.png`, con gasto de ejemplo registrado en `reviewer@coparentingmx.test`); pendiente de revisión/aprobación del usuario para merge a `main`.
+- Libre. Rama `ux/reglas-ux` mergeada a `main` (fast-forward, `d1597a5`) con autorización del usuario: 3 detalles UI corregidos (padding inferior/FAB por encima del dock en Calendario/Gastos y otras vistas vacías, despeje de botón `+` en Salud/Crecimiento sin tapar sello OMS ni historial, y renderizado Markdown en burbujas IA), `flutter analyze` 0 issues y `flutter test` 20/20 passing reverificados en `main`. Pendiente: push a `origin/main`.
 
 ## Siguiente
 
