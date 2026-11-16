@@ -1,5 +1,9 @@
 # CoParenting MX — Estado de preparación para Google Play
 
+## Nota 2026-11-15
+
+Todo lo que sigue en este documento (hasta e incluyendo "Verificación actual — 2026-10-26") es **registro histórico**, no el estado vigente. El estado actual es: `v1.2.4 (58)` publicado al 100% en el track de **Producción** de Google Play Console (release 2026-11-14/15, ver `README.md` y `collab/STATE.md`). No hay AAB pendiente de compilar ni subir — la próxima versión queda a la espera de autorización explícita del usuario.
+
 ## Verificación actual — 2026-10-26
 
 - Producción: Play Console reporta `1.0.24 (46)` publicado al 100%.

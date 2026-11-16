@@ -49,7 +49,7 @@ marketing/          # Landing page, videos, campañas
 | Push / Crashes | Firebase (Messaging, Crashlytics) |
 | Monetización | RevenueCat (`purchases_flutter` v9) |
 | Almacenamiento seguro | `flutter_secure_storage` para tokens |
-| Marketing videos | Python + Pillow + FFmpeg |
+| Marketing videos | Python + Pillow + FFmpeg (v1) / Remotion (v2) — nunca IA generativa tipo Veo/Flow |
 
 ## Convenciones Flutter
 
