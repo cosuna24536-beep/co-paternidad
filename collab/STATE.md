@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-16 · CC (Fase 1 parcial; 5 preguntas para Cesar abajo)
+Última actualización: 2026-11-16 · CC (Fase 1 completa y verificada; API prod pendiente de despliegue)
 
 ## Snapshot
 
@@ -15,14 +15,14 @@
 - Galería Google Play Store v1.2.3/v1.2.4: 6 láminas HD activas en tienda (Edit ID `17006254860599530961`).
 - APK release `v1.2.4 (58)` instalado y verificado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`).
 
-## PREGUNTAS PARA CESAR (Fase 1, bloqueadas; CC detenido en estos puntos)
+## Fase 1 COMPLETA (commit da9f312, verificada 2026-11-16 en A55)
 
-1. Vencido/Borrador (punto 1): el backend solo tiene status pending/settled; no hay fecha de vencimiento ni borradores. Hecho: chips Pagado/Pendiente. Opciones: (a) dejarlo asi, (b) agregar columnas en API (logica nueva).
-2. Deshacer (punto 2): no existe endpoint para eliminar gastos. Para "Deshacer al registrar" hay que (a) crear DELETE /expenses/:id en API, o (b) retrasar 5 s el guardado en el cliente (riesgo si se cierra la app). No hay eliminar gasto en la app. Cual?
-3. Categoria (puntos 3 y 5): los gastos no tienen categoria. Hecho: dona de reparto por quien pago (Tu / Otro) y pestañas Todos/Pendientes/Liquidados. Falta "Balance / Por categoria" y dona por categoria: requiere campo categoria (API + formulario). Aprobar?
-4. "Subir comprobante" (punto 4): hoy abre el formulario de nuevo gasto (que incluye comprobante). No hay endpoint para adjuntar a un gasto existente. Es lo esperado o debe adjuntar a gasto existente (API nueva)?
-5. Alertas (punto 8): no hay datos de alerta con "comparacion" ni historial mas alla del Centro de actividad (log). Que alertas son (ej. gasto sobre promedio)? Necesita definicion y logica.
-6. Onboarding (punto 9): hoy hay intro de 5 slides pre-login (con copy "7 días gratis"). El punto pide un asistente post-registro (hijo/a, custodia, plan) con datos reales, y "plan" toca paywall. Reescribir la intro con barra de progreso, o crear el asistente nuevo? Tambien: el copy "7 días gratis" choca con la preferencia "Comienza gratis".
+Las 8 decisiones de Cesar aplicadas y vistas en dispositivo: borrador local, fecha limite/Vencido, Deshacer 5 s, categoria fija (7), comprobante a gasto existente, alertas derivadas (tarjeta "Gasto sin comprobante" en Inicio), onboarding "Comienza gratis" + asistente post-registro omitible con nombre real del hijo/a, calendario sin morado. analyze 0, test 43/43. Capturas: marketing/store-screenshots/f1v_*.png.
+
+## PENDIENTE DE DESPLIEGUE API (produccion NO tiene los cambios)
+
+Verificado: POST .../expenses/:id/evidence responde 404 en https://coparenting-api.caalisolutions.com (health 200). Sin esto, categoria, fecha limite y adjuntar comprobante no persisten en prod. Pasos (requieren autorizacion de Cesar; no se hicieron):
+1. Backup de la BD de prod. 2. Aplicar apps/api/src/migrations/022_expense_category_due_date.sql (ADD COLUMN IF NOT EXISTS, segura). 3. Reconstruir y reiniciar contenedor coparenting-api en el homeserver con apps/api de da9f312. 4. Probar: POST evidence debe dar 401 (no 404) y crear un gasto con category/dueDate.
 
 ## Locks
 
@@ -30,7 +30,7 @@
 
 ## Haciendo
 
-- Fase 1 HECHO (ver LOG): 1 parcial, 3 parcial, 4, 5 parcial, 6, 7. Pendiente: 2, 8, 9 y partes de 1/3/5 (ver preguntas). Rama main, sin push.
+- Fase 1 HECHO y verificado (ver arriba). Rama main, sin push. Pendiente solo despliegue API.
 - Libre. CC: separado el ícono de perfil (ahora solo personal: foto, tema, PIN, biometría, contraseña, dispositivos de confianza, notificación de custodia, cerrar sesión, eliminar cuenta — nueva `ProfileScreen`) de los ajustes de familia (invitación, split 50/50, registrar hijo, exportes, check-in — se quedan en `SettingsScreen`), con un menú de 3 puntos nuevo en el Dashboard ("Ajustes de Familia" / "Registrar hijo/a"). Verificado EN VIVO en Samsung Galaxy A55 (capturas de pantalla ADB): ambas pantallas quedan correctamente separadas, sin mezcla. `flutter analyze` 0 issues, `flutter test` 20/20 passing. Commit `6e45d62` ya en `origin/main`. Documentación actualizada (`README.md`, `docs/store-readiness-status.md`). **No se compiló AAB ni se tocó Play Console** — próxima versión espera autorización explícita de Cesar.
 
 ## Siguiente
