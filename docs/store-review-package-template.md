@@ -31,13 +31,13 @@ The available plans are Gratis, `Familiar Esencial` and `Familiar Plus IA`:
 
 - Product ID: `essential_monthly`
 - Price: `$69 MXN/mes`
-- Trial: 14 days
+- Trial: 7 days
 - Entitlement: `essential_access`
 - Scope: one family space, not one individual user.
 
-- Plus monthly: `$139 MXN/mes`; Plus annual: `$999 MXN/año`.
+- Plus monthly: `$119 MXN/mes`; Plus annual: `$899 MXN/año`.
 - Esencial includes 10 AI calls/month. Plus includes 25/month and up to 10
-  during its 10-day trial. Esencial trial: 14 days.
+  during its 7-day trial. Esencial trial: 7 days.
 
 The app does not include external web payment links for unlocking mobile
 digital features. Subscription management opens the native Apple or Google

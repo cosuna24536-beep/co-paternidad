@@ -305,12 +305,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 AppSpacing.v16,
                 _buildNote(
                   cs,
-                  Icons.verified_user_outlined,
-                  'Garantía de reembolso de 30 días. Si no es para ti, te devolvemos tu dinero.',
-                ),
-                AppSpacing.v12,
-                _buildNote(
-                  cs,
                   Icons.shield_outlined,
                   'Google Play mostrará tu método de pago y la fecha del primer cobro si la oferta está disponible para tu cuenta. Se renueva al precio y periodo del plan elegido, salvo que canceles antes desde Google Play.',
                 ),

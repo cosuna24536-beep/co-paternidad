@@ -21,7 +21,7 @@ Last local review: 2026-10-26.
 
 - Commercial model: Gratis, Familiar Esencial and Familiar Plus IA. Esencial
   includes up to 10 AI consultations per family/month; Plus includes 25/month
-  and up to 10 during its 10-day trial. The permanent Gratis tier has no AI.
+  and up to 10 during its 7-day trial. The permanent Gratis tier has no AI.
 - Children are profiles/data only, not app users.
 - The current build has no ads or third-party advertising SDK. Advertising was
   canceled and is not part of the current commercial plan.

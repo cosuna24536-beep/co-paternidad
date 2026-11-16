@@ -6,7 +6,7 @@ screenshots or privacy answers that do not match the real production build.
 ## Launch Scope
 
 - Launch plans: Gratis, `Familiar Esencial` and `Familiar Plus IA`.
-- Visible product: `essential_monthly`, `$69 MXN/mes`, 14-day trial.
+- Visible product: `essential_monthly`, `$69 MXN/mes`, 7-day trial.
 - Plus products: `plus_ia_monthly` and `plus_ia_yearly`, configured in Play
   Console and RevenueCat; reverify availability before submission.
 - No external web payment links for mobile digital unlocks.
@@ -62,7 +62,7 @@ Avoid screenshots that show:
 - Store metadata draft: `docs/store-submission-metadata.md`.
 - Subtitle/short description: focus on calendario, gastos, documentos and Centro
   de Acuerdos for family coordination.
-- Subscription copy must mention family-level access, 14-day trial, monthly
+- Subscription copy must mention family-level access, 7-day trial, monthly
   renewal, and cancellation through Apple or Google.
 - Do not describe the product as legal mediation, custody advice, diagnosis, or
   automated dispute resolution.

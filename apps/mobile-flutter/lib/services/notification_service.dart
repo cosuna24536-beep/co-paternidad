@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../main.dart';
+import '../models/subscription.dart';
 import '../widgets/device_approval_dialog.dart';
 
 @pragma('vm:entry-point')
@@ -334,6 +335,56 @@ class NotificationService {
   Future<void> cancelWeeklyReminder() async {
     await _notificationsPlugin.cancel(id: _weeklyReminderId);
     debugPrint('[Notifications] Recordatorio semanal cancelado.');
+  }
+
+  static const int _trialReminderId = 1003;
+
+  /// Recordatorio del Día 5: se agenda solo con prueba activa y suena 2 días
+  /// antes de que termine. Si ya pagó, canceló o venció, se cancela.
+  Future<void> syncTrialReminder(Subscription sub) async {
+    try {
+      final end = sub.currentPeriodEndsAt;
+      if (!sub.isTrialing || end == null) {
+        await _notificationsPlugin.cancel(id: _trialReminderId);
+        return;
+      }
+      if (!_isInitialized) await init();
+      final location = tz.getLocation('America/Mexico_City');
+      final when = tz.TZDateTime.from(
+        end.subtract(const Duration(days: 2)),
+        location,
+      );
+      if (!when.isAfter(tz.TZDateTime.now(location))) {
+        await _notificationsPlugin.cancel(id: _trialReminderId);
+        return;
+      }
+      await _notificationsPlugin.zonedSchedule(
+        id: _trialReminderId,
+        title: 'Tu prueba gratis termina en 2 días',
+        body: 'El cobro llega el Día 7. Puedes cancelar antes desde Google Play.',
+        scheduledDate: when,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            channelId,
+            channelName,
+            channelDescription: channelDescription,
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+            icon: '@mipmap/ic_launcher',
+          ),
+          iOS: DarwinNotificationDetails(
+            presentAlert: true,
+            presentBadge: false,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: 'trial_reminder',
+      );
+      debugPrint('[Notifications] Recordatorio Día 5 agendado: $when');
+    } catch (e) {
+      debugPrint('[Notifications] Error agendando recordatorio Día 5: $e');
+    }
   }
 
   static const int _custodyReminderId = 1002;

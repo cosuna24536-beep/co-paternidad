@@ -18,7 +18,7 @@ copy or directly inside Play Console review notes.
 - License tester password: _________________
 - Test family name: (use fictional, e.g. "Familia Prueba")
 - Test adult role used during review: payer or coParent
-- Subscription state during review: 14-day trial active via Google Play license tester
+- Subscription state during review: 7-day trial active via Google Play license tester
 - Confirms no real minors data: yes — review account uses fictional child profile names only
 
 ## App Context For Reviewers
@@ -40,10 +40,10 @@ responsible for reviewing and confirming their own decisions.
 - Visible plan: `Familiar Esencial`
 - Product ID: `essential_monthly`
 - Price: $69 MXN/mes
-- Free trial: 14 days
+- Free trial: 7 days
 - Entitlement: `essential_access`
 - Scope: one family space — one payer unlocks the space for all authorized family adults
-- `Familiar Plus IA`: `$139 MXN/mes` or `$999 MXN/año`; 10-day trial,
+- `Familiar Plus IA`: `$119 MXN/mes` or `$899 MXN/año`; 7-day trial,
   25 AI calls/month and up to 10 during the trial.
 
 Subscription management opens the native Google Play subscription management
@@ -69,7 +69,7 @@ Selected-data deletion page: `https://coparentingmx-legal.web.app/legal/delete-d
 2. Register with the license tester account.
 3. Create a test family (use fictional name and fictional child profile names).
 4. Explore calendar, expenses, agreements, and documents.
-5. Tap the subscription banner — review `Familiar Esencial` at $69 MXN with 14-day trial.
+5. Tap the subscription banner — review `Familiar Esencial` at $69 MXN with 7-day trial.
 6. Confirm the subscription is family-scoped (not per-user).
 7. Navigate to `Configuración > Cuenta`:
    - Verify data export and account deletion flows are reachable.

@@ -3,6 +3,7 @@ import 'api_client.dart';
 import 'auth_service.dart';
 import 'offline_cache_service.dart';
 import '../models/subscription.dart';
+import 'notification_service.dart';
 
 class FamilyService {
   /// Claves de cargas que fallaron sin cache (para mostrar Reintentar).
@@ -81,9 +82,11 @@ class FamilyService {
     try {
       final response = await ApiClient.request('/families/$_familyId');
       if (response != null && response['subscription'] != null) {
-        return Subscription.fromJson(
+        final sub = Subscription.fromJson(
           Map<String, dynamic>.from(response['subscription']),
         );
+        await NotificationService().syncTrialReminder(sub);
+        return sub;
       }
     } catch (e) {
       debugPrint('Error fetching subscription: $e');

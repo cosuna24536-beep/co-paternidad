@@ -17,9 +17,9 @@ service providers. Firebase Hosting serves the legal pages only.
 - Launch plans:
   - `Gratis`: $0 permanente, coordinación básica sin IA y sin anuncios; la
     integración publicitaria fue cancelada.
-  - `Familiar Esencial`: $69.00 MXN / mes (14 días de prueba, 10 consultas IA por familia/mes después de la prueba).
-  - `Familiar Plus IA (Mensual)`: $139.00 MXN / mes (10 días de prueba, 10 consultas IA en trial y 25 al mes después).
-  - `Familiar Plus IA (Anual)`: $999.00 MXN / año (10 días de prueba, 10 consultas IA en trial y 25 al mes después).
+  - `Familiar Esencial`: $69.00 MXN / mes (7 días de prueba, 10 consultas IA por familia/mes después de la prueba).
+  - `Familiar Plus IA (Mensual)`: $119.00 MXN / mes (7 días de prueba, 10 consultas IA en trial y 25 al mes después).
+  - `Familiar Plus IA (Anual)`: $899.00 MXN / año (7 días de prueba, 10 consultas IA en trial y 25 al mes después).
 
 ## Public URLs
 
@@ -74,11 +74,11 @@ custodia, padres, Mexico
 
 Configured Play products (verify status again before review):
 
-- `essential_monthly`: Familiar Esencial, `$69 MXN/mes`, prueba de 14 días,
+- `essential_monthly`: Familiar Esencial, `$69 MXN/mes`, prueba de 7 días,
   `essential_access`.
-- `plus_ia_monthly`: Familiar Plus mensual, `$139 MXN/mes`, prueba de 10 días,
+- `plus_ia_monthly`: Familiar Plus mensual, `$119 MXN/mes`, prueba de 7 días,
   `essential_access` y `ai_access`.
-- `plus_ia_yearly`: Familiar Plus anual, `$999 MXN/año`, prueba de 10 días,
+- `plus_ia_yearly`: Familiar Plus anual, `$899 MXN/año`, prueba de 7 días,
   `essential_access` y `ai_access`.
 - Cuotas IA: Esencial 10 por mes; Plus 25 por mes y máximo 10 durante la prueba.
 - Alcance: una suscripción cubre el espacio familiar.
@@ -102,7 +102,7 @@ Prepared but hidden until later review:
 - Children are profiles/data only in v1. They do not sign in, message, vote or
   receive notifications.
 - There are no external web payment links for digital unlocks.
-- Plus IA includes 25 calls/month and up to 10 during its 10-day trial.
+- Plus IA includes 25 calls/month and up to 10 during its 7-day trial.
 
 Local guard: `npm run mobile:check:store-review-flows` keeps these review notes
 aligned with the mobile UI by checking for account deletion, data export,

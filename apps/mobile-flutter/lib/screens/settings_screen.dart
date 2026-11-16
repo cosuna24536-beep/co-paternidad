@@ -853,7 +853,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: LinearProgressIndicator(
-                      value: (sub.trialDaysLeft / 10.0).clamp(0.0, 1.0),
+                      value: (sub.trialDaysLeft / 7.0).clamp(0.0, 1.0),
                       backgroundColor: isDark
                           ? const Color(0xFF334155)
                           : const Color(0xFFEDE9FE),
@@ -865,7 +865,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${sub.trialDaysLeft} de 10 días de prueba restantes',
+                    '${sub.trialDaysLeft} de 7 días de prueba restantes',
                     style: AppTypography.mono(
                       fontSize: AppTypography.caption12,
                       fontWeight: FontWeight.w600,

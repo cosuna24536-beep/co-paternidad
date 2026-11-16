@@ -18,9 +18,9 @@
 | Plan | Precio | Prueba | IA | Entitlements |
 | --- | ---: | ---: | ---: | --- |
 | Gratis | $0 | Sin prueba | Sin IA, sin anuncios | Ninguno |
-| Esencial mensual | $69 MXN/mes | 14 días | 10 consultas/mes | `essential_access` |
-| Plus mensual | $139 MXN/mes | 10 días | 25 consultas/mes; máximo 10 en prueba | `essential_access`, `ai_access` |
-| Plus anual | $999 MXN/año | 10 días | 25 consultas/mes; máximo 10 en prueba | `essential_access`, `ai_access` |
+| Esencial mensual | $69 MXN/mes | 7 días | 10 consultas/mes | `essential_access` |
+| Plus mensual | $119 MXN/mes | 7 días | 25 consultas/mes; máximo 10 en prueba | `essential_access`, `ai_access` |
+| Plus anual | $899 MXN/año | 7 días | 25 consultas/mes; máximo 10 en prueba | `essential_access`, `ai_access` |
 
 Las funciones Esencial están disponibles durante su prueba y suscripción; la
 IA limitada es parte de Esencial. Gratis permanece sin IA. Si la cuota de IA

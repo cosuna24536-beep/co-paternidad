@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-16 · CC (despliegue API Fase 4 + migracion 023)
+Última actualización: 2026-11-16 · CC (garantia 30d quitada, recordatorio Dia 5 local, copy 7 dias)
 
 ## Snapshot
 

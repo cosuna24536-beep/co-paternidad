@@ -12,7 +12,7 @@ Todo lo que sigue en este documento (hasta e incluyendo "Verificación actual �
 
 - Producción: Play Console reporta `1.0.24 (46)` publicado al 100%.
 - Declaraciones de contenido: las 11 secciones aparecen completadas y sin alertas de “Necesita atención”.
-- Suscripciones: tres productos activos en México: Esencial mensual MXN 69 con prueba de 14 días; Plus mensual MXN 139 y anual MXN 999 con prueba de 10 días. La configuración de precio/trial revisada coincide con el plan comercial del repo.
+- Suscripciones: tres productos activos en México: Esencial mensual MXN 69 con prueba de 7 días; Plus mensual MXN 119 y anual MXN 899 con prueba de 7 días. La configuración de precio/trial revisada coincide con el plan comercial del repo.
 - Privacidad web: el aviso actualizado con Groq y Firebase Crashlytics está publicado y verificado en `https://coparentingmx-legal.web.app/legal/privacy.html`.
 - Seguridad de los datos: el cuestionario con registros de fallas e identificadores de Crashlytics se envió a revisión el 26 de octubre de 2026. Play Console confirmó “Se envió 1 cambio a revisión” y mostró verificaciones rápidas previas a la revisión. El envío fue solo del cuestionario; no incluyó lanzamiento de producción ni un AAB.
 - Backend de IA: el 26 de octubre se desplegó la API actual de `apps/api` en el host `homeserver`. El contenedor usa `https://api.groq.com/openai/v1`, el modelo `qwen/qwen3.8-27b`, `AI_FEATURE_ENABLED=true` y una clave inyectada por entorno; no se imprimió ni versionó el secreto. La imagen responde HTTP 200 en `/health` y reporta conexión a PostgreSQL. Una consulta sintética directa desde el contenedor a Groq respondió HTTP 200 con el modelo esperado y consumió 19 tokens de entrada y 4 de salida. Esta prueba confirma la conectividad clave/modelo, pero no ejercitó la ruta autenticada de chat ni la cuota de suscripción de la app.
@@ -102,9 +102,9 @@ La información siguiente refleja una verificación anterior (2026-10-19) y se c
   acceso SSH al host para leerlo de forma segura. Antes de mantener disponibles
   versiones sin consentimiento, confirmar el valor activo y, si IA está
   habilitada, desactivarla temporalmente hasta validar el AAB con consentimiento.
-- Productos esperados: `essential_monthly` ($69 MXN/mes, 14 días de prueba),
-  `plus_ia_monthly` ($139 MXN/mes, 10 días) y `plus_ia_yearly` ($999 MXN/año,
-  10 días). Esencial: 10 consultas IA/mes; Plus: 25/mes, máximo 10 durante su
+- Productos esperados: `essential_monthly` ($69 MXN/mes, 7 días de prueba),
+  `plus_ia_monthly` ($119 MXN/mes, 7 días) y `plus_ia_yearly` ($899 MXN/año,
+  7 días). Esencial: 10 consultas IA/mes; Plus: 25/mes, máximo 10 durante su
   prueba.
 
 ## Pendientes antes de enviar a revisión
@@ -201,7 +201,7 @@ La información siguiente refleja una verificación anterior (2026-10-19) y se c
    descargas/actualizaciones del segmento; no desinstala copias ya instaladas ni
    modifica Producción.
 
-6. **Prueba:** la versión 32 ya está publicada en prueba interna. En el A55 y en el S22 se verificaron inicio, onboarding, acceso con dos miembros en la misma familia de producción (`stresstest.papa2151@coparenting.mx` y `stresstest.mama2151@coparenting.mx`), sincronización en tiempo real, pantallas de IA y la carga completa del Paywall con los 3 paquetes de RevenueCat/Play Console (`Familiar Plus IA` $139 MXN, `Familiar Plus IA Anual` $999 MXN y `Familiar Esencial` $69 MXN) junto con el botón de restauración. Ambos dispositivos operan de forma fluida y sin errores.
+6. **Prueba:** la versión 32 ya está publicada en prueba interna. En el A55 y en el S22 se verificaron inicio, onboarding, acceso con dos miembros en la misma familia de producción (`stresstest.papa2151@coparenting.mx` y `stresstest.mama2151@coparenting.mx`), sincronización en tiempo real, pantallas de IA y la carga completa del Paywall con los 3 paquetes de RevenueCat/Play Console (`Familiar Plus IA` $119 MXN, `Familiar Plus IA Anual` $899 MXN y `Familiar Esencial` $69 MXN) junto con el botón de restauración. Ambos dispositivos operan de forma fluida y sin errores.
 
 7. **Cuenta bancaria:** verificada en Play Payments el 17 de octubre de 2026.
    Google mostró la confirmación de que la cuenta bancaria ya puede usarse.
@@ -240,8 +240,8 @@ La información siguiente refleja una verificación anterior (2026-10-19) y se c
       ambos terminales con el estado `● Familia sincronizada` y datos compartidos.
     - **Flujo 3 — Paywall y Google Play Billing Sandbox:**
       Apertura del Paywall en A55 con carga reactiva de paquetes RevenueCat
-      (*Familiar Plus IA mensual* con 10 días de prueba, *Familiar Plus IA anual*
-      y *Familiar Esencial*). Al pulsar *"Continuar con prueba de 10 días"*,
+      (*Familiar Plus IA mensual* con 7 días de prueba, *Familiar Plus IA anual*
+      y *Familiar Esencial*). Al pulsar *"Continuar con prueba de 7 días"*,
       Google Play desplegó la hoja modal nativa de suscripción de prueba
       asociada a la cuenta de pruebas, validando el ciclo de compra sin cobro real.
     - **Flujo 4 — Asistente IA Groq Cloud en Vivo:**

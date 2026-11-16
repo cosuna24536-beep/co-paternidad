@@ -13,13 +13,14 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
   });
 
-  testWidgets('muestra precios MXN, garantia y linea de tiempo', (t) async {
+  testWidgets('muestra precios MXN y linea de tiempo', (t) async {
     await t.binding.setSurfaceSize(const Size(412, 2400));
     await t.pumpWidget(_app());
     expect(find.text('\$119 MXN'), findsOneWidget);
     expect(find.text('\$69 MXN'), findsOneWidget);
     expect(find.text('MÁS POPULAR'), findsOneWidget);
-    expect(find.textContaining('30 días'), findsOneWidget);
+    expect(find.textContaining('30 días'), findsNothing);
+    expect(find.textContaining('arantía'), findsNothing);
     expect(find.text('Hoy'), findsOneWidget);
     expect(find.text('Día 5'), findsOneWidget);
     expect(find.textContaining('Primer cobro: \$119 MXN'), findsOneWidget);

@@ -55,4 +55,4 @@ Google Play:
 - No screenshot includes real minors' data or account-specific private evidence.
 - Familiar Esencial is visible as the launch plan.
 - Familiar Plus IA is described with 25 monthly AI calls and up to 10 during
-  its 10-day trial.
+  its 7-day trial.
