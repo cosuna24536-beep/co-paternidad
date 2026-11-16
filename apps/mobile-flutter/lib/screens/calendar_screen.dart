@@ -17,6 +17,7 @@ import '../theme/app_theme.dart';
 import '../widgets/app_empty_state.dart';
 import '../widgets/week_strip.dart';
 import 'custody_setup_screen.dart';
+import '../widgets/app_motion.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -758,7 +759,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   bottom: bottomInset > 0 ? bottomInset + 132 : 132,
                 ),
                 child: Column(
-                  children: [
+                  children: staggerAll([
                 // ── Solicitudes de intercambio de custodia pendientes ──
                 if (_custodySwaps.any((s) => s['status'] == 'pending')) ...[
                   Padding(
@@ -1394,7 +1395,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ),
                         ),
                 if (_events.isNotEmpty) _buildAgenda(theme, today),
-                  ],
+                  ]),
                 ),
               ),
             ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../models/home_summary.dart';
 import '../theme/app_theme.dart';
+import 'app_motion.dart';
 
 BoxDecoration _cardDecoration(BuildContext context, {Color? border}) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -52,7 +53,9 @@ class HomePriorityCard extends StatelessWidget {
       );
     } else {
       final mine = r.holderId == myUserId;
-      headline = mine ? 'Hoy están contigo' : 'Hoy están con ${nameOf(r.holderId)}';
+      headline = mine
+          ? 'Hoy están contigo'
+          : 'Hoy están con ${nameOf(r.holderId)}';
       if (r.since != null) {
         lines.add('Desde ${relativeDayLabel(r.since!, now)}');
       }
@@ -69,68 +72,70 @@ class HomePriorityCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$headline. ${lines.join('. ')}',
-      child: InkWell(
-        borderRadius: AppRadius.br24,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: Container(
-          width: double.infinity,
-          constraints: const BoxConstraints(minHeight: 88),
-          padding: const EdgeInsets.all(AppSpacing.s16),
-          decoration: _cardDecoration(context, border: cs.primary),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: cs.primary.withValues(alpha: 0.12),
-                  borderRadius: AppRadius.br12,
+      child: PressFeedback(
+        child: InkWell(
+          borderRadius: AppRadius.br24,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 88),
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            decoration: _cardDecoration(context, border: cs.primary),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: cs.primary.withValues(alpha: 0.12),
+                    borderRadius: AppRadius.br12,
+                  ),
+                  child: Icon(Icons.swap_horiz_rounded, color: cs.primary),
                 ),
-                child: Icon(Icons.swap_horiz_rounded, color: cs.primary),
-              ),
-              AppSpacing.h12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      childrenLabel.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.caption12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.4,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                    AppSpacing.v4,
-                    Text(
-                      headline,
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.title22,
-                        fontWeight: FontWeight.w700,
-                        color: cs.onSurface,
-                      ),
-                    ),
-                    for (final l in lines) ...[
-                      AppSpacing.v4,
+                AppSpacing.h12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        l,
+                        childrenLabel.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.sans(
-                          fontSize: AppTypography.label14,
+                          fontSize: AppTypography.caption12,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.4,
                           color: cs.onSurfaceVariant,
                         ),
                       ),
+                      AppSpacing.v4,
+                      Text(
+                        headline,
+                        style: AppTypography.sans(
+                          fontSize: AppTypography.title22,
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                      for (final l in lines) ...[
+                        AppSpacing.v4,
+                        Text(
+                          l,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.label14,
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-            ],
+                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+              ],
+            ),
           ),
         ),
       ),
@@ -170,62 +175,69 @@ class HomeMetricsRow extends StatelessWidget {
             Expanded(
               child: Semantics(
                 button: true,
-                label: '${metrics[i].label}: ${metrics[i].value}, '
+                label:
+                    '${metrics[i].label}: ${metrics[i].value}, '
                     '${metrics[i].detail}',
-                child: InkWell(
-                  borderRadius: AppRadius.br16,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    metrics[i].onTap();
-                  },
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 96),
-                    padding: const EdgeInsets.all(AppSpacing.s12),
-                    decoration: _cardDecoration(context).copyWith(
-                      borderRadius: AppRadius.br16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(metrics[i].icon, size: 16, color: cs.primary),
-                            AppSpacing.h4,
-                            Expanded(
-                              child: Text(
-                                metrics[i].label,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.sans(
-                                  fontSize: AppTypography.caption12,
-                                  fontWeight: FontWeight.w600,
-                                  color: cs.onSurfaceVariant,
+                child: PressFeedback(
+                  child: InkWell(
+                    borderRadius: AppRadius.br16,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      metrics[i].onTap();
+                    },
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 96),
+                      padding: const EdgeInsets.all(AppSpacing.s12),
+                      decoration: _cardDecoration(
+                        context,
+                      ).copyWith(borderRadius: AppRadius.br16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                metrics[i].icon,
+                                size: 16,
+                                color: cs.primary,
+                              ),
+                              AppSpacing.h4,
+                              Expanded(
+                                child: Text(
+                                  metrics[i].label,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.caption12,
+                                    fontWeight: FontWeight.w600,
+                                    color: cs.onSurfaceVariant,
+                                  ),
                                 ),
                               ),
+                            ],
+                          ),
+                          AppSpacing.v8,
+                          Text(
+                            metrics[i].value,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.title22,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onSurface,
                             ),
-                          ],
-                        ),
-                        AppSpacing.v8,
-                        Text(
-                          metrics[i].value,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.title22,
-                            fontWeight: FontWeight.w700,
-                            color: cs.onSurface,
                           ),
-                        ),
-                        Text(
-                          metrics[i].detail,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.caption12,
-                            color: cs.onSurfaceVariant,
+                          Text(
+                            metrics[i].detail,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              color: cs.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -379,55 +391,57 @@ class TodayPlanCard extends StatelessWidget {
                   return Semantics(
                     button: true,
                     label: '${relativeDayLabel(m.day, now)}: ${m.title}',
-                    child: InkWell(
-                      borderRadius: AppRadius.br16,
-                      onTap: onOpenCalendar,
-                      child: Container(
-                        constraints: const BoxConstraints(
-                          minWidth: 132,
-                          maxWidth: 200,
-                          minHeight: 48,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.s12,
-                          vertical: AppSpacing.s8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: cs.primary.withValues(alpha: 0.08),
-                          borderRadius: AppRadius.br16,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  _milestoneIcon(m.kind),
-                                  size: 14,
-                                  color: cs.primary,
-                                ),
-                                AppSpacing.h4,
-                                Text(
-                                  relativeDayLabel(m.day, now),
-                                  style: AppTypography.sans(
-                                    fontSize: AppTypography.caption12,
-                                    fontWeight: FontWeight.w700,
+                    child: PressFeedback(
+                      child: InkWell(
+                        borderRadius: AppRadius.br16,
+                        onTap: onOpenCalendar,
+                        child: Container(
+                          constraints: const BoxConstraints(
+                            minWidth: 132,
+                            maxWidth: 200,
+                            minHeight: 48,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.s12,
+                            vertical: AppSpacing.s8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.primary.withValues(alpha: 0.08),
+                            borderRadius: AppRadius.br16,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    _milestoneIcon(m.kind),
+                                    size: 14,
                                     color: cs.primary,
                                   ),
-                                ),
-                              ],
-                            ),
-                            Text(
-                              m.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.sans(
-                                fontSize: AppTypography.caption12,
-                                color: cs.onSurface,
+                                  AppSpacing.h4,
+                                  Text(
+                                    relativeDayLabel(m.day, now),
+                                    style: AppTypography.sans(
+                                      fontSize: AppTypography.caption12,
+                                      fontWeight: FontWeight.w700,
+                                      color: cs.primary,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                          ],
+                              Text(
+                                m.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.caption12,
+                                  color: cs.onSurface,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -445,8 +459,18 @@ class TodayPlanCard extends StatelessWidget {
   static String _todayLabel(DateTime now) {
     const dias = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
     const meses = [
-      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-      'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
     ];
     return '${dias[now.weekday - 1]} ${now.day} ${meses[now.month - 1]}';
   }

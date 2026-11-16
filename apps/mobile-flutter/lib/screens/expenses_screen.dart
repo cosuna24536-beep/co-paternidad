@@ -28,6 +28,7 @@ import '../widgets/status_badge.dart';
 import '../widgets/expense_chart.dart';
 import 'expense_form_screen.dart';
 import 'paywall_screen.dart';
+import '../widgets/app_motion.dart';
 
 enum ExpenseTab { all, pending, settled }
 
@@ -1281,7 +1282,7 @@ ${report['legalNotice']}
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Column(
-                children: [
+                children: staggerAll([
                   Container(
                     margin: const EdgeInsets.fromLTRB(
                       AppSpacing.s16,
@@ -1811,7 +1812,7 @@ ${report['legalNotice']}
                     ),
                   ),
                   SizedBox(height: bottomInset > 0 ? bottomInset + 144 : 144),
-                ],
+                ]),
               ),
             ),
           ),
@@ -2637,6 +2638,7 @@ ${report['legalNotice']}
                           );
                           if (!c.mounted) return;
                           Navigator.pop(c);
+                          if (ok) AppHaptics.success();
                           _afterReview(ok, 'Gasto aprobado.');
                         },
                         style: ElevatedButton.styleFrom(

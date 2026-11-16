@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:animations/animations.dart';
 import '../app_features.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion.dart';
 import '../widgets/touchable_scale.dart';
 import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
@@ -58,7 +59,9 @@ class _MainScreenState extends State<MainScreen> {
         final isWideScreen = constraints.maxWidth >= 720;
 
         final bodyContent = PageTransitionSwitcher(
-          duration: const Duration(milliseconds: 240),
+          duration: AppMotion.reduced(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 280),
           reverse: _selectedIndex < _previousIndex,
           transitionBuilder: (child, primaryAnimation, secondaryAnimation) {
             return SharedAxisTransition(
@@ -107,10 +110,12 @@ class _MainScreenState extends State<MainScreen> {
   Widget _buildNavigationRail(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final activeColor =
-        isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8);
-    final inactiveColor =
-        isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final activeColor = isDark
+        ? const Color(0xFF60A5FA)
+        : const Color(0xFF1D4ED8);
+    final inactiveColor = isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF64748B);
 
     return NavigationRail(
       backgroundColor: isDark ? const Color(0xFF1C1E22) : Colors.white,
@@ -181,7 +186,9 @@ class _MainScreenState extends State<MainScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final inactiveColor = isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
+    final inactiveColor = isDark
+        ? const Color(0xFF94A3B8)
+        : const Color(0xFF64748B);
 
     final navItems = <_NavItemData>[
       const _NavItemData(
@@ -227,84 +234,112 @@ class _MainScreenState extends State<MainScreen> {
           child: Container(
             padding: const EdgeInsets.all(AppSpacing.s8),
             decoration: BoxDecoration(
-              color: isDark
-                  ? const Color(0xF21C1E22)
-                  : const Color(0xF8FFFFFF),
+              color: isDark ? const Color(0xF21C1E22) : const Color(0xF8FFFFFF),
               borderRadius: AppRadius.br24,
               border: Border.all(
                 color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                 width: 1.0,
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(navItems.length, (index) {
-                final item = navItems[index];
-                final isSelected = _selectedIndex == index;
-                final disableAnimations = MediaQuery.disableAnimationsOf(context);
-                final pillBgColor =
-                    isSelected ? theme.colorScheme.primary : Colors.transparent;
-                final itemFgColor =
-                    isSelected ? theme.colorScheme.onPrimary : inactiveColor;
-
-                return Expanded(
-                  child: TouchableScale(
-                    onTap: () => _onItemTapped(index),
-                    scaleDown: 0.96,
-                    semanticLabel: '${item.label}, pestaña ${index + 1} de ${navItems.length}',
-                    semanticSelected: isSelected,
-                    child: AnimatedContainer(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final disableAnimations = AppMotion.reduced(context);
+                final slot = box.maxWidth / navItems.length;
+                final primary = theme.colorScheme.primary;
+                return Stack(
+                  children: [
+                    AnimatedPositioned(
                       duration: disableAnimations
                           ? Duration.zero
-                          : const Duration(milliseconds: 180),
-                      curve: Curves.easeOutCubic,
-                      constraints: const BoxConstraints(
-                        minHeight: 48,
-                        minWidth: 48,
+                          : AppMotion.navSlide,
+                      curve: AppMotion.spring,
+                      left: slot * _selectedIndex,
+                      top: 0,
+                      bottom: 0,
+                      width: slot,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: primary.withValues(alpha: 0.18),
+                          borderRadius: AppRadius.br16,
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: AppSpacing.s8,
-                        horizontal: AppSpacing.s4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: pillBgColor,
-                        borderRadius: AppRadius.br16,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AnimatedScale(
-                            scale: (isSelected && !disableAnimations) ? 1.05 : 1.0,
-                            duration: disableAnimations
-                                ? Duration.zero
-                                : const Duration(milliseconds: 180),
-                            curve: Curves.easeOutCubic,
-                            child: Icon(
-                              isSelected ? item.activeIcon : item.icon,
-                              size: 20,
-                              color: itemFgColor,
-                            ),
-                          ),
-                          AppSpacing.v4,
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              item.label,
-                              maxLines: 1,
-                              style: AppTypography.sans(
-                                fontSize: AppTypography.caption12,
-                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                                color: itemFgColor,
+                    ),
+                    Row(
+                      children: List.generate(navItems.length, (index) {
+                        final item = navItems[index];
+                        final isSelected = _selectedIndex == index;
+                        final itemFgColor = isSelected
+                            ? primary
+                            : inactiveColor;
+                        return Expanded(
+                          child: TouchableScale(
+                            onTap: () => _onItemTapped(index),
+                            scaleDown: 0.96,
+                            semanticLabel:
+                                '${item.label}, pestaña ${index + 1} de ${navItems.length}',
+                            semanticSelected: isSelected,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                minHeight: 48,
+                                minWidth: 48,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.s8,
+                                  horizontal: AppSpacing.s4,
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    AnimatedScale(
+                                      scale: (isSelected && !disableAnimations)
+                                          ? 1.18
+                                          : 1.0,
+                                      duration: disableAnimations
+                                          ? Duration.zero
+                                          : AppMotion.navSlide,
+                                      curve: AppMotion.spring,
+                                      child: TweenAnimationBuilder<Color?>(
+                                        tween: ColorTween(end: itemFgColor),
+                                        duration: disableAnimations
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 200),
+                                        builder: (context, c, _) => Icon(
+                                          isSelected
+                                              ? item.activeIcon
+                                              : item.icon,
+                                          size: 20,
+                                          color: c,
+                                        ),
+                                      ),
+                                    ),
+                                    AppSpacing.v4,
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        item.label,
+                                        maxLines: 1,
+                                        style: AppTypography.sans(
+                                          fontSize: AppTypography.caption12,
+                                          fontWeight: isSelected
+                                              ? FontWeight.w600
+                                              : FontWeight.w400,
+                                          color: itemFgColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        );
+                      }),
                     ),
-                  ),
+                  ],
                 );
-              }),
+              },
             ),
           ),
         ),

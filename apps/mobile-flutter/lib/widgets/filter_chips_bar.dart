@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'app_motion.dart';
 
 /// Chip de filtro con objetivo táctil de 48 px.
 class AppFilterChip extends StatelessWidget {
@@ -23,38 +24,42 @@ class AppFilterChip extends StatelessWidget {
       button: true,
       selected: selected,
       label: 'Filtro $label',
-      child: InkWell(
-        borderRadius: AppRadius.br12,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.s12,
-                vertical: AppSpacing.s8,
-              ),
-              decoration: BoxDecoration(
-                color: selected ? primary.withValues(alpha: 0.12) : null,
-                borderRadius: AppRadius.br12,
-                border: Border.all(
-                  color: selected
-                      ? primary
-                      : (isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
+      child: PressFeedback(
+        child: InkWell(
+          borderRadius: AppRadius.br12,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s12,
+                  vertical: AppSpacing.s8,
                 ),
-              ),
-              child: Text(
-                label,
-                style: AppTypography.sans(
-                  fontSize: AppTypography.label14,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected
-                      ? primary
-                      : (isDark
-                          ? AppTheme.onSurfaceVariantDark
-                          : AppTheme.onSurfaceVariantLight),
+                decoration: BoxDecoration(
+                  color: selected ? primary.withValues(alpha: 0.12) : null,
+                  borderRadius: AppRadius.br12,
+                  border: Border.all(
+                    color: selected
+                        ? primary
+                        : (isDark
+                              ? AppTheme.outlineDark
+                              : AppTheme.outlineLight),
+                  ),
+                ),
+                child: Text(
+                  label,
+                  style: AppTypography.sans(
+                    fontSize: AppTypography.label14,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                    color: selected
+                        ? primary
+                        : (isDark
+                              ? AppTheme.onSurfaceVariantDark
+                              : AppTheme.onSurfaceVariantLight),
+                  ),
                 ),
               ),
             ),

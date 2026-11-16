@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../services/haptic_feedback_service.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/expense_logic.dart';
 import '../theme/app_theme.dart';
@@ -171,6 +172,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final amount = double.parse(_amount.text.trim().replaceAll(',', '.'));
     _submitted = true;
+    AppHaptics.medium();
     Navigator.pop(
       context,
       ExpenseFormResult(

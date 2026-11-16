@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_motion.dart';
 import '../theme/app_theme.dart';
 
 /// Pestañas segmentadas planas (Todos / Pendientes / Liquidados ...).
@@ -37,36 +38,39 @@ class AppSegmentedTabs<T> extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: v == value,
-                child: InkWell(
-                  borderRadius: AppRadius.br12,
-                  onTap: () => onChanged(v),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: v == value
-                          ? (isDark ? AppTheme.surfaceDark : Colors.white)
-                          : null,
-                      borderRadius: AppRadius.br12,
-                      border: v == value
-                          ? Border.all(
-                              color: isDark
-                                  ? AppTheme.outlineDark
-                                  : AppTheme.outlineLight,
-                            )
-                          : null,
-                    ),
-                    child: Text(
-                      labelOf(v),
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.label14,
-                        fontWeight:
-                            v == value ? FontWeight.w700 : FontWeight.w500,
+                child: PressFeedback(
+                  child: InkWell(
+                    borderRadius: AppRadius.br12,
+                    onTap: () => onChanged(v),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
                         color: v == value
-                            ? primary
-                            : (isDark
-                                ? AppTheme.onSurfaceVariantDark
-                                : AppTheme.onSurfaceVariantLight),
+                            ? (isDark ? AppTheme.surfaceDark : Colors.white)
+                            : null,
+                        borderRadius: AppRadius.br12,
+                        border: v == value
+                            ? Border.all(
+                                color: isDark
+                                    ? AppTheme.outlineDark
+                                    : AppTheme.outlineLight,
+                              )
+                            : null,
+                      ),
+                      child: Text(
+                        labelOf(v),
+                        style: AppTypography.sans(
+                          fontSize: AppTypography.label14,
+                          fontWeight: v == value
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: v == value
+                              ? primary
+                              : (isDark
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : AppTheme.onSurfaceVariantLight),
+                        ),
                       ),
                     ),
                   ),

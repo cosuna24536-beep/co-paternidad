@@ -9,6 +9,7 @@ import '../widgets/shimmer_loader.dart';
 import '../widgets/app_empty_state.dart';
 import 'settings_screen.dart';
 import '../widgets/error_retry_card.dart';
+import '../widgets/app_motion.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
@@ -85,7 +86,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
             AppSpacing.s16,
             MediaQuery.of(context).padding.bottom + 112,
           ),
-          children: [
+          children: staggerAll([
             if (aiFeatureEnabled)
               _buildChatItem(
                 context,
@@ -138,7 +139,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       );
                     },
                   ),
-          ],
+          ]),
         ),
       ),
     );

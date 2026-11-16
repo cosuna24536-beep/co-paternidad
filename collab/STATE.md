@@ -52,6 +52,11 @@ PENDIENTE DEPLOY (requiere autorizacion de Cesar): nuevo GET /families/:id/chat/
 Sin cambios de API (cero deploy): se reutilizan registros medicos (sintoma = tipo otro + titulo 'Sintoma: ...'; medicamento = receta 'Medicamento: ...') y diario (etiqueta '[Categoria|Hijo] texto'). Logica pura en models/expediente.dart, UI en widgets/expediente_widgets.dart. Salud: nueva pestana Resumen (tarjeta de salud: alergias, vacunas, proxima cita; atajos Registrar sintoma/cita/medicamento con chips; linea de tiempo de crecimiento = medidas + hitos; historial por fecha). Diario: 'Resumen de hoy' con anillo (categorias Comida/Sueno/Escuela/Juego/Animo con temporizador + Hito). Chat IA: atajos Registrar sintoma/cita/medicamento. AppTheme, sin gradientes, toque >=44, sin promesas medicas. analyze 0, test 82/82 (8 nuevos), APK debug en A55 (192.168.1.64:5555), capturas f7_*.png con cuenta de prueba.
 Limites: hitos/categorias viven en el diario (texto etiquetado), por eso no hay metricas por hijo en servidor; recuerdos viejos sin etiqueta se muestran igual.
 
+## Motion y micro-interacciones (2026-11-16, autorizado; sin recolor; Fase 2 sigue saltada)
+
+Nuevo widgets/app_motion.dart: AppMotion (curvas/duraciones, resorte easeOutBack, reduced-motion), StaggeredEntry/staggerAll (fundido + subida escalonada), PressFeedback (escala 0.97 + opacidad con rebote, via Listener). TouchableScale y Tactile3DButton con rebote al soltar. PressFeedback en tarjetas de Inicio, chips de filtro, pestanas segmentadas, atajos y alertas. Nav inferior: pildora que se desliza (AnimatedPositioned, primary 18%), icono activo crece 1.18 y pasa a azul primario; contenido con SharedAxis (280 ms). Entrada escalonada en Inicio, Gastos, Calendario y Mensajes. AppScrollBehavior global (inercia/rebote). Haptica al aprobar gasto y registrar gasto (envio de mensaje ya la tenia). Reducir movimiento: todo a duracion cero. analyze 0, test 86/86 (4 nuevos: test/motion_test.dart), APK debug en A55 (192.168.1.64:5555), capturas m1..m5 y video m_nav.mp4 en marketing/store-screenshots.
+Pendiente/limites: encabezado compacto al desplazar no se hizo; spinners dentro de dialogos/botones se dejaron (no son carga de pantalla); entrada escalonada no aplicada a IA ni sub-pantallas.
+
 ## Locks
 
 - Ninguno.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'app_motion.dart';
 
 class QuickAction {
   final IconData icon;
@@ -30,46 +31,51 @@ class QuickActionsRow extends StatelessWidget {
               button: true,
               label: actions[i].label,
               excludeSemantics: true,
-              child: InkWell(
-                borderRadius: AppRadius.br16,
-                onTap: actions[i].onTap,
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 72),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: AppSpacing.s12,
-                    horizontal: AppSpacing.s4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-                    borderRadius: AppRadius.br16,
-                    border: Border.all(
-                      color:
-                          isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+              child: PressFeedback(
+                child: InkWell(
+                  borderRadius: AppRadius.br16,
+                  onTap: actions[i].onTap,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 72),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.s12,
+                      horizontal: AppSpacing.s4,
                     ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        actions[i].icon,
-                        size: 24,
-                        color: theme.colorScheme.primary,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppTheme.surfaceDark
+                          : AppTheme.surfaceLight,
+                      borderRadius: AppRadius.br16,
+                      border: Border.all(
+                        color: isDark
+                            ? AppTheme.outlineDark
+                            : AppTheme.outlineLight,
                       ),
-                      AppSpacing.v4,
-                      Text(
-                        actions[i].label,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.sans(
-                          fontSize: AppTypography.caption12,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? AppTheme.onSurfaceDark
-                              : AppTheme.onSurfaceLight,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          actions[i].icon,
+                          size: 24,
+                          color: theme.colorScheme.primary,
                         ),
-                      ),
-                    ],
+                        AppSpacing.v4,
+                        Text(
+                          actions[i].label,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.caption12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? AppTheme.onSurfaceDark
+                                : AppTheme.onSurfaceLight,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
+import 'app_motion.dart';
 
 /// Botón con efecto táctil de relieve 3D futurista y minimalista.
 /// Simula una tecla física de alta precisión con bisel superior de luz,
@@ -116,9 +117,17 @@ class _Tactile3DButtonState extends State<Tactile3DButton> {
                 }
               : null,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 90),
-            curve: Curves.easeOutCubic,
-            transform: Matrix4.translationValues(0, translateY, 0),
+            duration: AppMotion.reduced(context)
+                ? Duration.zero
+                : (_isPressed ? AppMotion.press : AppMotion.release),
+            curve: _isPressed ? Curves.easeOutCubic : AppMotion.spring,
+            transformAlignment: Alignment.center,
+            transform: Matrix4.translationValues(0, translateY, 0)
+              ..scaleByDouble(
+                  _isPressed && !AppMotion.reduced(context) ? 0.97 : 1.0,
+                  _isPressed && !AppMotion.reduced(context) ? 0.97 : 1.0,
+                  1.0,
+                  1.0),
             constraints: widget.constraints,
             padding: widget.padding,
             decoration: BoxDecoration(

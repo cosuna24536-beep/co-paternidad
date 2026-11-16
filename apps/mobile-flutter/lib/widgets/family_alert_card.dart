@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/expense_logic.dart';
 import '../theme/app_theme.dart';
 import 'status_badge.dart';
+import 'app_motion.dart';
 
 String alertActionLabel(AlertAction a) => switch (a) {
   AlertAction.settle => 'Liquidar mi parte',
@@ -41,47 +42,49 @@ class FamilyAlertCard extends StatelessWidget {
         borderRadius: AppRadius.br16,
         border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
-      child: InkWell(
-        borderRadius: AppRadius.br16,
-        onTap: () => showFamilyAlertDetail(context, alert, onAction),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s12),
-            child: Row(
-              children: [
-                Icon(_alertIcon(alert.kind), color: color),
-                AppSpacing.h12,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        alert.title,
-                        style: AppTypography.sans(
-                          fontSize: AppTypography.label14,
-                          fontWeight: FontWeight.w700,
-                          color: isDark
-                              ? AppTheme.onSurfaceDark
-                              : AppTheme.onSurfaceLight,
+      child: PressFeedback(
+        child: InkWell(
+          borderRadius: AppRadius.br16,
+          onTap: () => showFamilyAlertDetail(context, alert, onAction),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.s12),
+              child: Row(
+                children: [
+                  Icon(_alertIcon(alert.kind), color: color),
+                  AppSpacing.h12,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          alert.title,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.label14,
+                            fontWeight: FontWeight.w700,
+                            color: isDark
+                                ? AppTheme.onSurfaceDark
+                                : AppTheme.onSurfaceLight,
+                          ),
                         ),
-                      ),
-                      Text(
-                        alert.message,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.sans(
-                          fontSize: AppTypography.caption12,
-                          color: isDark
-                              ? AppTheme.onSurfaceVariantDark
-                              : AppTheme.onSurfaceVariantLight,
+                        Text(
+                          alert.message,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.caption12,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : AppTheme.onSurfaceVariantLight,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const Icon(Icons.chevron_right),
-              ],
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
             ),
           ),
         ),

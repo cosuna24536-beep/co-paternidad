@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'app_motion.dart';
 
 /// Widget de micro-interacción que aplica una suave respuesta elástica (scale 0.97)
 /// y retroalimentación háptica sutil para enriquecer la experiencia táctil.
@@ -78,9 +79,15 @@ class _TouchableScaleState extends State<TouchableScale> {
             : null,
         child: AnimatedScale(
           scale: (_isPressed && !disableAnimations) ? widget.scaleDown : 1.0,
-          duration: disableAnimations ? Duration.zero : widget.duration,
-          curve: Curves.easeOutCubic,
-          child: widget.child,
+          duration: disableAnimations
+              ? Duration.zero
+              : (_isPressed ? AppMotion.press : AppMotion.release),
+          curve: _isPressed ? Curves.easeOutCubic : AppMotion.spring,
+          child: AnimatedOpacity(
+            opacity: (_isPressed && !disableAnimations) ? 0.88 : 1.0,
+            duration: disableAnimations ? Duration.zero : AppMotion.press,
+            child: widget.child,
+          ),
         ),
       ),
     );

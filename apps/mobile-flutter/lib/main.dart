@@ -115,6 +115,7 @@ class MyApp extends StatelessWidget {
           ],
           title: 'CoParenting MX',
           debugShowCheckedModeBanner: false,
+          scrollBehavior: const AppScrollBehavior(),
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeService.themeMode,
@@ -138,4 +139,18 @@ class MyApp extends StatelessWidget {
       },
     );
   }
+}
+
+/// Desplazamiento con inercia y rebote suave en todas las pantallas.
+class AppScrollBehavior extends MaterialScrollBehavior {
+  const AppScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
+
+  @override
+  Widget buildOverscrollIndicator(
+          BuildContext context, Widget child, ScrollableDetails details) =>
+      child;
 }

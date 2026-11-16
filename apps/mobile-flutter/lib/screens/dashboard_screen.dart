@@ -32,6 +32,7 @@ import '../widgets/tactile_3d_button.dart';
 import '../services/theme_service.dart';
 import '../models/subscription.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -225,7 +226,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: staggerAll([
                       _buildTopBar(context, initial),
                       const SizedBox(height: 12),
                       if (_hasFamily)
@@ -307,7 +308,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                       const SizedBox(height: 12),
                       _buildInsightRow(theyOwe, iOwe),
-                    ],
+                    ]),
                   ),
                 ),
               ),
