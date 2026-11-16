@@ -76,7 +76,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
       body: RefreshIndicator(
         onRefresh: _loadMessages,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.s16,
+            AppSpacing.s16,
+            AppSpacing.s16,
+            MediaQuery.of(context).padding.bottom + 112,
+          ),
           children: [
             if (aiFeatureEnabled)
               _buildChatItem(

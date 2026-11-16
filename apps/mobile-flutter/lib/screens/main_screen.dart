@@ -8,6 +8,7 @@ import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
 import 'expenses_screen.dart';
 import 'ai_chat_screen.dart';
+import 'messages_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -36,6 +37,7 @@ class _MainScreenState extends State<MainScreen> {
     CalendarScreen(),
     ExpensesScreen(),
     if (aiFeatureEnabled) AiChatScreen(),
+    MessagesScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -165,6 +167,11 @@ class _MainScreenState extends State<MainScreen> {
             selectedIcon: Icon(Icons.smart_toy_rounded),
             label: Text('IA'),
           ),
+        const NavigationRailDestination(
+          icon: Icon(Icons.chat_bubble_outline_rounded),
+          selectedIcon: Icon(Icons.chat_bubble_rounded),
+          label: Text('Mensajes'),
+        ),
       ],
     );
   }
@@ -198,6 +205,11 @@ class _MainScreenState extends State<MainScreen> {
           activeIcon: Icons.smart_toy_rounded,
           label: 'IA',
         ),
+      const _NavItemData(
+        icon: Icons.chat_bubble_outline_rounded,
+        activeIcon: Icons.chat_bubble_rounded,
+        label: 'Mensajes',
+      ),
     ];
 
     return Container(
