@@ -36,6 +36,11 @@ RESUELTO (ver Fase 3/B abajo). Antes: tras recrear el contenedor cloudflared dio
 Formulario nuevo (expense_form_screen: titulo, fecha compra, categoria, reparto, monto, hijo/a, comprobante con 'Tomar foto' + 'Escanear o adjuntar' y vista previa, notas, privado). Estados Abierto/Aprobado/Rechazado/Pagado/Sugerido (approval_status, migracion 023). API: POST expenses/:id/review (aprobar/rechazar), /request-receipt (push), 'suggested' al crear, privado oculto al otro padre, balance excluye rechazados/sugeridos. App: Sugerir compra, detalle con notas y 'Comprobante: Adjunto/Falta', Aprobar/Rechazar, grafica por padre 7D/1M/3M/1A. analyze 0, test 65/65 (12 nuevos), APK debug en A55, capturas f4_*.png.
 **API Fase 4 DESPLEGADA en prod (2026-11-16 ~12:50, autorizado por Cesar).** Respaldo: servidor-ubuntu:~/coparenting/backups_manual/pre_deploy_fase4_20261116_124858.sql.gz (19539 B, gzip OK, 29 tablas). Migracion 023 aplicada solo ella via psql (-1, ON_ERROR_STOP) y registrada en _schema_migrations; 8 columnas + CHECK approval_status verificados, gasto existente = 'open'. Imagen deploy-api:latest = e43e030994f4; previa = deploy-api:pre-fase4-20261116 (5556bde8ed74); dist previo en ~/coparenting/api/dist.bak-pre-fase4-20261116. Verif: health 200 (local y via caddy), review/request-receipt/create/balance 401 sin token, 0 errores 500 en logs, contenedor healthy en caddy_proxy.
 
+## Fase 5 Paywall (2026-11-16, autorizado; Fase 2 sigue saltada)
+
+Solo UI en paywall_screen.dart (logica de compra/RevenueCat/precios sin tocar). Heroe 'Escribe sin pelear' con captura real de la revision BIFF (assets/images/paywall_hero.png), selector Mensual/Anual, tarjetas Plus IA (MAS POPULAR) y Esencial en MXN con equivalente por semana y por mes, tarjeta Gratis (5 gastos), linea de tiempo Hoy / Dia 5 / Dia 7 con primer cobro dinamico, garantia 30 dias, 'una cuenta, un precio para toda la familia', CTA 'Comienza gratis', salida 'Quizá después'. Todo con colorScheme/AppTheme, sin gradientes, toque >=48. analyze 0, test 67/67 (2 nuevos). Verificado en Oppo A38 (A55 desconectado de ADB en esta corrida), capturas f5_*.png.
+Pendiente/confirmar con Cesar: garantia 30 dias y 'recordatorio Dia 5' son del briefing; la app no los implementa (Play no garantiza recordatorio ni reembolso propio). Verificar en A55 cuando vuelva a conectarse.
+
 ## Locks
 
 - Ninguno.
