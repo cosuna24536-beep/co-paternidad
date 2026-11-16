@@ -135,3 +135,18 @@ class ShimmerListCard extends StatelessWidget {
     );
   }
 }
+
+/// Lista de tarjetas esqueleto para pantallas completas en carga.
+class ShimmerList extends StatelessWidget {
+  final int count;
+  const ShimmerList({super.key, this.count = 5});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(16),
+      children: List.generate(count, (_) => const ShimmerListCard()),
+    );
+  }
+}

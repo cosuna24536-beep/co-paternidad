@@ -647,7 +647,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
         } else {
           mediaWidget = const SizedBox(
             height: 200,
-            child: Center(child: CircularProgressIndicator()),
+            child: ShimmerEffect(child: ShimmerBox(width: double.infinity, height: 200, borderRadius: 16)),
           );
         }
       } else {

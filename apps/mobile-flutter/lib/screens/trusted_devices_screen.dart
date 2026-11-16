@@ -1,3 +1,4 @@
+import '../widgets/shimmer_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
@@ -101,7 +102,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
         title: const Text('Dispositivos de Confianza'),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ShimmerList()
           : RefreshIndicator(
               onRefresh: _loadDevices,
               child: ListView(

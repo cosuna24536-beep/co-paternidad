@@ -1,3 +1,4 @@
+import '../widgets/shimmer_loader.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
@@ -280,7 +281,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
           // ── Lista de Actividades ──
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const ShimmerList()
                 : filteredItems.isEmpty
                     ? Center(
                         child: Padding(

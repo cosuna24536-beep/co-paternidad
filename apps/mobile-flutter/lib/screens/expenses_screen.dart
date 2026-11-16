@@ -591,7 +591,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       children: [
                         CircularProgressIndicator(),
                         SizedBox(height: 16),
-                        Text('Generando reporte formal...'),
+                        Text('Calculando 50/50 y generando reporte...'),
                       ],
                     ),
                   ),

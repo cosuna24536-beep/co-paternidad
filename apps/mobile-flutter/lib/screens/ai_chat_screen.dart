@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/typing_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -660,14 +661,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
               ),
               child: Row(
                 children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
+                  TypingIndicator(color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
                   Text(
-                    'Escribiendo propuesta...',
+                    'Pensando...',
                     style: TextStyle(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontSize: 12,

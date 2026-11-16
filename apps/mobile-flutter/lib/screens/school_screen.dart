@@ -1,3 +1,4 @@
+import '../widgets/shimmer_loader.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
@@ -550,7 +551,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ShimmerList()
           : _items.isEmpty
           ? _buildEmptyState(
               'Sin registros escolares',
