@@ -40,7 +40,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
   @override
   Widget build(BuildContext context) {
     final lastFamilyMessage = _familyMessages.isEmpty
-        ? 'Sin mensajes todavia.'
+        ? 'Aún no hay mensajes.'
         : (_familyMessages.last['content'] as String? ?? 'Mensaje familiar');
     final lastFamilyTime = _familyMessages.isEmpty
         ? ''
@@ -87,11 +87,35 @@ class _MessagesScreenState extends State<MessagesScreen> {
             MediaQuery.of(context).padding.bottom + 112,
           ),
           children: staggerAll([
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Hablemos con calma',
+                    style: AppTypography.sans(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Cada mensaje cuenta. Aquí es fácil decir lo importante con respeto.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             if (aiFeatureEnabled)
               _buildChatItem(
                 context,
                 name: 'Asistente de redacción',
-                lastMessage: 'Ayuda para preparar mensajes neutrales.',
+                lastMessage: '¿No sabes cómo decirlo? Te ayudo a encontrar las palabras.',
                 time: '',
                 unread: 0,
                 isAI: true,
@@ -107,7 +131,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 ? SizedBox(
                     height: 280,
                     child: ErrorRetryCard(
-                      message: 'No pudimos cargar tus mensajes. Revisa tu conexión e inténtalo de nuevo.',
+                      message: 'Algo se cruzó y no pudimos traer tus mensajes. Revisa tu conexión y vuelve a intentarlo.',
                       onRetry: () {
                         setState(() => _isLoading = true);
                         _loadMessages();
@@ -117,9 +141,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 : _familyMessages.isEmpty
                 ? AppEmptyState(
                     icon: Icons.chat_bubble_outline_rounded,
-                    title: 'Sin mensajes aún',
-                    message: 'Invita al otro padre o madre para comunicarse con registro claro, siempre pensando en su hijo/a.',
-                    actionLabel: 'Invita al otro padre',
+                    title: 'Aquí empieza su conversación',
+                    message: 'Todavía no hay mensajes, y está bien. Invita al otro padre o madre para hablar con calma y con el bienestar de tu hijo/a al centro.',
+                    actionLabel: 'Invitar al otro padre o madre',
                     onAction: () {
                       Navigator.of(context)
                           .push(MaterialPageRoute(builder: (_) => const SettingsScreen()))

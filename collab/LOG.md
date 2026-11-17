@@ -130,3 +130,5 @@ Reporte final: cuenta en prueba: ninguna; texto 7 dias en Ajustes: no verificado
 Reporte final: solo presentacion; sin cambios de colores/precios/RevenueCat/API.
 2026-11-17 · CC · Plan inspiracion Fase 2 (Wise): cifra de balance grande con etiqueta, desglose por gasto (quien debe y cuanto, %), monto 22 px. analyze 0, test 106/106, A55 verificado (w2_*.png). Pendiente: Fase 3 (Tolan). Sin push, sin AAB.
 Reporte final: solo presentacion; sin cambios de colores/precios/RevenueCat/API/logica.
+2026-11-17 · CC · Plan inspiracion Fase 3 (Tolan): microcopy calido en Mensajes y Chat Familiar (encabezado, vacios, confirmacion de envio, errores). BIFF intacto. analyze 0, test 106/106, A55 verificado (t3_*.png). Pendiente: Fase 4 del plan; ver chat con pareja vinculada. Sin push, sin AAB.
+Reporte final: solo textos; sin cambios de colores/precios/RevenueCat/API/logica.

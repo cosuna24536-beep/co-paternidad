@@ -71,6 +71,10 @@ Codigo leido: syncTrialReminder (notification_service.dart:344) agenda id 1003 a
 Bloqueos: (1) no existe cuenta separada en prueba ni forma de iniciar prueba sin una compra de Google Play; no se simulo ni se escribio en la BD de prod. (2) El APK instalado en A55 es el release 1.2.4 (58), anterior a a77c49b: no trae el recordatorio ni el texto de 7 dias; hace falta APK debug actual (/deploy-local). (3) Una prueba de license tester en Play dura minutos, no 7 dias: current_period_ends_at - 2 d ya seria pasado y el recordatorio se cancelaria, asi que no demuestra el Dia 5.
 Para desbloquear (necesita OK de Cesar): crear cuenta de pruebas nueva (no reviewer) y poner su subscriptions en status 'trialing' con current_period_ends_at = now + 7 d en prod (o staging), instalar APK debug actual en A55, iniciar sesion, abrir Ajustes y confirmar con 'adb shell dumpsys alarm | grep coparentingmx' / logcat '[Notifications] Recordatorio Dia 5 agendado'. Sin capturas p5t_ (nada que ver). Texto 7 dias en Ajustes: NO verificado. Notificacion Dia 5: NO verificada (solo analyze + tests).
 
+## Plan inspiracion Fase 3 Mensajes (Tolan, 2026-11-17, autorizado)
+
+Solo microcopy, sin tocar BIFF ni logica. Mensajes: encabezado 'Hablemos con calma' + subtitulo, asistente '¿No sabes como decirlo?', vacio 'Aqui empieza su conversacion', error amable. Chat: vacio 'Un buen primer mensaje', sin familia 'Primero, su espacio familiar', confirmacion 'Mensaje enviado. Gracias por cuidar el tono.', reintento y exportar vacio mas amables. analyze 0, test 106/106, A55 verificado (t3_00, t3_01). Limite: el chat y sus textos nuevos no se vieron en el telefono (cuenta de prueba sin pareja vinculada); cubiertos por analyze.
+
 ## Locks
 
 - Ninguno.

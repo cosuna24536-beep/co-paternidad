@@ -86,7 +86,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   Future<void> _exportChatPdf() async {
     if (_messages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No hay mensajes registrados para exportar.')),
+        const SnackBar(content: Text('Aún no hay mensajes para exportar. Cuando conversen, aquí tendrás tu historial.')),
       );
       return;
     }
@@ -323,6 +323,16 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     if (success) {
       HapticFeedback.lightImpact();
       _messageController.clear();
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              duration: Duration(seconds: 2),
+              content: Text('Mensaje enviado. Gracias por cuidar el tono.'),
+            ),
+          );
+      }
       await _loadMessages();
     } else if (mounted) {
       HapticFeedback.heavyImpact();
@@ -351,7 +361,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Sigue sin enviarse. Revisa tu conexión e inténtalo de nuevo.',
+            'Todavía no salió. Revisa tu conexión y lo intentamos otra vez.',
           ),
         ),
       );
@@ -466,8 +476,8 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
             padding: EdgeInsets.all(AppSpacing.s16),
             child: EmptyStateCard(
               icon: Icons.family_restroom_outlined,
-              title: 'Sin familia registrada',
-              description: 'Configura tu espacio familiar en Ajustes para habilitar la comunicación directa.',
+              title: 'Primero, su espacio familiar',
+              description: 'Cuando configures tu familia en Ajustes, aquí podrán hablar con calma y sin perder nada de vista.',
             ),
           ),
         ),
@@ -517,9 +527,9 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                           padding: const EdgeInsets.all(AppSpacing.s16),
                           child: EmptyStateCard(
                             icon: Icons.chat_bubble_outline_rounded,
-                            title: 'Aún no hay mensajes',
-                            description: 'Inicia la conversación con respeto y claridad usando el filtro BIFF.',
-                            actionLabel: 'Redactar con Asistente IA',
+                            title: 'Un buen primer mensaje',
+                            description: 'Nadie ha escrito todavía. Un saludo breve y amable es suficiente para empezar; el análisis de tono te acompaña.',
+                            actionLabel: 'Pedir ayuda para redactar',
                             onActionPressed: () async {
                               final result = await Navigator.of(context).push<String>(
                                 MaterialPageRoute(
