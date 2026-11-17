@@ -365,3 +365,34 @@ DateTime? swapDeadline(Map swap) {
   if (raw == null) return null;
   return DateTime.tryParse(raw)?.toLocal();
 }
+
+// ── Tipos de actividad (solo presentacion) ──────────────────────────────
+
+enum ActivityKind { custodia, visita, entrega, evento }
+
+String activityLabel(ActivityKind k) => switch (k) {
+      ActivityKind.custodia => 'Custodia',
+      ActivityKind.visita => 'Visita',
+      ActivityKind.entrega => 'Entrega',
+      ActivityKind.evento => 'Evento',
+    };
+
+String _fold(String s) => s
+    .toLowerCase()
+    .replaceAll('á', 'a')
+    .replaceAll('é', 'e')
+    .replaceAll('í', 'i')
+    .replaceAll('ó', 'o')
+    .replaceAll('ú', 'u');
+
+/// Los eventos no traen tipo en el API: se deduce del titulo.
+ActivityKind eventKind(Map<String, dynamic> event) {
+  final t = _fold((event['title'] ?? '').toString());
+  if (RegExp(r'entrega|recoger|recojo|recoge|intercambio|devolver|regreso|cambio de turno').hasMatch(t)) {
+    return ActivityKind.entrega;
+  }
+  if (t.contains('visita') || t.contains('convivencia') || t.contains('paseo')) {
+    return ActivityKind.visita;
+  }
+  return ActivityKind.evento;
+}

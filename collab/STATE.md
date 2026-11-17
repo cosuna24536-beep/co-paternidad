@@ -94,3 +94,7 @@ Para desbloquear (necesita OK de Cesar): crear cuenta de pruebas nueva (no revie
 ## Decisiones
 
 - 2026-11-14 — Confirmado que `app-release.aab` embebe `proguard.map` automáticamente (API de Play bloquea re-subir `deobfuscationFile` por separado tras commit); actualizado `README.md` y `.gitignore`.
+
+## Plan inspiracion Fase 1 Joi (2026-11-17)
+
+Calendario: encabezado de fecha grande, pildoras por tipo (Custodia/Visita/Entrega/Evento, icono+texto), tarjetas de agenda con tono amable, tarjeta Entrega derivada del cambio de turno. Banda rellena/rayada intacta. Archivos: widgets/activity_pill.dart, models/custody_calendar.dart (eventKind), calendar_screen.dart. analyze 0, test 106/106. A55 por Wi-Fi: j1_00..04. Sin colores/precios/RevenueCat. Sin push, sin AAB.

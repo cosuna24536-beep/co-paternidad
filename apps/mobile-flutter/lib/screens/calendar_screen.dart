@@ -21,6 +21,7 @@ import '../widgets/segmented_tabs.dart';
 import '../models/custody_calendar.dart';
 import 'custody_setup_screen.dart';
 import '../widgets/app_motion.dart';
+import '../widgets/activity_pill.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -787,54 +788,48 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final holiday = r.holidayOn(sel);
     final swap = r.swapOn(sel);
     final events = _dayEvents(sel);
-    final muted = isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight;
-    final who = owner == DayOwner.me
-        ? 'Contigo'
-        : owner == DayOwner.other
-            ? 'Con $_otherShort'
-            : 'Sin turno fijo';
+    final prev = r.ownerOn(sel.subtract(const Duration(days: 1)));
+    final handover = owner != DayOwner.none && prev != DayOwner.none && prev != owner;
+    final isToday = dateOnly(sel) == dateOnly(today);
+    final isPast = dateOnly(sel).isBefore(dateOnly(today));
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s16, AppSpacing.s16, 0),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s24, AppSpacing.s16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${agendaDayLabel(sel, today)} · $who',
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.body16,
-                    fontWeight: FontWeight.w700,
-                    color: theme.colorScheme.onSurface,
+          AgendaDateHeader(
+            day: sel,
+            isToday: isToday,
+            trailing: isToday
+                ? null
+                : TextButton.icon(
+                    style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                    onPressed: _goToToday,
+                    icon: const Icon(Icons.today, size: 18),
+                    label: const Text('Ir a hoy'),
                   ),
-                ),
-              ),
-              TextButton.icon(
-                style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-                onPressed: _goToToday,
-                icon: const Icon(Icons.today, size: 18),
-                label: const Text('Hoy'),
-              ),
-            ],
           ),
+          AppSpacing.v16,
           if (holiday != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.s4),
-              child: Text(
-                'Festivo: ${holiday['name'] ?? 'Período especial'} (anula el horario normal)',
-                style: TextStyle(fontSize: 14, color: muted),
-              ),
+            ActivityCard(
+              kind: ActivityKind.custodia,
+              title: 'Festivo: ${holiday['name'] ?? 'Período especial'}',
+              subtitle: 'Este período reemplaza el horario normal.',
             ),
-          if (swap != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.s4),
-              child: Text(
-                'Día cambiado por un intercambio aceptado',
-                style: TextStyle(fontSize: 14, color: muted),
-              ),
+          ActivityCard(
+            kind: ActivityKind.custodia,
+            title: owner == DayOwner.none
+                ? 'Este día no tiene turno fijo'
+                : '${isToday ? 'Hoy están' : (isPast ? 'Estuvieron' : 'Estarán')} '
+                    '${owner == DayOwner.me ? 'contigo' : 'con $_otherShort'}',
+            subtitle: swap != null ? 'Día cambiado por un intercambio que ya aceptaron.' : null,
+          ),
+          if (handover)
+            ActivityCard(
+              kind: ActivityKind.entrega,
+              title: owner == DayOwner.me ? 'Recibes de $_otherShort' : 'Entregas a $_otherShort',
+              subtitle: 'Buen momento para revisar la mochila, medicinas y pendientes.',
             ),
-          const SizedBox(height: AppSpacing.s8),
           if (events.isEmpty)
             EmptyStateCard(
               isCompact: true,
@@ -1396,6 +1391,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ActivityPill(kind: eventKind(event)),
+                    ),
+                  ),
                   if (cancelled)
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.s4),
