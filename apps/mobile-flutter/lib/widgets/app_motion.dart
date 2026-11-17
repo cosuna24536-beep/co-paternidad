@@ -123,7 +123,9 @@ class _PressFeedbackState extends State<PressFeedback> {
       onPointerCancel: (_) => _set(false),
       child: AnimatedScale(
         scale: active ? widget.scaleDown : 1.0,
-        duration: off ? Duration.zero : (_down ? AppMotion.press : AppMotion.release),
+        duration: off
+            ? Duration.zero
+            : (_down ? AppMotion.press : AppMotion.release),
         curve: _down ? Curves.easeOutCubic : AppMotion.spring,
         child: AnimatedOpacity(
           opacity: active ? 0.9 : 1.0,
@@ -142,4 +144,154 @@ List<Widget> staggerAll(List<Widget> children, {int start = 0}) {
     for (final w in children)
       if (w is SizedBox) w else StaggeredEntry(index: i++, child: w),
   ];
+}
+
+/// Transicion de pagina: fundido + subida leve, 320 ms ease-out.
+/// Con "reducir movimiento" solo cambia la pagina, sin animacion.
+class AppPageTransitionsBuilder extends PageTransitionsBuilder {
+  const AppPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (AppMotion.reduced(context)) return child;
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Anillo de progreso con texto central (p. ej. "2/4"). Anima al cambiar.
+class ProgressRing extends StatelessWidget {
+  final double value;
+  final String label;
+  final double size;
+  final Color color;
+  final Color trackColor;
+
+  const ProgressRing({
+    super.key,
+    required this.value,
+    required this.label,
+    required this.color,
+    required this.trackColor,
+    this.size = 48,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final off = AppMotion.reduced(context);
+    return SizedBox(
+      width: size,
+      height: size,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
+        duration: off ? Duration.zero : const Duration(milliseconds: 600),
+        curve: Curves.easeOutCubic,
+        builder: (context, v, _) => Stack(
+          alignment: Alignment.center,
+          children: [
+            SizedBox.expand(
+              child: CircularProgressIndicator(
+                value: v,
+                strokeWidth: 5,
+                strokeCap: StrokeCap.round,
+                color: color,
+                backgroundColor: trackColor,
+              ),
+            ),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: size * 0.28,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Brillo suave que respira detras de un boton principal. Usa el color que
+/// se le pase (color de marca existente), con opacidad baja. Moderado.
+class AuroraGlow extends StatefulWidget {
+  final Widget child;
+  final Color color;
+  final BorderRadius borderRadius;
+
+  const AuroraGlow({
+    super.key,
+    required this.child,
+    required this.color,
+    this.borderRadius = const BorderRadius.all(Radius.circular(16)),
+  });
+
+  @override
+  State<AuroraGlow> createState() => _AuroraGlowState();
+}
+
+class _AuroraGlowState extends State<AuroraGlow>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (!AppMotion.reduced(context)) _c.repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: widget.borderRadius,
+            boxShadow: [
+              BoxShadow(
+                color: widget.color.withValues(alpha: 0.12 + 0.16 * t),
+                blurRadius: 10 + 10 * t,
+                spreadRadius: 0.5 + 1.5 * t,
+              ),
+            ],
+          ),
+          child: child,
+        );
+      },
+    );
+  }
 }

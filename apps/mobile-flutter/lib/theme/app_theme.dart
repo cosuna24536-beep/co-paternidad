@@ -1,3 +1,4 @@
+import '../widgets/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -131,6 +132,10 @@ class AppTheme {
         onSurfaceVariant: onSurfaceVariantLight,
         outline: outlineLight,
       ),
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: AppPageTransitionsBuilder(),
+        TargetPlatform.iOS: AppPageTransitionsBuilder(),
+      }),
       scaffoldBackgroundColor: backgroundLight,
       textTheme: GoogleFonts.interTextTheme().apply(
         bodyColor: onSurfaceLight,
@@ -228,6 +233,10 @@ class AppTheme {
         onSurfaceVariant: onSurfaceVariantDark,
         outline: outlineDark,
       ),
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: AppPageTransitionsBuilder(),
+        TargetPlatform.iOS: AppPageTransitionsBuilder(),
+      }),
       scaffoldBackgroundColor: backgroundDark,
       textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
         bodyColor: onSurfaceDark,

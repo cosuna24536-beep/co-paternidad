@@ -132,3 +132,5 @@ Reporte final: solo presentacion; sin cambios de colores/precios/RevenueCat/API.
 Reporte final: solo presentacion; sin cambios de colores/precios/RevenueCat/API/logica.
 2026-11-17 · CC · Plan inspiracion Fase 3 (Tolan): microcopy calido en Mensajes y Chat Familiar (encabezado, vacios, confirmacion de envio, errores). BIFF intacto. analyze 0, test 106/106, A55 verificado (t3_*.png). Pendiente: Fase 4 del plan; ver chat con pareja vinculada. Sin push, sin AAB.
 Reporte final: solo textos; sin cambios de colores/precios/RevenueCat/API/logica.
+2026-11-17 · CC · Plan inspiracion Fase 4 (movimiento): transicion de pagina global 320 ms, encabezado de Inicio que se compacta al bajar, tarjeta Primeros pasos 2/4 con ProgressRing y AuroraGlow, escalonado en chips IA, shimmer en 'Pensando...'. analyze 0, test 109/109, A55 verificado (m4_01..03, m4_nav.mp4). Pendiente: flujo guiado 4 pantallas, toast/badge notificaciones, morphing button, shared element, parallax. Sin push, sin AAB.
+Reporte final: solo UI y motion; sin cambios de colores/precios/RevenueCat/API; reducir movimiento respetado; skills no instaladas ninguna.

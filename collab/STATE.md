@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-16 · CC (garantia 30d quitada, recordatorio Dia 5 local, copy 7 dias)
+Última actualización: 2026-11-17 · CC (Plan inspiracion Fase 4: movimiento y patrones UI)
 
 ## Snapshot
 
@@ -106,3 +106,7 @@ Calendario: encabezado de fecha grande, pildoras por tipo (Custodia/Visita/Entre
 ## Plan inspiracion Fase 2 Wise (2026-11-17)
 
 Gastos: cifra de balance a ancho completo con etiqueta ("Balance del mes: te deben / tu debes / Estas al corriente"), monto por gasto en 22 px y linea de desglose por gasto ("Te deben $X (N%)" / "Debes $X (N%)" / "Liquidado ..."), junto al badge de estado. Solo presentacion: logica de aprobacion y montos intactos. Archivo: screens/expenses_screen.dart. analyze 0, test 106/106. A55 por Wi-Fi: w2_00, w2_02. Sin colores/precios/RevenueCat. Sin push, sin AAB.
+
+## Plan inspiracion Fase 4 - movimiento (2026-11-17, autorizado)
+- Hecho: transicion de pagina global (fundido+subida, 320 ms, respeta reducir movimiento), encabezado del Inicio fijo que se compacta al bajar, tarjeta "Primeros pasos N de 4" con anillo de progreso (datos reales) y AuroraGlow moderado en su CTA, escalonado en chips de IA, "Pensando..." con shimmer. Widgets en app_motion.dart y first_steps_card.dart. Sin cambios de color. analyze 0, test 109/109, A55 verificado (m4_01..03, m4_nav.mp4).
+- Pendiente: flujo guiado de 4 pantallas (gasto/evento), toast de progreso/badge en notificaciones, morphing button, shared element, parallax; checklist no visible en la cuenta de prueba (4/4 completos, se oculta).

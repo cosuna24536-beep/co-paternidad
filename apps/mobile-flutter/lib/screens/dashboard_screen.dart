@@ -34,6 +34,8 @@ import '../services/theme_service.dart';
 import '../models/subscription.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_motion.dart';
+import '../widgets/first_steps_card.dart';
+import 'custody_setup_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -56,10 +58,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _hasFamily = false;
   bool _isLoading = true;
   Timer? _autoRefreshTimer;
+  final ScrollController _scroll = ScrollController();
+  final ValueNotifier<double> _compact = ValueNotifier(0);
 
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(() {
+      final v = (_scroll.offset / 60).clamp(0.0, 1.0);
+      if (v != _compact.value) _compact.value = v;
+    });
     _loadData();
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted) _silentReloadData();
@@ -69,6 +77,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _autoRefreshTimer?.cancel();
+    _scroll.dispose();
+    _compact.dispose();
     super.dispose();
   }
 
@@ -212,124 +222,188 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
-        child: RefreshIndicator(
-          onRefresh: _loadData,
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    16,
-                    16,
-                    bottomInset > 0 ? bottomInset + 120 : 120,
+        child: Column(
+          children: [
+            ValueListenableBuilder<double>(
+              valueListenable: _compact,
+              builder: (context, c, _) => Container(
+                padding: EdgeInsets.fromLTRB(16, 16 - 8 * c, 16, 4 + 4 * c),
+                decoration: BoxDecoration(
+                  color: theme.scaffoldBackgroundColor,
+                  border: Border(
+                    bottom: BorderSide(
+                      color:
+                          (theme.brightness == Brightness.dark
+                                  ? AppTheme.outlineDark
+                                  : AppTheme.outlineLight)
+                              .withValues(alpha: c),
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: staggerAll([
-                      _buildTopBar(context, initial),
-                      const SizedBox(height: 12),
-                      if (_hasFamily)
-                        ..._buildHomeTop(context, theyOwe, iOwe)
-                      else
-                        _buildNoFamilyCard(),
-                      if (_hasFamily && _alerts.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        ..._alerts
-                            .take(3)
-                            .map(
-                              (a) => FamilyAlertCard(
-                                alert: a,
-                                onAction: _runAlertAction,
-                              ),
-                            ),
-                      ],
-                      if (_hasFamily) ...[
-                        if (_custodySwaps.any(
-                          (s) =>
-                              s['status'] == 'pending' ||
-                              s['status'] == 'counter_proposed',
-                        )) ...[
-                          const SizedBox(height: 12),
-                          ..._custodySwaps
-                              .where(
+                ),
+                child: _buildTopBar(context, initial, c),
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _loadData,
+                child: CustomScrollView(
+                  controller: _scroll,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          8,
+                          16,
+                          bottomInset > 0 ? bottomInset + 120 : 120,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: staggerAll([
+                            if (_hasFamily && !_isLoading) ...[
+                              _buildFirstSteps(context),
+                              const SizedBox(height: 12),
+                            ],
+                            if (_hasFamily)
+                              ..._buildHomeTop(context, theyOwe, iOwe)
+                            else
+                              _buildNoFamilyCard(),
+                            if (_hasFamily && _alerts.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              ..._alerts
+                                  .take(3)
+                                  .map(
+                                    (a) => FamilyAlertCard(
+                                      alert: a,
+                                      onAction: _runAlertAction,
+                                    ),
+                                  ),
+                            ],
+                            if (_hasFamily) ...[
+                              if (_custodySwaps.any(
                                 (s) =>
                                     s['status'] == 'pending' ||
                                     s['status'] == 'counter_proposed',
-                              )
-                              .map(
-                                (swap) => CustodySwapCard(
-                                  swap: swap as Map<String, dynamic>,
-                                  currentUserId: familyService.currentUserId,
-                                  onActionCompleted: _loadData,
-                                ),
+                              )) ...[
+                                const SizedBox(height: 12),
+                                ..._custodySwaps
+                                    .where(
+                                      (s) =>
+                                          s['status'] == 'pending' ||
+                                          s['status'] == 'counter_proposed',
+                                    )
+                                    .map(
+                                      (swap) => CustodySwapCard(
+                                        swap: swap as Map<String, dynamic>,
+                                        currentUserId:
+                                            familyService.currentUserId,
+                                        onActionCompleted: _loadData,
+                                      ),
+                                    ),
+                              ],
+                              CustodyBanner(
+                                arrangement:
+                                    _custodyData?['arrangement']
+                                        as Map<String, dynamic>?,
+                                onRefresh: _loadData,
                               ),
-                        ],
-                        CustodyBanner(
-                          arrangement:
-                              _custodyData?['arrangement']
-                                  as Map<String, dynamic>?,
-                          onRefresh: _loadData,
+                              if (_checkinEnabled) ...[
+                                const SizedBox(height: 12),
+                                CustodyCheckinCard(
+                                  currentUserId: familyService.currentUserId,
+                                  onCheckinUpdated: _loadData,
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              _buildNowAndNextSection(context),
+                            ],
+                            const SizedBox(height: 16),
+                            _buildSectionHeader(
+                              'Próximo evento',
+                              'Lo que sigue para tu familia',
+                            ),
+                            const SizedBox(height: 12),
+                            if (_isLoading)
+                              const ShimmerListCard()
+                            else if (!_hasFamily)
+                              _buildNoFamilyCard()
+                            else if (_nextEvents.isEmpty)
+                              _buildEmptyEventCard()
+                            else
+                              _buildNextEventCard(_nextEvents.first),
+                            const SizedBox(height: 24),
+                            _buildToolsInlineHeader(),
+                            const SizedBox(height: 12),
+                            _buildActionGrid(context),
+                            const SizedBox(height: 24),
+                            _buildChildrenRow(),
+                            const SizedBox(height: 24),
+                            _buildSectionHeader(
+                              'Estado del hogar',
+                              'Señales rápidas para operar sin fricción',
+                            ),
+                            const SizedBox(height: 12),
+                            _buildInsightRow(theyOwe, iOwe),
+                          ]),
                         ),
-                        if (_checkinEnabled) ...[
-                          const SizedBox(height: 12),
-                          CustodyCheckinCard(
-                            currentUserId: familyService.currentUserId,
-                            onCheckinUpdated: _loadData,
-                          ),
-                        ],
-                        const SizedBox(height: 12),
-                        _buildNowAndNextSection(context),
-                      ],
-                      const SizedBox(height: 16),
-                      _buildSectionHeader(
-                        'Próximo evento',
-                        'Lo que sigue para tu familia',
                       ),
-                      const SizedBox(height: 12),
-                      if (_isLoading)
-                        const ShimmerListCard()
-                      else if (!_hasFamily)
-                        _buildNoFamilyCard()
-                      else if (_nextEvents.isEmpty)
-                        _buildEmptyEventCard()
-                      else
-                        _buildNextEventCard(_nextEvents.first),
-                      const SizedBox(height: 24),
-                      _buildToolsInlineHeader(),
-                      const SizedBox(height: 12),
-                      _buildActionGrid(context),
-                      const SizedBox(height: 24),
-                      _buildChildrenRow(),
-                      const SizedBox(height: 24),
-                      _buildSectionHeader(
-                        'Estado del hogar',
-                        'Señales rápidas para operar sin fricción',
-                      ),
-                      const SizedBox(height: 12),
-                      _buildInsightRow(theyOwe, iOwe),
-                    ]),
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildTopBar(BuildContext context, String initial) {
+  Widget _buildFirstSteps(BuildContext context) {
+    return FirstStepsCard(
+      steps: [
+        FirstStep(label: 'Familia creada', done: _hasFamily, onTap: () {}),
+        FirstStep(
+          label: 'Registrar un hijo/a',
+          done: _children.isNotEmpty,
+          onTap: _promptAddChild,
+        ),
+        FirstStep(
+          label: 'Configurar la custodia',
+          done: _custodyData?['arrangement'] != null,
+          onTap: () async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CustodySetupScreen()),
+            );
+            if (mounted) _loadData();
+          },
+        ),
+        FirstStep(
+          label: 'Crear el primer evento',
+          done: _nextEvents.isNotEmpty,
+          onTap: () async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CalendarScreen()),
+            );
+            if (mounted) _loadData();
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTopBar(BuildContext context, String initial, double c) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return Row(
       children: [
         Container(
-          width: 42,
-          height: 42,
-          padding: const EdgeInsets.all(8),
+          width: 42 - 8 * c,
+          height: 42 - 8 * c,
+          padding: EdgeInsets.all(8 - 2 * c),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E293B) : Colors.white,
             borderRadius: BorderRadius.circular(16),
@@ -350,79 +424,94 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(
                 'CoParenting MX',
                 style: GoogleFonts.inter(
-                  fontSize: 16,
+                  fontSize: 16 - 2 * c,
                   fontWeight: FontWeight.w700,
                   color: theme.colorScheme.onSurface,
                 ),
               ),
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(
-                      color: _hasFamily
-                          ? const Color(0xFF10B981)
-                          : const Color(0xFFF59E0B),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Flexible(
-                    child: Text(
-                      _hasFamily
-                          ? 'Familia sincronizada'
-                          : 'Sin familia configurada',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.inter(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: _hasFamily
-                            ? (isDark
-                                  ? const Color(0xFF34D399)
-                                  : const Color(0xFF059669))
-                            : (isDark
-                                  ? const Color(0xFFFBBF24)
-                                  : const Color(0xFFD97706)),
+              ClipRect(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  heightFactor: 1 - c,
+                  child: Opacity(
+                    opacity: 1 - c,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: _hasFamily
+                                  ? const Color(0xFF10B981)
+                                  : const Color(0xFFF59E0B),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              _hasFamily
+                                  ? 'Familia sincronizada'
+                                  : 'Sin familia configurada',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.inter(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: _hasFamily
+                                    ? (isDark
+                                          ? const Color(0xFF34D399)
+                                          : const Color(0xFF059669))
+                                    : (isDark
+                                          ? const Color(0xFFFBBF24)
+                                          : const Color(0xFFD97706)),
+                              ),
+                            ),
+                          ),
+                          FutureBuilder<Subscription?>(
+                            future: familyService.fetchSubscription(),
+                            builder: (context, snapshot) {
+                              final sub = snapshot.data;
+                              if (sub == null) return const SizedBox.shrink();
+                              final isPlus = sub.hasAiAccess;
+                              final isTrial = sub.isTrialing;
+                              if (!isPlus && !isTrial) {
+                                return const SizedBox.shrink();
+                              }
+                              return Container(
+                                margin: const EdgeInsets.only(left: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(
+                                          0xFF7C3AED,
+                                        ).withValues(alpha: 0.3)
+                                      : const Color(0xFFF3E8FF),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  isTrial ? 'Trial Plus' : sub.planDisplayName,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark
+                                        ? const Color(0xFFA78BFA)
+                                        : const Color(0xFF7C3AED),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  FutureBuilder<Subscription?>(
-                    future: familyService.fetchSubscription(),
-                    builder: (context, snapshot) {
-                      final sub = snapshot.data;
-                      if (sub == null) return const SizedBox.shrink();
-                      final isPlus = sub.hasAiAccess;
-                      final isTrial = sub.isTrialing;
-                      if (!isPlus && !isTrial) return const SizedBox.shrink();
-                      return Container(
-                        margin: const EdgeInsets.only(left: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF7C3AED).withValues(alpha: 0.3)
-                              : const Color(0xFFF3E8FF),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          isTrial ? 'Trial Plus' : sub.planDisplayName,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: isDark
-                                ? const Color(0xFFA78BFA)
-                                : const Color(0xFF7C3AED),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -847,9 +936,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           color: theme.cardTheme.color ?? theme.colorScheme.surface,
           borderRadius: AppRadius.br24,
           border: Border.all(
-            color: isDark
-                ? AppTheme.outlineDark
-                : AppTheme.outlineLight,
+            color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
           ),
         ),
         child: Row(

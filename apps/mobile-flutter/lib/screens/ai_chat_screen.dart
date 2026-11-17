@@ -10,6 +10,8 @@ import '../theme/app_theme.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/expediente_widgets.dart';
 import '../widgets/touchable_scale.dart';
+import '../widgets/app_motion.dart';
+import '../widgets/shimmer_loader.dart';
 import 'paywall_screen.dart';
 
 class AiChatScreen extends StatefulWidget {
@@ -32,11 +34,26 @@ class _AiChatScreenState extends State<AiChatScreen> {
   static const _aiDisclosureKey = 'ai_external_processing_disclosure_v1';
 
   static const _quickSuggestions = [
-    ('Proponer cambio de horario', '¿Podrías ayudarme a redactar un mensaje neutral para proponer un cambio de horario de visita?'),
-    ('Pedir intercambio de día', '¿Podrías ayudarme a redactar un mensaje respetuoso para pedir intercambiar un día de custodia?'),
-    ('Comunicar gasto importante', '¿Podrías ayudarme a redactar un mensaje para comunicar un gasto importante relacionado con nuestro hijo/hija?'),
-    ('Responder con calma', '¿Podrías ayudarme a reformular un mensaje de forma calmada y constructiva?'),
-    ('Proponer actividad escolar', '¿Podrías ayudarme a redactar un mensaje para coordinar una actividad escolar importante?'),
+    (
+      'Proponer cambio de horario',
+      '¿Podrías ayudarme a redactar un mensaje neutral para proponer un cambio de horario de visita?',
+    ),
+    (
+      'Pedir intercambio de día',
+      '¿Podrías ayudarme a redactar un mensaje respetuoso para pedir intercambiar un día de custodia?',
+    ),
+    (
+      'Comunicar gasto importante',
+      '¿Podrías ayudarme a redactar un mensaje para comunicar un gasto importante relacionado con nuestro hijo/hija?',
+    ),
+    (
+      'Responder con calma',
+      '¿Podrías ayudarme a reformular un mensaje de forma calmada y constructiva?',
+    ),
+    (
+      'Proponer actividad escolar',
+      '¿Podrías ayudarme a redactar un mensaje para coordinar una actividad escolar importante?',
+    ),
   ];
   static const _healthShortcuts = [
     ('Registrar síntoma', 'symptom', Icons.thermostat_outlined),
@@ -50,7 +67,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
     if (children.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Agrega a tu hijo/a en Ajustes de Familia para registrar su salud.'),
+          content: Text(
+            'Agrega a tu hijo/a en Ajustes de Familia para registrar su salud.',
+          ),
         ),
       );
       return;
@@ -98,7 +117,8 @@ class _AiChatScreenState extends State<AiChatScreen> {
       _aiPlan = status['plan'] as String? ?? 'free';
       final rawMax = status['maxCalls'] as int? ?? 0;
       _maxAiCalls = rawMax > 0 ? rawMax : (_aiPlan == 'plus' ? 40 : 10);
-      _hasAiAccess = status['hasAccess'] == true || (_remainingTrialCalls ?? 0) > 0;
+      _hasAiAccess =
+          status['hasAccess'] == true || (_remainingTrialCalls ?? 0) > 0;
     });
   }
 
@@ -537,7 +557,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
               'Asistente de redacción',
               style: TextStyle(
                 fontSize: 12,
-                color: isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A),
+                color: isDark
+                    ? const Color(0xFF34D399)
+                    : const Color(0xFF16A34A),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -559,7 +581,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
             IconButton(
               icon: Icon(
                 Icons.restart_alt_rounded,
-                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF424754),
+                color: isDark
+                    ? const Color(0xFF94A3B8)
+                    : const Color(0xFF424754),
               ),
               tooltip: 'Nueva conversación',
               onPressed: () {
@@ -588,8 +612,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: (_remainingTrialCalls ?? 0) > 2
-                    ? (isDark ? const Color(0xFF1E3A8A).withValues(alpha: 0.35) : const Color(0xFFEFF6FF))
-                    : (isDark ? const Color(0xFF78350F).withValues(alpha: 0.35) : const Color(0xFFFEF3C7)),
+                    ? (isDark
+                          ? const Color(0xFF1E3A8A).withValues(alpha: 0.35)
+                          : const Color(0xFFEFF6FF))
+                    : (isDark
+                          ? const Color(0xFF78350F).withValues(alpha: 0.35)
+                          : const Color(0xFFFEF3C7)),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
@@ -598,8 +626,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     Icons.auto_awesome,
                     size: 15,
                     color: (_remainingTrialCalls ?? 0) > 2
-                        ? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF1D4ED8))
-                        : (isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309)),
+                        ? (isDark
+                              ? const Color(0xFF60A5FA)
+                              : const Color(0xFF1D4ED8))
+                        : (isDark
+                              ? const Color(0xFFFBBF24)
+                              : const Color(0xFFB45309)),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -617,8 +649,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: (_remainingTrialCalls ?? 0) > 2
-                            ? (isDark ? const Color(0xFFBFDBFE) : const Color(0xFF1E40AF))
-                            : (isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E)),
+                            ? (isDark
+                                  ? const Color(0xFFBFDBFE)
+                                  : const Color(0xFF1E40AF))
+                            : (isDark
+                                  ? const Color(0xFFFDE68A)
+                                  : const Color(0xFF92400E)),
                       ),
                     ),
                   ),
@@ -688,19 +724,15 @@ class _AiChatScreenState extends State<AiChatScreen> {
           ),
           if (_isTyping)
             Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
                   TypingIndicator(color: theme.colorScheme.primary),
                   const SizedBox(width: 8),
-                  Text(
-                    'Pensando...',
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontSize: 12,
+                  ShimmerEffect(
+                    child: const Text(
+                      'Pensando...',
+                      style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
                 ],
@@ -738,103 +770,120 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(vertical: 4),
-                        itemCount: _quickSuggestions.length + _healthShortcuts.length,
-                        separatorBuilder: (ctx, idx) => const SizedBox(width: 8),
-                        itemBuilder: (_, i) {
-                          if (i < _healthShortcuts.length) {
-                            final (label, kind, icon) = _healthShortcuts[i];
-                            return ActionChip(
-                              avatar: Icon(icon, size: 18),
-                              label: Text(label, style: const TextStyle(fontSize: 12)),
-                              materialTapTargetSize: MaterialTapTargetSize.padded,
-                              onPressed: () {
-                                HapticFeedback.selectionClick();
-                                _registerHealth(kind);
-                              },
-                            );
-                          }
-                          final (label, prompt) =
-                              _quickSuggestions[i - _healthShortcuts.length];
-                          return ActionChip(
-                            label: Text(
-                              label,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: isDark
-                                    ? const Color(0xFF93C5FD)
-                                    : const Color(0xFF1D4ED8),
-                              ),
-                            ),
-                            backgroundColor: isDark
-                                ? const Color(0xFF1E3A5F)
-                                : const Color(0xFFEFF6FF),
-                            side: BorderSide(
-                              color: isDark
-                                  ? const Color(0xFF3B82F6).withValues(alpha: 0.4)
-                                  : const Color(0xFFBFDBFE),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            onPressed: () {
-                              HapticFeedback.selectionClick();
-                              _messageController.text = prompt;
-                              _messageController.selection = TextSelection.fromPosition(
-                                TextPosition(offset: prompt.length),
+                        itemCount:
+                            _quickSuggestions.length + _healthShortcuts.length,
+                        separatorBuilder: (ctx, idx) =>
+                            const SizedBox(width: 8),
+                        itemBuilder: (_, i) => StaggeredEntry(
+                          index: i,
+                          child: Builder(
+                            builder: (_) {
+                              if (i < _healthShortcuts.length) {
+                                final (label, kind, icon) = _healthShortcuts[i];
+                                return ActionChip(
+                                  avatar: Icon(icon, size: 18),
+                                  label: Text(
+                                    label,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.padded,
+                                  onPressed: () {
+                                    HapticFeedback.selectionClick();
+                                    _registerHealth(kind);
+                                  },
+                                );
+                              }
+                              final (label, prompt) =
+                                  _quickSuggestions[i -
+                                      _healthShortcuts.length];
+                              return ActionChip(
+                                label: Text(
+                                  label,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: isDark
+                                        ? const Color(0xFF93C5FD)
+                                        : const Color(0xFF1D4ED8),
+                                  ),
+                                ),
+                                backgroundColor: isDark
+                                    ? const Color(0xFF1E3A5F)
+                                    : const Color(0xFFEFF6FF),
+                                side: BorderSide(
+                                  color: isDark
+                                      ? const Color(
+                                          0xFF3B82F6,
+                                        ).withValues(alpha: 0.4)
+                                      : const Color(0xFFBFDBFE),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                onPressed: () {
+                                  HapticFeedback.selectionClick();
+                                  _messageController.text = prompt;
+                                  _messageController.selection =
+                                      TextSelection.fromPosition(
+                                        TextPosition(offset: prompt.length),
+                                      );
+                                },
                               );
                             },
-                          );
-                        },
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
                   ],
                   Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _messageController,
-                      style: TextStyle(color: theme.colorScheme.onSurface),
-                      decoration: InputDecoration(
-                        hintText: 'Escribe un mensaje para neutralizar...',
-                        hintStyle: TextStyle(
-                          color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF5A6678),
-                          fontSize: 14,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide.none,
-                        ),
-                        filled: true,
-                        fillColor: isDark
-                            ? const Color(0xFF1E293B)
-                            : Colors.grey.shade100,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _messageController,
+                          style: TextStyle(color: theme.colorScheme.onSurface),
+                          decoration: InputDecoration(
+                            hintText: 'Escribe un mensaje para neutralizar...',
+                            hintStyle: TextStyle(
+                              color: isDark
+                                  ? const Color(0xFF94A3B8)
+                                  : const Color(0xFF5A6678),
+                              fontSize: 14,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(24),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor: isDark
+                                ? const Color(0xFF1E293B)
+                                : Colors.grey.shade100,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                          ),
+                          textCapitalization: TextCapitalization.sentences,
+                          onSubmitted: (_) => _sendMessage(),
                         ),
                       ),
-                      textCapitalization: TextCapitalization.sentences,
-                      onSubmitted: (_) => _sendMessage(),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  TouchableScale(
-                    onTap: _sendMessage,
-                    scaleDown: 0.88,
-                    semanticLabel: 'Enviar mensaje al asistente',
-                    child: CircleAvatar(
-                      backgroundColor: theme.colorScheme.primary,
-                      radius: 22,
-                      child: Icon(
-                        Icons.send_rounded,
-                        color: theme.colorScheme.onPrimary,
-                        size: 20,
+                      const SizedBox(width: 8),
+                      TouchableScale(
+                        onTap: _sendMessage,
+                        scaleDown: 0.88,
+                        semanticLabel: 'Enviar mensaje al asistente',
+                        child: CircleAvatar(
+                          backgroundColor: theme.colorScheme.primary,
+                          radius: 22,
+                          child: Icon(
+                            Icons.send_rounded,
+                            color: theme.colorScheme.onPrimary,
+                            size: 20,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
                 ],
               ),
             ),
@@ -873,7 +922,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 'Propuesta de Evento',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: isDark ? const Color(0xFF6EE7B7) : Colors.green.shade800,
+                  color: isDark
+                      ? const Color(0xFF6EE7B7)
+                      : Colors.green.shade800,
                   fontSize: 14,
                 ),
               ),
@@ -889,7 +940,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
           if (proposal['time'] != null)
             _proposalRow(Icons.access_time, proposal['time'] as String, isDark),
           if (proposal['location'] != null)
-            _proposalRow(Icons.location_on, proposal['location'] as String, isDark),
+            _proposalRow(
+              Icons.location_on,
+              proposal['location'] as String,
+              isDark,
+            ),
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
@@ -928,7 +983,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
               text,
               style: TextStyle(
                 fontSize: 14,
-                color: isDark ? const Color(0xFFECFDF5) : const Color(0xFF064E3B),
+                color: isDark
+                    ? const Color(0xFFECFDF5)
+                    : const Color(0xFF064E3B),
               ),
             ),
           ),
@@ -1044,7 +1101,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Mensaje copiado al portapapeles. Listo para pegar en el chat.'),
+                            content: Text(
+                              'Mensaje copiado al portapapeles. Listo para pegar en el chat.',
+                            ),
                             duration: Duration(seconds: 2),
                           ),
                         );
@@ -1092,7 +1151,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   TouchableScale(
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      Clipboard.setData(ClipboardData(text: _cleanMarkdownText(text)));
+                      Clipboard.setData(
+                        ClipboardData(text: _cleanMarkdownText(text)),
+                      );
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           content: Text('Propuesta copiada al portapapeles'),
@@ -1103,7 +1164,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     scaleDown: 0.9,
                     semanticLabel: 'Copiar propuesta al portapapeles',
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 8,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -1136,7 +1200,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   style: TextStyle(
                     color: isUser
                         ? Colors.white70
-                        : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF5A6678)),
+                        : (isDark
+                              ? const Color(0xFF94A3B8)
+                              : const Color(0xFF5A6678)),
                     fontSize: 12,
                   ),
                 ),
