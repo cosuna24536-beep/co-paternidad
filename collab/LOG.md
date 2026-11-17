@@ -128,3 +128,5 @@ Reporte final: respaldo OK (20105 B), migracion 024 OK, despliegue OK, 3/3 verif
 Reporte final: cuenta en prueba: ninguna; texto 7 dias en Ajustes: no verificado; notificacion Dia 5: no verificada; desbloqueo en STATE.md.
 2026-11-17 · CC · Plan inspiracion Fase 1 (Joi): fecha grande, pildoras por tipo (tipo deducido del titulo, el API no lo trae), tarjetas Custodia/Entrega/Evento con tono amable. analyze 0, test 106/106, A55 verificado (j1_*.png). Pendiente: tipo explicito en el API si se quiere; Fase 2 del plan (Wise). Sin push, sin AAB.
 Reporte final: solo presentacion; sin cambios de colores/precios/RevenueCat/API.
+2026-11-17 · CC · Plan inspiracion Fase 2 (Wise): cifra de balance grande con etiqueta, desglose por gasto (quien debe y cuanto, %), monto 22 px. analyze 0, test 106/106, A55 verificado (w2_*.png). Pendiente: Fase 3 (Tolan). Sin push, sin AAB.
+Reporte final: solo presentacion; sin cambios de colores/precios/RevenueCat/API/logica.

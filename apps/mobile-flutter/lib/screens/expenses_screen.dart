@@ -1317,32 +1317,32 @@ ${report['legalNotice']}
                           ),
                         ),
                         AppSpacing.v8,
+                        Text(
+                          (theyOwe - iOwe).abs() < 0.01
+                              ? 'Estás al corriente'
+                              : (theyOwe >= iOwe
+                                  ? 'Balance del mes: te deben'
+                                  : 'Balance del mes: tú debes'),
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.label14,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? AppTheme.onSurfaceDark
+                                : AppTheme.onSurfaceLight,
+                          ),
+                        ),
+                        AppSpacing.v4,
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
                           children: [
                             Expanded(
-                              child: Text(
-                                'Balance del Mes',
-                                style: AppTypography.sans(
-                                  fontSize: AppTypography.title22,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDark
-                                      ? AppTheme.onSurfaceDark
-                                      : AppTheme.onSurfaceLight,
-                                ),
-                              ),
-                            ),
-                            Flexible(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerRight,
+                                alignment: Alignment.centerLeft,
                                 child: Text(
                                   _isBalanceVisible
                                       ? '\$${(theyOwe - iOwe).abs().toStringAsFixed(0)}'
                                       : '***',
-                                  textAlign: TextAlign.right,
+                                  textAlign: TextAlign.left,
                                   style: AppTypography.mono(
                                     fontSize: AppTypography.display44,
                                     fontWeight: FontWeight.w700,
@@ -1363,6 +1363,16 @@ ${report['legalNotice']}
                               ),
                             ),
                           ],
+                        ),
+                        AppSpacing.v4,
+                        Text(
+                          'MXN · lo que te deben menos lo que debes',
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.caption12,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : AppTheme.onSurfaceVariantLight,
+                          ),
                         ),
                         AppSpacing.v12,
                         Row(
@@ -2052,6 +2062,14 @@ ${report['legalNotice']}
     return '$who · $cat$dueText';
   }
 
+  String _breakdownLine(Map<dynamic, dynamic> e, bool isMine, bool isSettled) {
+    final other = expenseOtherShare(e);
+    final pctOther = 100 - expenseSplitPctA(e);
+    final share = '\$${other.toStringAsFixed(2)} ($pctOther%)';
+    if (isSettled) return 'Liquidado · parte del otro $share';
+    return isMine ? 'Te deben $share' : 'Debes $share';
+  }
+
   Widget _buildExpenseItem(
     BuildContext context, {
     required Map<String, dynamic> expense,
@@ -2171,6 +2189,23 @@ ${report['legalNotice']}
                         ],
                       ],
                     ),
+                    const SizedBox(height: 6),
+                    Text(
+                      _isBalanceVisible
+                          ? _breakdownLine(expense, isMine, isSettled)
+                          : 'Desglose oculto',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.caption12,
+                        fontWeight: FontWeight.w600,
+                        color: isSettled
+                            ? statusColor
+                            : (isDark
+                                ? AppTheme.onSurfaceDark
+                                : AppTheme.onSurfaceLight),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -2182,7 +2217,7 @@ ${report['legalNotice']}
                     _isBalanceVisible ? amount : '***',
                     style: AppTypography.mono(
                       fontWeight: FontWeight.bold,
-                      fontSize: AppTypography.body16,
+                      fontSize: AppTypography.title22,
                       color: theme.colorScheme.onSurface,
                     ),
                   ),

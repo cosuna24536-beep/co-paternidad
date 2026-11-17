@@ -98,3 +98,7 @@ Para desbloquear (necesita OK de Cesar): crear cuenta de pruebas nueva (no revie
 ## Plan inspiracion Fase 1 Joi (2026-11-17)
 
 Calendario: encabezado de fecha grande, pildoras por tipo (Custodia/Visita/Entrega/Evento, icono+texto), tarjetas de agenda con tono amable, tarjeta Entrega derivada del cambio de turno. Banda rellena/rayada intacta. Archivos: widgets/activity_pill.dart, models/custody_calendar.dart (eventKind), calendar_screen.dart. analyze 0, test 106/106. A55 por Wi-Fi: j1_00..04. Sin colores/precios/RevenueCat. Sin push, sin AAB.
+
+## Plan inspiracion Fase 2 Wise (2026-11-17)
+
+Gastos: cifra de balance a ancho completo con etiqueta ("Balance del mes: te deben / tu debes / Estas al corriente"), monto por gasto en 22 px y linea de desglose por gasto ("Te deben $X (N%)" / "Debes $X (N%)" / "Liquidado ..."), junto al badge de estado. Solo presentacion: logica de aprobacion y montos intactos. Archivo: screens/expenses_screen.dart. analyze 0, test 106/106. A55 por Wi-Fi: w2_00, w2_02. Sin colores/precios/RevenueCat. Sin push, sin AAB.
