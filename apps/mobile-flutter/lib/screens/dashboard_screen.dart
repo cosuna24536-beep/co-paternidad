@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../models/expense_logic.dart';
 import '../models/home_summary.dart';
+import '../models/custody_calendar.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import 'calendar_screen.dart';
@@ -1073,7 +1074,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       );
     }
     for (final e in _nextEvents.whereType<Map>()) {
-      if (eventDay(e) != today) continue;
+      if (isEventCancelled(e) || eventDay(e) != today) continue;
       final time = (e['eventTime'] ?? e['time'] ?? '').toString();
       final loc = (e['location'] ?? '').toString();
       items.add(

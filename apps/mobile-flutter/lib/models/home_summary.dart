@@ -1,3 +1,4 @@
+import 'custody_calendar.dart';
 import 'expense_logic.dart';
 
 /// Logica pura de Inicio. Todo se deriva de datos reales de la API; si un dato
@@ -13,7 +14,13 @@ String? custodyHolderOn(Map<String, dynamic>? arr, DateTime day) {
   final raw = arr['config'];
   if (raw is! Map) return null;
   final cfg = Map<String, dynamic>.from(raw);
-  if (type == 'custom' || type == 'flexible') return null;
+  if (type == 'flexible') return null;
+  if (type == 'custom') {
+    final isA = parentAHasDay(arr, day);
+    if (isA == null) return null;
+    final bid = cfg['parent_b_user_id']?.toString();
+    return isA ? cfg['parent_a_user_id']?.toString() : (bid != null && bid.isNotEmpty ? bid : null);
+  }
 
   final a = cfg['parent_a_user_id']?.toString();
   final b = cfg['parent_b_user_id']?.toString();
@@ -166,6 +173,7 @@ List<Milestone> upcomingMilestones({
   final out = <Milestone>[];
 
   for (final e in events.whereType<Map>()) {
+    if (isEventCancelled(e)) continue;
     final d = eventDay(e);
     if (d == null || d.isBefore(today) || d.isAfter(limit)) continue;
     out.add(Milestone(d, (e['title'] ?? 'Evento').toString(), 'evento'));

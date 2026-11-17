@@ -14,6 +14,7 @@ void main() {
         'proposed_date': '2026-11-22',
         'reason': 'Viaje laboral urgente',
         'status': 'pending',
+        'expires_at': '2099-11-14T18:00:00Z',
       };
 
       await tester.pumpWidget(
@@ -36,9 +37,10 @@ void main() {
       expect(find.text('Nota: "Viaje laboral urgente"'), findsOneWidget);
 
       // Verificamos botones de acción del receptor
-      expect(find.text('Aceptar'), findsOneWidget);
-      expect(find.text('Otra fecha'), findsOneWidget);
+      expect(find.text('Aprobar'), findsOneWidget);
+      expect(find.text('Proponer un cambio'), findsOneWidget);
       expect(find.text('Rechazar'), findsOneWidget);
+      expect(find.textContaining('Responder antes del'), findsOneWidget);
     });
 
     testWidgets('Muestra vista de espera y cancelar al co-padre solicitante', (WidgetTester tester) async {

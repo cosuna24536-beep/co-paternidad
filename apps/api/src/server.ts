@@ -888,16 +888,38 @@ app.post('/families/:familyId/events', { preHandler: requireAuth }, async (reque
   await requireActiveChild(familyId, input.childId);
 
   const result = await pool.query<{ id: string }>(
-    `insert into events (family_id, child_id, title, event_date, event_time, location, created_by_user_id)
-     values ($1, $2, $3, $4, $5, $6, $7)
+    `insert into events (family_id, child_id, title, event_date, event_time, location, notes, recurrence, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      returning id`,
-    [familyId, input.childId, input.title, input.date, input.time ?? null, input.location ?? null, user.id]
+    [familyId, input.childId, input.title, input.date, input.time ?? null, input.location ?? null, input.notes ?? null, input.recurrence ?? null, user.id]
   );
   await writeAudit(pool, familyId, user.id, 'event.created', 'events', result.rows[0].id);
 
   return {
     eventId: result.rows[0].id
   };
+});
+
+app.post('/families/:familyId/events/:eventId/cancel', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, eventId } = z.object({ familyId: uuidSchema, eventId: uuidSchema }).parse(request.params);
+  const input = z.object({ reason: z.string().trim().max(240).optional() }).parse(request.body ?? {});
+
+  await requireManager(familyId, user.id);
+
+  const result = await pool.query<{ id: string }>(
+    `update events
+        set status = 'cancelled', cancelled_at = now(), cancelled_by_user_id = $3, cancel_reason = $4, updated_at = now()
+      where id = $1 and family_id = $2 and status <> 'cancelled'
+      returning id`,
+    [eventId, familyId, user.id, input.reason ?? null]
+  );
+  if (!result.rows[0]) {
+    return reply.code(404).send({ error: 'event_not_found' });
+  }
+  await writeAudit(pool, familyId, user.id, 'event.cancelled', 'events', eventId);
+
+  return { eventId, status: 'cancelled' };
 });
 
 app.post('/families/:familyId/expenses', { preHandler: requireAuth }, async (request) => {
@@ -4022,6 +4044,9 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       date: safeDateString(row.event_date) ?? '',
       id: row.id,
       location: row.location ?? null,
+      notes: row.notes ?? null,
+      recurrence: row.recurrence ?? null,
+      cancelReason: row.cancel_reason ?? null,
       status: row.status,
       time: row.event_time ?? null,
       title: row.title
@@ -4248,6 +4273,8 @@ const createEventSchema = z.object({
   childId: uuidSchema,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   location: z.string().trim().max(160).optional(),
+  notes: z.string().trim().max(500).optional(),
+  recurrence: z.enum(['weekly', 'biweekly', 'monthly']).optional(),
   time: z.string().trim().max(20).optional(),
   title: z.string().trim().min(1).max(120)
 });

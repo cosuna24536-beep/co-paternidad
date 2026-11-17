@@ -395,6 +395,8 @@ class FamilyService {
     required String date,
     String? time,
     String? location,
+    String? notes,
+    String? recurrence,
   }) async {
     if (_familyId == null) return false;
     try {
@@ -403,6 +405,8 @@ class FamilyService {
         'title': title,
         'date': date,
       };
+      if (notes != null) body['notes'] = notes;
+      if (recurrence != null) body['recurrence'] = recurrence;
       if (time != null) body['time'] = time;
       if (location != null) body['location'] = location;
       final response = await ApiClient.request(
@@ -413,6 +417,22 @@ class FamilyService {
       return response != null && response['eventId'] != null;
     } catch (e) {
       debugPrint('Error creating event: $e');
+      return false;
+    }
+  }
+
+  /// Cancela un evento (queda en la lista de eliminados).
+  Future<bool> cancelEvent(String eventId, {String? reason}) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/events/$eventId/cancel',
+        method: 'POST',
+        body: {if (reason != null && reason.isNotEmpty) 'reason': reason},
+      );
+      return response != null && response['status'] == 'cancelled';
+    } catch (e) {
+      debugPrint('Error cancelling event: $e');
       return false;
     }
   }

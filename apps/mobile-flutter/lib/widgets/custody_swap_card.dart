@@ -5,6 +5,7 @@ import '../services/haptic_feedback_service.dart';
 import '../services/analytics_service.dart';
 import '../services/play_services.dart';
 import '../theme/app_theme.dart';
+import '../models/custody_calendar.dart';
 
 class CustodySwapCard extends StatefulWidget {
   final Map<String, dynamic> swap;
@@ -27,6 +28,14 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
 
   bool get _isRequester => widget.swap['requester_id'] == widget.currentUserId;
   String get _status => widget.swap['status'] ?? 'pending';
+
+  String _deadlineLabel(DateTime d) {
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    final hh = d.hour.toString().padLeft(2, '0');
+    final mm = d.minute.toString().padLeft(2, '0');
+    final txt = 'Responder antes del ${d.day} ${months[d.month - 1]}, $hh:$mm';
+    return d.isBefore(DateTime.now()) ? 'Venció el ${d.day} ${months[d.month - 1]}' : txt;
+  }
 
   String _formatDateShort(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '—';
@@ -397,12 +406,30 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
           // Acciones si está pendiente
           if (_status == 'pending' || _status == 'counter_proposed') ...[
             const SizedBox(height: 12),
+            if (swapDeadline(widget.swap) != null)
+              Row(
+                children: [
+                  Icon(Icons.schedule_rounded, size: 16, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      _deadlineLabel(swapDeadline(widget.swap)!),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            const SizedBox(height: 8),
             const Divider(height: 1),
             const SizedBox(height: 8),
             if (!_isRequester)
               _isLoading
                   ? const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator(strokeWidth: 2)))
-                  : Row(
+                  : Column(children: [Row(
                       children: [
                         Expanded(
                           child: OutlinedButton(
@@ -419,20 +446,6 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: OutlinedButton(
-                            onPressed: _showCounterProposeDialog,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB),
-                              side: BorderSide(color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB)),
-                              minimumSize: const Size(0, 44),
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-                            ),
-                            child: const Text('Otra fecha', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
                           child: ElevatedButton(
                             onPressed: () => _respond('accept'),
                             style: ElevatedButton.styleFrom(
@@ -442,11 +455,27 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                             ),
-                            child: const Text('Aceptar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            child: const Text('Aprobar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                           ),
                         ),
                       ],
-                    )
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _showCounterProposeDialog,
+                        icon: const Icon(Icons.edit_calendar_rounded, size: 18),
+                        label: const Text('Proponer un cambio', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB),
+                          side: BorderSide(color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB)),
+                          minimumSize: const Size(0, 44),
+                          shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+                        ),
+                      ),
+                    ),
+                  ])
             else
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

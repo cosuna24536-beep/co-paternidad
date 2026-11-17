@@ -1,3 +1,4 @@
+import '../models/custody_calendar.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
@@ -111,6 +112,7 @@ class CalendarExportService {
 
     // 1. Agregar eventos específicos (citas médicas, actividades, etc.)
     for (final e in events) {
+      if (e['status']?.toString() == 'cancelled') continue;
       final dateStr = (e['eventDate'] ?? e['date']) as String?;
       if (dateStr == null) continue;
       final date = DateTime.tryParse(dateStr);
@@ -313,54 +315,12 @@ class CalendarExportService {
   // --- Helpers de cálculo y formateo ---
 
   static bool? _isParentADay(DateTime day, Map<String, dynamic> arr) {
-    final type = (arr['arrangementType'] ?? arr['arrangement_type']) as String? ?? '';
+    final base = parentAHasDay({...arr, 'status': 'active'}, day);
+    if (base == null) return null;
     final config = arr['config'] as Map<String, dynamic>? ?? {};
-    final myUserId = familyService.currentUserId;
     final parentAUserId = config['parent_a_user_id'] as String?;
-
-    switch (type) {
-      case 'alternating_weeks':
-        final refStr = config['reference_date'] as String?;
-        if (refStr == null) return null;
-        try {
-          final ref = DateTime.parse(refStr);
-          final dayMidnight = DateTime(day.year, day.month, day.day);
-          final refMidnight = DateTime(ref.year, ref.month, ref.day);
-          final weeksSinceRef = dayMidnight.difference(refMidnight).inDays ~/ 7;
-          final parentAHasThisWeek = weeksSinceRef % 2 == 0;
-          if (parentAUserId == null) return parentAHasThisWeek;
-          return parentAUserId == myUserId ? parentAHasThisWeek : !parentAHasThisWeek;
-        } catch (_) {
-          return null;
-        }
-
-      case '5_2_2_5':
-        final refStr = config['reference_date'] as String?;
-        if (refStr == null) return null;
-        try {
-          final ref = DateTime.parse(refStr);
-          final dayMidnight = DateTime(day.year, day.month, day.day);
-          final refMidnight = DateTime(ref.year, ref.month, ref.day);
-          final diff = ((dayMidnight.difference(refMidnight).inDays) % 14 + 14) % 14;
-          final isParentA = diff < 5 || (diff >= 7 && diff < 9);
-          if (parentAUserId == null) return isParentA;
-          return parentAUserId == myUserId ? isParentA : !isParentA;
-        } catch (_) {
-          return null;
-        }
-
-      case 'fixed_days':
-        final parentADays = (config['parent_a_days'] as List<dynamic>?)
-            ?.map((e) => e as int)
-            .toList() ?? [];
-        final weekday = day.weekday;
-        final isParentA = parentADays.contains(weekday);
-        if (parentAUserId == null) return isParentA;
-        return parentAUserId == myUserId ? isParentA : !isParentA;
-
-      default:
-        return null;
-    }
+    if (parentAUserId == null) return base;
+    return parentAUserId == familyService.currentUserId ? base : !base;
   }
 
   static Map<String, dynamic>? _getHolidayForDay(DateTime day, List<Map<String, dynamic>> holidays) {

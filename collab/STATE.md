@@ -58,6 +58,13 @@ Limites: hitos/categorias viven en el diario (texto etiquetado), por eso no hay 
 Nuevo widgets/app_motion.dart: AppMotion (curvas/duraciones, resorte easeOutBack, reduced-motion), StaggeredEntry/staggerAll (fundido + subida escalonada), PressFeedback (escala 0.97 + opacidad con rebote, via Listener). TouchableScale y Tactile3DButton con rebote al soltar. PressFeedback en tarjetas de Inicio, chips de filtro, pestanas segmentadas, atajos y alertas. Nav inferior: pildora que se desliza (AnimatedPositioned, primary 18%), icono activo crece 1.18 y pasa a azul primario; contenido con SharedAxis (280 ms). Entrada escalonada en Inicio, Gastos, Calendario y Mensajes. AppScrollBehavior global (inercia/rebote). Haptica al aprobar gasto y registrar gasto (envio de mensaje ya la tenia). Reducir movimiento: todo a duracion cero. analyze 0, test 86/86 (4 nuevos: test/motion_test.dart), APK debug en A55 (192.168.1.64:5555), capturas m1..m5 y video m_nav.mp4 en marketing/store-screenshots.
 Pendiente/limites: encabezado compacto al desplazar no se hizo; spinners dentro de dialogos/botones se dejaron (no son carga de pantalla); entrada escalonada no aplicada a IA ni sub-pantallas.
 
+## Fase 2 Calendario de custodia (2026-11-16, autorizado)
+
+Pestanas Horario/Visitas/Cambios; rejilla mensual con bandas (Tu relleno, otro rayado con iniciales, festivo con bandera, cancelado con punto rojo); resumen 'Noches de <mes>' (n y %); selector de patron en el alta (Semana con cada uno, 2-2-3, 3-4-4-3, 5-2-2-5, fines de semana alternos, dias fijos, Personalizado 14 dias); solicitud de cambio con 'Responder antes del...' (expires_at), Aprobar/Rechazar/Proponer un cambio; chips por hijo, vista Conmigo, boton Hoy; eventos con notas y repeticion, cancelacion en rojo y lista Eliminados. Logica pura en models/custody_calendar.dart (festivos e intercambios aceptados ya cuentan). analyze 0, test 104/104 (18 nuevos phase2_calendar_test), APK debug en A55, capturas f2_*.png.
+Patrones nuevos se guardan como type 'custom' + config.cycle (sin cambio de API; el servidor calcTurno/push los ve como sin turno).
+API SIN DESPLEGAR: migracion 024 (events: notes, recurrence, cancelled_*) + POST /events/:id/cancel + notes/recurrence en crear (tsc ok). Hasta desplegar, cancelar evento falla con aviso y notas/repeticion se ignoran. Requiere autorizacion de Cesar.
+Limites: custodia no es por hijo (filtro de hijo solo afecta eventos); festivo 'parentA' = quien lo ve (convencion previa); repeticion sin fecha fin y cancela toda la serie.
+
 ## Locks
 
 - Ninguno.

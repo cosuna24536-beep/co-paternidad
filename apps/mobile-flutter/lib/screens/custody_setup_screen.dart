@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
+import '../models/custody_calendar.dart';
 
 class CustodySetupScreen extends StatefulWidget {
   final bool isChangeRequest;
@@ -31,13 +32,37 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   // custom
   final _descriptionController = TextEditingController();
 
-  final _types = [
-    {'value': 'alternating_weeks', 'label': 'Semanas Alternas', 'icon': Icons.swap_horiz, 'desc': 'Una semana con cada progenitor, alternando'},
-    {'value': 'fixed_days', 'label': 'Días Fijos', 'icon': Icons.calendar_today, 'desc': 'Días específicos de la semana para cada progenitor'},
-    {'value': '5_2_2_5', 'label': 'Régimen 5-2-2-5', 'icon': Icons.repeat, 'desc': 'Ciclo de 14 días: 5-2-2-5 con cada progenitor'},
-    {'value': 'custom', 'label': 'Personalizado', 'icon': Icons.edit_note, 'desc': 'Acuerdo libre entre los progenitores'},
+  static const _templateIcons = <String, IconData>{
+    'alternating_weeks': Icons.swap_horiz,
+    '2_2_3': Icons.view_week_outlined,
+    '3_4_4_3': Icons.view_week_outlined,
+    '5_2_2_5': Icons.repeat,
+    'eow': Icons.weekend_outlined,
+    'fixed_days': Icons.calendar_today,
+    'custom_cycle': Icons.tune_rounded,
+  };
+
+  late final List<Map<String, dynamic>> _types = [
+    for (final t in custodyTemplates)
+      {'value': t.id, 'label': t.label, 'icon': _templateIcons[t.id] ?? Icons.repeat, 'desc': t.description},
+    {'value': 'custom', 'label': 'Acuerdo libre', 'icon': Icons.edit_note, 'desc': 'Se describe con palabras; no marca turnos en el calendario'},
     {'value': 'flexible', 'label': 'Sin Régimen Fijo', 'icon': Icons.all_inclusive, 'desc': 'Flexible según necesidades del momento'},
   ];
+
+  CustodyTemplate? get _template => templateById(_selectedType);
+  String get _arrangementType => _template?.arrangementType ?? _selectedType;
+
+  // ciclo editable del patron seleccionado (true = tu)
+  List<bool>? _cycleDraft;
+  String? _cycleFor;
+
+  List<bool> get _cycle {
+    if (_cycleFor != _selectedType) {
+      _cycleFor = _selectedType;
+      _cycleDraft = List<bool>.from(_template?.cycle ?? const <bool>[]);
+    }
+    return _cycleDraft!;
+  }
 
   final _weekDayLabels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   final _legalBasisOptions = [
@@ -55,13 +80,11 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
 
   Map<String, dynamic> _buildConfig() {
     final userId = familyService.currentUserId;
+    final tpl = _template;
+    if (tpl != null && tpl.id != 'fixed_days') {
+      return configForTemplate(tpl, userId: userId, reference: _referenceDate, customCycle: _cycle);
+    }
     switch (_selectedType) {
-      case 'alternating_weeks':
-      case '5_2_2_5':
-        return {
-          'reference_date': _referenceDate.toIso8601String().split('T').first,
-          'parent_a_user_id': userId,
-        };
       case 'fixed_days':
         final aDays = <int>[];
         final bDays = <int>[];
@@ -106,7 +129,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
     try {
       final config = _buildConfig();
       await familyService.proposeCustody(
-        arrangementType: _selectedType,
+        arrangementType: _arrangementType,
         config: config,
         expenseSplitPctA: _expenseSplitPctA,
         legalBasis: _legalBasis,
@@ -312,7 +335,16 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
             child: InkWell(
               onTap: () {
                 HapticFeedback.selectionClick();
-                setState(() { _selectedType = val; });
+                setState(() {
+                  _selectedType = val;
+                  if (val == 'eow') {
+                    var d = DateTime.now();
+                    while (d.weekday != DateTime.friday) {
+                      d = d.add(const Duration(days: 1));
+                    }
+                    _referenceDate = d;
+                  }
+                });
               },
               borderRadius: BorderRadius.circular(16),
               child: AnimatedContainer(
@@ -390,7 +422,11 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   Widget _buildConfigForm(ThemeData theme) {
     switch (_selectedType) {
       case 'alternating_weeks':
+      case '2_2_3':
+      case '3_4_4_3':
       case '5_2_2_5':
+      case 'eow':
+      case 'custom_cycle':
         return _buildDatePickerConfig(theme);
       case 'fixed_days':
         return _buildFixedDaysConfig(theme);
@@ -408,31 +444,114 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   }
 
   Widget _buildDatePickerConfig(ThemeData theme) {
+    final isEow = _selectedType == 'eow';
+    final editable = _selectedType == 'custom_cycle';
+    final cycle = _cycle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Fecha de referencia (inicio del ciclo)', style: theme.textTheme.labelLarge),
+        Text(
+          isEow ? 'Primer viernes con fin de semana contigo' : 'Primer día del ciclo (día 1)',
+          style: theme.textTheme.labelLarge,
+        ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
           onPressed: () async {
             final picked = await showDatePicker(
               context: context,
               initialDate: _referenceDate,
               firstDate: DateTime(2020),
-              lastDate: DateTime(2030),
-              helpText: 'Selecciona el primer lunes del ciclo',
+              lastDate: DateTime(2035),
+              helpText: isEow ? 'Elige el viernes' : 'Elige el día 1 del ciclo',
             );
             if (picked != null) setState(() => _referenceDate = picked);
           },
           icon: const Icon(Icons.calendar_today, size: 18),
-          label: Text(_referenceDate.toIso8601String().split('T').first),
+          label: Text(ymd(_referenceDate)),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          editable ? 'Toca cada día para cambiar de quién es' : 'Así se reparte el ciclo',
+          style: theme.textTheme.labelLarge,
         ),
         const SizedBox(height: 8),
+        _buildCycleGrid(theme, cycle, editable),
+        const SizedBox(height: 8),
         Text(
-          'Esta fecha debe ser un lunes. Será el día 1 del ciclo.',
+          'El ciclo de ${cycle.length} días se repite desde la fecha elegida. Tú: ${cycle.where((c) => c).length} días · Otro progenitor: ${cycle.where((c) => !c).length} días.',
           style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
+    );
+  }
+
+  Widget _buildCycleGrid(ThemeData theme, List<bool> cycle, bool editable) {
+    final primary = theme.colorScheme.primary;
+    final other = theme.colorScheme.secondary;
+    return Column(
+      children: [
+        for (var row = 0; row < (cycle.length / 7).ceil(); row++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Row(
+              children: [
+                for (var c = 0; c < 7; c++)
+                  Expanded(
+                    child: row * 7 + c >= cycle.length
+                        ? const SizedBox(height: 48)
+                        : _cycleCell(theme, row * 7 + c, cycle[row * 7 + c], editable, primary, other),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _cycleCell(ThemeData theme, int i, bool mine, bool editable, Color primary, Color other) {
+    return Semantics(
+      button: editable,
+      label: 'Día ${i + 1}: ${mine ? "contigo" : "otro progenitor"}',
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: editable
+            ? () {
+                HapticFeedback.selectionClick();
+                setState(() => _cycle[i] = !_cycle[i]);
+              }
+            : null,
+        child: Container(
+          height: 48,
+          margin: const EdgeInsets.all(1),
+          decoration: BoxDecoration(
+            color: mine ? primary : other.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(12),
+            border: mine ? null : Border.all(color: other, width: 1.2),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                '${i + 1}',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: mine ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Text(
+                mine ? 'Tú' : 'Otro',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: mine ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

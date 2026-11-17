@@ -1,3 +1,4 @@
+import '../models/custody_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -112,10 +113,12 @@ class CustodyBanner extends StatelessWidget {
 
   Widget _buildActiveBanner(ThemeData theme, BuildContext context, {Key? key}) {
     final isDark = theme.brightness == Brightness.dark;
-    final typeLabel = _typeLabel(arrangement!['arrangement_type'] as String? ?? '');
+    final typeLabel = arrangementLabel(arrangement);
     final todayTurno = arrangement!['today_turno'] as Map<String, dynamic>?;
     final turnoName = todayTurno?['display_name'] as String?;
-    final isFlexible = arrangement!['arrangement_type'] == 'flexible' || arrangement!['arrangement_type'] == 'custom';
+    final cfg = arrangement!['config'];
+    final hasCycle = cfg is Map && cfg['cycle'] is List;
+    final isFlexible = arrangement!['arrangement_type'] == 'flexible' || (arrangement!['arrangement_type'] == 'custom' && !hasCycle);
 
     return Card(
       key: key,
