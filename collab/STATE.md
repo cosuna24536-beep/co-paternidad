@@ -65,6 +65,12 @@ Patrones nuevos se guardan como type 'custom' + config.cycle (sin cambio de API;
 API Fase 2 DESPLEGADA en prod (2026-11-16 ~18:30, autorizado por Cesar). Respaldo: servidor-ubuntu:~/coparenting/backups_manual/pre_deploy_fase2_20261116_182820.sql.gz (20105 B, gzip OK, 29 tablas). Migracion 024 aplicada solo ella via psql (-1, ON_ERROR_STOP), registrada en _schema_migrations; 5 columnas (notes, recurrence, cancelled_at, cancelled_by_user_id, cancel_reason) + CHECK events_recurrence_check verificados. Codigo de d97474b. Imagen deploy-api:latest = 07fbb70922e4; previa = deploy-api:pre-fase2-20261116 (24c1684f3edb); dist previo en ~/coparenting/api/dist.bak-pre-fase2-20261116. Verif: health 200 (local y via caddy), POST events/:id/cancel 401 sin token (antes 404), contenedor healthy en caddy_proxy, 0 errores 500 en logs.
 Limites: custodia no es por hijo (filtro de hijo solo afecta eventos); festivo 'parentA' = quien lo ve (convencion previa); repeticion sin fecha fin y cancela toda la serie.
 
+## Verificacion prueba 7 dias + Dia 5 en A55 (2026-11-16) - BLOQUEADA
+
+Codigo leido: syncTrialReminder (notification_service.dart:344) agenda id 1003 a (current_period_ends_at - 2 d) solo si sub.isTrialing y la fecha es futura; se llama desde FamilyService.fetchSubscription. El texto 'N de 7 dias de prueba restantes' (settings_screen.dart:868) solo sale con isTrial. Unica via para status 'trialing': webhook RevenueCat con period_type TRIAL (server.ts:4179), o sea compra real en Google Play.
+Bloqueos: (1) no existe cuenta separada en prueba ni forma de iniciar prueba sin una compra de Google Play; no se simulo ni se escribio en la BD de prod. (2) El APK instalado en A55 es el release 1.2.4 (58), anterior a a77c49b: no trae el recordatorio ni el texto de 7 dias; hace falta APK debug actual (/deploy-local). (3) Una prueba de license tester en Play dura minutos, no 7 dias: current_period_ends_at - 2 d ya seria pasado y el recordatorio se cancelaria, asi que no demuestra el Dia 5.
+Para desbloquear (necesita OK de Cesar): crear cuenta de pruebas nueva (no reviewer) y poner su subscriptions en status 'trialing' con current_period_ends_at = now + 7 d en prod (o staging), instalar APK debug actual en A55, iniciar sesion, abrir Ajustes y confirmar con 'adb shell dumpsys alarm | grep coparentingmx' / logcat '[Notifications] Recordatorio Dia 5 agendado'. Sin capturas p5t_ (nada que ver). Texto 7 dias en Ajustes: NO verificado. Notificacion Dia 5: NO verificada (solo analyze + tests).
+
 ## Locks
 
 - Ninguno.
