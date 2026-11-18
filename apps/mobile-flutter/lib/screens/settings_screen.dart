@@ -15,6 +15,7 @@ import 'custody_holidays_screen.dart';
 import '../services/deep_link_service.dart';
 import '../services/analytics_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -496,7 +497,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           16,
           bottomInset > 0 ? bottomInset + 48 : 48,
         ),
-        children: [
+        children: staggerAll([
           // Tarjeta de Plan y Suscripción Inteligente
           _buildSubscriptionCard(theme, isDark),
           if (_subscription?.status == 'active') ...[
@@ -713,7 +714,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onChanged: (val) => _toggleCheckin(val),
             ),
           ),
-        ],
+        ]),
       ),
     );
   }

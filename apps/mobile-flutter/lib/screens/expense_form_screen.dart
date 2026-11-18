@@ -5,6 +5,8 @@ import '../services/haptic_feedback_service.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/expense_logic.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion.dart';
+import '../widgets/app_motion_extras.dart';
 
 /// Lo que devuelve el formulario al guardar.
 class ExpenseFormResult {
@@ -158,7 +160,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     }
   }
 
-  void _save() {
+  bool _prepare() {
     if (_childId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -167,12 +169,16 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
           ),
         ),
       );
-      return;
+      return false;
     }
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    final amount = double.parse(_amount.text.trim().replaceAll(',', '.'));
+    if (!(_formKey.currentState?.validate() ?? false)) return false;
     _submitted = true;
     AppHaptics.medium();
+    return true;
+  }
+
+  void _finish() {
+    final amount = double.parse(_amount.text.trim().replaceAll(',', '.'));
     Navigator.pop(
       context,
       ExpenseFormResult(
@@ -181,6 +187,71 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         fileBytes: _fileBytes,
         fileName: _fileName,
         suggested: widget.suggestion,
+      ),
+    );
+  }
+
+  int _step = 0;
+  bool _forward = true;
+  static const int _steps = 4;
+
+  void _goTo(int s) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _forward = s > _step;
+      _step = s;
+    });
+  }
+
+  void _next() {
+    if (_step == 0 || _step == 1) {
+      if (!(_formKey.currentState?.validate() ?? false)) return;
+    }
+    if (_step == 2 && _childId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Elige a quién corresponde el gasto o agrega un hijo/a.'),
+        ),
+      );
+      return;
+    }
+    _goTo(_step + 1);
+  }
+
+  static const _stepTitles = [
+    'Qué se compró',
+    'Cuánto y cómo se reparte',
+    'Para quién y comprobante',
+    'Revisa y guarda',
+  ];
+
+  Widget _summaryCard(ThemeData theme) {
+    final amount = double.tryParse(_amount.text.trim().replaceAll(',', '.'));
+    final other = 100 - _splitPctA;
+    final lines = <String>[
+      'Gasto: ${_title.text.trim().isEmpty ? '-' : _title.text.trim()}',
+      'Monto: ${amount == null ? '-' : '\$${amount.toStringAsFixed(2)}'}',
+      if (!widget.suggestion) 'Reparto: tú $_splitPctA% · otro $other%',
+      'Categoría: ${kExpenseCategories.firstWhere((c) => c.key == _category).label}',
+    ];
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.08),
+        borderRadius: AppRadius.br16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final l in lines)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Text(
+                l,
+                style: TextStyle(color: theme.colorScheme.onSurface),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -207,21 +278,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       ),
     );
 
-    return PopScope(
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop && !_submitted && !sug) widget.onSaveDraft(_currentDraft());
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(sug ? 'Sugerir compra' : 'Registrar gasto'),
-        ),
-        body: SafeArea(
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              children: [
-                // 1. Titulo
+    final stepBodies = <List<Widget>>[
+      [
                 TextFormField(
                   controller: _title,
                   textCapitalization: TextCapitalization.sentences,
@@ -234,7 +292,6 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                       : null,
                 ),
                 AppSpacing.v16,
-                // 2. Fecha de compra
                 if (!sug) ...[
                   _DateField(
                     label: 'Fecha de compra',
@@ -245,7 +302,6 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                   ),
                   AppSpacing.v16,
                 ],
-                // 3. Categoria (define el reparto)
                 label('Categoría'),
                 Wrap(
                   spacing: AppSpacing.s8,
@@ -262,6 +318,23 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                         },
                       ),
                   ],
+                ),
+      ],
+      [
+                TextFormField(
+                  controller: _amount,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: sug ? 'Precio (\$)' : 'Monto (\$)',
+                  ),
+                  validator: (v) {
+                    final n = double.tryParse(
+                      (v ?? '').trim().replaceAll(',', '.'),
+                    );
+                    return (n == null || n <= 0) ? 'Escribe un monto válido' : null;
+                  },
                 ),
                 if (!sug) ...[
                   AppSpacing.v12,
@@ -284,23 +357,6 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     ],
                   ),
                 ],
-                AppSpacing.v16,
-                // 4. Monto
-                TextFormField(
-                  controller: _amount,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: sug ? 'Precio (\$)' : 'Monto (\$)',
-                  ),
-                  validator: (v) {
-                    final n = double.tryParse(
-                      (v ?? '').trim().replaceAll(',', '.'),
-                    );
-                    return (n == null || n <= 0) ? 'Escribe un monto válido' : null;
-                  },
-                ),
                 if (!sug) ...[
                   AppSpacing.v16,
                   _DateField(
@@ -312,8 +368,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     format: _ymd,
                   ),
                 ],
-                AppSpacing.v16,
-                // 5. Hijos
+      ],
+      [
                 if (_children.isEmpty)
                   OutlinedButton.icon(
                     icon: const Icon(Icons.person_add_outlined),
@@ -348,7 +404,6 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     onChanged: (v) => setState(() => _childId = v),
                   ),
                 AppSpacing.v24,
-                // 6. Comprobante (paso explicito)
                 label(sug ? 'Foto del producto' : 'Comprobante'),
                 _ReceiptStep(
                   suggestion: sug,
@@ -361,8 +416,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     _fileBytes = null;
                   }),
                 ),
-                AppSpacing.v16,
-                // Notas
+      ],
+      [
+_summaryCard(theme),
+        AppSpacing.v16,
                 TextFormField(
                   controller: _notes,
                   maxLines: 3,
@@ -373,7 +430,6 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     alignLabelWithHint: true,
                   ),
                 ),
-                // 7. Privado
                 if (!sug)
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
@@ -384,20 +440,145 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     value: _private,
                     onChanged: (v) => setState(() => _private = v),
                   ),
-                AppSpacing.v16,
-                // 8. Guardar
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: _save,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(44, 52),
-                      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-                    ),
-                    child: Text(sug ? 'Enviar sugerencia' : 'Guardar gasto'),
+      ],
+    ];
+
+    final isLast = _step == _steps - 1;
+    final off = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+    return PopScope(
+      canPop: _step == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) {
+          if (!_submitted && !sug) widget.onSaveDraft(_currentDraft());
+        } else {
+          _goTo(_step - 1);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(sug ? 'Sugerir compra' : 'Registrar gasto'),
+        ),
+        body: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s16,
+                    AppSpacing.s8,
+                    AppSpacing.s16,
+                    AppSpacing.s8,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Paso ${_step + 1} de $_steps · ${_stepTitles[_step]}',
+                        style: AppTypography.sans(
+                          fontSize: AppTypography.label14,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      AppSpacing.v8,
+                      Row(
+                        children: [
+                          for (var i = 0; i < _steps; i++) ...[
+                            if (i > 0) const SizedBox(width: 6),
+                            Expanded(
+                              child: AnimatedContainer(
+                                duration: off
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 300),
+                                curve: Curves.easeOutCubic,
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  color: i <= _step
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.primary
+                                          .withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                AppSpacing.v16,
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: off
+                        ? Duration.zero
+                        : const Duration(milliseconds: 280),
+                    switchInCurve: Curves.easeOutCubic,
+                    transitionBuilder: (child, anim) {
+                      final inbound = child.key == ValueKey<int>(_step);
+                      final dx = _forward ? 0.12 : -0.12;
+                      return FadeTransition(
+                        opacity: anim,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: Offset(inbound ? dx : 0, 0),
+                            end: Offset.zero,
+                          ).animate(anim),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: ListView(
+                      key: ValueKey<int>(_step),
+                      padding: const EdgeInsets.all(AppSpacing.s16),
+                      children: staggerAll(stepBodies[_step]),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s16,
+                    AppSpacing.s8,
+                    AppSpacing.s16,
+                    AppSpacing.s16,
+                  ),
+                  child: Row(
+                    children: [
+                      if (_step > 0) ...[
+                        OutlinedButton(
+                          onPressed: () => _goTo(_step - 1),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(96, 52),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: AppRadius.br16,
+                            ),
+                          ),
+                          child: const Text('Atrás'),
+                        ),
+                        const SizedBox(width: AppSpacing.s12),
+                      ],
+                      Expanded(
+                        child: isLast
+                            ? MorphingButton(
+                                label: sug ? 'Enviar sugerencia' : 'Guardar gasto',
+                                onPressed: _prepare,
+                                onCompleted: _finish,
+                              )
+                            : FilledButton(
+                                onPressed: _next,
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(44, 52),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: AppRadius.br16,
+                                  ),
+                                ),
+                                child: const Text('Siguiente'),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

@@ -29,6 +29,7 @@ import '../widgets/expense_chart.dart';
 import 'expense_form_screen.dart';
 import 'paywall_screen.dart';
 import '../widgets/app_motion.dart';
+import '../widgets/app_motion_extras.dart';
 
 enum ExpenseTab { all, pending, settled }
 
@@ -206,28 +207,23 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
         draft, amount, fileBytes, fileName, messenger, suggested),
     );
     messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(
-        duration: const Duration(seconds: 5),
-        persist: false,
-        content: Text(suggested
-            ? 'Sugerencia guardada. Se envía en 5 segundos.'
-            : 'Gasto guardado. Se envía en 5 segundos.'),
-        action: SnackBarAction(
-          label: 'Deshacer',
-          onPressed: () {
-            if (send.cancel()) {
-              _sendingDraft = null;
-              HapticFeedback.selectionClick();
-              messenger.showSnackBar(
-                const SnackBar(
-                  content: Text('Envío cancelado. Quedó como borrador.'),
-                ),
-              );
-            }
-          },
-        ),
-      ),
+    showProgressToast(
+      context,
+      message: suggested
+          ? 'Sugerencia guardada. Se envía en 5 segundos.'
+          : 'Gasto guardado. Se envía en 5 segundos.',
+      actionLabel: 'Deshacer',
+      onAction: () {
+        if (send.cancel()) {
+          _sendingDraft = null;
+          HapticFeedback.selectionClick();
+          messenger.showSnackBar(
+            const SnackBar(
+              content: Text('Envío cancelado. Quedó como borrador.'),
+            ),
+          );
+        }
+      },
     );
   }
 
@@ -2115,9 +2111,10 @@ ${report['legalNotice']}
               : (isDark ? const Color(0xFF1F2937) : const Color(0xFFE8EBF4)),
         ),
       ),
-      child: InkWell(
+      child: Builder(builder: (cardCtx) => InkWell(
         borderRadius: AppRadius.br24,
         onTap: () => _showExpenseDetail(
+          origin: cardCtx,
           expense: expense,
           title: title,
           subtitle: subtitle,
@@ -2250,7 +2247,7 @@ ${report['legalNotice']}
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 
@@ -2263,6 +2260,7 @@ ${report['legalNotice']}
   }
 
   void _showExpenseDetail({
+    BuildContext? origin,
     required Map<String, dynamic> expense,
     required String title,
     required String subtitle,
@@ -2289,8 +2287,9 @@ ${report['legalNotice']}
         expenseId != null &&
         (state == ExpenseState.open || state == ExpenseState.suggested);
 
-    showDialog(
+    showGrowDialog(
       context: context,
+      origin: origin ?? context,
       builder: (c) {
         final theme = Theme.of(c);
         final isDark = theme.brightness == Brightness.dark;

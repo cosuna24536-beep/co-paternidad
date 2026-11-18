@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:animations/animations.dart';
 import '../app_features.dart';
 import '../theme/app_theme.dart';
+import '../services/family_service.dart';
 import '../widgets/app_motion.dart';
+import '../widgets/app_motion_extras.dart';
 import '../widgets/touchable_scale.dart';
 import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
@@ -32,6 +34,41 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   int _previousIndex = 0;
+  int _unread = 0;
+  bool _trialToastShown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshUnread();
+    _maybeShowTrialToast();
+  }
+
+  Future<void> _refreshUnread() async {
+    try {
+      final u = await familyService.fetchChatUnread();
+      if (mounted) setState(() => _unread = u?.count ?? 0);
+    } catch (_) {}
+  }
+
+  /// Toast de progreso de la prueba (dia X de 7); conecta con el recordatorio del Dia 5.
+  Future<void> _maybeShowTrialToast() async {
+    try {
+      final sub = await familyService.fetchSubscription();
+      if (!mounted || sub == null || _trialToastShown) return;
+      final left = sub.trialDaysLeft;
+      if (!sub.isTrialing || left <= 0) return;
+      _trialToastShown = true;
+      final day = (7 - left + 1).clamp(1, 7);
+      showProgressToast(
+        context,
+        message: 'Prueba gratis: día $day de 7. Te avisamos 2 días antes del cobro.',
+        icon: Icons.hourglass_top_rounded,
+        duration: const Duration(seconds: 6),
+        staticProgress: day / 7,
+      );
+    } catch (_) {}
+  }
 
   static const List<Widget> _screens = <Widget>[
     DashboardScreen(),
@@ -48,6 +85,7 @@ class _MainScreenState extends State<MainScreen> {
       _previousIndex = _selectedIndex;
       _selectedIndex = index;
     });
+    _refreshUnread();
   }
 
   @override
@@ -292,6 +330,9 @@ class _MainScreenState extends State<MainScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
+                                    Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
                                     AnimatedScale(
                                       scale: (isSelected && !disableAnimations)
                                           ? 1.18
@@ -313,6 +354,21 @@ class _MainScreenState extends State<MainScreen> {
                                           color: c,
                                         ),
                                       ),
+                                    ),
+                                        if (item.label == 'Mensajes')
+                                          Positioned(
+                                            top: -6,
+                                            right: -10,
+                                            child: IgnorePointer(
+                                              child: CountBadge(
+                                                count: _unread,
+                                                color: theme.colorScheme.error,
+                                                textColor:
+                                                    theme.colorScheme.onError,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                     AppSpacing.v4,
                                     FittedBox(

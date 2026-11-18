@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/home_summary.dart';
 import '../theme/app_theme.dart';
 import 'app_motion.dart';
+import 'app_motion_extras.dart';
 
 BoxDecoration _cardDecoration(BuildContext context, {Color? border}) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -409,7 +410,7 @@ class TodayPlanCard extends StatelessWidget {
                             color: cs.primary.withValues(alpha: 0.08),
                             borderRadius: AppRadius.br16,
                           ),
-                          child: Column(
+                          child: ParallaxShift(extent: 8, child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -441,7 +442,7 @@ class TodayPlanCard extends StatelessWidget {
                                 ),
                               ),
                             ],
-                          ),
+                          )),
                         ),
                       ),
                     ),

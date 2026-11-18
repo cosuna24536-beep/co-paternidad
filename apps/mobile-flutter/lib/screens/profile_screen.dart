@@ -14,6 +14,7 @@ import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/pin_auth_dialog.dart';
 import 'login_screen.dart';
 import 'trusted_devices_screen.dart';
+import '../widgets/app_motion.dart';
 
 /// Ajustes estrictamente personales: foto, tema, seguridad de acceso y
 /// cuenta. Los ajustes de familia (invitación, hijos, 50/50, reportes)
@@ -247,7 +248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           16,
           bottomInset > 0 ? bottomInset + 48 : 48,
         ),
-        children: [
+        children: staggerAll([
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -629,7 +630,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: _deleteAccount,
             ),
           ),
-        ],
+        ]),
       ),
     );
   }
