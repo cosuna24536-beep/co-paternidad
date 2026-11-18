@@ -1516,6 +1516,8 @@ app.get('/families/:familyId/core/expenses/balance', { preHandler: requireAuth }
     `select
        coalesce(sum(amount_mxn) filter (where paid_by_user_id = $2 and status != 'settled'), 0) as i_paid,
        coalesce(sum(amount_mxn) filter (where paid_by_user_id != $2 and status != 'settled'), 0) as other_paid,
+       coalesce(sum(round(amount_mxn * 100) - floor(round(amount_mxn * 100) * split_pct_a / 100)) filter (where paid_by_user_id = $2 and status != 'settled'), 0) / 100 as owed_to_me,
+       coalesce(sum(round(amount_mxn * 100) - floor(round(amount_mxn * 100) * split_pct_a / 100)) filter (where paid_by_user_id != $2 and status != 'settled'), 0) / 100 as owed_by_me,
        coalesce(sum(amount_mxn) filter (where status = 'settled'), 0) as total_settled,
        count(*) filter (where status != 'settled') as pending_count,
        count(*) filter (where status = 'settled') as settled_count,
@@ -1527,14 +1529,14 @@ app.get('/families/:familyId/core/expenses/balance', { preHandler: requireAuth }
   const row = result.rows[0];
   const iPaid = parseFloat(row.i_paid);
   const otherPaid = parseFloat(row.other_paid);
-  const total = iPaid + otherPaid;
-  const myShare = total / 2;
+  // Cada gasto se reparte con su split_pct_a (porcentaje de quien pago); el otro debe el resto.
+  const net = Math.round((parseFloat(row.owed_to_me) - parseFloat(row.owed_by_me)) * 100) / 100;
   return {
     iPaid,
     otherPaid,
-    total,
-    iOwe: Math.max(0, myShare - iPaid),
-    theyOwe: Math.max(0, iPaid - myShare),
+    total: iPaid + otherPaid,
+    iOwe: Math.max(0, -net),
+    theyOwe: Math.max(0, net),
     totalCount: parseInt(row.total_count),
     pendingCount: parseInt(row.pending_count),
     settledCount: parseInt(row.settled_count),

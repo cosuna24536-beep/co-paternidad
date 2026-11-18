@@ -317,7 +317,10 @@ List<FamilyAlert> deriveAlerts({
         comparison: [
           AlertRow('Este gasto', _money(amount)),
           AlertRow('Promedio de ${expenseCategoryLabel(cat)}', _money(avg(peers))),
-          AlertRow('Tu parte', _money(amount / 2)),
+          AlertRow(
+            'Tu parte',
+            _money(mine ? amount - expenseOtherShare(e) : expenseOtherShare(e)),
+          ),
         ],
         actions: mine ? const [] : const [AlertAction.settle],
         expense: e,
@@ -366,4 +369,52 @@ List<FamilyAlert> deriveAlerts({
     ));
   }
   return alerts;
+}
+
+// ── Balance ───────────────────────────────────────────────────────────────
+
+/// Balance entre los dos padres sobre gastos pendientes y compartidos.
+/// Mismas llaves que `/core/expenses/balance` de la API.
+Map<String, dynamic> computeExpenseBalance(
+  Iterable<dynamic> expenses,
+  String? myUserId,
+) {
+  var iPaid = 0.0;
+  var otherPaid = 0.0;
+  var owedToMe = 0.0; // lo que el otro me debe por gastos que pague
+  var owedByMe = 0.0; // lo que yo debo por gastos que pago el otro
+  var pending = 0;
+  var settled = 0;
+  var totalSettled = 0.0;
+  for (final raw in expenses) {
+    final e = raw as Map;
+    if (expenseIsPrivate(e) || !expenseCounts(e)) continue;
+    if (isExpenseSettled(e)) {
+      settled++;
+      totalSettled += expenseAmount(e);
+      continue;
+    }
+    pending++;
+    final paidBy = (e['paidByUserId'] ?? e['paid_by_user_id'])?.toString();
+    if (paidBy == myUserId) {
+      iPaid += expenseAmount(e);
+      owedToMe += expenseOtherShare(e);
+    } else {
+      otherPaid += expenseAmount(e);
+      owedByMe += expenseOtherShare(e);
+    }
+  }
+  final total = iPaid + otherPaid;
+  final net = ((owedToMe - owedByMe) * 100).round() / 100;
+  return {
+    'iPaid': iPaid,
+    'otherPaid': otherPaid,
+    'total': total,
+    'iOwe': net < 0 ? -net : 0.0,
+    'theyOwe': net > 0 ? net : 0.0,
+    'totalCount': pending + settled,
+    'pendingCount': pending,
+    'settledCount': settled,
+    'totalSettled': totalSettled,
+  };
 }

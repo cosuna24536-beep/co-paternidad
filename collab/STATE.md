@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-17 · CC (Plan inspiracion Fase 4: movimiento y patrones UI)
+Última actualización: 2026-11-17 · CC (pruebas 2 dispositivos S22+A55 de F1/F2/F3/F4)
 
 ## Snapshot
 
@@ -14,6 +14,12 @@
 - Documentación y repositorio al día: `README.md` actualizado a `v1.2.4 (58)`, `.gitignore` limpiado y script temporal eliminado.
 - Galería Google Play Store v1.2.3/v1.2.4: 6 láminas HD activas en tienda (Edit ID `17006254860599530961`).
 - APK release `v1.2.4 (58)` instalado y verificado en vivo en Samsung Galaxy A55 (`RZCXB1WK7MR`).
+
+## Pruebas 2 dispositivos S22 + A55 (2026-11-17 02:15-02:25, autorizadas por Cesar; solo pruebas)
+
+APK debug 3e4ebdb instalado y abre en ambos (S22 192.168.1.104:42951 limpio con --user 0; A55 192.168.1.64:5555). Segundo usuario SI existe (lectura de BD, sin escribir): google.reviewer@coparenting.mx (coParent, cuenta de revisor documentada en docs/GOOGLE_PLAY_STORE_PREPARACION.md) comparte familia 8a7e1840 (Mateo y Sofia) con reviewer@coparentingmx.test. S22 = google.reviewer, A55 = reviewer. Verificado F3 en ambos sentidos (vacio Hablemos con calma / Aqui empieza su conversacion / Un buen primer mensaje; envio y recepcion con push; snackbar Mensaje enviado. Gracias por cuidar el tono. en A55), F2 (Debes $925 50%, 70/30 'Debes $300 (30%)'/'Te deben $300 (30%)', Liquidado con tachado y Pagado), F1 (titulo 'Zapatos azules' -> pildora Evento), F4 (encabezado compacto + video transicion). Capturas t2_* en marketing/store-screenshots/.
+BUG sin corregir: balance ignora el reparto. Con Colegiatura 50% ($925) + prueba 70/30 ($300 del otro) el balance y 'Saldar' dicen $1425 (=925+500, usa 50%) en vez de $1225; los renglones por gasto si estan bien. Revisar calculo de balance (app o API).
+Otras notas: Chat Familiar solo se abre desde Mensajes si hay mensajes (Inicio > Mensajes sin leer lo abre siempre); estado vacio de Mensajes ofrece 'Invitar' aunque la familia ya tiene 2 miembros; shimmer del chat muestra tarjetas de lista, no burbujas. Datos de prueba creados por UI en familia 8a7e: gasto 'Prueba T2 utiles 70-30' $1000, liquidacion $1425 (Colegiatura quedo Pagado), evento 'Zapatos azules' hoy (A55), 2 mensajes. S22 sigue con sesion google.reviewer: cerrar sesion si Cesar lo prefiere.
 
 ## Fase 1 COMPLETA (commit da9f312, verificada 2026-11-16 en A55)
 
@@ -110,3 +116,6 @@ Gastos: cifra de balance a ancho completo con etiqueta ("Balance del mes: te deb
 ## Plan inspiracion Fase 4 - movimiento (2026-11-17, autorizado)
 - Hecho: transicion de pagina global (fundido+subida, 320 ms, respeta reducir movimiento), encabezado del Inicio fijo que se compacta al bajar, tarjeta "Primeros pasos N de 4" con anillo de progreso (datos reales) y AuroraGlow moderado en su CTA, escalonado en chips de IA, "Pensando..." con shimmer. Widgets en app_motion.dart y first_steps_card.dart. Sin cambios de color. analyze 0, test 109/109, A55 verificado (m4_01..03, m4_nav.mp4).
 - Pendiente: flujo guiado de 4 pantallas (gasto/evento), toast de progreso/badge en notificaciones, morphing button, shared element, parallax; checklist no visible en la cuenta de prueba (4/4 completos, se oculta).
+
+## Fix balance reparto (2026-11-18)
+- Hecho: balance/Saldar respetan reparto por gasto (app local + fuente API corregida). API NO desplegada (requiere decision de Cesar). Pendiente: Cesar decide sobre liquidacion de 1425 en familia de prueba; luego cierre Fase 4.

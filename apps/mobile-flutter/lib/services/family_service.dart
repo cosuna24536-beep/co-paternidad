@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import 'offline_cache_service.dart';
+import '../models/expense_logic.dart';
 import '../models/subscription.dart';
 import 'notification_service.dart';
 
@@ -948,6 +949,11 @@ class FamilyService {
   // Módulo de Gastos (Balance)
   Future<Map<String, dynamic>?> fetchExpensesBalance() async {
     if (_familyId == null) return null;
+    // La API de balance usa 50% fijo; se calcula aqui con el reparto de cada gasto.
+    final expenses = await fetchExpenses();
+    if (!failedFetches.contains('expenses')) {
+      return computeExpenseBalance(expenses, currentUserId);
+    }
     try {
       final res = await ApiClient.request(
         '/families/$_familyId/core/expenses/balance',
