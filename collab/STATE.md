@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-17 · CC (pruebas 2 dispositivos S22+A55 de F1/F2/F3/F4)
+Última actualización: 2026-11-18 · CC (verificación en pantalla Fase 4 cierre, A55)
 
 ## Snapshot
 
@@ -124,3 +124,9 @@ Gastos: cifra de balance a ancho completo con etiqueta ("Balance del mes: te deb
 Hecho (solo app, sin API): flujo guiado de 4 pasos en Registrar gasto (Que se compro / Cuanto y reparto / Para quien y comprobante / Revisa y guarda, barra de progreso, Atras, back por paso, escalonado por paso); MorphingButton (Guardar gasto pasa a circulo con palomita); toast de progreso (Deshacer 5 s del gasto, y 'Prueba gratis: dia X de 7' solo si la suscripcion esta en trialing, conecta con el recordatorio Dia 5); insignia con rebote de mensajes sin leer en la nav (dato real de /chat/unread); dialogo de detalle de gasto que crece desde la tarjeta tocada; parallax horizontal en la tira 'Proximos 7 dias' de Inicio; escalonado en Perfil y Ajustes. Widgets en widgets/app_motion_extras.dart. analyze 0, test 120/120 (6 nuevos phase4b_motion_test). A55 Wi-Fi: capturas m4b_00..07.
 No verificado en pantalla: toast de prueba (cuenta no trialing), badge (0 mensajes sin leer), parallax en movimiento, detalle que crece, Perfil/Ajustes escalonado. Pendiente: escalonado en dialogo Nuevo Evento; shared element Hero real entre pantallas; video (screenrecord fallo).
 OJO: en la verificacion se guardo sin Deshacer un gasto real 'Prueba_movimiento' $100 en la familia de prueba 8a7e (queda Abierto; balance $1225 -> $1275 aprox).
+
+## Verificacion en pantalla Fase 4 cierre (2026-11-18 ~16:00, A55 Wi-Fi, solo verificacion, sin tocar codigo/API/BD)
+VERIFICADO (capturas marketing/store-screenshots/m4b-verif_*): (1) parallax Proximos 7 dias: tira con 3 tarjetas, texto interno se desplaza distinto al de la tarjeta en pleno gesto (01_parallax_antes/durante/despues); para tener >1 hito se crearon por UI 2 eventos de prueba 'Prueba_parallax_1' (20/11) y 'Prueba_parallax_2' (22/11) en familia 8a7e. (2) detalle de gasto crece desde la tarjeta Prueba_movimiento (02_detalle_crece/final; cerrado con Cerrar, gasto intacto). (3) Perfil y Ajustes de Familia con entrada escalonada, extraida de video screenrecord (03_perfil.mp4, 03_ajustes.mp4 + *_escalonado.png). screenrecord SI funciono (requiere MSYS_NO_PATHCONV=1 en Git Bash).
+NO VERIFICADO: (4) insignia de mensajes: el S22 no esta en adb (192.168.1.104:42951 rechaza conexion, puerto de depuracion Wi-Fi caducado; no hay otra via autorizada para mandar como google.reviewer) y el Oppo no se uso. Toast 'Prueba gratis: dia X de 7': pendiente, cuenta no trialing.
+Para cerrar el punto 4: Cesar reactiva depuracion inalambrica en el S22 (o lo conecta por USB) y se manda 1 mensaje en Chat Familiar sin abrir el chat en A55.
+Pendiente de decidir: borrar los 2 eventos Prueba_parallax_* (solo por UI). Sin push, sin AAB. analyze/tests no corridos (sin cambios de codigo).
