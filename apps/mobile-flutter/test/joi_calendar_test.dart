@@ -4,6 +4,11 @@ import 'package:coparenting_flutter/models/custody_calendar.dart';
 import 'package:coparenting_flutter/widgets/activity_pill.dart';
 
 void main() {
+  test('eventKind prefiere el tipo guardado sobre el titulo', () {
+    expect(eventKind({'title': 'Entrega en la escuela', 'type': 'visita'}), ActivityKind.visita);
+    expect(eventKind({'title': 'Zapatos', 'type': null}), ActivityKind.evento);
+  });
+
   test('eventKind deduce el tipo por titulo', () {
     expect(eventKind({'title': 'Entrega en la escuela'}), ActivityKind.entrega);
     expect(eventKind({'title': 'Recoger a Sofía'}), ActivityKind.entrega);

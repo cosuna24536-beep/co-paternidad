@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import 'offline_cache_service.dart';
+import '../models/custody_calendar.dart' show inferEventKind;
 import '../models/expense_logic.dart';
 import '../models/subscription.dart';
 import 'notification_service.dart';
@@ -405,6 +406,7 @@ class FamilyService {
         'childId': childId,
         'title': title,
         'date': date,
+        'type': inferEventKind(title).name,
       };
       if (notes != null) body['notes'] = notes;
       if (recurrence != null) body['recurrence'] = recurrence;

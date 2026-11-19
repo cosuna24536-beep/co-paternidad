@@ -94,6 +94,15 @@ Estado: A38 queda con sesion google.reviewer (era reviewer); mensaje de prueba q
 ## Metrica de Inicio con el push (2026-11-19 00:40, CC, autorizado; solo app)
 Hecho: dashboard_screen.dart se suscribe a NotificationService.chatPushes y refresca solo /chat/unread, igual que la insignia; el temporizador de 15 s queda de respaldo. analyze 0, test 122/122 (sin test nuevo: requiere montar Dashboard con servicios). A55 en Inicio sin tocar: A38 (google.reviewer) envio 'Prueba_metrica_push'; insignia y metrica pasaron de 5 a 6 juntas (m4b-metrica_a55_00_antes, _01_despues, a38_*). Dejo 1 mensaje de prueba mas sin leer en 8a7e. Pendiente: nada de este tema.
 
+## Auditoria pre-produccion - Fase A estatica (2026-11-19, CC, autorizada por Cesar; NADA desplegado)
+analyze 0, test app 123/123 (1 nuevo). Tests API: fallan 2 suites por falta de Postgres local (ECONNREFUSED 5433), tsc 0 errores.
+very_good_analysis: NO adoptado (4432 issues con las reglas por defecto; ruido, no mejora real). Revertido, pubspec igual.
+Gitleaks 8.30.1 (scoop), 7 hallazgos en historial, solo lectura, valores no impresos: ALTO apps/api/promptfooconfig.yaml (commit d352105) trae una llave Groq (gsk_) literal en el HISTORIAL (HEAD ya usa GROQ_API_KEY por env) y el remoto es GitHub: Cesar debe revocar/rotar esa llave en Groq. BAJO: google-services.json (llaves Firebase de cliente, no secretas; restringir por paquete/SHA en GCP) y apps/mobile/google-services.json en historial; falsos positivos: collab/STATE.md (commit 065d817), .idea/planningMode.xml.
+BUG ALTO hallado y corregido en codigo (API, SIN DESPLEGAR): aceptar un intercambio de custodia (POST custody/swaps/:id/respond accept) insertaba en events columnas inexistentes (description, start_time, end_time, is_all_day, event_type) y sin child_id/event_date NOT NULL -> 500 y transaccion revertida. Ahora inserta (child_id del primer hijo activo, event_date, notes, event_type 'entrega'). Por confirmar contra prod (schema leido de migraciones).
+Punto 4 custodia: CONFIRMADO calcTurno devolvia null para 'custom' (patrones nuevos) y tampoco resolvia al progenitor B (la app no guarda parent_b_user_id) en alternating_weeks/5_2_2_5. Impacto: GET /custody da todayTurno null. El recordatorio dominical es local y generico (no depende del turno) y no hay push de turno en el servidor. Fix en API: custom con config.cycle + parent B derivado del otro miembro. SIN DESPLEGAR.
+Punto 5 tipo de evento: migracion 025 (events.event_type, CHECK custodia/visita/entrega/evento), POST events acepta type, GET lo devuelve como type. App: eventKind usa type y cae a deduccion por titulo (eventos viejos); createEvent guarda el tipo deducido. API vieja ignora el campo (Zod), compatible. Sin selector de tipo en el formulario (decision de Cesar).
+PENDIENTE AUTORIZACION DE CESAR: desplegar API (migracion 025 + fixes swap/turno) con respaldo previo. Pendiente de corrida siguiente: punto 3 (verificaciones en A55 con reviewer) y punto 6 (regresion con capturas).
+
 ## Locks
 
 - Ninguno.

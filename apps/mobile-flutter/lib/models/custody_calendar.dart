@@ -385,9 +385,15 @@ String _fold(String s) => s
     .replaceAll('ó', 'o')
     .replaceAll('ú', 'u');
 
-/// Los eventos no traen tipo en el API: se deduce del titulo.
+/// Usa el tipo guardado por el API (`type`); si falta (eventos viejos), se deduce del titulo.
 ActivityKind eventKind(Map<String, dynamic> event) {
-  final t = _fold((event['title'] ?? '').toString());
+  final stored = ActivityKind.values.where((k) => k.name == event['type']);
+  if (stored.isNotEmpty) return stored.first;
+  return inferEventKind((event['title'] ?? '').toString());
+}
+
+ActivityKind inferEventKind(String title) {
+  final t = _fold(title);
   if (RegExp(r'entrega|recoger|recojo|recoge|intercambio|devolver|regreso|cambio de turno').hasMatch(t)) {
     return ActivityKind.entrega;
   }

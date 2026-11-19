@@ -888,10 +888,10 @@ app.post('/families/:familyId/events', { preHandler: requireAuth }, async (reque
   await requireActiveChild(familyId, input.childId);
 
   const result = await pool.query<{ id: string }>(
-    `insert into events (family_id, child_id, title, event_date, event_time, location, notes, recurrence, created_by_user_id)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    `insert into events (family_id, child_id, title, event_date, event_time, location, notes, recurrence, event_type, created_by_user_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      returning id`,
-    [familyId, input.childId, input.title, input.date, input.time ?? null, input.location ?? null, input.notes ?? null, input.recurrence ?? null, user.id]
+    [familyId, input.childId, input.title, input.date, input.time ?? null, input.location ?? null, input.notes ?? null, input.recurrence ?? null, input.type ?? null, user.id]
   );
   await writeAudit(pool, familyId, user.id, 'event.created', 'events', result.rows[0].id);
 
@@ -2575,7 +2575,7 @@ app.post('/webhooks/revenuecat', async (request, reply) => {
 app.get('/families/:familyId/custody', { preHandler: requireAuth }, async (request, reply) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
-  await getCustodyCoParents(familyId, user.id);
+  const coParents = await getCustodyCoParents(familyId, user.id);
 
   const arrResult = await pool.query<{
     id: string; arrangement_type: string; config: Record<string, unknown>;
@@ -2594,7 +2594,10 @@ app.get('/families/:familyId/custody', { preHandler: requireAuth }, async (reque
 
   let todayTurno: { parent_user_id: string; display_name: string } | null = null;
   if (arr && arr.status === 'active') {
-    const turno = calcTurno(arr.arrangement_type, arr.config, new Date());
+    // La app solo guarda parent_a_user_id: el progenitor B es el otro miembro.
+    const cfgA = arr.config.parent_a_user_id as string | undefined;
+    const parentB = [coParents.self.userId, coParents.other.userId].find((id) => id && id !== cfgA);
+    const turno = calcTurno(arr.arrangement_type, { parent_b_user_id: parentB, ...arr.config }, new Date());
     if (turno) {
       const nameResult = await pool.query<{ display_name: string }>(
         `select display_name from users where id = $1`,
@@ -2953,16 +2956,18 @@ app.post('/families/:familyId/custody/swaps/:swapId/respond', { preHandler: requ
 
       await client.query(
         `insert into events
-           (family_id, created_by_user_id, title, description, start_time, end_time, event_type, is_all_day)
-         values
-           ($1, $2, $3, $4, $5, $6, 'custody', true)`,
+           (family_id, child_id, created_by_user_id, title, notes, event_date, event_type)
+         select $1, c.id, $2, $3, $4, $5::date, 'entrega'
+         from children c
+         where c.family_id = $1 and c.is_active = true
+         order by c.created_at asc
+         limit 1`,
         [
           familyId,
           user.id,
           `Custodia intercambiada (${coParents.self.displayName} / ${coParents.other.displayName})`,
           `Acuerdo mutuo de intercambio para el día ${swap.original_date}${swap.proposed_date ? ' por el ' + swap.proposed_date : ''}. Verificado SHA-256: ${agreementHash.slice(0, 16)}...`,
-          `${swap.original_date}T00:00:00Z`,
-          `${swap.original_date}T23:59:59Z`
+          swap.original_date
         ]
       );
     });
@@ -4056,7 +4061,8 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       cancelReason: row.cancel_reason ?? null,
       status: row.status,
       time: row.event_time ?? null,
-      title: row.title
+      title: row.title,
+      type: row.event_type ?? null
     };
   }
 
@@ -4283,6 +4289,7 @@ const createEventSchema = z.object({
   notes: z.string().trim().max(500).optional(),
   recurrence: z.enum(['weekly', 'biweekly', 'monthly']).optional(),
   time: z.string().trim().max(20).optional(),
+  type: z.enum(['custodia', 'visita', 'entrega', 'evento']).optional(),
   title: z.string().trim().min(1).max(120)
 });
 const EXPENSE_CATEGORIES = ['colegiatura', 'salud', 'alimentacion', 'ropa', 'transporte', 'actividades', 'otros'] as const;
@@ -4512,7 +4519,21 @@ async function getCustodyCoParents(familyId: string, userId: string) {
 }
 
 function calcTurno(type: string, config: Record<string, unknown>, date: Date): { parentUserId: string } | null {
-  if (type === 'custom' || type === 'flexible') return null;
+  if (type === 'flexible') return null;
+
+  if (type === 'custom') {
+    // Patrones nuevos de la app: config.cycle (1 = progenitor A) desde reference_date.
+    const cycle = config.cycle;
+    const refStr = config.reference_date as string | undefined;
+    const aId = config.parent_a_user_id as string | undefined;
+    if (!Array.isArray(cycle) || cycle.length === 0 || !refStr || !aId) return null;
+    const ref = new Date(refStr + 'T00:00:00Z');
+    const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const diff = Math.floor((target.getTime() - ref.getTime()) / 86400000);
+    const isA = cycle[((diff % cycle.length) + cycle.length) % cycle.length];
+    const pid = isA === 1 || isA === true ? aId : (config.parent_b_user_id as string | undefined);
+    return pid ? { parentUserId: pid } : null;
+  }
 
   if (type === 'fixed_days') {
     const dow = date.getDay(); // 0=Sun
