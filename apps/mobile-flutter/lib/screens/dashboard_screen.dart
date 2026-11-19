@@ -48,6 +48,8 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _nextEvents = [];
+  List<dynamic> get _activeEvents =>
+      _nextEvents.where((e) => !(e is Map && isEventCancelled(e))).toList();
   List<Map<String, dynamic>> _children = [];
   Map<String, dynamic>? _balance;
   Map<String, dynamic>? _custodyData;
@@ -341,10 +343,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               const ShimmerListCard()
                             else if (!_hasFamily)
                               _buildNoFamilyCard()
-                            else if (_nextEvents.isEmpty)
+                            else if (_activeEvents.isEmpty)
                               _buildEmptyEventCard()
                             else
-                              _buildNextEventCard(_nextEvents.first),
+                              _buildNextEventCard(_activeEvents.first),
                             const SizedBox(height: 24),
                             _buildToolsInlineHeader(),
                             const SizedBox(height: 12),
@@ -394,7 +396,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         FirstStep(
           label: 'Crear el primer evento',
-          done: _nextEvents.isNotEmpty,
+          done: _activeEvents.isNotEmpty,
           onTap: () async {
             await Navigator.push(
               context,

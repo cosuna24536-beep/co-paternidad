@@ -155,3 +155,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-19 | CC | Verif. 7 dias + Dia 5: BLOQUEADA otra vez (sin forma de iniciar prueba sin compra Play ni escribir en prod); sin cambios de codigo/BD; reviewer intacta | ver git log
 2026-11-19 | CC | Verif. 7 dias + Dia 5 OK con cuenta nueva trial.test@coparentingmx.test (prod, trialing +7 d, autorizado); texto 7 dias y alarma Dia 5 (24-nov) vistos en A55; p5t_01/02 | ver git log
 2026-11-19 | CC | Auditoria fase A: analyze 0, tests 123/123; gitleaks (llave Groq en historial = rotar); fix API swap (INSERT invalido), turno custom/B y event_type (mig. 025) SIN desplegar; VGA descartado | ver git log
+2026-11-19 | CC | Auditoria fase B: verificado en A55 cancelacion, Visitas, Conmigo, fecha limite, atajos cita/medicamento, hito + regresion completa; fix Inicio ocultaba mal eventos cancelados (Proximo evento); analyze 0, tests 123/123; API sin desplegar | ver git log

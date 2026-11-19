@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-18 · CC (icono Hero 26 px)
+Última actualización: 2026-11-19 · CC (auditoría fase B: verificación A55 + regresión)
 
 ## Snapshot
 
@@ -101,7 +101,14 @@ Gitleaks 8.30.1 (scoop), 7 hallazgos en historial, solo lectura, valores no impr
 BUG ALTO hallado y corregido en codigo (API, SIN DESPLEGAR): aceptar un intercambio de custodia (POST custody/swaps/:id/respond accept) insertaba en events columnas inexistentes (description, start_time, end_time, is_all_day, event_type) y sin child_id/event_date NOT NULL -> 500 y transaccion revertida. Ahora inserta (child_id del primer hijo activo, event_date, notes, event_type 'entrega'). Por confirmar contra prod (schema leido de migraciones).
 Punto 4 custodia: CONFIRMADO calcTurno devolvia null para 'custom' (patrones nuevos) y tampoco resolvia al progenitor B (la app no guarda parent_b_user_id) en alternating_weeks/5_2_2_5. Impacto: GET /custody da todayTurno null. El recordatorio dominical es local y generico (no depende del turno) y no hay push de turno en el servidor. Fix en API: custom con config.cycle + parent B derivado del otro miembro. SIN DESPLEGAR.
 Punto 5 tipo de evento: migracion 025 (events.event_type, CHECK custodia/visita/entrega/evento), POST events acepta type, GET lo devuelve como type. App: eventKind usa type y cae a deduccion por titulo (eventos viejos); createEvent guarda el tipo deducido. API vieja ignora el campo (Zod), compatible. Sin selector de tipo en el formulario (decision de Cesar).
-PENDIENTE AUTORIZACION DE CESAR: desplegar API (migracion 025 + fixes swap/turno) con respaldo previo. Pendiente de corrida siguiente: punto 3 (verificaciones en A55 con reviewer) y punto 6 (regresion con capturas).
+PENDIENTE AUTORIZACION DE CESAR: desplegar API (migracion 025 + fixes swap/turno) con respaldo previo. Puntos 3 y 6: HECHOS en la fase B (abajo).
+
+## Auditoria pre-produccion - Fase B (2026-11-19, CC, A55 con google.reviewer; NADA desplegado)
+VERIFICADO en A55 (capturas marketing/store-screenshots/r6_*): cancelacion en rojo + tachado + CANCELADO con motivo y lista Eliminados; pestana Visitas con eventos; vista Conmigo (vacio correcto); solicitud de cambio con 'Responder antes del 25 nov, 17:00' (se cancelo despues); atajos de cita y medicamento (Guardado en el expediente) y 'Proxima cita' en Salud/Resumen; registro de hito en Diario (etiqueta Hito). Regresion OK: Inicio, Calendario, Gastos (50+925+300 = $1275 = Inicio), Mensajes (hora 00:39 legible), chat IA con atajos, paywall (Mensual/Plus 119), Ajustes de Familia.
+BUG corregido (solo app): 'Proximo evento' de Inicio mostraba eventos cancelados (dashboard_screen.dart: _activeEvents filtra isEventCancelled; tambien el paso 'Crear el primer evento'). Verificado tras reinstalar APK debug en A55. analyze 0, test 123/123.
+Hallazgos BAJOS sin corregir: (1) selector de fecha de solicitud de cambio con encabezado en ingles ('Fri, Nov 20', 'November 2026'): falta locale es en showDatePicker; (2) fecha limite de la solicitud queda ~2 dias antes del dia pedido (27 nov -> 25 nov 17:00), no 24 h antes: calculo en UTC/servidor, revisar; (3) tarjeta 'Balance: Pendiente' en Estado del hogar no muestra la cifra real.
+Datos de prueba en familia 8a7e: evento Prueba_parallax_2 cancelado, cita Prueba_cita_pediatra (hoy), medicamento Prueba_paracetamol, hito 'Aprendio a nadar'. A55 queda con sesion google.reviewer.
+Pendiente de Cesar: autorizar despliegue API (migracion 025 + fixes swap/turno, ver fase A); rotar llave Groq del historial.
 
 ## Locks
 
