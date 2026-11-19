@@ -34,15 +34,10 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
-  /// Sondeo ligero del conteo de no leídos, solo con la app en primer plano
-  /// (el servidor no envía push al llegar un mensaje del chat).
-  static const Duration _unreadPollEvery = Duration(seconds: 20);
-
   int _selectedIndex = 0;
   int _previousIndex = 0;
   int _unread = 0;
   bool _trialToastShown = false;
-  Timer? _unreadTimer;
   StreamSubscription<void>? _chatPushSub;
 
   @override
@@ -51,32 +46,19 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _chatPushSub = NotificationService().chatPushes.stream.listen((_) => _refreshUnread());
     _refreshUnread();
-    _startUnreadPolling();
     _maybeShowTrialToast();
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _unreadTimer?.cancel();
     _chatPushSub?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      _refreshUnread();
-      _startUnreadPolling();
-    } else {
-      _unreadTimer?.cancel();
-      _unreadTimer = null;
-    }
-  }
-
-  void _startUnreadPolling() {
-    _unreadTimer?.cancel();
-    _unreadTimer = Timer.periodic(_unreadPollEvery, (_) => _refreshUnread());
+    if (state == AppLifecycleState.resumed) _refreshUnread();
   }
 
   Future<void> _refreshUnread() async {

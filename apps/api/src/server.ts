@@ -4584,7 +4584,7 @@ async function sendFcmNotification(fcmToken: string | null, payload: { title: st
             priority: 'high',
             notification: {
               channel_id: 'coparenting_alerts',
-              priority: 'high',
+              notification_priority: 'PRIORITY_HIGH',
               default_sound: true
             }
           }
@@ -4597,7 +4597,7 @@ async function sendFcmNotification(fcmToken: string | null, payload: { title: st
       console.error(`[fcm-v1] Error al enviar push (HTTP ${res.status}):`, errorText);
 
       // Si el token fue revocado o la app fue desinstalada (UNREGISTERED / NOT_FOUND), autolimpieza en BD
-      if (res.status === 404 || errorText.includes('UNREGISTERED') || errorText.includes('NOT_FOUND') || errorText.includes('INVALID_ARGUMENT')) {
+      if (res.status === 404 || errorText.includes('UNREGISTERED') || errorText.includes('NOT_FOUND') || (errorText.includes('INVALID_ARGUMENT') && errorText.includes('registration token'))) {
         await pool.query('update users set fcm_token = null, fcm_token_updated_at = now() where fcm_token = $1', [fcmToken]);
         await pool.query('update user_devices set fcm_token = null, last_active_at = now() where fcm_token = $1', [fcmToken]);
         console.info(`[fcm-v1] Token FCM revocado/inválido limpiado automáticamente de la base de datos.`);
