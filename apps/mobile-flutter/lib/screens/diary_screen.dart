@@ -137,9 +137,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final childCount = _children.length;
-    final diaryLabel = childCount <= 1
-        ? 'Diario familiar'
-        : 'Recuerdos de la familia';
     final heroTitle = childCount <= 1
         ? 'Recuerdos compartidos'
         : 'Memorias de toda la familia';
@@ -204,7 +201,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
-                              diaryLabel,
+                              'Diario',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

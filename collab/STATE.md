@@ -145,4 +145,7 @@ VERIFICADO en A55 (Wi-Fi ADB, install tardo ~25 min por 241 MB): vuelo del icono
 Hecho: ModuleHeroIcon a 26 px/glifo 14 en Salud, Escuela y Diario. analyze 0, test 121/121, A55 (m4b-hero_26px_escuela.png). RESUELTO abajo (titulo 'Escuela').
 
 ## Titulo Escuela (2026-11-18 19:55, autorizado por Cesar)
-Hecho: school_screen.dart, titulo del AppBar 'CoParenting MX' -> 'Escuela' (icono 26 px, fuente 16). analyze 0, test 121/121, APK debug por USB en A55. Verificado: 'Escuela' completo (m4b-hero_esc_01_escuela.png). Salud: 'Salud' completo (m4b-hero_esc_02_salud.png). DIARIO SE CORTA: 'Recuerdos de la f...' (m4b-hero_esc_03_diario.png); no se cambio, espera decision de Cesar. Sin API, BD, push ni AAB.
+Hecho: school_screen.dart, titulo del AppBar 'CoParenting MX' -> 'Escuela' (icono 26 px, fuente 16). analyze 0, test 121/121, APK debug por USB en A55. Verificado: 'Escuela' completo (m4b-hero_esc_01_escuela.png). Salud: 'Salud' completo (m4b-hero_esc_02_salud.png). DIARIO se cortaba: RESUELTO abajo (titulo Diario).
+
+## Titulo Diario (2026-11-18 20:45, autorizado por Cesar)
+Hecho: diary_screen.dart, titulo del AppBar pasa de 'Diario familiar'/'Recuerdos de la familia' a 'Diario' (icono 26 px, fuente 16). analyze 0, test 121/121, APK debug por USB en A55. Verificado: 'Diario' completo (m4b-hero_diario_01.png); Escuela y Salud siguen completos (diario_02/03). Sin API, BD, push ni AAB. Pendiente: nada de este tema.
