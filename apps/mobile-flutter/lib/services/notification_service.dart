@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -24,6 +25,9 @@ class NotificationService {
   final FirebaseMessaging _fcm = FirebaseMessaging.instance;
 
   bool _isInitialized = false;
+
+  /// Emite cuando llega un push de mensaje de chat (para refrescar la insignia al instante).
+  final StreamController<void> chatPushes = StreamController<void>.broadcast();
 
   static const int _weeklyReminderId = 1001;
   static const String channelId = 'coparenting_important';
@@ -99,6 +103,7 @@ class NotificationService {
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('[FCM] Mensaje recibido en primer plano: ${message.data}');
         final type = message.data['type']?.toString();
+        if (type == 'chat_message') chatPushes.add(null);
         if (type == 'DEVICE_AUTH_CHALLENGE') {
           handleDeviceChallengePayload(message.data);
           showNotification(

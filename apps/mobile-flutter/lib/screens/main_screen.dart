@@ -5,6 +5,7 @@ import 'package:animations/animations.dart';
 import '../app_features.dart';
 import '../theme/app_theme.dart';
 import '../services/family_service.dart';
+import '../services/notification_service.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
 import '../widgets/touchable_scale.dart';
@@ -42,11 +43,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _unread = 0;
   bool _trialToastShown = false;
   Timer? _unreadTimer;
+  StreamSubscription<void>? _chatPushSub;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _chatPushSub = NotificationService().chatPushes.stream.listen((_) => _refreshUnread());
     _refreshUnread();
     _startUnreadPolling();
     _maybeShowTrialToast();
@@ -56,6 +59,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _unreadTimer?.cancel();
+    _chatPushSub?.cancel();
     super.dispose();
   }
 

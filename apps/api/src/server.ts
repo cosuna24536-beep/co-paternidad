@@ -1874,6 +1874,11 @@ app.post('/families/:familyId/chat', { preHandler: requireAuth }, async (request
      values ($1, $2, $3) returning id, created_at`,
     [familyId, user.id, input.content]
   );
+  notifyOtherParent(familyId, user.id, {
+    title: 'Nuevo mensaje en el chat familiar',
+    body: 'Tienes un mensaje nuevo.',
+    data: { type: 'chat_message', familyId }
+  });
   return { messageId: result.rows[0].id, createdAt: result.rows[0].created_at };
 });
 

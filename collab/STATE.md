@@ -153,3 +153,6 @@ Hecho: diary_screen.dart, titulo del AppBar pasa de 'Diario familiar'/'Recuerdos
 ## Insignia en vivo + hora en Mensajes (2026-11-18 21:30, autorizado por Cesar; solo app)
 Hecho: main_screen.dart sondea /chat/unread cada 20 s solo con la app en primer plano y al reanudar; messages_screen.dart muestra hora local legible (HH:mm / Ayer / dd/mm). analyze 0, test 122/122 (1 nuevo). A55 en Inicio sin cambiar de pestana: insignia 1 -> 2 y metrica 2 sola (m4b-badge_live_a55_00_inicio, _01_despues); lista Mensajes '21:27' (_02_lista_hora). A38 con APK debug nuevo, sesion google.reviewer.
 Pendiente: push del servidor al llegar mensaje de chat (hoy no existe en POST /families/:id/chat) para refresco inmediato sin sondeo; requiere cambio de API. Quedan 2 mensajes de prueba sin leer en 8a7e.
+
+## Push de chat (2026-11-18 21:50, autorizado)
+Codigo de push en servidor y app, API desplegada (respaldo pre_deploy_push-insignia_20261118_214447, imagen previa pre-push-insignia-20261118). NO opera: prod no tiene credencial Firebase (service-account.json) y sendFcmNotification omite todo push (tambien gastos/eventos). Insignia sigue por sondeo 20 s (~6 s medido en A55). Pendiente Cesar: proveer cuenta de servicio Firebase al contenedor (GOOGLE_APPLICATION_CREDENTIALS o /app/service-account.json); luego re-verificar y quitar sondeo.
