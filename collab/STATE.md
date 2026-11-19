@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-18 · CC (Hero entre pantallas + escalonado Nuevo Evento)
+Última actualización: 2026-11-18 · CC (icono Hero 26 px)
 
 ## Snapshot
 
@@ -135,3 +135,6 @@ Pendiente de decidir: borrar los 2 eventos Prueba_parallax_* (solo por UI). Sin 
 Hecho: ModuleHeroIcon (widgets/app_motion_extras.dart) con Hero tag 'modulo-<salud|escuela|diario>': el icono de la tarjeta de modulo en Inicio viaja al encabezado de Salud, Escuela y Diario (reemplaza el logo del titulo por el icono del modulo). Dialogo Nuevo Evento (calendar_screen.dart): campos y acciones con staggerAll (misma curva que Perfil/Ajustes; reduce-motion ya respetado por StaggeredEntry). analyze 0, test 121/121 (1 nuevo).
 Por que no tarjeta de gasto/evento: su detalle es un dialogo (showGrowDialog); HeroController solo anima PageRoute, no dialogos. Boveda no tiene icono en su barra: sin Hero.
 VERIFICADO en A55 (Wi-Fi ADB, install tardo ~25 min por 241 MB): vuelo del icono Escuela/Salud ida y vuelta en video (m4b-hero_modulos.mp4, m4b-hero_02_vuelo.png) y escalonado del dialogo Nuevo Evento (m4b-hero_nuevo_evento.mp4, m4b-hero_07_evento_escalonado.png); no se guardo ningun evento. Observacion: titulo 'CoParenting ...' se corta en Escuela por el icono de 30 px (bajar a 26 si molesta). Diario y Salud: Hero con el mismo componente, no capturados.
+
+## Icono Hero 26 px (2026-11-18, autorizado)
+Hecho: ModuleHeroIcon a 26 px/glifo 14 en Salud, Escuela y Diario. analyze 0, test 121/121, A55 (m4b-hero_26px_escuela.png). NO resuelto: titulo de Escuela sigue 'CoParenting ...' (faltan ~21 dp por las acciones refrescar + selector hijo + campana; 24 px ahorra solo 2 dp). Opciones: titulo 'CoParenting' sin MX, fuente 14, o titulo 'Escuela'. Espera decision de Cesar.

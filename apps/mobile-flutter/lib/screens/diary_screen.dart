@@ -200,7 +200,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                       ),
                       title: Row(
                         children: [
-                          ModuleHeroIcon(tag: 'modulo-diario', icon: Icons.auto_stories_rounded, size: 30, iconSize: 16),
+                          ModuleHeroIcon(tag: 'modulo-diario', icon: Icons.auto_stories_rounded, size: 26, iconSize: 14),
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(

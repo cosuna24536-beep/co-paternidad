@@ -490,7 +490,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            ModuleHeroIcon(tag: 'modulo-escuela', icon: Icons.school_rounded, size: 30, iconSize: 16),
+            ModuleHeroIcon(tag: 'modulo-escuela', icon: Icons.school_rounded, size: 26, iconSize: 14),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

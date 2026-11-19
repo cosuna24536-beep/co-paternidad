@@ -839,7 +839,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       appBar: AppBar(
         title: Row(
           children: [
-            ModuleHeroIcon(tag: 'modulo-salud', icon: Icons.medical_services_rounded, size: 30, iconSize: 16),
+            ModuleHeroIcon(tag: 'modulo-salud', icon: Icons.medical_services_rounded, size: 26, iconSize: 14),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
