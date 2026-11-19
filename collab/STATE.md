@@ -110,6 +110,10 @@ Hallazgos BAJOS sin corregir: (1) selector de fecha de solicitud de cambio con e
 Datos de prueba en familia 8a7e: evento Prueba_parallax_2 cancelado, cita Prueba_cita_pediatra (hoy), medicamento Prueba_paracetamol, hito 'Aprendio a nadar'. A55 queda con sesion google.reviewer.
 Pendiente de Cesar: rotar llave Groq del historial.
 
+## Apariencia: temas de color elegibles (2026-11-19, CC, autorizado por Cesar; solo app)
+Hecho: 5 paletas (Produccion por defecto, Menos azul, Verde azulado, Coral calido, Azul suave) en claro y oscuro. lib/theme/app_palettes.dart; AppTheme lee la paleta activa de ThemeService (persistida en SharedPreferences 'user_palette_id'); seccion Apariencia en Mi Perfil con lista de paletas con muestra de colores + Claro/Oscuro/Sistema existente. Cambio inmediato, sin reiniciar; themeAnimationDuration 0 con reducir movimiento. Menos azul: azul solo en boton principal y pestana activa (AppTheme.accentLight/Dark). analyze 0, test 128/128 (5 nuevos palette_test). A55 (USB, mismo equipo que Wi-Fi): 5 temas x claro/oscuro en Inicio y Perfil, persistencia tras force-stop (Azul suave claro se conservo), restaurado a Produccion+Oscuro. Capturas ap_*.png.
+Notas: Produccion conserva los valores actuales del codigo (difieren levemente del briefing en elevado/texto/tenue/verde/ambar) para no cambiar nada a quien no toque el ajuste. Valores no dados en el briefing (fondos oscuros y superficies de A/B/C, outline) los derive. Colores hardcodeados sueltos en pantallas (Color(0x..)) no cambian con el tema. Sin API, BD, AAB ni push.
+
 ## Locks
 
 - Ninguno.

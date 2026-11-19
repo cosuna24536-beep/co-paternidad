@@ -2,6 +2,9 @@ import '../widgets/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../services/theme_service.dart';
+import 'app_palettes.dart';
+
 class AppSpacing {
   static const double s4 = 4.0;
   static const double s8 = 8.0;
@@ -79,26 +82,32 @@ class AppTypography {
 }
 
 class AppTheme {
-  // Paleta Claro (Nordic Pure Paper & Calma)
-  static const Color primaryLight = Color(0xFF1D4ED8);
-  static const Color secondaryLight = Color(0xFF059669);
-  static const Color tertiaryLight = Color(0xFFD97706);
-  static const Color backgroundLight = Color(0xFFF8F9FA);
-  static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color outlineLight = Color(0xFFE5E7EB);
-  static const Color onSurfaceLight = Color(0xFF0F172A);
-  static const Color onSurfaceVariantLight = Color(0xFF64748B);
+  static PaletteColors get _l => themeService.palette.light;
+  static PaletteColors get _d => themeService.palette.dark;
 
-  // Paleta Oscuro (Nordic Slate & Calma)
-  static const Color primaryDark = Color(0xFF3B82F6);
-  static const Color secondaryDark = Color(0xFF10B981);
-  static const Color tertiaryDark = Color(0xFFF59E0B);
-  static const Color backgroundDark = Color(0xFF121316);
-  static const Color surfaceDark = Color(0xFF1C1E22);
-  static const Color surfaceElevatedDark = Color(0xFF242830);
-  static const Color outlineDark = Color(0xFF2B303A);
-  static const Color onSurfaceDark = Color(0xFFF1F5F9);
-  static const Color onSurfaceVariantDark = Color(0xFF94A3B8);
+  /// Boton principal y pestana activa.
+  static Color get accentLight => _l.accent;
+  static Color get accentDark => _d.accent;
+
+  // Paleta activa (ver app_palettes.dart). Produccion es el valor por defecto.
+  static Color get primaryLight => _l.primary;
+  static Color get secondaryLight => _l.secondary;
+  static Color get tertiaryLight => _l.tertiary;
+  static Color get backgroundLight => _l.background;
+  static Color get surfaceLight => _l.surface;
+  static Color get outlineLight => _l.outline;
+  static Color get onSurfaceLight => _l.onSurface;
+  static Color get onSurfaceVariantLight => _l.onSurfaceVariant;
+
+  static Color get primaryDark => _d.primary;
+  static Color get secondaryDark => _d.secondary;
+  static Color get tertiaryDark => _d.tertiary;
+  static Color get backgroundDark => _d.background;
+  static Color get surfaceDark => _d.surface;
+  static Color get surfaceElevatedDark => _d.surfaceElevated;
+  static Color get outlineDark => _d.outline;
+  static Color get onSurfaceDark => _d.onSurface;
+  static Color get onSurfaceVariantDark => _d.onSurfaceVariant;
 
   static const Color errorColor = Color(0xFFEF4444);
 
@@ -117,7 +126,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-      colorScheme: const ColorScheme(
+      colorScheme: ColorScheme(
         brightness: Brightness.light,
         primary: primaryLight,
         onPrimary: Colors.white,
@@ -141,7 +150,7 @@ class AppTheme {
         bodyColor: onSurfaceLight,
         displayColor: onSurfaceLight,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: surfaceLight,
         foregroundColor: onSurfaceLight,
         elevation: 0,
@@ -150,7 +159,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryLight,
+          backgroundColor: accentLight,
           foregroundColor: Colors.white,
           minimumSize: const Size(44, 48),
           shape: RoundedRectangleBorder(
@@ -164,7 +173,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: onSurfaceLight,
           minimumSize: const Size(44, 48),
-          side: const BorderSide(color: outlineLight),
+          side: BorderSide(color: outlineLight),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
           ),
@@ -182,7 +191,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: surfaceLight,
         hintStyle: const TextStyle(color: Color(0xFF5A6678), fontSize: 14),
         prefixIconColor: const Color(0xFF546274),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -192,15 +201,15 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: AppRadius.br16,
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: BorderSide(color: outlineLight),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.br16,
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: BorderSide(color: outlineLight),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.br16,
-          borderSide: const BorderSide(color: primaryLight, width: 1.6),
+          borderSide: BorderSide(color: primaryLight, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: AppRadius.br16,
@@ -218,7 +227,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      colorScheme: const ColorScheme(
+      colorScheme: ColorScheme(
         brightness: Brightness.dark,
         primary: primaryDark,
         onPrimary: Colors.white,
@@ -242,7 +251,7 @@ class AppTheme {
         bodyColor: onSurfaceDark,
         displayColor: onSurfaceDark,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: surfaceDark,
         foregroundColor: onSurfaceDark,
         elevation: 0,
@@ -251,7 +260,7 @@ class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: primaryDark,
+          backgroundColor: accentDark,
           foregroundColor: Colors.white,
           minimumSize: const Size(44, 48),
           shape: RoundedRectangleBorder(
@@ -265,7 +274,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: onSurfaceDark,
           minimumSize: const Size(44, 48),
-          side: const BorderSide(color: outlineDark),
+          side: BorderSide(color: outlineDark),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
           ),
@@ -293,15 +302,15 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: AppRadius.br16,
-          borderSide: const BorderSide(color: outlineDark),
+          borderSide: BorderSide(color: outlineDark),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.br16,
-          borderSide: const BorderSide(color: outlineDark),
+          borderSide: BorderSide(color: outlineDark),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.br16,
-          borderSide: const BorderSide(color: primaryDark, width: 1.6),
+          borderSide: BorderSide(color: primaryDark, width: 1.6),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: AppRadius.br16,

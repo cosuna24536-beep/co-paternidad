@@ -119,6 +119,11 @@ class MyApp extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeService.themeMode,
+          themeAnimationDuration:
+              WidgetsBinding.instance.platformDispatcher.accessibilityFeatures
+                      .disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
           home: const SplashScreen(),
           onGenerateRoute: (settings) {
             // Manejador seguro para cualquier ruta solicitada por intents o plugins

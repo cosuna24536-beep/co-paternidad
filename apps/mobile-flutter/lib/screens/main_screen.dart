@@ -301,7 +301,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               builder: (context, box) {
                 final disableAnimations = AppMotion.reduced(context);
                 final slot = box.maxWidth / navItems.length;
-                final primary = theme.colorScheme.primary;
+                final primary = isDark ? AppTheme.accentDark : AppTheme.accentLight;
                 return Stack(
                   children: [
                     AnimatedPositioned(

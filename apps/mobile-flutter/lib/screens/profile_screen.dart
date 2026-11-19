@@ -8,6 +8,7 @@ import '../services/biometric_auth_service.dart';
 import '../services/family_service.dart';
 import '../services/notification_service.dart';
 import '../services/theme_service.dart';
+import '../theme/app_palettes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/change_password_dialog.dart';
 import '../widgets/logout_confirmation_dialog.dart';
@@ -391,6 +392,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       },
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Paleta de colores',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final p in AppPalettes.all)
+                    _PaletteTile(
+                      palette: p,
+                      selected: themeService.palette.id == p.id,
+                      dark: themeService.isDark(context),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        themeService.setPalette(p);
+                        setState(() {});
+                      },
+                    ),
                 ],
               ),
             ),
@@ -634,4 +652,92 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+}
+
+
+class _PaletteTile extends StatelessWidget {
+  final AppPalette palette;
+  final bool selected;
+  final bool dark;
+  final VoidCallback onTap;
+
+  const _PaletteTile({
+    required this.palette,
+    required this.selected,
+    required this.dark,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = palette.of(dark ? Brightness.dark : Brightness.light);
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Tema ${palette.name}',
+      child: InkWell(
+        key: Key('palette_${palette.id}'),
+        borderRadius: AppRadius.br16,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.br16,
+            border: Border.all(
+              color: selected ? scheme.primary : scheme.outline,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              _Swatch(c.background, c.outline),
+              _Swatch(c.accent, c.outline),
+              _Swatch(c.secondary, c.outline),
+              _Swatch(c.tertiary, c.outline),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      palette.name,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 14),
+                    ),
+                    Text(
+                      palette.description,
+                      style: TextStyle(
+                          fontSize: 12, color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              if (selected) Icon(Icons.check_circle, color: scheme.primary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  final Color color;
+  final Color border;
+  const _Swatch(this.color, this.border);
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 20,
+        height: 20,
+        margin: const EdgeInsets.only(right: 4),
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(color: border),
+        ),
+      );
 }
