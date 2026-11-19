@@ -101,14 +101,14 @@ Gitleaks 8.30.1 (scoop), 7 hallazgos en historial, solo lectura, valores no impr
 BUG ALTO hallado y corregido en codigo (API, SIN DESPLEGAR): aceptar un intercambio de custodia (POST custody/swaps/:id/respond accept) insertaba en events columnas inexistentes (description, start_time, end_time, is_all_day, event_type) y sin child_id/event_date NOT NULL -> 500 y transaccion revertida. Ahora inserta (child_id del primer hijo activo, event_date, notes, event_type 'entrega'). Por confirmar contra prod (schema leido de migraciones).
 Punto 4 custodia: CONFIRMADO calcTurno devolvia null para 'custom' (patrones nuevos) y tampoco resolvia al progenitor B (la app no guarda parent_b_user_id) en alternating_weeks/5_2_2_5. Impacto: GET /custody da todayTurno null. El recordatorio dominical es local y generico (no depende del turno) y no hay push de turno en el servidor. Fix en API: custom con config.cycle + parent B derivado del otro miembro. SIN DESPLEGAR.
 Punto 5 tipo de evento: migracion 025 (events.event_type, CHECK custodia/visita/entrega/evento), POST events acepta type, GET lo devuelve como type. App: eventKind usa type y cae a deduccion por titulo (eventos viejos); createEvent guarda el tipo deducido. API vieja ignora el campo (Zod), compatible. Sin selector de tipo en el formulario (decision de Cesar).
-PENDIENTE AUTORIZACION DE CESAR: desplegar API (migracion 025 + fixes swap/turno) con respaldo previo. Puntos 3 y 6: HECHOS en la fase B (abajo).
+DESPLEGADO: ver seccion Deploy auditoria (abajo). Puntos 3 y 6: HECHOS en la fase B.
 
 ## Auditoria pre-produccion - Fase B (2026-11-19, CC, A55 con google.reviewer; NADA desplegado)
 VERIFICADO en A55 (capturas marketing/store-screenshots/r6_*): cancelacion en rojo + tachado + CANCELADO con motivo y lista Eliminados; pestana Visitas con eventos; vista Conmigo (vacio correcto); solicitud de cambio con 'Responder antes del 25 nov, 17:00' (se cancelo despues); atajos de cita y medicamento (Guardado en el expediente) y 'Proxima cita' en Salud/Resumen; registro de hito en Diario (etiqueta Hito). Regresion OK: Inicio, Calendario, Gastos (50+925+300 = $1275 = Inicio), Mensajes (hora 00:39 legible), chat IA con atajos, paywall (Mensual/Plus 119), Ajustes de Familia.
 BUG corregido (solo app): 'Proximo evento' de Inicio mostraba eventos cancelados (dashboard_screen.dart: _activeEvents filtra isEventCancelled; tambien el paso 'Crear el primer evento'). Verificado tras reinstalar APK debug en A55. analyze 0, test 123/123.
 Hallazgos BAJOS sin corregir: (1) selector de fecha de solicitud de cambio con encabezado en ingles ('Fri, Nov 20', 'November 2026'): falta locale es en showDatePicker; (2) fecha limite de la solicitud queda ~2 dias antes del dia pedido (27 nov -> 25 nov 17:00), no 24 h antes: calculo en UTC/servidor, revisar; (3) tarjeta 'Balance: Pendiente' en Estado del hogar no muestra la cifra real.
 Datos de prueba en familia 8a7e: evento Prueba_parallax_2 cancelado, cita Prueba_cita_pediatra (hoy), medicamento Prueba_paracetamol, hito 'Aprendio a nadar'. A55 queda con sesion google.reviewer.
-Pendiente de Cesar: autorizar despliegue API (migracion 025 + fixes swap/turno, ver fase A); rotar llave Groq del historial.
+Pendiente de Cesar: rotar llave Groq del historial.
 
 ## Locks
 
@@ -186,3 +186,9 @@ Llave de servicio Firebase montada: servidor-ubuntu ~/coparenting/api/service-ac
 Bug hallado y corregido en server.ts: payload FCM invalido (android.notification.priority -> notification_priority PRIORITY_HIGH) y autolimpieza de token ante cualquier INVALID_ARGUMENT (ahora solo si menciona 'registration token'). API redesplegada solo con dist (sin migracion, sin BD); previa deploy-api:pre-fcmfix-20261118, dist.bak-pre-fcmfix-20261118. Verif: healthy, /health 200 local y via caddy.
 Verificado A38 (google.reviewer) -> A55 en Inicio: [FCM] en logcat y insignia al instante (<1 s). Capturas m4b-push_*. Sondeo de 20 s ELIMINADO de main_screen.dart (queda refresco al abrir, al reanudar y al llegar push). analyze 0, test 122/122.
 Notas: el primer intento borro el token FCM del A55 (bug); se re-registro al abrir la app. La metrica 'Mensajes sin leer' de Inicio se actualiza con su refresco de 15 s (la insignia es inmediata). Quedan mensajes de prueba sin leer en 8a7e.
+
+## Deploy API auditoria (2026-11-19 ~05:40, CC, autorizado por Cesar; codigo de 3cbd350)
+Respaldo: servidor-ubuntu:~/coparenting/backups_manual/pre_deploy_auditoria_20261119_053948.sql.gz (23032 B, gzip OK, 29 tablas). Migracion 025 aplicada a mano via psql en transaccion y registrada en _schema_migrations (events.event_type + CHECK verificados). dist compilado local con tsc (0 errores) y subido solo dist (+025 en src/migrations). Imagen deploy-api:latest = fe599a9aec4a; previa = deploy-api:pre-auditoria-20261119 (79a858a5830b); dist previo = dist.bak-pre-auditoria-20261119.
+Verif: healthy, 0 reinicios, /health 200 local (:8080) y publico/Caddy, swap respond/custody/events 401 sin token, 0 errores 5xx.
+Confirmado en prod (familia de prueba 8a7e, datos restaurados/borrados): aceptar intercambio = 200 'accepted' y crea evento 'entrega' (antes 500); GET custody resuelve today_turno en alternating_weeks y en custom con config.cycle; POST events type 'visita' se acepta y GET core/events lo devuelve como type.
+Pendiente: nada de este tema (falta rotar llave Groq).
