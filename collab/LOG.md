@@ -158,3 +158,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-19 | CC | Auditoria fase B: verificado en A55 cancelacion, Visitas, Conmigo, fecha limite, atajos cita/medicamento, hito + regresion completa; fix Inicio ocultaba mal eventos cancelados (Proximo evento); analyze 0, tests 123/123; API sin desplegar | ver git log
 2026-11-19 | CC | Deploy API auditoria en prod: respaldo pre_deploy_auditoria_20261119_053948, mig. 025, imagen fe599a9aec4a (previa pre-auditoria-20261119); swap/turno custom/event_type confirmados en prod | ver git log
 2026-11-19 | CC | Apariencia: 5 temas de color elegibles (claro/oscuro) en Mi Perfil, persistentes; analyze 0, test 128/128, verificado en A55 | commit [CC] Apariencia
+2026-11-19 | CC | 3 detalles bajos: selector de fecha es_MX, fecha limite en hora local, tarjeta Balance con cifra real; analyze 0, test 132/132, verificado en A55 (db_*); API sin cambios | commit [CC] 3 detalles

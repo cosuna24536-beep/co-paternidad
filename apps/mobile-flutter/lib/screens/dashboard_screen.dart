@@ -1784,7 +1784,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Expanded(
           child: _buildInsightCard(
             title: 'Balance',
-            value: theyOwe >= iOwe ? 'A favor' : 'Pendiente',
+            value: balanceInsightLabel(theyOwe, iOwe),
             subtitle: 'Resumen de gastos compartidos',
             accent: const Color(0xFFEAF7F0),
             icon: Icons.account_balance_wallet_outlined,

@@ -359,8 +359,14 @@ List<dynamic> eventsForChild(List<dynamic> events, String? childId) {
   ];
 }
 
-/// Limite de respuesta de una solicitud (expires_at del servidor).
+/// Limite de respuesta: 24 h antes de la medianoche LOCAL del dia pedido.
+/// Si no hay original_date, cae al expires_at del servidor (UTC).
 DateTime? swapDeadline(Map swap) {
+  final od = DateTime.tryParse(swap['original_date']?.toString() ?? '');
+  if (od != null) {
+    final day = DateTime(od.year, od.month, od.day);
+    return day.subtract(const Duration(hours: 24));
+  }
   final raw = swap['expires_at']?.toString();
   if (raw == null) return null;
   return DateTime.tryParse(raw)?.toLocal();

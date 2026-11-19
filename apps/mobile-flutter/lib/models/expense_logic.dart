@@ -418,3 +418,11 @@ Map<String, dynamic> computeExpenseBalance(
     'totalSettled': totalSettled,
   };
 }
+
+/// Texto de la tarjeta Balance de Inicio: saldo neto real.
+String balanceInsightLabel(double theyOwe, double iOwe) {
+  String money(double v) => '\$${v.toStringAsFixed(v % 1 == 0 ? 0 : 2)}';
+  final net = theyOwe - iOwe;
+  if (net.abs() < 0.005) return 'Al corriente';
+  return net > 0 ? 'Te deben ${money(net)}' : 'Debes ${money(-net)}';
+}

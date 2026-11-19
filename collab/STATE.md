@@ -114,6 +114,10 @@ Pendiente de Cesar: rotar llave Groq del historial.
 Hecho: 5 paletas (Produccion por defecto, Menos azul, Verde azulado, Coral calido, Azul suave) en claro y oscuro. lib/theme/app_palettes.dart; AppTheme lee la paleta activa de ThemeService (persistida en SharedPreferences 'user_palette_id'); seccion Apariencia en Mi Perfil con lista de paletas con muestra de colores + Claro/Oscuro/Sistema existente. Cambio inmediato, sin reiniciar; themeAnimationDuration 0 con reducir movimiento. Menos azul: azul solo en boton principal y pestana activa (AppTheme.accentLight/Dark). analyze 0, test 128/128 (5 nuevos palette_test). A55 (USB, mismo equipo que Wi-Fi): 5 temas x claro/oscuro en Inicio y Perfil, persistencia tras force-stop (Azul suave claro se conservo), restaurado a Produccion+Oscuro. Capturas ap_*.png.
 Notas: Produccion conserva los valores actuales del codigo (difieren levemente del briefing en elevado/texto/tenue/verde/ambar) para no cambiar nada a quien no toque el ajuste. Valores no dados en el briefing (fondos oscuros y superficies de A/B/C, outline) los derive. Colores hardcodeados sueltos en pantallas (Color(0x..)) no cambian con el tema. Sin API, BD, AAB ni push.
 
+## 3 detalles bajos de la auditoria (2026-11-19, CC, solo app; sin API/BD/AAB)
+Hecho: (1) selector de fecha en espanol: flutter_localizations + locale es_MX en MaterialApp. (2) fecha limite de solicitud de cambio: swapDeadline calcula 24 h antes de la medianoche LOCAL del dia pedido (27 nov -> 26 nov 00:00) en vez de usar expires_at UTC. (3) tarjeta Balance de Inicio muestra saldo neto real (balanceInsightLabel: 'Debes $1275'). analyze 0, test 132/132 (4 nuevos db_fixes_test; fixture custody_widgets_test con fecha futura). A55 Wi-Fi verificado (db_00..09): selector en espanol, 'Responder antes del 26 nov, 00:00', 'Debes $1275' = Gastos. Solicitud de prueba creada y cancelada en familia 8a7e.
+Pendiente (API, sin desplegar): el servidor sigue calculando expires_at en UTC (hasta 6 h antes de lo mostrado); para que expire a la hora local la app deberia enviar expires_at y el POST swaps aceptarlo.
+
 ## Locks
 
 - Ninguno.

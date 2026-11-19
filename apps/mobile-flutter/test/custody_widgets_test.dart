@@ -10,7 +10,7 @@ void main() {
         'id': 'swap-123',
         'requester_id': 'user-requester',
         'requester_name': 'María',
-        'original_date': '2026-11-15',
+        'original_date': '2099-11-15',
         'proposed_date': '2026-11-22',
         'reason': 'Viaje laboral urgente',
         'status': 'pending',
