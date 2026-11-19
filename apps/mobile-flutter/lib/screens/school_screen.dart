@@ -494,7 +494,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
             const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'CoParenting MX',
+                'Escuela',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

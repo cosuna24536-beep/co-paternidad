@@ -142,4 +142,7 @@ Por que no tarjeta de gasto/evento: su detalle es un dialogo (showGrowDialog); H
 VERIFICADO en A55 (Wi-Fi ADB, install tardo ~25 min por 241 MB): vuelo del icono Escuela/Salud ida y vuelta en video (m4b-hero_modulos.mp4, m4b-hero_02_vuelo.png) y escalonado del dialogo Nuevo Evento (m4b-hero_nuevo_evento.mp4, m4b-hero_07_evento_escalonado.png); no se guardo ningun evento. Observacion: titulo 'CoParenting ...' se corta en Escuela por el icono de 30 px (bajar a 26 si molesta). Diario y Salud: Hero con el mismo componente, no capturados.
 
 ## Icono Hero 26 px (2026-11-18, autorizado)
-Hecho: ModuleHeroIcon a 26 px/glifo 14 en Salud, Escuela y Diario. analyze 0, test 121/121, A55 (m4b-hero_26px_escuela.png). NO resuelto: titulo de Escuela sigue 'CoParenting ...' (faltan ~21 dp por las acciones refrescar + selector hijo + campana; 24 px ahorra solo 2 dp). Opciones: titulo 'CoParenting' sin MX, fuente 14, o titulo 'Escuela'. Espera decision de Cesar.
+Hecho: ModuleHeroIcon a 26 px/glifo 14 en Salud, Escuela y Diario. analyze 0, test 121/121, A55 (m4b-hero_26px_escuela.png). RESUELTO abajo (titulo 'Escuela').
+
+## Titulo Escuela (2026-11-18 19:55, autorizado por Cesar)
+Hecho: school_screen.dart, titulo del AppBar 'CoParenting MX' -> 'Escuela' (icono 26 px, fuente 16). analyze 0, test 121/121, APK debug por USB en A55. Verificado: 'Escuela' completo (m4b-hero_esc_01_escuela.png). Salud: 'Salud' completo (m4b-hero_esc_02_salud.png). DIARIO SE CORTA: 'Recuerdos de la f...' (m4b-hero_esc_03_diario.png); no se cambio, espera decision de Cesar. Sin API, BD, push ni AAB.
