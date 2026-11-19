@@ -86,6 +86,9 @@ VERIFICADO: A38 cambiado a google.reviewer@coparenting.mx; envio de 1 mensaje en
 Observaciones (sin corregir): (1) la insignia solo se actualiza al abrir la app o cambiar de pestana (main_screen.dart:43,88), no en vivo ni al llegar el push; (2) en la lista Mensajes del A38 la hora del Chat Familiar se ve como ISO crudo '2026-11-17T09:21:18.965Z'.
 Estado: A38 queda con sesion google.reviewer (era reviewer); mensaje de prueba queda en la familia 8a7e sin leer en A55. Toast de prueba gratis sigue sin verificar. Sin codigo, API, BD, push ni AAB.
 
+## Metrica de Inicio con el push (2026-11-19 00:40, CC, autorizado; solo app)
+Hecho: dashboard_screen.dart se suscribe a NotificationService.chatPushes y refresca solo /chat/unread, igual que la insignia; el temporizador de 15 s queda de respaldo. analyze 0, test 122/122 (sin test nuevo: requiere montar Dashboard con servicios). A55 en Inicio sin tocar: A38 (google.reviewer) envio 'Prueba_metrica_push'; insignia y metrica pasaron de 5 a 6 juntas (m4b-metrica_a55_00_antes, _01_despues, a38_*). Dejo 1 mensaje de prueba mas sin leer en 8a7e. Pendiente: nada de este tema.
+
 ## Locks
 
 - Ninguno.

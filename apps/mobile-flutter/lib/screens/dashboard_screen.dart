@@ -8,6 +8,7 @@ import '../models/home_summary.dart';
 import '../models/custody_calendar.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import '../services/notification_service.dart';
 import 'calendar_screen.dart';
 import 'diary_screen.dart';
 import 'expenses_screen.dart';
@@ -59,6 +60,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _hasFamily = false;
   bool _isLoading = true;
   Timer? _autoRefreshTimer;
+  StreamSubscription<void>? _chatPushSub;
   final ScrollController _scroll = ScrollController();
   final ValueNotifier<double> _compact = ValueNotifier(0);
 
@@ -70,13 +72,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (v != _compact.value) _compact.value = v;
     });
     _loadData();
+    _chatPushSub = NotificationService().chatPushes.stream.listen((_) => _refreshUnread());
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted) _silentReloadData();
     });
   }
 
+  /// Misma señal que la insignia de la nav: refresca solo la métrica de mensajes.
+  Future<void> _refreshUnread() async {
+    try {
+      final u = await familyService.fetchChatUnread();
+      if (mounted) setState(() => _unread = u);
+    } catch (_) {}
+  }
+
   @override
   void dispose() {
+    _chatPushSub?.cancel();
     _autoRefreshTimer?.cancel();
     _scroll.dispose();
     _compact.dispose();
