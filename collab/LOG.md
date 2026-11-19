@@ -152,3 +152,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-18 · CC · Push FCM: DETENIDO, no hay cuenta de servicio de Firebase en repo, PC (.config/gcloud solo trae la de Play Console; D:\04_Claves_API sin Firebase) ni servidor. Sin cambios en compose/contenedor/codigo; sondeo 20 s se queda. Cesar debe generar la llave en Consola Firebase y dar la ruta del archivo.
 2026-11-18 | CC | Push FCM en vivo: llave montada, fix payload FCM (API redesplegada), sondeo 20 s eliminado; verificado A38->A55 | ver git log
 2026-11-19 | CC | Metrica 'Mensajes sin leer' de Inicio se refresca con el push (chatPushes) junto a la insignia; verificado A38->A55 5->6 | ver git log
+2026-11-19 | CC | Verif. 7 dias + Dia 5: BLOQUEADA otra vez (sin forma de iniciar prueba sin compra Play ni escribir en prod); sin cambios de codigo/BD; reviewer intacta | ver git log
