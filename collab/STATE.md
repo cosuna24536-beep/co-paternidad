@@ -81,6 +81,11 @@ Para desbloquear (necesita OK de Cesar): crear cuenta de pruebas nueva (no revie
 
 Solo microcopy, sin tocar BIFF ni logica. Mensajes: encabezado 'Hablemos con calma' + subtitulo, asistente '¿No sabes como decirlo?', vacio 'Aqui empieza su conversacion', error amable. Chat: vacio 'Un buen primer mensaje', sin familia 'Primero, su espacio familiar', confirmacion 'Mensaje enviado. Gracias por cuidar el tono.', reintento y exportar vacio mas amables. analyze 0, test 106/106, A55 verificado (t3_00, t3_01). Limite: el chat y sus textos nuevos no se vieron en el telefono (cuenta de prueba sin pareja vinculada); cubiertos por analyze.
 
+## Verificacion insignia de mensajes (2026-11-18 ~19:47, A55 + Oppo A38, solo verificacion)
+VERIFICADO: A38 cambiado a google.reviewer@coparenting.mx; envio de 1 mensaje en Chat Familiar (familia 8a7e) 'Prueba de insignia: llego a la casa a las 6.' (19:47). En A55 (sin abrir el chat, estaba en Inicio) antes: sin insignia, metrica 'Mensajes sin leer' en 0; despues de cambiar de pestana y volver a Inicio: insignia roja '1' en Mensajes y metrica '1 de Google'. Capturas marketing/store-screenshots/m4b-badge_a55_antes.png, m4b-badge_a55_despues.png, m4b-badge_a38_*.png.
+Observaciones (sin corregir): (1) la insignia solo se actualiza al abrir la app o cambiar de pestana (main_screen.dart:43,88), no en vivo ni al llegar el push; (2) en la lista Mensajes del A38 la hora del Chat Familiar se ve como ISO crudo '2026-11-17T09:21:18.965Z'.
+Estado: A38 queda con sesion google.reviewer (era reviewer); mensaje de prueba queda en la familia 8a7e sin leer en A55. Toast de prueba gratis sigue sin verificar. Sin codigo, API, BD, push ni AAB.
+
 ## Locks
 
 - Ninguno.
