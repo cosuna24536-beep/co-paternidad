@@ -11,6 +11,22 @@ import 'settings_screen.dart';
 import '../widgets/error_retry_card.dart';
 import '../widgets/app_motion.dart';
 
+/// Hora legible local para la lista: "18:05" hoy, "Ayer" o "17/11".
+String formatMessageListTime(String raw, {DateTime? now}) {
+  final parsed = DateTime.tryParse(raw);
+  if (parsed == null) return '';
+  final d = parsed.toLocal();
+  final n = now ?? DateTime.now();
+  final diff = DateTime(n.year, n.month, n.day)
+      .difference(DateTime(d.year, d.month, d.day))
+      .inDays;
+  if (diff == 0) {
+    return '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+  }
+  if (diff == 1) return 'Ayer';
+  return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+}
+
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
 
@@ -44,10 +60,12 @@ class _MessagesScreenState extends State<MessagesScreen> {
         : (_familyMessages.last['content'] as String? ?? 'Mensaje familiar');
     final lastFamilyTime = _familyMessages.isEmpty
         ? ''
-        : (_familyMessages.last['createdAt'] ??
-                  _familyMessages.last['created_at'] ??
-                  '')
-              .toString();
+        : formatMessageListTime(
+            (_familyMessages.last['createdAt'] ??
+                    _familyMessages.last['created_at'] ??
+                    '')
+                .toString(),
+          );
 
     final theme = Theme.of(context);
 

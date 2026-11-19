@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:animations/animations.dart';
@@ -31,23 +32,54 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
+  /// Sondeo ligero del conteo de no leídos, solo con la app en primer plano
+  /// (el servidor no envía push al llegar un mensaje del chat).
+  static const Duration _unreadPollEvery = Duration(seconds: 20);
+
   int _selectedIndex = 0;
   int _previousIndex = 0;
   int _unread = 0;
   bool _trialToastShown = false;
+  Timer? _unreadTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _refreshUnread();
+    _startUnreadPolling();
     _maybeShowTrialToast();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _unreadTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshUnread();
+      _startUnreadPolling();
+    } else {
+      _unreadTimer?.cancel();
+      _unreadTimer = null;
+    }
+  }
+
+  void _startUnreadPolling() {
+    _unreadTimer?.cancel();
+    _unreadTimer = Timer.periodic(_unreadPollEvery, (_) => _refreshUnread());
   }
 
   Future<void> _refreshUnread() async {
     try {
       final u = await familyService.fetchChatUnread();
-      if (mounted) setState(() => _unread = u?.count ?? 0);
+      final count = u?.count ?? 0;
+      if (mounted && count != _unread) setState(() => _unread = count);
     } catch (_) {}
   }
 
