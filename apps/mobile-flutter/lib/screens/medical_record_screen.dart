@@ -13,6 +13,7 @@ import 'calendar_screen.dart';
 import 'legal_documents_screen.dart';
 import 'settings_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion_extras.dart';
 
 class MedicalRecordScreen extends StatefulWidget {
   const MedicalRecordScreen({super.key});
@@ -838,7 +839,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       appBar: AppBar(
         title: Row(
           children: [
-            Image.asset('assets/images/logo.png', width: 26, height: 26),
+            ModuleHeroIcon(tag: 'modulo-salud', icon: Icons.medical_services_rounded, size: 30, iconSize: 16),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

@@ -1,6 +1,6 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-18 · CC (verificación en pantalla Fase 4 cierre, A55)
+Última actualización: 2026-11-18 · CC (Hero entre pantallas + escalonado Nuevo Evento)
 
 ## Snapshot
 
@@ -130,3 +130,8 @@ VERIFICADO (capturas marketing/store-screenshots/m4b-verif_*): (1) parallax Prox
 NO VERIFICADO: (4) insignia de mensajes: el S22 no esta en adb (192.168.1.104:42951 rechaza conexion, puerto de depuracion Wi-Fi caducado; no hay otra via autorizada para mandar como google.reviewer) y el Oppo no se uso. Toast 'Prueba gratis: dia X de 7': pendiente, cuenta no trialing.
 Para cerrar el punto 4: Cesar reactiva depuracion inalambrica en el S22 (o lo conecta por USB) y se manda 1 mensaje en Chat Familiar sin abrir el chat en A55.
 Pendiente de decidir: borrar los 2 eventos Prueba_parallax_* (solo por UI). Sin push, sin AAB. analyze/tests no corridos (sin cambios de codigo).
+
+## Hero real + escalonado Nuevo Evento (2026-11-18, autorizado; solo app)
+Hecho: ModuleHeroIcon (widgets/app_motion_extras.dart) con Hero tag 'modulo-<salud|escuela|diario>': el icono de la tarjeta de modulo en Inicio viaja al encabezado de Salud, Escuela y Diario (reemplaza el logo del titulo por el icono del modulo). Dialogo Nuevo Evento (calendar_screen.dart): campos y acciones con staggerAll (misma curva que Perfil/Ajustes; reduce-motion ya respetado por StaggeredEntry). analyze 0, test 121/121 (1 nuevo).
+Por que no tarjeta de gasto/evento: su detalle es un dialogo (showGrowDialog); HeroController solo anima PageRoute, no dialogos. Boveda no tiene icono en su barra: sin Hero.
+Pendiente: verificacion en A55 (instalacion APK debug por Wi-Fi ADB muy lenta/colgada, ver LOG).

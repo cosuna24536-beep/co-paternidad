@@ -149,6 +149,37 @@ void main() {
     expect(noErrors(t), true);
     expect(find.text('item 2'), findsOneWidget);
   });
+
+  testWidgets('ModuleHeroIcon viaja entre pantallas con el mismo tag', (t) async {
+    await t.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (c) => Scaffold(
+          body: GestureDetector(
+            onTap: () => Navigator.push(
+              c,
+              MaterialPageRoute(
+                builder: (_) => const Scaffold(
+                  body: Align(
+                    alignment: Alignment.bottomRight,
+                    child: ModuleHeroIcon(tag: 'm', icon: Icons.school, size: 30),
+                  ),
+                ),
+              ),
+            ),
+            child: const ModuleHeroIcon(tag: 'm', icon: Icons.school),
+          ),
+        ),
+      ),
+    ));
+    await t.tap(find.byType(ModuleHeroIcon));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    final mid = t.getSize(find.byType(Hero).last);
+    await t.pumpAndSettle();
+    expect(find.byType(Hero), findsOneWidget);
+    expect(t.getSize(find.byType(Hero)), const Size(30, 30));
+    expect(mid.width, inInclusiveRange(30, 34));
+  });
 }
 
 bool noErrors(WidgetTester t) => t.takeException() == null;

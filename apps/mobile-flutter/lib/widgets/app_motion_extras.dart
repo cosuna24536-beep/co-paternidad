@@ -378,3 +378,44 @@ class CountBadge extends StatelessWidget {
     );
   }
 }
+
+/// Icono de modulo con [Hero]: la ficha viaja desde la tarjeta de Inicio hasta
+/// el encabezado de la pantalla destino. Mismo tag en ambos extremos.
+class ModuleHeroIcon extends StatelessWidget {
+  final String tag;
+  final IconData icon;
+  final double size;
+  final double iconSize;
+
+  const ModuleHeroIcon({
+    super.key,
+    required this.tag,
+    required this.icon,
+    this.size = 34,
+    this.iconSize = 18,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Hero(
+      tag: tag,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF262B34) : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? const Color(0xFF333B48) : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Icon(
+          icon,
+          color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
+          size: iconSize,
+        ),
+      ),
+    );
+  }
+}

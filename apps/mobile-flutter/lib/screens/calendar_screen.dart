@@ -310,7 +310,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               title: const Text('Nuevo Evento Familiar'),
               content: Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: [
+                  children: staggerAll([
                     TextField(
                       controller: titleController,
                       decoration: const InputDecoration(
@@ -426,9 +426,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ],
                       onChanged: (val) => setDialogState(() => recurrence = val),
                     ),
-                  ],
+                  ]),
                 ),
-              actions: [
+              actions: staggerAll([
                 TextButton(
                   onPressed: isSubmitting ? null : () => Navigator.pop(dialogCtx),
                   child: const Text('Cancelar'),
@@ -497,7 +497,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         )
                       : const Text('Guardar'),
                 ),
-              ],
+              ], start: 8),
             );
           },
         );

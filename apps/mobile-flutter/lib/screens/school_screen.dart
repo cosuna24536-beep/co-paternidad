@@ -1,3 +1,4 @@
+import '../widgets/app_motion_extras.dart';
 import '../widgets/shimmer_loader.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -489,7 +490,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            Image.asset('assets/images/logo.png', width: 26, height: 26),
+            ModuleHeroIcon(tag: 'modulo-escuela', icon: Icons.school_rounded, size: 30, iconSize: 16),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

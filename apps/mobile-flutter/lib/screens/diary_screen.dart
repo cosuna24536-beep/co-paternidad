@@ -14,6 +14,7 @@ import '../widgets/expediente_widgets.dart';
 import '../services/auth_service.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion_extras.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/error_retry_card.dart';
@@ -199,11 +200,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                       ),
                       title: Row(
                         children: [
-                          Image.asset(
-                            'assets/images/logo.png',
-                            width: 24,
-                            height: 24,
-                          ),
+                          ModuleHeroIcon(tag: 'modulo-diario', icon: Icons.auto_stories_rounded, size: 30, iconSize: 16),
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(

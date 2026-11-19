@@ -34,6 +34,7 @@ import '../services/theme_service.dart';
 import '../models/subscription.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_motion.dart';
+import '../widgets/app_motion_extras.dart';
 import '../widgets/first_steps_card.dart';
 import 'custody_setup_screen.dart';
 
@@ -1337,6 +1338,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         _buildActionCard(
+          heroTag: 'modulo-salud',
           icon: Icons.medical_services_rounded,
           title: 'Salud Infantil',
           subtitle: 'Curvas OMS, vacunas y recetas.',
@@ -1350,6 +1352,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         ),
         _buildActionCard(
+          heroTag: 'modulo-escuela',
           icon: Icons.school_rounded,
           title: 'Escuela',
           subtitle: 'Circulares, eventos y tareas.',
@@ -1376,6 +1379,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         ),
         _buildActionCard(
+          heroTag: 'modulo-diario',
           icon: Icons.auto_stories_rounded,
           title: 'Diario Familiar',
           subtitle: 'Hitos, fotos y recuerdos.',
@@ -1393,6 +1397,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildActionCard({
+    String? heroTag,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -1420,28 +1425,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF262B34)
-                      : const Color(0xFFF1F5F9),
-                  borderRadius: AppRadius.br12,
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF333B48)
-                        : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: Icon(
-                  icon,
-                  color: isDark
-                      ? const Color(0xFFE2E8F0)
-                      : const Color(0xFF334155),
-                  size: 18,
-                ),
-              ),
+              heroTag != null
+                  ? ModuleHeroIcon(tag: heroTag, icon: icon)
+                  : ModuleHeroIcon(tag: 'modulo-$title', icon: icon),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
