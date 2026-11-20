@@ -19,6 +19,14 @@ void main() {
     expect(swapDeadline({}), isNull);
   });
 
+  test('expires_at enviado = swapDeadline en UTC; pasado no se envia', () {
+    final now = DateTime(2026, 11, 19, 12);
+    final p = swapExpiresAtPayload('2026-11-27', now: now)!;
+    expect(DateTime.parse(p), DateTime(2026, 11, 26).toUtc());
+    expect(p.endsWith('Z'), isTrue);
+    expect(swapExpiresAtPayload('2026-11-20', now: now), isNull);
+  });
+
   test('balance de Inicio muestra cifra neta real', () {
     expect(balanceInsightLabel(1225, 0), 'Te deben \$1225');
     expect(balanceInsightLabel(300, 925.5), 'Debes \$625.50');

@@ -1,3 +1,4 @@
+import { resolveSwapExpiry } from './swapExpiry.js';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -2840,15 +2841,9 @@ app.post('/families/:familyId/custody/swaps', { preHandler: requireAuth }, async
   const input = custodySwapCreateSchema.parse(request.body);
   const coParents = await getCustodyCoParents(familyId, user.id);
 
-  const originalDateObj = new Date(`${input.original_date}T00:00:00Z`);
-  const now = new Date();
-  let expiresAt = new Date(originalDateObj.getTime() - 24 * 60 * 60 * 1000);
-
-  if (expiresAt <= now) {
-    if (originalDateObj < new Date(now.toISOString().slice(0, 10) + 'T00:00:00Z')) {
-      return reply.code(400).send({ error: 'cannot_swap_past_date', message: 'No se puede solicitar cambio para una fecha pasada' });
-    }
-    expiresAt = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+  const expiresAt = resolveSwapExpiry(input.original_date, input.expires_at);
+  if (!expiresAt) {
+    return reply.code(400).send({ error: 'cannot_swap_past_date', message: 'No se puede solicitar cambio para una fecha pasada' });
   }
 
   const result = await pool.query<{ id: string }>(
@@ -4456,7 +4451,8 @@ const custodyCheckinParamsSchema = z.object({
 const custodySwapCreateSchema = z.object({
   original_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   proposed_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
-  reason: z.string().max(500).nullable().optional()
+  reason: z.string().max(500).nullable().optional(),
+  expires_at: z.string().datetime({ offset: true }).nullable().optional()
 });
 
 const custodySwapRespondSchema = z.object({

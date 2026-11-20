@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import 'offline_cache_service.dart';
-import '../models/custody_calendar.dart' show inferEventKind;
+import '../models/custody_calendar.dart' show inferEventKind, swapExpiresAtPayload;
 import '../models/expense_logic.dart';
 import '../models/subscription.dart';
 import 'notification_service.dart';
@@ -1225,11 +1225,13 @@ class FamilyService {
     String? reason,
   }) async {
     if (_familyId == null) throw Exception('no_family');
+    final expiresAt = swapExpiresAtPayload(originalDate);
     final response = await ApiClient.request(
       '/families/$_familyId/custody/swaps',
       method: 'POST',
       body: {
         'original_date': originalDate,
+        'expires_at': ?expiresAt,
         if (proposedDate != null && proposedDate.isNotEmpty) 'proposed_date': proposedDate,
         if (reason != null && reason.isNotEmpty) 'reason': reason,
       },

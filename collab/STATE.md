@@ -116,7 +116,13 @@ Notas: Produccion conserva los valores actuales del codigo (difieren levemente d
 
 ## 3 detalles bajos de la auditoria (2026-11-19, CC, solo app; sin API/BD/AAB)
 Hecho: (1) selector de fecha en espanol: flutter_localizations + locale es_MX en MaterialApp. (2) fecha limite de solicitud de cambio: swapDeadline calcula 24 h antes de la medianoche LOCAL del dia pedido (27 nov -> 26 nov 00:00) en vez de usar expires_at UTC. (3) tarjeta Balance de Inicio muestra saldo neto real (balanceInsightLabel: 'Debes $1275'). analyze 0, test 132/132 (4 nuevos db_fixes_test; fixture custody_widgets_test con fecha futura). A55 Wi-Fi verificado (db_00..09): selector en espanol, 'Responder antes del 26 nov, 00:00', 'Debes $1275' = Gastos. Solicitud de prueba creada y cancelada en familia 8a7e.
-Pendiente (API, sin desplegar): el servidor sigue calculando expires_at en UTC (hasta 6 h antes de lo mostrado); para que expire a la hora local la app deberia enviar expires_at y el POST swaps aceptarlo.
+RESUELTO en 'Expiracion de intercambios en hora local' (abajo).
+
+## Expiracion de intercambios en hora local (2026-11-19, CC, autorizado por Cesar)
+Hecho: la app envia expires_at (= swapDeadline: 24 h antes de la medianoche local del dia pedido, ISO UTC; no se envia si ya paso); el POST custody/swaps lo acepta (Zod datetime) via apps/api/src/swapExpiry.ts (resolveSwapExpiry): usa el valor si es futuro y <= dia pedido + 48 h; si falta o es invalido conserva el calculo UTC anterior (clientes viejos). analyze 0, test app 133/133 (1 nuevo), test API swap-expiry 5/5, tsc 0 errores.
+A55 Wi-Fi (ex_00..08, TZ Hermosillo -7): app 'Responder antes del 27 nov, 00:00' = expires_at en BD 2026-11-27 07:00Z. Antes del deploy el servidor guardaba UTC (26 nov 00:00Z = 25 nov 17:00 local vs 26 nov 00:00 mostrado).
+API DESPLEGADA en prod (~17:00, sin migracion). Respaldo: servidor-ubuntu:~/coparenting/backups_manual/pre_deploy_expiracion_20261119_165918.sql.gz (23938 B, gzip OK, 29 tablas). Subido solo dist/server.js + swapExpiry.js. Imagen deploy-api:latest = 754378b0ff05; previa = deploy-api:pre-expiracion-20261119 (fe599a9aec4a); dist previo en ~/coparenting/api/dist.bak-pre-expiracion-20261119. Verif: healthy, 0 reinicios, /health 200 local y publico, 0 errores en logs.
+Datos de prueba (2 solicitudes Prueba_expiracion*) borrados de prod. A55 queda con sesion google.reviewer. Sin AAB, sin RevenueCat. Pendiente: rotar llave Groq (Cesar).
 
 ## Locks
 

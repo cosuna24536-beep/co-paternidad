@@ -372,6 +372,14 @@ DateTime? swapDeadline(Map swap) {
   return DateTime.tryParse(raw)?.toLocal();
 }
 
+/// expires_at (ISO UTC) que se envia al crear la solicitud: el mismo instante que
+/// muestra swapDeadline. Null si ya paso (el servidor aplica su regla de respaldo).
+String? swapExpiresAtPayload(String originalDate, {DateTime? now}) {
+  final d = swapDeadline({'original_date': originalDate});
+  if (d == null || !d.isAfter(now ?? DateTime.now())) return null;
+  return d.toUtc().toIso8601String();
+}
+
 // ── Tipos de actividad (solo presentacion) ──────────────────────────────
 
 enum ActivityKind { custodia, visita, entrega, evento }
