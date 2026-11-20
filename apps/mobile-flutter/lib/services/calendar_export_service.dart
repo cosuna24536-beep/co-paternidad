@@ -171,8 +171,7 @@ class CalendarExportService {
 
         if (holiday != null) {
           final name = holiday['name'] ?? 'Período Festivo';
-          final assignedTo = holiday['assigned_to'] as String? ?? 'parentA';
-          final isMe = assignedTo == 'parentA'; // Simplificado
+          final isMe = holidayIsMine(holiday, arrangement: custody, myUserId: familyService.currentUserId) ?? false;
           turn = isMe ? 'Festivo: Contigo ($name)' : 'Festivo: Co-progenitor ($name)';
           labelDesc = 'Período especial: $name';
         } else {

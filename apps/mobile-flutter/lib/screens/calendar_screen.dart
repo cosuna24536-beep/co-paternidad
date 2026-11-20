@@ -512,6 +512,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
         myUserId: familyService.currentUserId,
         holidays: _holidays,
         swaps: _custodySwaps,
+        childId: _childId,
+        childIds: [for (final c in _children) c['id'].toString()],
       );
 
   String get _otherShort {
@@ -648,6 +650,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     },
                     child: Text(hasArrangement ? 'Cambiar régimen' : 'Configurar'),
                   ),
+                  if (hasArrangement && _childId != null && _children.length >= 2)
+                    TextButton(
+                      key: const Key('child-regime-button'),
+                      style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
+                      onPressed: () {
+                        AppHaptics.selection();
+                        final c = _children.firstWhere((c) => c['id']?.toString() == _childId);
+                        Navigator.of(context)
+                            .push(MaterialPageRoute(
+                                builder: (_) => CustodySetupScreen(
+                                      isChangeRequest: true,
+                                      childId: _childId,
+                                      childName: (c['displayName'] ?? c['display_name'] ?? '').toString(),
+                                    )))
+                            .then((_) => _loadEvents());
+                      },
+                      child: const Text('Solo este hijo'),
+                    ),
                 ],
               ),
             ),
@@ -841,7 +861,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               onActionPressed: _showAddEventDialog,
             )
           else
-            for (final e in events) _buildEventCard(e, theme),
+            for (final e in events) _buildEventCard(e, theme, occurrence: sel),
         ],
       ),
     );
@@ -871,7 +891,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             else
               for (final g in upcoming) ...[
                 AgendaDayHeader(label: agendaDayLabel(g.key, today)),
-                for (final e in g.value) _buildEventCard(e, theme),
+                for (final e in g.value) _buildEventCard(e, theme, occurrence: g.key),
               ],
             if (deleted.isNotEmpty) ...[
               const AgendaDayHeader(label: 'ELIMINADOS'),
@@ -954,20 +974,54 @@ class _CalendarScreenState extends State<CalendarScreen> {
     ];
   }
 
-  Future<void> _cancelEvent(Map<String, dynamic> event) async {
+  /// Pregunta 'solo este dia' o 'toda la serie' en eventos repetidos. null = cancelado el dialogo.
+  Future<bool?> _askOnlyThisDay(DateTime day) {
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Cancelar evento repetido'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Solo este día (${day.day} de ${_monthNames[day.month - 1]})'),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Toda la serie'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _cancelEvent(Map<String, dynamic> event, {DateTime? occurrence}) async {
+    final day = occurrence ?? eventDate(event);
+    String? onlyDate;
+    if (eventRecurrence(event) != null && day != null) {
+      final only = await _askOnlyThisDay(day);
+      if (only == null) return;
+      if (only) onlyDate = ymd(day);
+    }
+    if (!mounted) return;
     final reason = await showTextInputDialog(
       context: context,
-      title: 'Cancelar evento',
+      title: onlyDate != null ? 'Cancelar solo este día' : 'Cancelar evento',
       confirmLabel: 'Cancelar evento',
       labelText: 'Motivo de la cancelación',
       textCapitalization: TextCapitalization.sentences,
     );
     if (reason == null) return;
-    final ok = await familyService.cancelEvent(event['id'].toString(), reason: reason);
+    final ok = await familyService.cancelEvent(event['id'].toString(), reason: reason, occurrenceDate: onlyDate);
     if (!mounted) return;
     AppHaptics.selection();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(ok ? 'Evento cancelado. Queda en Eliminados.' : 'No se pudo cancelar el evento.')),
+      SnackBar(
+        content: Text(!ok
+            ? 'No se pudo cancelar el evento.'
+            : onlyDate != null
+                ? 'Se canceló solo ese día. El resto de la serie sigue igual.'
+                : 'Evento cancelado. Queda en Eliminados.'),
+      ),
     );
     if (ok) _loadEvents();
   }
@@ -1338,7 +1392,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _buildEventCard(Map<String, dynamic> event, ThemeData theme) {
+  Widget _buildEventCard(Map<String, dynamic> event, ThemeData theme, {DateTime? occurrence}) {
     final isDark = theme.brightness == Brightness.dark;
     final cancelled = isEventCancelled(event);
     final title = event['title'] as String? ?? 'Evento';
@@ -1443,7 +1497,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                 icon: Icon(Icons.more_vert_rounded, color: muted),
                 onSelected: (v) {
-                  if (v == 'cancel') _cancelEvent(event);
+                  if (v == 'cancel') _cancelEvent(event, occurrence: occurrence);
                 },
                 itemBuilder: (_) => const [
                   PopupMenuItem(

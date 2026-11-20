@@ -137,14 +137,72 @@ String arrangementLabel(Map<String, dynamic>? arr) {
   return 'Régimen acordado';
 }
 
+/// Patron propio de un hijo (config.child_patterns[childId]) o null si sigue el familiar.
+Map<String, dynamic>? childPattern(Map cfg, String childId) {
+  final all = cfg['child_patterns'];
+  final own = all is Map ? all[childId] : null;
+  return own is Map ? Map<String, dynamic>.from(own) : null;
+}
+
+/// true si algun hijo tiene un regimen propio en [arr].
+bool hasChildPatterns(Map<String, dynamic>? arr) {
+  final cfg = arr?['config'];
+  final all = cfg is Map ? cfg['child_patterns'] : null;
+  return all is Map && all.isNotEmpty;
+}
+
+/// Config con el patron de [childId] agregado/reemplazado; el resto se conserva.
+Map<String, dynamic> configWithChildPattern(
+  Map<String, dynamic> cfg,
+  String childId,
+  Map<String, dynamic> pattern,
+) {
+  final all = cfg['child_patterns'] is Map
+      ? Map<String, dynamic>.from(cfg['child_patterns'] as Map)
+      : <String, dynamic>{};
+  all[childId] = pattern;
+  return {...cfg, 'child_patterns': all};
+}
+
+/// Patron de un hijo a partir de una plantilla: siempre un ciclo (type custom).
+/// Dias fijos se convierte a ciclo de 7 dias desde un lunes.
+Map<String, dynamic> childPatternForTemplate(
+  CustodyTemplate t, {
+  required DateTime reference,
+  List<bool>? customCycle,
+  List<int> aDays = const [],
+}) {
+  if (t.id == 'fixed_days') {
+    return {
+      'arrangement_type': 'custom',
+      'pattern': t.id,
+      'cycle': [for (var i = 1; i <= 7; i++) aDays.contains(i) ? 1 : 0],
+      'reference_date': '2026-01-05', // lunes
+    };
+  }
+  final cycle = customCycle ?? t.cycle!;
+  return {
+    'arrangement_type': 'custom',
+    'pattern': t.id,
+    'cycle': [for (final c in cycle) c ? 1 : 0],
+    'reference_date': ymd(reference),
+  };
+}
+
 /// true = progenitor A tiene el dia, false = el otro, null = sin turno fijo.
 /// Solo patron base (sin festivos ni intercambios).
-bool? parentAHasDay(Map<String, dynamic>? arr, DateTime day) {
+bool? parentAHasDay(Map<String, dynamic>? arr, DateTime day, {String? childId}) {
   if (arr == null || arr['status'] != 'active') return null;
-  final type = (arr['arrangementType'] ?? arr['arrangement_type'])?.toString() ?? '';
+  var type = (arr['arrangementType'] ?? arr['arrangement_type'])?.toString() ?? '';
   final raw = arr['config'];
   if (raw is! Map) return null;
-  final cfg = Map<String, dynamic>.from(raw);
+  var cfg = Map<String, dynamic>.from(raw);
+  // Regimen por hijo: config.child_patterns[childId] reemplaza el patron familiar.
+  final own = childId == null ? null : childPattern(cfg, childId);
+  if (own != null) {
+    type = own['arrangement_type']?.toString() ?? type;
+    cfg = {...cfg, ...own}..remove('arrangement_type');
+  }
 
   if (type == 'fixed_days') {
     final aDays = (cfg['parent_a_days'] as List?)?.cast<num>() ?? const [];
@@ -188,11 +246,17 @@ class CustodyResolver {
   final List<Map<String, dynamic>> holidays;
   final List<dynamic> swaps;
 
+  /// Hijo del que se calcula el turno; null = todos (conmigo si al menos un hijo esta conmigo).
+  final String? childId;
+  final List<String> childIds;
+
   const CustodyResolver({
     required this.arrangement,
     required this.myUserId,
     this.holidays = const [],
     this.swaps = const [],
+    this.childId,
+    this.childIds = const [],
   });
 
   bool get _aIsMe {
@@ -226,18 +290,84 @@ class CustodyResolver {
     return null;
   }
 
-  DayOwner ownerOn(DateTime day) {
-    final h = holidayOn(day);
-    if (h != null) {
-      // Misma convencion que la pantalla de festivos: parentA = quien lo creo/ve.
-      return (h['assigned_to'] ?? 'parentA') == 'parentA' ? DayOwner.me : DayOwner.other;
-    }
-    final base = parentAHasDay(arrangement, day);
+  /// true = el festivo es mio. Ver [holidayIsMine].
+  bool? holidayMine(Map<String, dynamic> h) =>
+      holidayIsMine(h, arrangement: arrangement, myUserId: myUserId);
+
+  DayOwner _patternOwner(DateTime day, String? child) {
+    final base = parentAHasDay(arrangement, day, childId: child);
     if (base == null) return DayOwner.none;
     var mine = _aIsMe ? base : !base;
     if (swapOn(day) != null) mine = !mine;
     return mine ? DayOwner.me : DayOwner.other;
   }
+
+  DayOwner ownerOn(DateTime day) {
+    final h = holidayOn(day);
+    if (h != null) {
+      final m = holidayMine(h);
+      if (m == null) return DayOwner.none;
+      return m ? DayOwner.me : DayOwner.other;
+    }
+    if (childId == null && childIds.isNotEmpty && hasChildPatterns(arrangement)) {
+      final all = [for (final c in childIds) _patternOwner(day, c)];
+      if (all.contains(DayOwner.me)) return DayOwner.me;
+      if (all.contains(DayOwner.other)) return DayOwner.other;
+      return DayOwner.none;
+    }
+    return _patternOwner(day, childId);
+  }
+}
+
+/// Dueno real de un festivo: true = yo, false = el otro, null = sin dato.
+/// assigned_to: 'user:ID' (por nombre), 'parentA'/'parentB' (progenitor A/B del
+/// regimen, no quien lo ve) o regla por anio even_a_odd_b / even_b_odd_a.
+bool? holidayIsMine(
+  Map<String, dynamic> h, {
+  required Map<String, dynamic>? arrangement,
+  required String? myUserId,
+}) {
+  final cfg = arrangement?['config'];
+  final a = cfg is Map ? cfg['parent_a_user_id']?.toString() : null;
+  final aIsMe = a == null || a == myUserId;
+  final v = (h['assigned_to'] ?? 'parentA').toString();
+  if (v.startsWith('user:')) return v.substring(5) == myUserId;
+  if (v == 'parentA') return aIsMe;
+  if (v == 'parentB') return !aIsMe;
+  if (v != 'even_a_odd_b' && v != 'even_b_odd_a') return null;
+  final s = '${h['start_date'] ?? ''}';
+  final year = s.length >= 4 ? int.tryParse(s.substring(0, 4)) : null;
+  if (year == null) return null;
+  final aGets = (v == 'even_a_odd_b') == year.isEven;
+  return aGets ? aIsMe : !aIsMe;
+}
+
+/// Texto de la asignacion de un festivo con el nombre del padre real.
+String holidayAssignmentLabel(
+  Map<String, dynamic> h, {
+  required Map<String, dynamic>? arrangement,
+  required String? myUserId,
+  required String myName,
+  required String otherName,
+}) {
+  final cfg = arrangement?['config'];
+  final a = cfg is Map ? cfg['parent_a_user_id']?.toString() : null;
+  final aIsMe = a == null || a == myUserId;
+  final aName = aIsMe ? myName : otherName;
+  final bName = aIsMe ? otherName : myName;
+  final v = (h['assigned_to'] ?? 'parentA').toString();
+  if (v.startsWith('user:')) return v.substring(5) == myUserId ? myName : otherName;
+  switch (v) {
+    case 'parentA':
+      return aName;
+    case 'parentB':
+      return bName;
+    case 'even_a_odd_b':
+      return 'Años pares: $aName / impares: $bName';
+    case 'even_b_odd_a':
+      return 'Años pares: $bName / impares: $aName';
+  }
+  return 'Compartido';
 }
 
 /// Noches del mes por progenitor.
@@ -286,6 +416,12 @@ String? eventRecurrence(Map e) {
   return (r == 'weekly' || r == 'biweekly' || r == 'monthly') ? r : null;
 }
 
+/// Fechas (YYYY-MM-DD) canceladas de una serie repetida.
+Set<String> recurrenceExceptions(Map e) {
+  final r = e['recurrenceExceptions'];
+  return r is List ? {for (final x in r) x.toString()} : <String>{};
+}
+
 String recurrenceLabel(String? r) {
   switch (r) {
     case 'weekly':
@@ -310,6 +446,7 @@ List<DateTime> occurrencesOf(Map e, DateTime from, DateTime to) {
     if (!s.isBefore(a) && !s.isAfter(b)) out.add(s);
     return out;
   }
+  final skip = recurrenceExceptions(e);
   var i = 0;
   while (i < 400) {
     final cur = rec == 'monthly'
@@ -321,7 +458,7 @@ List<DateTime> occurrencesOf(Map e, DateTime from, DateTime to) {
       continue;
     }
     if (cur.isAfter(b)) break;
-    if (!cur.isBefore(a)) out.add(cur);
+    if (!cur.isBefore(a) && !skip.contains(ymd(cur))) out.add(cur);
     i++;
   }
   return out;

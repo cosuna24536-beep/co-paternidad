@@ -425,15 +425,20 @@ class FamilyService {
   }
 
   /// Cancela un evento (queda en la lista de eliminados).
-  Future<bool> cancelEvent(String eventId, {String? reason}) async {
+  /// [occurrenceDate] (YYYY-MM-DD): cancela solo ese dia de un evento repetido.
+  Future<bool> cancelEvent(String eventId, {String? reason, String? occurrenceDate}) async {
     if (_familyId == null) return false;
     try {
       final response = await ApiClient.request(
         '/families/$_familyId/events/$eventId/cancel',
         method: 'POST',
-        body: {if (reason != null && reason.isNotEmpty) 'reason': reason},
+        body: {
+          if (reason != null && reason.isNotEmpty) 'reason': reason,
+          'occurrence_date': ?occurrenceDate,
+        },
       );
-      return response != null && response['status'] == 'cancelled';
+      final st = response?['status'];
+      return st == 'cancelled' || st == 'occurrence_cancelled';
     } catch (e) {
       debugPrint('Error cancelling event: $e');
       return false;

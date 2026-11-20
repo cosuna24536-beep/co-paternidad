@@ -162,3 +162,5 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-19 | CC | Expiracion de intercambios en hora local: app envia expires_at, API lo acepta (swapExpiry.ts), desplegado en prod (respaldo pre_deploy_expiracion_20261119_165918), verificado A55+BD; analyze 0, app 133/133, API swap-expiry 5/5 | commit [CC] Expiracion de intercambios en hora local
 2026-11-19 | CC | Limpieza colores tema: hex a mano -> AppTheme, Produccion exacto, test 136/136, lc_* en A55 | commit [CC]
 2026-11-19 | CC | FAB Registrar Gasto azul en Menos azul (expenses_screen.dart, accent del tema); analyze 0, test 136/136, ba_* en A55 | commit [CC] FAB gasto azul
+2026-11-20 · CC · Verificada rotacion llave Groq (Z649 activa en .env.api y en contenedor, /health 200, llamada a Groq 200). Sin commit.
+2026-11-20 | CC | 4 ajustes calendario: aviso turno (API), cancelar 1 dia, festivos por nombre, regimen por hijo; analyze 0, test 150/150; API sin desplegar, A55 sin verificar (adb install colgado) | commit [CC] 4 ajustes calendario

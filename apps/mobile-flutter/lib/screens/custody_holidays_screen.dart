@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
+import '../models/custody_calendar.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
 
@@ -16,6 +17,10 @@ class CustodyHolidaysScreen extends StatefulWidget {
 class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
   bool _isLoading = true;
   List<Map<String, dynamic>> _holidays = [];
+  Map<String, dynamic>? _arrangement;
+  String _myName = 'Yo';
+  String _otherName = 'Co-padre';
+  String? _otherId;
 
   @override
   void initState() {
@@ -26,9 +31,28 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
   Future<void> _loadHolidays() async {
     setState(() => _isLoading = true);
     try {
-      final list = await familyService.fetchCustodyHolidays();
+      final results = await Future.wait([
+        familyService.fetchCustodyHolidays(),
+        familyService.fetchCustody(),
+        familyService.fetchMembers(),
+      ]);
+      final list = results[0] as List<Map<String, dynamic>>;
+      final raw = results[1] as Map<String, dynamic>?;
+      final members = (results[2] as List<Map<String, dynamic>>)
+          .where((m) => m['isActive'] != false)
+          .toList();
       if (!mounted) return;
+      final me = familyService.currentUserId;
+      String idOf(Map m) => (m['userId'] ?? m['id'] ?? '').toString();
+      final mine = members.where((m) => idOf(m) == me);
+      final others = members.where((m) => idOf(m) != me);
       setState(() {
+        _arrangement = (raw?['arrangement'] as Map<String, dynamic>?) ?? raw;
+        if (mine.isNotEmpty) _myName = (mine.first['displayName'] ?? 'Yo').toString();
+        if (others.isNotEmpty) {
+          _otherName = (others.first['displayName'] ?? 'Co-padre').toString();
+          _otherId = idOf(others.first);
+        }
         _holidays = list;
         _isLoading = false;
       });
@@ -43,7 +67,10 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
     final notesCtrl = TextEditingController();
     DateTime startDate = DateTime.now().add(const Duration(days: 7));
     DateTime endDate = startDate.add(const Duration(days: 5));
-    String assignedTo = 'parentA';
+    String assignedTo = 'user:${familyService.currentUserId}';
+    final a = (_arrangement?['config'] as Map?)?['parent_a_user_id']?.toString();
+    final aName = (a == null || a == familyService.currentUserId) ? _myName : _otherName;
+    final bName = aName == _myName ? _otherName : _myName;
 
     final result = await showDialog<bool>(
       context: context,
@@ -140,11 +167,19 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: assignedTo,
                     decoration: const InputDecoration(labelText: 'Asignación de turno', border: OutlineInputBorder()),
-                    items: const [
-                      DropdownMenuItem(value: 'parentA', child: Text('Asignar a mí')),
-                      DropdownMenuItem(value: 'parentB', child: Text('Asignar a co-padre')),
-                      DropdownMenuItem(value: 'even_a_odd_b', child: Text('Años pares a mí / impares co-padre')),
-                      DropdownMenuItem(value: 'even_b_odd_a', child: Text('Años impares a mí / pares co-padre')),
+                    isExpanded: true,
+                    items: [
+                      DropdownMenuItem(value: 'user:${familyService.currentUserId}', child: Text('Con $_myName')),
+                      if (_otherId != null)
+                        DropdownMenuItem(value: 'user:$_otherId', child: Text('Con $_otherName')),
+                      DropdownMenuItem(
+                        value: 'even_a_odd_b',
+                        child: Text('Años pares: $aName / impares: $bName', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'even_b_odd_a',
+                        child: Text('Años pares: $bName / impares: $aName', overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                     onChanged: (val) {
                       if (val != null) setDialogState(() => assignedTo = val);
@@ -261,20 +296,13 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
     return str;
   }
 
-  String _assignmentLabel(String assignedTo) {
-    switch (assignedTo) {
-      case 'parentA':
-        return 'Tú';
-      case 'parentB':
-        return 'Co-padre';
-      case 'even_a_odd_b':
-        return 'Años pares: Tú / Impares: Co-padre';
-      case 'even_b_odd_a':
-        return 'Años impares: Tú / Pares: Co-padre';
-      default:
-        return 'Compartido';
-    }
-  }
+  String _assignmentLabel(Map<String, dynamic> h) => holidayAssignmentLabel(
+        h,
+        arrangement: _arrangement,
+        myUserId: familyService.currentUserId,
+        myName: _myName,
+        otherName: _otherName,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -328,7 +356,6 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                     final name = item['name'] as String? ?? 'Período';
                     final start = _formatDateShort(item['start_date'] as String?);
                     final end = _formatDateShort(item['end_date'] as String?);
-                    final assignedTo = item['assigned_to'] as String? ?? 'parentA';
                     final notes = item['notes'] as String?;
 
                     return Container(
@@ -398,7 +425,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Asignación: ${_assignmentLabel(assignedTo)}',
+                                    'Asignación: ${_assignmentLabel(item)}',
                                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.tertiaryLight),
                                   ),
                                 ),

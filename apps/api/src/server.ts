@@ -1,4 +1,6 @@
 import { resolveSwapExpiry } from './swapExpiry.js';
+import { calcTurno } from './custodyLogic.js';
+import { runShiftNotices } from './shiftNotifier.js';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -904,9 +906,34 @@ app.post('/families/:familyId/events', { preHandler: requireAuth }, async (reque
 app.post('/families/:familyId/events/:eventId/cancel', { preHandler: requireAuth }, async (request, reply) => {
   const user = request.user!;
   const { familyId, eventId } = z.object({ familyId: uuidSchema, eventId: uuidSchema }).parse(request.params);
-  const input = z.object({ reason: z.string().trim().max(240).optional() }).parse(request.body ?? {});
+  const input = z.object({
+    reason: z.string().trim().max(240).optional(),
+    // Fecha de UNA ocurrencia de un evento repetido: solo ese dia queda como excepcion.
+    occurrence_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
+  }).parse(request.body ?? {});
 
   await requireManager(familyId, user.id);
+
+  if (input.occurrence_date) {
+    const one = await pool.query<{ id: string }>(
+      `update events
+          set recurrence_exceptions = array_append(recurrence_exceptions, $3), updated_at = now()
+        where id = $1 and family_id = $2 and status <> 'cancelled' and recurrence is not null
+          and not ($3 = any(recurrence_exceptions))
+        returning id`,
+      [eventId, familyId, input.occurrence_date]
+    );
+    if (one.rows[0]) {
+      await writeAudit(pool, familyId, user.id, 'event.occurrence_cancelled', 'events', eventId, { date: input.occurrence_date });
+      return { eventId, status: 'occurrence_cancelled', date: input.occurrence_date };
+    }
+    // Sin repeticion (o ya excluida): cae a la cancelacion normal solo si no se repite.
+    const ev = await pool.query<{ recurrence: string | null }>(
+      `select recurrence from events where id = $1 and family_id = $2 and status <> 'cancelled'`, [eventId, familyId]
+    );
+    if (!ev.rows[0]) return reply.code(404).send({ error: 'event_not_found' });
+    if (ev.rows[0].recurrence) return { eventId, status: 'occurrence_cancelled', date: input.occurrence_date };
+  }
 
   const result = await pool.query<{ id: string }>(
     `update events
@@ -3611,6 +3638,11 @@ if (env.NODE_ENV !== 'test') {
     host: env.HOST,
     port: env.PORT
   });
+
+  // Aviso de cambio de turno (ajuste 1): revisa cada 30 min, una vez por familia y dia.
+  const shiftTick = () => runShiftNotices(pool, sendFcmNotification).catch((err) => console.error('[shift-notice]', err));
+  setTimeout(shiftTick, 60_000);
+  setInterval(shiftTick, 30 * 60_000);
 }
 
 export { app };
@@ -4053,6 +4085,7 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       location: row.location ?? null,
       notes: row.notes ?? null,
       recurrence: row.recurrence ?? null,
+      recurrenceExceptions: Array.isArray(row.recurrence_exceptions) ? row.recurrence_exceptions.map(String) : [],
       cancelReason: row.cancel_reason ?? null,
       status: row.status,
       time: row.event_time ?? null,
@@ -4474,7 +4507,11 @@ const custodyHolidayCreateSchema = z.object({
   name: z.string().trim().min(2).max(120),
   start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  assigned_to: z.enum(['parentA', 'parentB', 'even_a_odd_b', 'even_b_odd_a']).default('parentA'),
+  // 'user:<uuid>' = por nombre (padre real); parentA/parentB = progenitor A/B del regimen; even_* = regla por anio.
+  assigned_to: z.union([
+    z.enum(['parentA', 'parentB', 'even_a_odd_b', 'even_b_odd_a']),
+    z.string().regex(/^user:[0-9a-fA-F-]{36}$/)
+  ]).default('parentA'),
   notes: z.string().trim().max(300).nullable().optional()
 });
 
@@ -4512,59 +4549,6 @@ async function getCustodyCoParents(familyId: string, userId: string) {
     self: { userId: self.user_id, displayName: self.display_name, fcmToken: self.fcm_token },
     other: { userId: other?.user_id ?? null, displayName: other?.display_name ?? 'Co-progenitor/a', fcmToken: other?.fcm_token ?? null }
   };
-}
-
-function calcTurno(type: string, config: Record<string, unknown>, date: Date): { parentUserId: string } | null {
-  if (type === 'flexible') return null;
-
-  if (type === 'custom') {
-    // Patrones nuevos de la app: config.cycle (1 = progenitor A) desde reference_date.
-    const cycle = config.cycle;
-    const refStr = config.reference_date as string | undefined;
-    const aId = config.parent_a_user_id as string | undefined;
-    if (!Array.isArray(cycle) || cycle.length === 0 || !refStr || !aId) return null;
-    const ref = new Date(refStr + 'T00:00:00Z');
-    const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-    const diff = Math.floor((target.getTime() - ref.getTime()) / 86400000);
-    const isA = cycle[((diff % cycle.length) + cycle.length) % cycle.length];
-    const pid = isA === 1 || isA === true ? aId : (config.parent_b_user_id as string | undefined);
-    return pid ? { parentUserId: pid } : null;
-  }
-
-  if (type === 'fixed_days') {
-    const dow = date.getDay(); // 0=Sun
-    const dayNum = dow === 0 ? 7 : dow; // convert to 1=Mon...7=Sun
-    const aDays = (config.parent_a_days as number[]) ?? [];
-    const bDays = (config.parent_b_days as number[]) ?? [];
-    if (aDays.includes(dayNum)) return { parentUserId: config.parent_a_user_id as string };
-    if (bDays.includes(dayNum)) return { parentUserId: config.parent_b_user_id as string };
-    return null;
-  }
-
-  const refDateStr = config.reference_date as string;
-  const parentAId = config.parent_a_user_id as string;
-  if (!refDateStr || !parentAId) return null;
-
-  const refDate = new Date(refDateStr + 'T00:00:00Z');
-  const targetDate = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-  const diffDays = Math.floor((targetDate.getTime() - refDate.getTime()) / 86400000);
-
-  if (type === 'alternating_weeks') {
-    const cycleWeek = Math.floor(diffDays / 7);
-    const isParentA = ((cycleWeek % 2) + 2) % 2 === 0;
-    const pid = isParentA ? parentAId : (config.parent_b_user_id as string ?? '');
-    return pid ? { parentUserId: pid } : null;
-  }
-
-  if (type === '5_2_2_5') {
-    const dayInCycle = ((diffDays % 14) + 14) % 14;
-    // Days 0-4 → A(5), Days 5-6 → B(2), Days 7-8 → A(2), Days 9-13 → B(5)
-    const isParentA = dayInCycle <= 4 || (dayInCycle >= 7 && dayInCycle <= 8);
-    const pid = isParentA ? parentAId : (config.parent_b_user_id as string ?? '');
-    return pid ? { parentUserId: pid } : null;
-  }
-
-  return null;
 }
 
 function notifyOtherParent(familyId: string, userId: string, payload: { title: string; body: string; data?: Record<string, string> }) {

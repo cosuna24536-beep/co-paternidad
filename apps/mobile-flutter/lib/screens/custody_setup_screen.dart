@@ -6,7 +6,12 @@ import '../models/custody_calendar.dart';
 class CustodySetupScreen extends StatefulWidget {
   final bool isChangeRequest;
 
-  const CustodySetupScreen({super.key, this.isChangeRequest = false});
+  /// Si viene, el patron elegido aplica solo a ese hijo (config.child_patterns) y
+  /// se envia como solicitud de cambio sobre el regimen vigente.
+  final String? childId;
+  final String? childName;
+
+  const CustodySetupScreen({super.key, this.isChangeRequest = false, this.childId, this.childName});
 
   @override
   State<CustodySetupScreen> createState() => _CustodySetupScreenState();
@@ -45,8 +50,10 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   late final List<Map<String, dynamic>> _types = [
     for (final t in custodyTemplates)
       {'value': t.id, 'label': t.label, 'icon': _templateIcons[t.id] ?? Icons.repeat, 'desc': t.description},
+    if (widget.childId == null) ...[
     {'value': 'custom', 'label': 'Acuerdo libre', 'icon': Icons.edit_note, 'desc': 'Se describe con palabras; no marca turnos en el calendario'},
     {'value': 'flexible', 'label': 'Sin Régimen Fijo', 'icon': Icons.all_inclusive, 'desc': 'Flexible según necesidades del momento'},
+    ],
   ];
 
   CustodyTemplate? get _template => templateById(_selectedType);
@@ -127,6 +134,12 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
     HapticFeedback.lightImpact();
     setState(() { _isSubmitting = true; _error = null; });
     try {
+      if (widget.childId != null) {
+        await _submitForChild();
+        HapticFeedback.mediumImpact();
+        setState(() { _submitted = true; _isSubmitting = false; });
+        return;
+      }
       final config = _buildConfig();
       await familyService.proposeCustody(
         arrangementType: _arrangementType,
@@ -146,12 +159,37 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
     }
   }
 
+  /// Regimen por hijo: se agrega child_patterns[hijo] al regimen vigente y se pide el cambio.
+  Future<void> _submitForChild() async {
+    final raw = await familyService.fetchCustody();
+    final arr = (raw?['arrangement'] as Map<String, dynamic>?) ?? raw;
+    if (arr == null || arr['status'] != 'active') throw Exception('no_active_arrangement');
+    final tpl = _template!;
+    final aDays = [for (var i = 0; i < 7; i++) if (_parentADays[i]) i + 1];
+    final pattern = childPatternForTemplate(
+      tpl,
+      reference: _referenceDate,
+      customCycle: tpl.id == 'fixed_days' ? null : _cycle,
+      aDays: aDays,
+    );
+    final cfg = Map<String, dynamic>.from(arr['config'] as Map);
+    await familyService.proposeCustody(
+      arrangementType: (arr['arrangement_type'] ?? arr['arrangementType']).toString(),
+      config: configWithChildPattern(cfg, widget.childId!, pattern),
+      expenseSplitPctA: (arr['expense_split_pct_a'] as num?)?.toInt() ?? _expenseSplitPctA,
+      legalBasis: arr['legal_basis']?.toString(),
+      isChangeRequest: true,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.isChangeRequest ? 'Solicitar Cambio' : 'Régimen de Custodia'),
+        title: Text(widget.childId != null
+            ? 'Régimen de ${widget.childName ?? 'hijo/a'}'
+            : widget.isChangeRequest ? 'Solicitar Cambio' : 'Régimen de Custodia'),
         centerTitle: true,
       ),
       body: SafeArea(
