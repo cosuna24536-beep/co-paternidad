@@ -1833,7 +1833,9 @@ ${report['legalNotice']}
               child: FloatingActionButton.extended(
                 heroTag: null,
                 onPressed: _showAddExpenseDialog,
-                backgroundColor: theme.colorScheme.primary,
+                backgroundColor: theme.brightness == Brightness.dark
+                    ? AppTheme.accentDark
+                    : AppTheme.accentLight,
                 icon: const Icon(Icons.receipt_long, color: Colors.white),
                 label: const Text(
                   'Registrar Gasto',

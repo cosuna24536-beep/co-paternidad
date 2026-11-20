@@ -127,6 +127,9 @@ Datos de prueba (2 solicitudes Prueba_expiracion*) borrados de prod. A55 queda c
 ## Limpieza de colores del tema (2026-11-19, CC, autorizado por Cesar; solo app)
 Hecho: ~990 Color(0x..) escritos a mano en screens/widgets pasados a roles de AppTheme (primary/secondary/tertiary/surface/outline/onSurface*, tintes con alpha), por rama claro/oscuro; categoryPalette e inputs del tema ahora derivan de la paleta. Se dejan fijos los semanticos (rojos de error, morado/rosa/naranja de categorias, WhatsApp). Produccion oscuro con valores exactos del briefing (verde 22C55E, ambar D97706, elevado 252830, texto F9FAFB, tenue 9CA3AF, azul profundo 1D4ED8 via primaryDeep). analyze 0, test 136/136 (3 nuevos palette_colors_test, incl. guardia contra hex a mano). A55 Wi-Fi, 5 temas x claro/oscuro en Inicio, Calendario, Gastos y Mensajes: capturas lc_*; sin colores viejos visibles. Queda: boton principal en Menos azul usa primary (piedra) en FAB de Gastos, no accent; revisar si Cesar lo quiere azul. A55 restaurado a Produccion+Oscuro. Sin API, BD, AAB.
 
+## Boton Registrar Gasto azul en Menos azul (2026-11-19, CC, autorizado; solo app)
+Hecho: expenses_screen.dart (FAB 'Registrar Gasto') usa AppTheme.accentLight/accentDark en vez de colorScheme.primary; solo Menos azul define accent distinto (otros temas: accent = primary, sin cambio). analyze 0, test 136/136. A55 (USB, mismo equipo): FAB azul en Menos azul oscuro (ba_02_gastos_menos_azul.png), restaurado a Produccion (ba_03).
+
 ## Locks
 
 - Ninguno.
