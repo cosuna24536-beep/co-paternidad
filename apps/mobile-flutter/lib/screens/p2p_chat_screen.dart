@@ -599,10 +599,10 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     final roleBadge = isMother ? 'Mamá' : 'Papá';
     final roleColor = isMother
         ? (isDark ? const Color(0xFF831843).withValues(alpha: 0.45) : const Color(0xFFFCE8EF))
-        : (isDark ? const Color(0xFF1E3A8A).withValues(alpha: 0.45) : const Color(0xFFE8F1FC));
+        : (isDark ? AppTheme.primaryLight.withValues(alpha: 0.45) : AppTheme.primaryLight.withValues(alpha: 0.12));
     final roleTextColor = isMother
         ? (isDark ? const Color(0xFFF472B6) : const Color(0xFFC2185B))
-        : (isDark ? const Color(0xFF93C5FD) : const Color(0xFF1565C0));
+        : (isDark ? AppTheme.primaryLight.withValues(alpha: 0.12) : AppTheme.primaryLight);
 
     final rawDate = msg['created_at'] ?? msg['createdAt'];
     String timeStr = '';

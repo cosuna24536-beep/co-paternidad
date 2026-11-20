@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'tactile_3d_button.dart';
 
@@ -26,7 +27,7 @@ class EmptyStateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final color = accentColor ?? (isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE));
+    final color = accentColor ?? (isDark ? AppTheme.primaryDark : AppTheme.primaryLight);
 
     return Container(
       width: double.infinity,
@@ -39,10 +40,10 @@ class EmptyStateCard extends StatelessWidget {
         vertical: isCompact ? 4 : 12,
       ),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B).withAlpha(140) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark.withAlpha(140) : Colors.white,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
         ),
         boxShadow: [
           BoxShadow(
@@ -75,7 +76,7 @@ class EmptyStateCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
+              color: isDark ? Colors.white : AppTheme.onSurfaceLight,
             ),
           ),
           SizedBox(height: isCompact ? 4 : 8),
@@ -85,7 +86,7 @@ class EmptyStateCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
-              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
           ),
           if (actionLabel != null && onActionPressed != null) ...[
@@ -118,7 +119,7 @@ class EmptyStateCard extends StatelessWidget {
                     Icons.add_rounded,
                     size: 19,
                     color: (isDark && accentColor == null)
-                        ? const Color(0xFF090D16)
+                        ? AppTheme.backgroundDark
                         : Colors.white,
                   ),
                   const SizedBox(width: 8),
@@ -129,7 +130,7 @@ class EmptyStateCard extends StatelessWidget {
                       fontSize: 14,
                       letterSpacing: 0.2,
                       color: (isDark && accentColor == null)
-                          ? const Color(0xFF090D16)
+                          ? AppTheme.backgroundDark
                           : Colors.white,
                     ),
                   ),

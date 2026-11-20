@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../services/analytics_service.dart';
 import '../services/calendar_export_service.dart';
@@ -110,11 +111,11 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
     final isUpdate = _status.state == CalendarSyncState.hasPendingUpdates;
     final isFirstTime = _status.state == CalendarSyncState.neverExported;
 
-    final primaryColor = isUpdate ? const Color(0xFFF59E0B) : const Color(0xFF3B82F6);
+    final primaryColor = isUpdate ? AppTheme.tertiaryDark : AppTheme.primaryDark;
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        color: isDark ? AppTheme.backgroundDark : Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
           BoxShadow(
@@ -200,14 +201,14 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: isUpdate
-                  ? const Color(0xFFF59E0B).withValues(alpha: 0.1)
+                  ? AppTheme.tertiaryDark.withValues(alpha: 0.1)
                   : isDark
-                      ? const Color(0xFF1E293B)
-                      : const Color(0xFFF1F5F9),
+                      ? AppTheme.surfaceDark
+                      : AppTheme.backgroundLight,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isUpdate
-                    ? const Color(0xFFF59E0B).withValues(alpha: 0.3)
+                    ? AppTheme.tertiaryDark.withValues(alpha: 0.3)
                     : Colors.transparent,
               ),
             ),
@@ -222,10 +223,10 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                           : Icons.check_circle_rounded,
                   size: 20,
                   color: isUpdate
-                      ? const Color(0xFFD97706)
+                      ? AppTheme.tertiaryLight
                       : isFirstTime
                           ? theme.colorScheme.primary
-                          : const Color(0xFF10B981),
+                          : AppTheme.secondaryDark,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -238,7 +239,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.35,
-                      color: isDark ? Colors.white70 : const Color(0xFF334155),
+                      color: isDark ? Colors.white70 : AppTheme.onSurfaceLight,
                     ),
                   ),
                 ),
@@ -256,7 +257,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white70 : const Color(0xFF475569),
+                  color: isDark ? Colors.white70 : AppTheme.onSurfaceVariantLight,
                 ),
               ),
               const Spacer(),

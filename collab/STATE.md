@@ -124,6 +124,9 @@ A55 Wi-Fi (ex_00..08, TZ Hermosillo -7): app 'Responder antes del 27 nov, 00:00'
 API DESPLEGADA en prod (~17:00, sin migracion). Respaldo: servidor-ubuntu:~/coparenting/backups_manual/pre_deploy_expiracion_20261119_165918.sql.gz (23938 B, gzip OK, 29 tablas). Subido solo dist/server.js + swapExpiry.js. Imagen deploy-api:latest = 754378b0ff05; previa = deploy-api:pre-expiracion-20261119 (fe599a9aec4a); dist previo en ~/coparenting/api/dist.bak-pre-expiracion-20261119. Verif: healthy, 0 reinicios, /health 200 local y publico, 0 errores en logs.
 Datos de prueba (2 solicitudes Prueba_expiracion*) borrados de prod. A55 queda con sesion google.reviewer. Sin AAB, sin RevenueCat. Pendiente: rotar llave Groq (Cesar).
 
+## Limpieza de colores del tema (2026-11-19, CC, autorizado por Cesar; solo app)
+Hecho: ~990 Color(0x..) escritos a mano en screens/widgets pasados a roles de AppTheme (primary/secondary/tertiary/surface/outline/onSurface*, tintes con alpha), por rama claro/oscuro; categoryPalette e inputs del tema ahora derivan de la paleta. Se dejan fijos los semanticos (rojos de error, morado/rosa/naranja de categorias, WhatsApp). Produccion oscuro con valores exactos del briefing (verde 22C55E, ambar D97706, elevado 252830, texto F9FAFB, tenue 9CA3AF, azul profundo 1D4ED8 via primaryDeep). analyze 0, test 136/136 (3 nuevos palette_colors_test, incl. guardia contra hex a mano). A55 Wi-Fi, 5 temas x claro/oscuro en Inicio, Calendario, Gastos y Mensajes: capturas lc_*; sin colores viejos visibles. Queda: boton principal en Menos azul usa primary (piedra) en FAB de Gastos, no accent; revisar si Cesar lo quiere azul. A55 restaurado a Produccion+Oscuro. Sin API, BD, AAB.
+
 ## Locks
 
 - Ninguno.

@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Contenedor de efecto Shimmer con gradiente animado para cargas elegantes.
@@ -35,9 +36,9 @@ class _ShimmerEffectState extends State<ShimmerEffect>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor = isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0);
+    final baseColor = isDark ? AppTheme.surfaceDark : AppTheme.outlineLight;
     final highlightColor =
-        isDark ? const Color(0xFF334155) : const Color(0xFFF8FAFC);
+        isDark ? AppTheme.outlineDark : AppTheme.backgroundLight;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -88,7 +89,7 @@ class ShimmerBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+        color: isDark ? AppTheme.surfaceDark : AppTheme.outlineLight,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
     );
@@ -106,10 +107,10 @@ class ShimmerListCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B).withAlpha(120) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark.withAlpha(120) : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
         ),
       ),
       child: ShimmerEffect(

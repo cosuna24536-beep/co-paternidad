@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import '../widgets/app_motion_extras.dart';
 import '../widgets/shimmer_loader.dart';
 import 'dart:async';
@@ -128,8 +129,8 @@ class _SchoolScreenState extends State<SchoolScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: Row(
-          children: const [
-            Icon(Icons.call_split, color: Color(0xFF0058BE)),
+          children: [
+            Icon(Icons.call_split, color: AppTheme.primaryLight),
             SizedBox(width: 8),
             Text('Dividir Gasto al 50%'),
           ],
@@ -146,7 +147,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: AppTheme.backgroundLight,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -172,7 +173,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0058BE),
+              backgroundColor: AppTheme.primaryLight,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(c, true),
@@ -543,9 +544,9 @@ class _SchoolScreenState extends State<SchoolScreen> {
               ),
             ),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_outlined,
-              color: Color(0xFF424754),
+              color: AppTheme.onSurfaceVariantLight,
             ),
             onPressed: () => openActivityCenter(context),
           ),
@@ -607,10 +608,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 children: [
                                   Text(
                                     item['title'] as String? ?? '',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
-                                      color: Color(0xFF0B1C30),
+                                      color: AppTheme.backgroundDark,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -707,16 +708,16 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF1F5F9),
+                                color: AppTheme.backgroundLight,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.attach_file,
                                     size: 14,
-                                    color: Color(0xFF0058BE),
+                                    color: AppTheme.primaryLight,
                                   ),
                                   const SizedBox(width: 8),
                                   Flexible(
@@ -726,9 +727,9 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                           .toString(),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
-                                        color: Color(0xFF0058BE),
+                                        color: AppTheme.primaryLight,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -739,7 +740,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                           ),
                         ],
                         const SizedBox(height: 8),
-                        const Divider(height: 1, color: Color(0xFFECEFF1)),
+                        Divider(height: 1, color: AppTheme.backgroundLight),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 8,
@@ -821,7 +822,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 size: 14,
                                 color: isAcknowledged
                                     ? Colors.grey.shade600
-                                    : const Color(0xFF0058BE),
+                                    : AppTheme.primaryLight,
                               ),
                               label: Text(
                                 isAcknowledged
@@ -831,7 +832,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                   fontSize: 12,
                                   color: isAcknowledged
                                       ? Colors.grey.shade600
-                                      : const Color(0xFF0058BE),
+                                      : AppTheme.primaryLight,
                                 ),
                               ),
                             ),
@@ -841,7 +842,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isExpenseSplit
                                       ? Colors.grey.shade300
-                                      : const Color(0xFF0058BE),
+                                      : AppTheme.primaryLight,
                                   foregroundColor: isExpenseSplit
                                       ? Colors.grey.shade700
                                       : Colors.white,

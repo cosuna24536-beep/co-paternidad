@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
@@ -136,7 +137,7 @@ class CoParentingAnimatedLogo extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          const Color(0xFF60A5FA).withValues(
+                          AppTheme.primaryDark.withValues(
                             alpha: (0.32 * glowOpacity * heartbeatGlow).clamp(0.0, 0.6),
                           ),
                           const Color(0xFFF472B6).withValues(

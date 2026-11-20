@@ -59,9 +59,9 @@ class _TasksScreenState extends State<TasksScreen> {
       case 'high':
         return isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
       case 'low':
-        return isDark ? const Color(0xFF34D399) : const Color(0xFF16A34A);
+        return isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight;
       default:
-        return isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
+        return isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight;
     }
   }
 
@@ -366,7 +366,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.add_circle, color: Color(0xFF2563EB)),
+                        icon: Icon(Icons.add_circle, color: AppTheme.primaryLight),
                         onPressed: () {
                           final text = checkItemController.text.trim();
                           if (text.isNotEmpty) {
@@ -384,7 +384,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2563EB),
+                        backgroundColor: AppTheme.primaryLight,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
@@ -520,7 +520,7 @@ class _TasksScreenState extends State<TasksScreen> {
               ],
             ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF2563EB),
+        backgroundColor: AppTheme.primaryLight,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
         icon: const Icon(Icons.add_task_rounded),
@@ -547,12 +547,12 @@ class _TasksScreenState extends State<TasksScreen> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2563EB)
-              : (isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFF1F5F9)),
+              ? AppTheme.primaryLight
+              : (isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight),
           borderRadius: AppRadius.br32,
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF2563EB)
+                ? AppTheme.primaryLight
                 : (isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
           ),
         ),
@@ -610,12 +610,12 @@ class _TasksScreenState extends State<TasksScreen> {
                         height: 24,
                         decoration: BoxDecoration(
                           color: isCompleted
-                              ? const Color(0xFF10B981)
+                              ? AppTheme.secondaryDark
                               : Colors.transparent,
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isCompleted
-                                ? const Color(0xFF10B981)
+                                ? AppTheme.secondaryDark
                                 : (isDark
                                     ? AppTheme.onSurfaceVariantDark
                                     : AppTheme.onSurfaceVariantLight),
@@ -641,8 +641,8 @@ class _TasksScreenState extends State<TasksScreen> {
                           fontWeight: FontWeight.w700,
                           decoration: isCompleted ? TextDecoration.lineThrough : null,
                           color: isCompleted
-                              ? (isDark ? const Color(0xFF64748B) : const Color(0xFF94A3B8))
-                              : (isDark ? Colors.white : const Color(0xFF0F172A)),
+                              ? (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)
+                              : (isDark ? Colors.white : AppTheme.onSurfaceLight),
                         ),
                       ),
                       if (desc != null && desc.isNotEmpty) ...[
@@ -651,7 +651,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           desc,
                           style: GoogleFonts.inter(
                             fontSize: 12,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                           ),
                         ),
                       ],
@@ -701,17 +701,17 @@ class _TasksScreenState extends State<TasksScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+                    color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
                     borderRadius: AppRadius.br12,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(_categoryIcon(category), size: 12, color: const Color(0xFF2563EB)),
+                      Icon(_categoryIcon(category), size: 12, color: AppTheme.primaryLight),
                       const SizedBox(width: 4),
                       Text(
                         _categoryLabel(category),
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8)),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? AppTheme.primaryLight.withValues(alpha: 0.12) : AppTheme.primaryLight),
                       ),
                     ],
                   ),
@@ -750,7 +750,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : const Color(0xFFDCFCE7),
+                      color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : AppTheme.secondaryLight.withValues(alpha: 0.14),
                       borderRadius: AppRadius.br12,
                     ),
                     child: Text(
@@ -763,18 +763,18 @@ class _TasksScreenState extends State<TasksScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1F2937) : const Color(0xFFF8FAFC),
+                      color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight,
                       borderRadius: AppRadius.br12,
-                      border: Border.all(color: isDark ? const Color(0xFF374151) : const Color(0xFFE2E8F0)),
+                      border: Border.all(color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.schedule, size: 11, color: Color(0xFF64748B)),
+                        Icon(Icons.schedule, size: 11, color: AppTheme.onSurfaceVariantLight),
                         const SizedBox(width: 4),
                         Text(
                           dueDate,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.onSurfaceVariantLight),
                         ),
                       ],
                     ),
@@ -785,15 +785,15 @@ class _TasksScreenState extends State<TasksScreen> {
               const SizedBox(height: 8),
               LinearProgressIndicator(
                 value: checklist.isEmpty ? 0 : completedItems / checklist.length,
-                backgroundColor: isDark ? const Color(0xFF1F2937) : const Color(0xFFE2E8F0),
-                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+                backgroundColor: isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight,
+                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.secondaryDark),
                 minHeight: 4,
                 borderRadius: BorderRadius.circular(12),
               ),
               const SizedBox(height: 4),
               Text(
                 '$completedItems de ${checklist.length} pasos completados',
-                style: GoogleFonts.inter(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                style: GoogleFonts.inter(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
               ),
             ],
           ],

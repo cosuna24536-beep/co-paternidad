@@ -68,10 +68,10 @@ class _Tactile3DButtonState extends State<Tactile3DButton> {
 
     // Paleta de relieve 3D moderna y futurista
     final bg = widget.backgroundColor ??
-        (isDark ? const Color(0xFF242830) : const Color(0xFFFFFFFF));
+        (isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFFFFFFF));
 
     final border = widget.borderColor ??
-        (isDark ? const Color(0xFF333B48) : const Color(0xFFE2E8F0));
+        (isDark ? AppTheme.outlineDark : AppTheme.outlineLight);
 
     // Luz cenital superior (bisel brillante)
     final highlight = widget.highlightColor ??
@@ -82,13 +82,13 @@ class _Tactile3DButtonState extends State<Tactile3DButton> {
     // Sombra de espesor de tecla 3D inferior
     final lipShadow = widget.shadowColor ??
         (isDark
-            ? const Color(0xFF101216)
-            : const Color(0xFFCBD5E1));
+            ? AppTheme.backgroundDark
+            : AppTheme.outlineLight);
 
     // Sombra ambiental difusa
     final ambientShadow = isDark
         ? Colors.black.withValues(alpha: 0.40)
-        : const Color(0xFF0F172A).withValues(alpha: 0.08);
+        : AppTheme.onSurfaceLight.withValues(alpha: 0.08);
 
     final currentDepth = _isPressed ? 0.6 : widget.depth;
     final translateY = _isPressed ? (widget.depth - 0.6) : 0.0;

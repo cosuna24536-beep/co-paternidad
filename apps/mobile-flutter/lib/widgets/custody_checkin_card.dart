@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
@@ -81,9 +82,9 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
       widget.onCheckinUpdated?.call();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('¡Llegada registrada! Notificación enviada a tu co-padre.'),
-          backgroundColor: Color(0xFF1E3A8A),
+          backgroundColor: AppTheme.primaryLight,
         ),
       );
     } catch (e) {
@@ -110,9 +111,9 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
       widget.onCheckinUpdated?.call();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('¡Recepción confirmada con éxito!'),
-          backgroundColor: Color(0xFF10B981),
+          backgroundColor: AppTheme.secondaryDark,
         ),
       );
     } catch (e) {
@@ -143,13 +144,13 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : const Color(0xFFECFDF5),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.4)),
+          border: Border.all(color: AppTheme.secondaryDark.withValues(alpha: 0.4)),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(color: Color(0xFF10B981), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: AppTheme.secondaryDark, shape: BoxShape.circle),
               child: const Icon(Icons.check_rounded, color: Colors.white, size: 20),
             ),
             const SizedBox(width: 12),
@@ -190,12 +191,12 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          color: isDark ? AppTheme.surfaceDark : Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF10B981), width: 1.5),
+          border: Border.all(color: AppTheme.secondaryDark, width: 1.5),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF10B981).withValues(alpha: 0.1),
+              color: AppTheme.secondaryDark.withValues(alpha: 0.1),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
@@ -206,7 +207,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
           children: [
             Row(
               children: [
-                const Icon(Icons.location_on_rounded, color: Color(0xFF10B981), size: 22),
+                Icon(Icons.location_on_rounded, color: AppTheme.secondaryDark, size: 22),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -226,7 +227,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                     : const Text('Confirmar Recepción de los Niños', style: TextStyle(fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF10B981),
+                  backgroundColor: AppTheme.secondaryDark,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -245,13 +246,13 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+          color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.4)),
+          border: Border.all(color: AppTheme.primaryDark.withValues(alpha: 0.4)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.timer_outlined, color: Color(0xFF3B82F6), size: 22),
+            Icon(Icons.timer_outlined, color: AppTheme.primaryDark, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -266,7 +267,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                     'Esperando que tu co-padre confirme la recepción',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                      color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
                 ],
@@ -282,19 +283,19 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.shade200),
+        border: Border.all(color: isDark ? AppTheme.outlineDark : Colors.grey.shade200),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
+              color: AppTheme.primaryDark.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.pin_drop_rounded, color: Color(0xFF3B82F6), size: 20),
+            child: Icon(Icons.pin_drop_rounded, color: AppTheme.primaryDark, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -309,7 +310,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                   'Registra la hora oficial de llegada al punto de entrega',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                    color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                   ),
                 ),
               ],
@@ -319,7 +320,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
           ElevatedButton(
             onPressed: _isActionLoading ? null : _registerArrival,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E3A8A),
+              backgroundColor: AppTheme.primaryLight,
               foregroundColor: Colors.white,
               minimumSize: const Size(76, 44),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

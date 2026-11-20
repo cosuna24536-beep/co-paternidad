@@ -421,10 +421,10 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.attach_file,
                                 size: 13,
-                                color: Color(0xFF0058BE),
+                                color: AppTheme.primaryLight,
                               ),
                               const SizedBox(width: 4),
                               Expanded(
@@ -434,9 +434,9 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                                       .toString(),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF0058BE),
+                                    color: AppTheme.primaryLight,
                                   ),
                                 ),
                               ),

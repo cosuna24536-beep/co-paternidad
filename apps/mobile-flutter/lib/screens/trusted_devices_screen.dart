@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import '../widgets/shimmer_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -111,17 +112,17 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEFF6FF),
+                      color: isDark ? AppTheme.surfaceDark : AppTheme.primaryLight.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isDark ? const Color(0xFF334155) : const Color(0xFFBFDBFE),
+                        color: isDark ? AppTheme.outlineDark : AppTheme.primaryLight.withValues(alpha: 0.12),
                       ),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.security_rounded,
-                          color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
+                          color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                           size: 24,
                         ),
                         const SizedBox(width: 12),
@@ -130,7 +131,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                             'Estos son los dispositivos autorizados para acceder a tu cuenta sin requerir confirmación externa.',
                             style: GoogleFonts.inter(
                               fontSize: 12,
-                              color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF1E40AF),
+                              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.primaryLight,
                               height: 1.35,
                             ),
                           ),
@@ -147,7 +148,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                           'No hay dispositivos registrados aún.',
                           style: GoogleFonts.inter(
                             fontSize: 14,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                           ),
                         ),
                       ),
@@ -176,8 +177,8 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                           borderRadius: BorderRadius.circular(16),
                           side: BorderSide(
                             color: isCurrent
-                                ? const Color(0xFF0058BE).withValues(alpha: 0.4)
-                                : (isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0)),
+                                ? AppTheme.primaryLight.withValues(alpha: 0.4)
+                                : (isDark ? AppTheme.surfaceDark : AppTheme.outlineLight),
                             width: isCurrent ? 1.5 : 1,
                           ),
                         ),
@@ -190,8 +191,8 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                 height: 44,
                                 decoration: BoxDecoration(
                                   color: isCurrent
-                                      ? const Color(0xFF0058BE).withValues(alpha: 0.12)
-                                      : (isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9)),
+                                      ? AppTheme.primaryLight.withValues(alpha: 0.12)
+                                      : (isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Icon(
@@ -200,8 +201,8 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                       ? Icons.smartphone_rounded
                                       : Icons.laptop_rounded,
                                   color: isCurrent
-                                      ? const Color(0xFF0058BE)
-                                      : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                                      ? AppTheme.primaryLight
+                                      : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                                   size: 24,
                                 ),
                               ),
@@ -230,7 +231,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                               vertical: 4,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFF16A34A).withValues(alpha: 0.15),
+                                              color: AppTheme.secondaryLight.withValues(alpha: 0.15),
                                               borderRadius: BorderRadius.circular(12),
                                             ),
                                             child: Text(
@@ -238,7 +239,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                               style: GoogleFonts.inter(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w600,
-                                                color: const Color(0xFF16A34A),
+                                                color: AppTheme.secondaryLight,
                                               ),
                                             ),
                                           ),
@@ -250,7 +251,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                       formattedDate.isNotEmpty ? formattedDate : platform,
                                       style: GoogleFonts.inter(
                                         fontSize: 12,
-                                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                        color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                                       ),
                                     ),
                                   ],

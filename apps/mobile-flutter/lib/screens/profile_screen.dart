@@ -266,7 +266,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   height: 56,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFF2563EB),
+                    color: AppTheme.primaryLight,
                   ),
                   child: ClipOval(
                     child: (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
@@ -317,8 +317,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark
-                              ? const Color(0xFF94A3B8)
-                              : const Color(0xFF64748B),
+                              ? AppTheme.onSurfaceVariantDark
+                              : AppTheme.onSurfaceVariantLight,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -349,7 +349,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             : Icons.light_mode_rounded,
                         color: themeService.isDarkMode
                             ? Colors.amber
-                            : const Color(0xFF0058BE),
+                            : AppTheme.primaryLight,
                       ),
                       const SizedBox(width: 12),
                       const Expanded(
@@ -429,12 +429,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   secondary: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0058BE).withValues(alpha: 0.12),
+                      color: AppTheme.primaryLight.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.fingerprint_rounded,
-                      color: Color(0xFF0058BE),
+                      color: AppTheme.primaryLight,
                     ),
                   ),
                   title: const Text(
@@ -500,12 +500,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   leading: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0058BE).withValues(alpha: 0.12),
+                      color: AppTheme.primaryLight.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.password_rounded,
-                      color: Color(0xFF0058BE),
+                      color: AppTheme.primaryLight,
                     ),
                   ),
                   title: const Text(
@@ -521,9 +521,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     final updated = await ChangePasswordDialog.show(context);
                     if (updated == true && context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text('Contraseña actualizada correctamente'),
-                          backgroundColor: Color(0xFF16A34A),
+                          backgroundColor: AppTheme.secondaryLight,
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
@@ -626,7 +626,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.logout, color: Color(0xFF0E5CC9)),
+              leading: Icon(Icons.logout, color: AppTheme.primaryLight),
               title: const Text('Cerrar sesión'),
               subtitle: const Text('Salir de tu cuenta en este dispositivo'),
               trailing: const Icon(Icons.chevron_right),

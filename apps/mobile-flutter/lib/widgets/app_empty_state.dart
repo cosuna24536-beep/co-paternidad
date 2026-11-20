@@ -44,7 +44,7 @@ class AppEmptyState extends StatelessWidget {
               shape: BoxShape.circle,
               color: isDark
                   ? AppTheme.surfaceElevatedDark
-                  : const Color(0xFFF1F5F9),
+                  : AppTheme.backgroundLight,
             ),
             child: Icon(icon, size: 28, color: muted),
           ),

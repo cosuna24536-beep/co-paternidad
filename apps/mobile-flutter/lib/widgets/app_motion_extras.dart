@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 import 'app_motion.dart';
@@ -404,15 +405,15 @@ class ModuleHeroIcon extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF262B34) : const Color(0xFFF1F5F9),
+          color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isDark ? const Color(0xFF333B48) : const Color(0xFFE2E8F0),
+            color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
           ),
         ),
         child: Icon(
           icon,
-          color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
+          color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
           size: iconSize,
         ),
       ),

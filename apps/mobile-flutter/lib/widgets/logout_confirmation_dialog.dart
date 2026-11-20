@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../main.dart';
@@ -18,7 +19,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
       ),
-      backgroundColor: isDark ? const Color(0xFF131D2E) : Colors.white,
+      backgroundColor: isDark ? AppTheme.surfaceDark : Colors.white,
       contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -42,7 +43,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white : const Color(0xFF0F172A),
+              color: isDark ? Colors.white : AppTheme.onSurfaceLight,
             ),
             textAlign: TextAlign.center,
           ),
@@ -52,7 +53,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
             style: TextStyle(
               fontSize: 14,
               height: 1.4,
-              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
             textAlign: TextAlign.center,
           ),
@@ -67,7 +68,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   side: BorderSide(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+                    color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -78,7 +79,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
                   'Cancelar',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: isDark ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+                    color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                   ),
                 ),
               ),

@@ -248,8 +248,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               borderRadius: BorderRadius.circular(24),
             ),
             title: Row(
-              children: const [
-                Icon(Icons.mark_email_read_outlined, color: Color(0xFF0058BE)),
+              children: [
+                Icon(Icons.mark_email_read_outlined, color: AppTheme.primaryLight),
                 SizedBox(width: 8),
                 Text('Código de Invitación'),
               ],
@@ -257,9 +257,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             content: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
+                Text(
                   'Comparte este código con tu co-padre o tutor para unirse a tu espacio familiar:',
-                  style: TextStyle(fontSize: 14, color: Color(0xFF424754)),
+                  style: TextStyle(fontSize: 14, color: AppTheme.onSurfaceVariantLight),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
@@ -270,9 +270,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     horizontal: 16,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: AppTheme.backgroundLight,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                    border: Border.all(color: AppTheme.outlineLight),
                   ),
                   child: Center(
                     child: SelectableText(
@@ -281,15 +281,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         fontSize: AppTypography.title22,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 4,
-                        color: const Color(0xFF0B1C30),
+                        color: AppTheme.backgroundDark,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'El código es válido por 48 horas.',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                  style: TextStyle(fontSize: 12, color: AppTheme.onSurfaceVariantLight),
                 ),
               ],
             ),
@@ -541,8 +541,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       borderRadius: AppRadius.br12,
                       border: Border.all(
                         color: isDark
-                            ? const Color(0xFFB45309)
-                            : const Color(0xFFFDE68A),
+                            ? AppTheme.tertiaryLight
+                            : AppTheme.tertiaryLight.withValues(alpha: 0.14),
                       ),
                     ),
                     child: Row(
@@ -550,8 +550,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Icon(
                           Icons.warning_amber_rounded,
                           color: isDark
-                              ? const Color(0xFFFBBF24)
-                              : const Color(0xFFD97706),
+                              ? AppTheme.tertiaryDark
+                              : AppTheme.tertiaryLight,
                           size: 20,
                         ),
                         const SizedBox(width: AppSpacing.s12),
@@ -576,7 +576,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   fontSize: AppTypography.caption12,
                                   color: isDark
                                       ? AppTheme.onSurfaceVariantDark
-                                      : const Color(0xFFB45309),
+                                      : AppTheme.tertiaryLight,
                                 ),
                               ),
                             ],
@@ -624,9 +624,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 12),
           Card(
             child: ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.description_outlined,
-                color: Color(0xFF0058BE),
+                color: AppTheme.primaryLight,
               ),
               title: const Text('Exportar Reporte de Gastos (PDF)'),
               subtitle: const Text(
@@ -639,9 +639,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.history_edu_rounded,
-                color: Color(0xFF10B981),
+                color: AppTheme.secondaryDark,
               ),
               title: const Text('Expediente de Custodia y Turnos (PDF)'),
               subtitle: const Text(
@@ -660,9 +660,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.beach_access_rounded,
-                color: Color(0xFFF59E0B),
+                color: AppTheme.tertiaryDark,
               ),
               title: const Text('Vacaciones y Días Festivos'),
               subtitle: const Text(
@@ -694,12 +694,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               secondary: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                  color: AppTheme.secondaryDark.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.pin_drop_rounded,
-                  color: Color(0xFF10B981),
+                  color: AppTheme.secondaryDark,
                 ),
               ),
               title: const Text(
@@ -724,7 +724,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return Container(
         height: 100,
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E293B) : Colors.white,
+          color: isDark ? AppTheme.surfaceDark : Colors.white,
           borderRadius: BorderRadius.circular(24),
         ),
         child: const Center(
@@ -747,13 +747,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ? const Color(0xFF7C3AED)
         : (sub?.hasAccess ?? false)
         ? const Color(0xFF027A48)
-        : const Color(0xFF64748B);
+        : AppTheme.onSurfaceVariantLight;
 
     final badgeBg = isTrial
         ? const Color(0xFFF3E8FF)
         : (sub?.hasAccess ?? false)
         ? const Color(0xFFECFDF3)
-        : (isDark ? const Color(0xFF334155) : const Color(0xFFF1F5F9));
+        : (isDark ? AppTheme.outlineDark : AppTheme.backgroundLight);
 
     return Container(
       decoration: BoxDecoration(
@@ -783,7 +783,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       decoration: BoxDecoration(
                         color: (isPlus || isTrial)
                             ? const Color(0xFF7C3AED).withValues(alpha: 0.12)
-                            : const Color(0xFF0058BE).withValues(alpha: 0.1),
+                            : AppTheme.primaryLight.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
@@ -792,7 +792,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : Icons.workspace_premium,
                         color: (isPlus || isTrial)
                             ? const Color(0xFF7C3AED)
-                            : const Color(0xFF0058BE),
+                            : AppTheme.primaryLight,
                         size: 24,
                       ),
                     ),
@@ -834,7 +834,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: Color(0xFF94A3B8)),
+                    Icon(Icons.chevron_right, color: AppTheme.onSurfaceVariantLight),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -845,8 +845,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     fontSize: 14,
                     height: 1.4,
                     color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF64748B),
+                        ? AppTheme.onSurfaceVariantDark
+                        : AppTheme.onSurfaceVariantLight,
                   ),
                 ),
                 if (isTrial && sub != null) ...[
@@ -856,7 +856,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: LinearProgressIndicator(
                       value: (sub.trialDaysLeft / 7.0).clamp(0.0, 1.0),
                       backgroundColor: isDark
-                          ? const Color(0xFF334155)
+                          ? AppTheme.outlineDark
                           : const Color(0xFFEDE9FE),
                       valueColor: const AlwaysStoppedAnimation<Color>(
                         Color(0xFF7C3AED),
@@ -905,7 +905,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: isSheetDark ? const Color(0xFF475569) : Colors.grey.shade300,
+                      color: isSheetDark ? AppTheme.outlineDark : Colors.grey.shade300,
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
@@ -915,7 +915,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                     Icon(
                       Icons.assessment_outlined,
-                      color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF1E3A8A),
+                      color: isSheetDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                       size: 24,
                     ),
                     const SizedBox(width: 8),
@@ -936,7 +936,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   'Documentación informativa de apoyo familiar y transparencia de cuentas. No tiene validez oficial por ley ni sustituye resoluciones judiciales.',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isSheetDark ? const Color(0xFF94A3B8) : Colors.grey.shade600,
+                    color: isSheetDark ? AppTheme.onSurfaceVariantDark : Colors.grey.shade600,
                     height: 1.3,
                   ),
                 ),
@@ -947,13 +947,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: isSheetDark
-                          ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
+                          ? AppTheme.primaryLight.withValues(alpha: 0.4)
                           : Colors.indigo.shade50,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       Icons.download_rounded,
-                      color: isSheetDark ? const Color(0xFF60A5FA) : const Color(0xFF1E3A8A),
+                      color: isSheetDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                     ),
                   ),
                   title: Text(
@@ -968,7 +968,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'Guarda el PDF directamente en tu carpeta de Descargas',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                      color: isSheetDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
                 onTap: () async {
@@ -1044,13 +1044,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: isSheetDark
-                          ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
+                          ? AppTheme.primaryLight.withValues(alpha: 0.4)
                           : Colors.blue.shade50,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       Icons.share_rounded,
-                      color: isSheetDark ? const Color(0xFF60A5FA) : Colors.blue,
+                      color: isSheetDark ? AppTheme.primaryDark : Colors.blue,
                     ),
                   ),
                   title: Text(
@@ -1065,7 +1065,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'Enviar a través de correo, Drive u otra aplicación',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                      color: isSheetDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
                 onTap: () async {
@@ -1135,7 +1135,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   'Plus · Gastos, acuerdos, eventos y chat con huella de integridad',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isSheetDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                    color: isSheetDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                   ),
                 ),
                 onTap: () async {
@@ -1190,10 +1190,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Widget _buildActiveFamilyManagementCard(ThemeData theme, bool isDark) {
     final borderCol =
-        isDark ? const Color(0xFF2B303A) : const Color(0xFFE5E7EB);
-    final cardBg = isDark ? const Color(0xFF1C1E22) : Colors.white;
+        isDark ? AppTheme.outlineDark : AppTheme.outlineLight;
+    final cardBg = isDark ? AppTheme.surfaceElevatedDark : Colors.white;
     final surfaceElevated =
-        isDark ? const Color(0xFF242830) : const Color(0xFFF8FAFC);
+        isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight;
     final coParentMember = _members.firstWhere(
       (m) =>
           (m['user_id'] ?? m['userId'] ?? '').toString() !=
@@ -1222,9 +1222,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: borderCol),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.family_restroom_rounded,
-                  color: Color(0xFF3B82F6),
+                  color: AppTheme.primaryDark,
                   size: 24,
                 ),
               ),
@@ -1247,8 +1247,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF059669),
+                          decoration: BoxDecoration(
+                            color: AppTheme.secondaryLight,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -1261,11 +1261,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             fontSize: 12,
                             color: hasCoParent
                                 ? (isDark
-                                    ? const Color(0xFF34D399)
-                                    : const Color(0xFF059669))
+                                    ? AppTheme.secondaryDark
+                                    : AppTheme.secondaryLight)
                                 : (isDark
-                                    ? const Color(0xFFFBBF24)
-                                    : const Color(0xFFD97706)),
+                                    ? AppTheme.tertiaryDark
+                                    : AppTheme.tertiaryLight),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -1291,8 +1291,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: isDark
-                      ? const Color(0xFF94A3B8)
-                      : const Color(0xFF64748B),
+                      ? AppTheme.onSurfaceVariantDark
+                      : AppTheme.onSurfaceVariantLight,
                 ),
               ),
               TextButton.icon(
@@ -1343,11 +1343,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const Spacer(),
                   GestureDetector(
                     onTap: _showAddChildDialog,
-                    child: const Text(
+                    child: Text(
                       'Registrar ahora',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF3B82F6),
+                        color: AppTheme.primaryDark,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -1373,10 +1373,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.child_care_rounded,
                         size: 16,
-                        color: Color(0xFF3B82F6),
+                        color: AppTheme.primaryDark,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -1404,8 +1404,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: isDark
-                  ? const Color(0xFF94A3B8)
-                  : const Color(0xFF64748B),
+                  ? AppTheme.onSurfaceVariantDark
+                  : AppTheme.onSurfaceVariantLight,
             ),
           ),
           const SizedBox(height: 8),
@@ -1417,13 +1417,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF242830)
+                    ? AppTheme.surfaceElevatedDark
                     : const Color(0xFFFFFBEB),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isDark
-                      ? const Color(0xFFB45309).withValues(alpha: 0.5)
-                      : const Color(0xFFFDE68A),
+                      ? AppTheme.tertiaryLight.withValues(alpha: 0.5)
+                      : AppTheme.tertiaryLight.withValues(alpha: 0.14),
                 ),
               ),
               child: Row(
@@ -1431,8 +1431,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icon(
                     Icons.person_add_alt_1_rounded,
                     color: isDark
-                        ? const Color(0xFFFBBF24)
-                        : const Color(0xFFD97706),
+                        ? AppTheme.tertiaryDark
+                        : AppTheme.tertiaryLight,
                     size: 22,
                   ),
                   const SizedBox(width: 8),
@@ -1457,7 +1457,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             fontSize: 12,
                             color: isDark
                                 ? const Color(0xFFD1D5DB)
-                                : const Color(0xFFB45309),
+                                : AppTheme.tertiaryLight,
                           ),
                         ),
                       ],
@@ -1483,12 +1483,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color:
-                            const Color(0xFF3B82F6).withValues(alpha: 0.15),
+                            AppTheme.primaryDark.withValues(alpha: 0.15),
                         borderRadius: AppRadius.br12,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.share_rounded,
-                        color: Color(0xFF3B82F6),
+                        color: AppTheme.primaryDark,
                         size: 18,
                       ),
                     ),
@@ -1511,8 +1511,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             style: TextStyle(
                               fontSize: 12,
                               color: isDark
-                                  ? const Color(0xFF94A3B8)
-                                  : const Color(0xFF64748B),
+                                  ? AppTheme.onSurfaceVariantDark
+                                  : AppTheme.onSurfaceVariantLight,
                             ),
                           ),
                         ],
@@ -1521,8 +1521,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Icon(
                       Icons.chevron_right_rounded,
                       color: isDark
-                          ? const Color(0xFF94A3B8)
-                          : const Color(0xFF64748B),
+                          ? AppTheme.onSurfaceVariantDark
+                          : AppTheme.onSurfaceVariantLight,
                     ),
                   ],
                 ),
@@ -1555,12 +1555,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color:
-                            const Color(0xFF059669).withValues(alpha: 0.15),
+                            AppTheme.secondaryLight.withValues(alpha: 0.15),
                         borderRadius: AppRadius.br12,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.calendar_month_rounded,
-                        color: Color(0xFF059669),
+                        color: AppTheme.secondaryLight,
                         size: 18,
                       ),
                     ),
@@ -1583,8 +1583,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             style: TextStyle(
                               fontSize: 12,
                               color: isDark
-                                  ? const Color(0xFF94A3B8)
-                                  : const Color(0xFF64748B),
+                                  ? AppTheme.onSurfaceVariantDark
+                                  : AppTheme.onSurfaceVariantLight,
                             ),
                           ),
                         ],
@@ -1593,8 +1593,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Icon(
                       Icons.chevron_right_rounded,
                       color: isDark
-                          ? const Color(0xFF94A3B8)
-                          : const Color(0xFF64748B),
+                          ? AppTheme.onSurfaceVariantDark
+                          : AppTheme.onSurfaceVariantLight,
                     ),
                   ],
                 ),
@@ -1616,8 +1616,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark
-                        ? const Color(0xFF64748B)
-                        : const Color(0xFF94A3B8),
+                        ? AppTheme.onSurfaceVariantDark
+                        : AppTheme.onSurfaceVariantLight,
                   ),
                 ),
               ),

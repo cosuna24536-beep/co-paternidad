@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
@@ -123,9 +124,9 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
       analyticsService.logCustodySwapRequested();
       Navigator.of(context).pop(true);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Solicitud de cambio enviada a tu co-padre'),
-          backgroundColor: Color(0xFF1E3A8A),
+          backgroundColor: AppTheme.primaryLight,
         ),
       );
     } catch (e) {
@@ -145,12 +146,12 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.grey.shade50;
-    final borderColor = isDark ? const Color(0xFF334155) : Colors.grey.shade200;
+    final cardBg = isDark ? AppTheme.surfaceDark : Colors.grey.shade50;
+    final borderColor = isDark ? AppTheme.outlineDark : Colors.grey.shade200;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      backgroundColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+      backgroundColor: isDark ? AppTheme.backgroundDark : Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: SingleChildScrollView(
@@ -163,10 +164,10 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E3A8A).withValues(alpha: 0.12),
+                      color: AppTheme.primaryLight.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.swap_horiz_rounded, color: Color(0xFF3B82F6), size: 24),
+                    child: Icon(Icons.swap_horiz_rounded, color: AppTheme.primaryDark, size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -178,7 +179,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                           style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
+                            color: isDark ? Colors.white : AppTheme.onSurfaceLight,
                           ),
                         ),
                         Text(
@@ -218,7 +219,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_today_rounded, size: 18, color: Color(0xFF3B82F6)),
+                      Icon(Icons.calendar_today_rounded, size: 18, color: AppTheme.primaryDark),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -256,7 +257,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.swap_calls_rounded, size: 18, color: Color(0xFF10B981)),
+                      Icon(Icons.swap_calls_rounded, size: 18, color: AppTheme.secondaryDark),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -410,7 +411,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _submit,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E3A8A),
+                        backgroundColor: AppTheme.primaryLight,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

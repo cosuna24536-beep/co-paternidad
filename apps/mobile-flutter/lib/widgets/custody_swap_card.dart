@@ -79,7 +79,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                     ? 'Solicitud de intercambio rechazada.'
                     : 'Contrapropuesta enviada.',
           ),
-          backgroundColor: action == 'accept' ? const Color(0xFF10B981) : const Color(0xFF1E3A8A),
+          backgroundColor: action == 'accept' ? AppTheme.secondaryDark : AppTheme.primaryLight,
         ),
       );
     } catch (e) {
@@ -133,7 +133,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.calendar_today_rounded, size: 16, color: Color(0xFF3B82F6)),
+                      Icon(Icons.calendar_today_rounded, size: 16, color: AppTheme.primaryDark),
                       const SizedBox(width: 8),
                       Text(
                         '${pickedDate.day}/${pickedDate.month}/${pickedDate.year}',
@@ -164,7 +164,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
             ElevatedButton(
               onPressed: () => Navigator.of(ctx).pop(true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1E3A8A),
+                backgroundColor: AppTheme.primaryLight,
                 foregroundColor: Colors.white,
               ),
               child: const Text('Enviar propuesta'),
@@ -228,7 +228,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
 
     switch (_status) {
       case 'accepted':
-        statusColor = const Color(0xFF10B981);
+        statusColor = AppTheme.secondaryDark;
         statusLabel = 'Aceptada';
         break;
       case 'rejected':
@@ -236,7 +236,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
         statusLabel = 'Rechazada';
         break;
       case 'counter_proposed':
-        statusColor = isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
+        statusColor = isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight;
         statusLabel = 'Contrapropuesta';
         break;
       case 'expired':
@@ -248,7 +248,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
         statusLabel = 'Cancelada';
         break;
       default:
-        statusColor = const Color(0xFF3B82F6);
+        statusColor = AppTheme.primaryDark;
         statusLabel = 'Pendiente';
     }
 
@@ -256,12 +256,12 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : Colors.white,
         borderRadius: AppRadius.br16,
         border: Border.all(
           color: _status == 'pending'
-              ? const Color(0xFF3B82F6).withValues(alpha: 0.4)
-              : (isDark ? const Color(0xFF334155) : Colors.grey.shade200),
+              ? AppTheme.primaryDark.withValues(alpha: 0.4)
+              : (isDark ? AppTheme.outlineDark : Colors.grey.shade200),
           width: _status == 'pending' ? 1.5 : 1,
         ),
         boxShadow: [
@@ -315,7 +315,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                    color: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.blue.withValues(alpha: 0.2)),
                   ),
@@ -340,14 +340,14 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                 child: Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+                    color: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF10B981).withValues(alpha: 0.2)),
+                    border: Border.all(color: AppTheme.secondaryDark.withValues(alpha: 0.2)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('CAMBIO PROPUESTO', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF10B981))),
+                      Text('CAMBIO PROPUESTO', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.secondaryDark)),
                       const SizedBox(height: 4),
                       Text(
                         proposedDate != null ? _formatDateShort(proposedDate) : 'Día libre',
@@ -385,7 +385,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   Icon(
                     Icons.event_repeat,
                     size: 16,
-                    color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+                    color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -394,7 +394,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
+                        color: isDark ? AppTheme.tertiaryDark : const Color(0xFF92400E),
                       ),
                     ),
                   ),
@@ -409,7 +409,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
             if (swapDeadline(widget.swap) != null)
               Row(
                 children: [
-                  Icon(Icons.schedule_rounded, size: 16, color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309)),
+                  Icon(Icons.schedule_rounded, size: 16, color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -417,7 +417,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
+                        color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
                       ),
                     ),
                   ),
@@ -449,7 +449,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                           child: ElevatedButton(
                             onPressed: () => _respond('accept'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF059669),
+                              backgroundColor: AppTheme.secondaryLight,
                               foregroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
                               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -468,8 +468,8 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                         icon: const Icon(Icons.edit_calendar_rounded, size: 18),
                         label: const Text('Proponer un cambio', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB),
-                          side: BorderSide(color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB)),
+                          foregroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                          side: BorderSide(color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight),
                           minimumSize: const Size(0, 44),
                           shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                         ),
@@ -485,13 +485,13 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                     style: TextStyle(
                       fontSize: 12,
                       fontStyle: FontStyle.italic,
-                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                      color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
                   TextButton(
                     onPressed: _isLoading ? null : _cancelSwap,
                     style: TextButton.styleFrom(
-                      foregroundColor: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                      foregroundColor: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                       minimumSize: const Size(48, 44),
                     ),
                     child: const Text('Cancelar', style: TextStyle(fontSize: 12)),

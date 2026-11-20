@@ -25,7 +25,7 @@ class AppSegmentedTabs<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s4),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFF1F5F9),
+        color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight,
         borderRadius: AppRadius.br16,
         border: Border.all(
           color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,

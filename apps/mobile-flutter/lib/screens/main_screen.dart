@@ -144,8 +144,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   width: 1,
                   thickness: 1,
                   color: theme.brightness == Brightness.dark
-                      ? const Color(0xFF2B303A)
-                      : const Color(0xFFE5E7EB),
+                      ? AppTheme.outlineDark
+                      : AppTheme.outlineLight,
                 ),
                 Expanded(child: bodyContent),
               ],
@@ -167,14 +167,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final activeColor = isDark
-        ? const Color(0xFF60A5FA)
-        : const Color(0xFF1D4ED8);
+        ? AppTheme.primaryDark
+        : AppTheme.primaryLight;
     final inactiveColor = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
+        ? AppTheme.onSurfaceVariantDark
+        : AppTheme.onSurfaceVariantLight;
 
     return NavigationRail(
-      backgroundColor: isDark ? const Color(0xFF1C1E22) : Colors.white,
+      backgroundColor: isDark ? AppTheme.surfaceElevatedDark : Colors.white,
       selectedIndex: _selectedIndex,
       onDestinationSelected: _onItemTapped,
       labelType: NavigationRailLabelType.all,
@@ -196,12 +196,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF242830) : const Color(0xFFF1F5F9),
+            color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.favorite_rounded,
-            color: Color(0xFF3B82F6),
+            color: AppTheme.primaryDark,
             size: 22,
           ),
         ),
@@ -243,8 +243,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final isDark = theme.brightness == Brightness.dark;
 
     final inactiveColor = isDark
-        ? const Color(0xFF94A3B8)
-        : const Color(0xFF64748B);
+        ? AppTheme.onSurfaceVariantDark
+        : AppTheme.onSurfaceVariantLight;
 
     final navItems = <_NavItemData>[
       const _NavItemData(

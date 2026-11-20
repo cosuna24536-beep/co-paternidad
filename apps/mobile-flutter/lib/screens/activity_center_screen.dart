@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import '../widgets/shimmer_loader.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -90,7 +91,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'expense.created':
         return (
           icon: Icons.receipt_long,
-          color: const Color(0xFF0E5CC9),
+          color: AppTheme.primaryLight,
           title: 'Nuevo gasto registrado',
           body: _childName == null
               ? '$actor registró un gasto.'
@@ -101,7 +102,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'expenses.settled_all':
         return (
           icon: Icons.verified,
-          color: const Color(0xFF16A34A),
+          color: AppTheme.secondaryLight,
           title: 'Gastos liquidados',
           body: '$actor registró la liquidación de cuentas compartidas.',
           category: 'Finanzas',
@@ -127,7 +128,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'message.created':
         return (
           icon: Icons.chat_bubble_outline,
-          color: const Color(0xFF0E5CC9),
+          color: AppTheme.primaryLight,
           title: 'Mensaje familiar',
           body: '$actor envió un nuevo mensaje en el chat.',
           category: 'Todos',
@@ -183,7 +184,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'school.item.created':
         return (
           icon: Icons.school,
-          color: const Color(0xFF0E5CC9),
+          color: AppTheme.primaryLight,
           title: 'Aviso escolar',
           body: '${metadata['title'] ?? 'Aviso escolar'} registrado por $actor.',
           category: 'Escolar',
@@ -191,7 +192,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'school.item.status_updated':
         return (
           icon: Icons.task_alt,
-          color: const Color(0xFF0E5CC9),
+          color: AppTheme.primaryLight,
           title: 'Estado escolar',
           body: '$actor actualizó la tarea escolar a ${metadata['status'] ?? 'al día'}.',
           category: 'Escolar',
@@ -207,7 +208,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'file.uploaded':
         return (
           icon: Icons.attach_file,
-          color: const Color(0xFF0058BE),
+          color: AppTheme.primaryLight,
           title: 'Archivo adjunto',
           body: '$actor subió un archivo al expediente familiar.',
           category: 'Todos',
@@ -215,7 +216,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       default:
         return (
           icon: Icons.notifications,
-          color: const Color(0xFF546274),
+          color: AppTheme.onSurfaceVariantLight,
           title: 'Novedad familiar',
           body: '$actor realizó una actualización familiar.',
           category: 'Todos',
@@ -265,18 +266,18 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                     cat,
                     style: TextStyle(
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected ? Colors.white : const Color(0xFF475569),
+                      color: isSelected ? Colors.white : AppTheme.onSurfaceVariantLight,
                       fontSize: 14,
                     ),
                   ),
                   selected: isSelected,
-                  selectedColor: const Color(0xFF0E5CC9),
-                  backgroundColor: const Color(0xFFF1F5F9),
+                  selectedColor: AppTheme.primaryLight,
+                  backgroundColor: AppTheme.backgroundLight,
                   showCheckmark: false,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
                     side: BorderSide(
-                      color: isSelected ? const Color(0xFF0E5CC9) : const Color(0xFFE2E8F0),
+                      color: isSelected ? AppTheme.primaryLight : AppTheme.outlineLight,
                     ),
                   ),
                   onSelected: (val) {
@@ -286,7 +287,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
               },
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          Divider(height: 1, color: AppTheme.outlineLight),
 
           // ── Lista de Actividades ──
           Expanded(
@@ -352,7 +353,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: const Color(0xFFE8EBF4)),
+                                border: Border.all(color: AppTheme.outlineLight),
                                 boxShadow: const [
                                   BoxShadow(
                                     color: Colors.black12,
@@ -385,10 +386,10 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                             Expanded(
                                               child: Text(
                                                 desc.title,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontWeight: FontWeight.w700,
                                                   fontSize: 14,
-                                                  color: Color(0xFF0B1C30),
+                                                  color: AppTheme.backgroundDark,
                                                 ),
                                               ),
                                             ),
@@ -402,7 +403,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                                 decoration: BoxDecoration(
                                                   color: isMother
                                                       ? const Color(0xFFFCE4EC)
-                                                      : const Color(0xFFE3F2FD),
+                                                      : AppTheme.primaryLight.withValues(alpha: 0.12),
                                                   borderRadius:
                                                       BorderRadius.circular(12),
                                                 ),
@@ -413,7 +414,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                                     fontWeight: FontWeight.bold,
                                                     color: isMother
                                                         ? const Color(0xFFC2185B)
-                                                        : const Color(0xFF1565C0),
+                                                        : AppTheme.primaryLight,
                                                   ),
                                                 ),
                                               ),
@@ -422,8 +423,8 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                         const SizedBox(height: 4),
                                         Text(
                                           desc.body,
-                                          style: const TextStyle(
-                                            color: Color(0xFF546274),
+                                          style: TextStyle(
+                                            color: AppTheme.onSurfaceVariantLight,
                                             fontSize: 14,
                                           ),
                                         ),
@@ -436,16 +437,16 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                               _formatDate(
                                                 item['createdAt'] as String?,
                                               ),
-                                              style: const TextStyle(
-                                                color: Color(0xFF8A96A8),
+                                              style: TextStyle(
+                                                color: AppTheme.onSurfaceVariantLight,
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w500,
                                               ),
                                             ),
                                             Text(
                                               actor,
-                                              style: const TextStyle(
-                                                color: Color(0xFF64748B),
+                                              style: TextStyle(
+                                                color: AppTheme.onSurfaceVariantLight,
                                                 fontSize: 12,
                                                 fontStyle: FontStyle.italic,
                                               ),

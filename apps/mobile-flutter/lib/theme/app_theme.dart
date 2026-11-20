@@ -90,6 +90,8 @@ class AppTheme {
   static Color get accentDark => _d.accent;
 
   // Paleta activa (ver app_palettes.dart). Produccion es el valor por defecto.
+  static Color get primaryDeepLight => _l.primaryDeep;
+  static Color get primaryDeepDark => _d.primaryDeep;
   static Color get primaryLight => _l.primary;
   static Color get secondaryLight => _l.secondary;
   static Color get tertiaryLight => _l.tertiary;
@@ -108,14 +110,15 @@ class AppTheme {
   static Color get outlineDark => _d.outline;
   static Color get onSurfaceDark => _d.onSurface;
   static Color get onSurfaceVariantDark => _d.onSurfaceVariant;
+  static Color get surfaceElevatedLight => _l.surfaceElevated;
 
   static const Color errorColor = Color(0xFFEF4444);
 
   /// Paleta plana para categorías de gasto (donas / leyendas).
-  static const List<Color> categoryPalette = [
-    Color(0xFF1D4ED8),
-    Color(0xFF059669),
-    Color(0xFFD97706),
+  static List<Color> get categoryPalette => [
+    primaryLight,
+    secondaryLight,
+    tertiaryLight,
     Color(0xFF0EA5E9),
     Color(0xFF475569),
     Color(0xFF0F766E),
@@ -192,8 +195,8 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceLight,
-        hintStyle: const TextStyle(color: Color(0xFF5A6678), fontSize: 14),
-        prefixIconColor: const Color(0xFF546274),
+        hintStyle: TextStyle(color: onSurfaceVariantLight, fontSize: 14),
+        prefixIconColor: onSurfaceVariantLight,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         errorStyle: GoogleFonts.inter(
           fontSize: AppTypography.caption12,
@@ -293,8 +296,8 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceElevatedDark,
-        hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-        prefixIconColor: const Color(0xFF94A3B8),
+        hintStyle: TextStyle(color: onSurfaceVariantDark, fontSize: 14),
+        prefixIconColor: onSurfaceVariantDark,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         errorStyle: GoogleFonts.inter(
           fontSize: AppTypography.caption12,

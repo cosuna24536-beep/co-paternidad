@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -132,7 +133,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
             tooltip: 'Exportar Reporte Pericial PDF',
             icon: _isExporting
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.picture_as_pdf_rounded, color: Color(0xFF10B981)),
+                : Icon(Icons.picture_as_pdf_rounded, color: AppTheme.secondaryDark),
             onPressed: _isExporting ? null : _exportPdfReport,
           ),
           IconButton(
@@ -180,7 +181,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
             ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _isExporting ? null : _exportPdfReport,
-        backgroundColor: const Color(0xFF1E3A8A),
+        backgroundColor: AppTheme.primaryLight,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.description_rounded, size: 20),
         label: Text(
@@ -199,9 +200,9 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
+        border: Border.all(color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -213,9 +214,9 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildMetricStat('Acuerdos', '$acceptedCount', const Color(0xFF10B981), isDark),
+          _buildMetricStat('Acuerdos', '$acceptedCount', AppTheme.secondaryDark, isDark),
           Container(width: 1, height: 32, color: isDark ? Colors.grey.shade700 : Colors.grey.shade300),
-          _buildMetricStat('Solicitudes', '${_swaps.length}', const Color(0xFF3B82F6), isDark),
+          _buildMetricStat('Solicitudes', '${_swaps.length}', AppTheme.primaryDark, isDark),
           Container(width: 1, height: 32, color: isDark ? Colors.grey.shade700 : Colors.grey.shade300),
           _buildMetricStat('Entregas', '$confirmedCheckins', const Color(0xFF8B5CF6), isDark),
         ],
@@ -355,7 +356,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
     String badgeText;
     switch (status) {
       case 'accepted':
-        badgeColor = const Color(0xFF10B981);
+        badgeColor = AppTheme.secondaryDark;
         badgeText = 'Aceptado';
         break;
       case 'rejected':
@@ -363,7 +364,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         badgeText = 'Rechazado';
         break;
       case 'counter_proposed':
-        badgeColor = const Color(0xFFF59E0B);
+        badgeColor = AppTheme.tertiaryDark;
         badgeText = 'Contrapropuesta';
         break;
       case 'expired':
@@ -375,7 +376,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         badgeText = 'Cancelado';
         break;
       default:
-        badgeColor = const Color(0xFF3B82F6);
+        badgeColor = AppTheme.primaryDark;
         badgeText = 'Pendiente';
     }
 
@@ -383,9 +384,9 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.shade200),
+        border: Border.all(color: isDark ? AppTheme.outlineDark : Colors.grey.shade200),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -439,14 +440,14 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF1F5F9),
+                  color: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.verified_outlined, size: 12, color: Color(0xFF10B981)),
+                    Icon(Icons.verified_outlined, size: 12, color: AppTheme.secondaryDark),
                     const SizedBox(width: 4),
                     Text(
                       'Firma SHA-256: ${hash.substring(0, 14)}...',
@@ -484,9 +485,9 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? const Color(0xFF334155) : Colors.grey.shade200),
+        border: Border.all(color: isDark ? AppTheme.outlineDark : Colors.grey.shade200),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,14 +499,14 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: isConfirmed
-                      ? const Color(0xFF10B981).withValues(alpha: 0.12)
-                      : const Color(0xFF3B82F6).withValues(alpha: 0.12),
+                      ? AppTheme.secondaryDark.withValues(alpha: 0.12)
+                      : AppTheme.primaryDark.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   isConfirmed ? 'Entrega Confirmada' : 'En espera de recepción',
                   style: TextStyle(
-                    color: isConfirmed ? const Color(0xFF10B981) : const Color(0xFF3B82F6),
+                    color: isConfirmed ? AppTheme.secondaryDark : AppTheme.primaryDark,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
@@ -520,7 +521,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.pin_drop_rounded, size: 16, color: Color(0xFF1E3A8A)),
+              Icon(Icons.pin_drop_rounded, size: 16, color: AppTheme.primaryLight),
               const SizedBox(width: 8),
               Text('Llegada: ${formatDt(checkinTime)}', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600)),
             ],
@@ -531,7 +532,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
               Icon(
                 isConfirmed ? Icons.check_circle_rounded : Icons.schedule_rounded,
                 size: 16,
-                color: isConfirmed ? const Color(0xFF10B981) : Colors.grey,
+                color: isConfirmed ? AppTheme.secondaryDark : Colors.grey,
               ),
               const SizedBox(width: 8),
               Text(

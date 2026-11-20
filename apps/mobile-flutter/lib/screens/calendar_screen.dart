@@ -225,7 +225,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             : isCurrentMonth
                                 ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.12)
                                 : (Theme.of(context).brightness == Brightness.dark
-                                    ? const Color(0xFF1E293B)
+                                    ? AppTheme.surfaceDark
                                     : Colors.grey.shade100),
                         borderRadius: AppRadius.br12,
                         border: isCurrentMonth && !isSelected
@@ -240,7 +240,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                           color: isSelected
                               ? (Theme.of(context).brightness == Brightness.dark
-                                  ? const Color(0xFF090D16)
+                                  ? AppTheme.backgroundDark
                                   : Colors.white)
                               : Theme.of(context).colorScheme.onSurface,
                         ),
@@ -997,7 +997,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.backpack_outlined, color: Color(0xFF10B981), size: 20),
+                              Icon(Icons.backpack_outlined, color: AppTheme.secondaryDark, size: 20),
                               AppSpacing.h8,
                               Expanded(
                                 child: Text(
@@ -1048,7 +1048,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                         height: 24,
                                         child: Checkbox(
                                           value: entry.value,
-                                          activeColor: const Color(0xFF10B981),
+                                          activeColor: AppTheme.secondaryDark,
                                           shape: RoundedRectangleBorder(
                                             borderRadius: AppRadius.br12,
                                           ),
@@ -1123,14 +1123,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
           IconButton(
             icon: Badge(
               isLabelVisible: _exportStatus.state == CalendarSyncState.hasPendingUpdates,
-              backgroundColor: const Color(0xFFF59E0B),
+              backgroundColor: AppTheme.tertiaryDark,
               smallSize: 8,
               child: Icon(
                 _exportStatus.state == CalendarSyncState.hasPendingUpdates
                     ? Icons.sync_rounded
                     : Icons.phone_android_rounded,
                 color: _exportStatus.state == CalendarSyncState.hasPendingUpdates
-                    ? const Color(0xFFF59E0B)
+                    ? AppTheme.tertiaryDark
                     : theme.colorScheme.primary,
               ),
             ),
@@ -1172,31 +1172,31 @@ class _CalendarScreenState extends State<CalendarScreen> {
               }
             },
             itemBuilder: (ctx) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'holidays',
                 child: Row(
                   children: [
-                    Icon(Icons.beach_access_rounded, color: Color(0xFFF59E0B), size: 20),
+                    Icon(Icons.beach_access_rounded, color: AppTheme.tertiaryDark, size: 20),
                     SizedBox(width: 12),
                     Text('Vacaciones y Festivos'),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'history',
                 child: Row(
                   children: [
-                    Icon(Icons.history_edu_rounded, color: Color(0xFF10B981), size: 20),
+                    Icon(Icons.history_edu_rounded, color: AppTheme.secondaryDark, size: 20),
                     SizedBox(width: 12),
                     Text('Bitácora y Reporte Legal'),
                   ],
                 ),
               ),
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'swap',
                 child: Row(
                   children: [
-                    Icon(Icons.swap_horiz_rounded, color: Color(0xFF3B82F6), size: 20),
+                    Icon(Icons.swap_horiz_rounded, color: AppTheme.primaryDark, size: 20),
                     SizedBox(width: 12),
                     Text('Solicitar cambio de día'),
                   ],
@@ -1254,10 +1254,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF451A03).withValues(alpha: 0.6)
-                            : const Color(0xFFFEF3C7),
+                            : AppTheme.tertiaryLight.withValues(alpha: 0.14),
                         borderRadius: AppRadius.br16,
                         border: Border.all(
-                          color: const Color(0xFFF59E0B).withValues(alpha: isDark ? 0.4 : 0.8),
+                          color: AppTheme.tertiaryDark.withValues(alpha: isDark ? 0.4 : 0.8),
                           width: 1,
                         ),
                       ),
@@ -1266,13 +1266,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+                              color: AppTheme.tertiaryDark.withValues(alpha: 0.2),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.sync_rounded, size: 16, color: Color(0xFFD97706)),
+                            child: Icon(Icons.sync_rounded, size: 16, color: AppTheme.tertiaryLight),
                           ),
                           const SizedBox(width: 8),
-                          const Expanded(
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1289,7 +1289,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   'Toca aquí para actualizar los turnos en tu teléfono',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFFB45309),
+                                    color: AppTheme.tertiaryLight,
                                   ),
                                 ),
                               ],
@@ -1298,7 +1298,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFD97706),
+                              color: AppTheme.tertiaryLight,
                               borderRadius: AppRadius.br12,
                             ),
                             child: const Text(

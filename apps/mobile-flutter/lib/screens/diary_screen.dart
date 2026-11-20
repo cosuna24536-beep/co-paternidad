@@ -761,7 +761,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       radius: 17,
                       backgroundColor: isMother
                           ? const Color(0xFFFCE4EC)
-                          : const Color(0xFFE3F2FD),
+                          : AppTheme.primaryLight.withValues(alpha: 0.12),
                       child: Text(
                         initial,
                         style: TextStyle(
@@ -769,7 +769,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           fontSize: 14,
                           color: isMother
                               ? const Color(0xFFC2185B)
-                              : const Color(0xFF1565C0),
+                              : AppTheme.primaryLight,
                         ),
                       ),
                     ),
@@ -804,7 +804,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       decoration: BoxDecoration(
                         color: isMother
                             ? const Color(0xFFFCE4EC)
-                            : const Color(0xFFE3F2FD),
+                            : AppTheme.primaryLight.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -814,7 +814,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           fontWeight: FontWeight.w700,
                           color: isMother
                             ? const Color(0xFFC2185B)
-                            : const Color(0xFF1565C0),
+                            : AppTheme.primaryLight,
                         ),
                       ),
                     ),
@@ -968,7 +968,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                   radius: 17,
                   backgroundColor: isMother
                       ? const Color(0xFFFCE4EC)
-                      : const Color(0xFFE3F2FD),
+                      : AppTheme.primaryLight.withValues(alpha: 0.12),
                   child: Text(
                     initial,
                     style: TextStyle(
@@ -976,7 +976,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       fontSize: 14,
                       color: isMother
                           ? const Color(0xFFC2185B)
-                          : const Color(0xFF1565C0),
+                          : AppTheme.primaryLight,
                     ),
                   ),
                 ),
@@ -1013,7 +1013,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                   decoration: BoxDecoration(
                     color: isMother
                         ? const Color(0xFFFCE4EC)
-                        : const Color(0xFFE3F2FD),
+                        : AppTheme.primaryLight.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -1023,7 +1023,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       fontWeight: FontWeight.w700,
                       color: isMother
                           ? const Color(0xFFC2185B)
-                          : const Color(0xFF1565C0),
+                          : AppTheme.primaryLight,
                     ),
                   ),
                 ),

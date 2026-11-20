@@ -81,7 +81,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                   Text('Código $extracted detectado y pegado'),
                 ],
               ),
-              backgroundColor: const Color(0xFF1E293B),
+              backgroundColor: AppTheme.onSurfaceLight,
               behavior: SnackBarBehavior.floating,
               duration: const Duration(seconds: 2),
             ),
@@ -170,7 +170,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Row(
             children: [
               Icon(Icons.check_circle, color: Colors.white),
@@ -178,7 +178,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               Text('¡Te has vinculado exitosamente a tu familia!'),
             ],
           ),
-          backgroundColor: Color(0xFF059669),
+          backgroundColor: AppTheme.secondaryLight,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -265,7 +265,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               style: GoogleFonts.inter(
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
-                color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
+                color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
               ),
             ),
           ),
@@ -298,13 +298,13 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFEBF3FF),
+              color: isDark ? AppTheme.surfaceDark : AppTheme.primaryLight.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.family_restroom_rounded,
               size: 48,
-              color: isDark ? const Color(0xFF60A5FA) : const Color(0xFF0058BE),
+              color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
             ),
           ),
         ),
@@ -325,7 +325,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           style: GoogleFonts.inter(
             fontSize: 14,
             height: 1.4,
-            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
           ),
         ),
         const SizedBox(height: 24),
@@ -334,10 +334,10 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+            color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+              color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
             ),
           ),
           child: Row(
@@ -474,11 +474,11 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             hintText: 'Ej. Familia Pérez González',
             prefixIcon: const Icon(Icons.home_outlined),
             filled: true,
-            fillColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+            fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(
-                color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
             ),
           ),
@@ -500,11 +500,11 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             hintText: 'Ej. Mateo',
             prefixIcon: const Icon(Icons.child_care_rounded),
             filled: true,
-            fillColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+            fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(
-                color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
             ),
           ),
@@ -537,10 +537,10 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+              color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
             ),
             child: Row(
@@ -565,7 +565,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
 
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF0058BE),
+            backgroundColor: AppTheme.primaryLight,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -612,7 +612,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           decoration: InputDecoration(
             hintText: 'XXXXXXXX',
             filled: true,
-            fillColor: isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
+            fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             suffixIcon: IconButton(
               icon: const Icon(Icons.content_paste_rounded),
               tooltip: 'Pegar código o enlace',
@@ -621,7 +621,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(
-                color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
             ),
           ),
@@ -643,14 +643,14 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12,
-            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
           ),
         ),
         const SizedBox(height: 32),
 
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF0058BE),
+            backgroundColor: AppTheme.primaryLight,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -686,10 +686,10 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               color: Color(0xFFD1FAE5),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_circle_rounded,
               size: 56,
-              color: Color(0xFF059669),
+              color: AppTheme.secondaryLight,
             ),
           ),
         ),
@@ -708,7 +708,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           textAlign: TextAlign.center,
           style: GoogleFonts.inter(
             fontSize: 14,
-            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
           ),
         ),
         const SizedBox(height: 24),
@@ -717,21 +717,21 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+            color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
+              color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
             ),
           ),
           child: Column(
             children: [
-              const Text(
+              Text(
                 'CÓDIGO DE INVITACIÓN',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.5,
-                  color: Color(0xFF0058BE),
+                  color: AppTheme.primaryLight,
                 ),
               ),
               const SizedBox(height: 8),
@@ -848,7 +848,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             style: GoogleFonts.inter(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: const Color(0xFF0058BE),
+              color: AppTheme.primaryLight,
             ),
           ),
         ),

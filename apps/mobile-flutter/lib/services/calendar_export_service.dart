@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import '../models/custody_calendar.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -277,7 +278,7 @@ class CalendarExportService {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Row(
               children: [
                 Icon(Icons.check_circle_rounded, color: Colors.greenAccent),
@@ -290,7 +291,7 @@ class CalendarExportService {
                 ),
               ],
             ),
-            backgroundColor: Color(0xFF1E293B),
+            backgroundColor: AppTheme.onSurfaceLight,
             behavior: SnackBarBehavior.floating,
             duration: Duration(seconds: 4),
           ),

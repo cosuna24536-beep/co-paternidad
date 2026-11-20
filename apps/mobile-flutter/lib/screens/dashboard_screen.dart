@@ -420,10 +420,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           height: 42 - 8 * c,
           padding: EdgeInsets.all(8 - 2 * c),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : Colors.white,
+            color: isDark ? AppTheme.surfaceDark : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+              color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
             ),
           ),
           child: Image.asset(
@@ -459,8 +459,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             height: 7,
                             decoration: BoxDecoration(
                               color: _hasFamily
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFFF59E0B),
+                                  ? AppTheme.secondaryDark
+                                  : AppTheme.tertiaryDark,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -477,11 +477,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 fontWeight: FontWeight.w600,
                                 color: _hasFamily
                                     ? (isDark
-                                          ? const Color(0xFF34D399)
-                                          : const Color(0xFF059669))
+                                          ? AppTheme.secondaryDark
+                                          : AppTheme.secondaryLight)
                                     : (isDark
-                                          ? const Color(0xFFFBBF24)
-                                          : const Color(0xFFD97706)),
+                                          ? AppTheme.tertiaryDark
+                                          : AppTheme.tertiaryLight),
                               ),
                             ),
                           ),
@@ -540,7 +540,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
           icon: Icon(
             isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
-            color: isDark ? Colors.amber : const Color(0xFF5A6678),
+            color: isDark ? Colors.amber : AppTheme.onSurfaceVariantLight,
             size: 20,
           ),
           tooltip: 'Cambiar tema claro/oscuro',
@@ -550,7 +550,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           tooltip: 'Ajustes de familia',
           icon: Icon(
             Icons.more_vert_rounded,
-            color: isDark ? const Color(0xFFE5E7EB) : const Color(0xFF5A6678),
+            color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceVariantLight,
             size: 20,
           ),
           onSelected: (value) {
@@ -599,12 +599,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFF2563EB),
+                color: AppTheme.primaryLight,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isDark
-                      ? const Color(0xFF2B303A)
-                      : const Color(0xFFE5E7EB),
+                      ? AppTheme.outlineDark
+                      : AppTheme.outlineLight,
                 ),
               ),
               child: ClipRRect(
@@ -712,7 +712,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             return _buildChildPill(
               label: 'Sin perfiles',
               subtitle: 'Toca para añadir',
-              accent: const Color(0xFFE7EDF7),
+              accent: AppTheme.primaryLight.withValues(alpha: 0.12),
               icon: Icons.add,
               onTap: _promptAddChild,
             );
@@ -722,7 +722,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             return _buildChildPill(
               label: 'Agregar',
               subtitle: 'Nuevo perfil',
-              accent: const Color(0xFFEAF0FF),
+              accent: AppTheme.primaryLight.withValues(alpha: 0.12),
               icon: Icons.add,
               onTap: _promptAddChild,
             );
@@ -732,7 +732,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           final name = child['displayName'] as String? ?? 'Hijo/a';
           final subtitle = _formatChildSubtitle(child);
           final accentColors = [
-            const Color(0xFFE7F0FF),
+            AppTheme.primaryLight.withValues(alpha: 0.12),
             const Color(0xFFFFEEF0),
             const Color(0xFFEAF7F0),
             const Color(0xFFFFF6E6),
@@ -775,7 +775,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: isSheetDark
-                          ? const Color(0xFF475569)
+                          ? AppTheme.outlineDark
                           : Colors.grey.shade300,
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -787,16 +787,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     CircleAvatar(
                       radius: 28,
                       backgroundColor: isSheetDark
-                          ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
-                          : const Color(0xFFE7F0FF),
+                          ? AppTheme.primaryLight.withValues(alpha: 0.4)
+                          : AppTheme.primaryLight.withValues(alpha: 0.12),
                       child: Text(
                         name.isNotEmpty ? name[0].toUpperCase() : 'H',
                         style: GoogleFonts.inter(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: isSheetDark
-                              ? const Color(0xFF60A5FA)
-                              : const Color(0xFF0E5CC9),
+                              ? AppTheme.primaryDark
+                              : AppTheme.primaryLight,
                         ),
                       ),
                     ),
@@ -819,7 +819,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             style: GoogleFonts.inter(
                               fontSize: 14,
                               color: isSheetDark
-                                  ? const Color(0xFF94A3B8)
+                                  ? AppTheme.onSurfaceVariantDark
                                   : Colors.grey.shade600,
                             ),
                           ),
@@ -839,7 +839,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Icon(
                       Icons.receipt_long_rounded,
                       color: isSheetDark
-                          ? const Color(0xFF34D399)
+                          ? AppTheme.secondaryDark
                           : const Color(0xFF027A48),
                     ),
                   ),
@@ -870,7 +870,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Icon(
                       Icons.medical_services_rounded,
                       color: isSheetDark
-                          ? const Color(0xFFFBBF24)
+                          ? AppTheme.tertiaryDark
                           : const Color(0xFFB54708),
                     ),
                   ),
@@ -895,13 +895,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
                     backgroundColor: isSheetDark
-                        ? const Color(0xFF1E3A8A).withValues(alpha: 0.4)
-                        : const Color(0xFFE7EDF7),
+                        ? AppTheme.primaryLight.withValues(alpha: 0.4)
+                        : AppTheme.primaryLight.withValues(alpha: 0.12),
                     child: Icon(
                       Icons.event_rounded,
                       color: isSheetDark
-                          ? const Color(0xFF60A5FA)
-                          : const Color(0xFF0E5CC9),
+                          ? AppTheme.primaryDark
+                          : AppTheme.primaryLight,
                     ),
                   ),
                   title: const Text(
@@ -968,8 +968,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ? Icon(
                       icon,
                       color: isDark
-                          ? const Color(0xFF4D8EFF)
-                          : const Color(0xFF0E5CC9),
+                          ? AppTheme.primaryDark
+                          : AppTheme.primaryLight,
                       size: 20,
                     )
                   : Text(
@@ -1002,8 +1002,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: GoogleFonts.inter(
                       fontSize: 12,
                       color: isDark
-                          ? const Color(0xFF94A3B8)
-                          : const Color(0xFF667085),
+                          ? AppTheme.onSurfaceVariantDark
+                          : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
                 ],
@@ -1035,7 +1035,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           subtitle,
           style: GoogleFonts.inter(
             fontSize: 14,
-            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
+            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
           ),
         ),
       ],
@@ -1238,16 +1238,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           depth: 2.2,
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
           constraints: const BoxConstraints(minHeight: 48),
-          backgroundColor: isDark ? const Color(0xFF22262E) : Colors.white,
+          backgroundColor: isDark ? AppTheme.surfaceDark : Colors.white,
           borderColor: isDark
-              ? const Color(0xFF333B48)
-              : const Color(0xFFE2E8F0),
+              ? AppTheme.outlineDark
+              : AppTheme.outlineLight,
           highlightColor: isDark
               ? Colors.white.withValues(alpha: 0.08)
               : Colors.white.withValues(alpha: 0.95),
           shadowColor: isDark
-              ? const Color(0xFF111317)
-              : const Color(0xFFCBD5E1),
+              ? AppTheme.backgroundDark
+              : AppTheme.outlineLight,
           semanticLabel: label,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1270,8 +1270,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isDark
-                        ? const Color(0xFFF1F5F9)
-                        : const Color(0xFF0F172A),
+                        ? AppTheme.onSurfaceDark
+                        : AppTheme.onSurfaceLight,
                   ),
                 ),
               ),
@@ -1383,8 +1383,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icons.folder_open_rounded,
           title: 'Bóveda Legal',
           subtitle: 'CURP, actas y pólizas médicas.',
-          accent: const Color(0xFFEEF1FE),
-          iconColor: const Color(0xFF4A5FD4),
+          accent: AppTheme.primaryLight.withValues(alpha: 0.12),
+          iconColor: AppTheme.primaryLight,
           onTap: () {
             Navigator.push(
               context,
@@ -1427,12 +1427,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
       borderRadius: 16,
       depth: 2.6,
       padding: const EdgeInsets.all(12),
-      backgroundColor: isDark ? const Color(0xFF1E2127) : Colors.white,
-      borderColor: isDark ? const Color(0xFF2C323E) : const Color(0xFFE2E8F0),
+      backgroundColor: isDark ? AppTheme.surfaceDark : Colors.white,
+      borderColor: isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight,
       highlightColor: isDark
           ? Colors.white.withValues(alpha: 0.07)
           : Colors.white.withValues(alpha: 0.95),
-      shadowColor: isDark ? const Color(0xFF101216) : const Color(0xFFCBD5E1),
+      shadowColor: isDark ? AppTheme.backgroundDark : AppTheme.outlineLight,
       semanticLabel: '$title. $subtitle',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1453,8 +1453,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     height: 1.15,
                     fontWeight: FontWeight.w700,
                     color: isDark
-                        ? const Color(0xFFF1F5F9)
-                        : const Color(0xFF0F172A),
+                        ? AppTheme.onSurfaceDark
+                        : AppTheme.onSurfaceLight,
                   ),
                 ),
               ),
@@ -1468,7 +1468,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 12,
               height: 1.35,
-              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
           ),
         ],
@@ -1498,8 +1498,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isDark
-                  ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-                  : const Color(0xFFE3E9F3),
+                  ? AppTheme.surfaceElevatedDark.withValues(alpha: 0.6)
+                  : AppTheme.outlineLight,
             ),
           ),
           child: Row(
@@ -1536,8 +1536,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: GoogleFonts.inter(
                         fontSize: 14,
                         color: isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF667085),
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
                       ),
                     ),
                   ],
@@ -1546,8 +1546,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Icon(
                 Icons.chevron_right_rounded,
                 color: isDark
-                    ? const Color(0xFF64748B)
-                    : const Color(0xFF98A2B3),
+                    ? AppTheme.onSurfaceVariantDark
+                    : AppTheme.onSurfaceVariantLight,
               ),
             ],
           ),
@@ -1685,8 +1685,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: isDark
-              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-              : const Color(0xFFE3E9F3),
+              ? AppTheme.surfaceElevatedDark.withValues(alpha: 0.6)
+              : AppTheme.outlineLight,
         ),
       ),
       child: Column(
@@ -1699,15 +1699,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 height: 52,
                 decoration: BoxDecoration(
                   color: isDark
-                      ? const Color(0xFF315FD6).withValues(alpha: 0.2)
-                      : const Color(0xFFEAF0FF),
+                      ? AppTheme.primaryLight.withValues(alpha: 0.2)
+                      : AppTheme.primaryLight.withValues(alpha: 0.12),
                   borderRadius: AppRadius.br16,
                 ),
                 child: Icon(
                   Icons.event_rounded,
                   color: isDark
-                      ? const Color(0xFF60A5FA)
-                      : const Color(0xFF315FD6),
+                      ? AppTheme.primaryDark
+                      : AppTheme.primaryLight,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1729,8 +1729,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: GoogleFonts.inter(
                         fontSize: 14,
                         color: isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF667085),
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
                       ),
                     ),
                   ],
@@ -1744,8 +1744,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: isDark
-                    ? const Color(0xFF0F172A)
-                    : const Color(0xFFF7F9FC),
+                    ? AppTheme.backgroundDark
+                    : AppTheme.backgroundLight,
                 borderRadius: AppRadius.br16,
               ),
               child: Row(
@@ -1754,8 +1754,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Icons.place_outlined,
                     size: 18,
                     color: isDark
-                        ? const Color(0xFF94A3B8)
-                        : const Color(0xFF667085),
+                        ? AppTheme.onSurfaceVariantDark
+                        : AppTheme.onSurfaceVariantLight,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -1764,8 +1764,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: GoogleFonts.inter(
                         fontSize: 14,
                         color: isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF667085),
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
                       ),
                     ),
                   ),
@@ -1826,8 +1826,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         borderRadius: AppRadius.br24,
         border: Border.all(
           color: isDark
-              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-              : const Color(0xFFE3E9F3),
+              ? AppTheme.surfaceElevatedDark.withValues(alpha: 0.6)
+              : AppTheme.outlineLight,
         ),
       ),
       child: Column(
@@ -1848,7 +1848,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
+              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
           ),
           const SizedBox(height: 8),
@@ -1866,7 +1866,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: GoogleFonts.inter(
               fontSize: 12,
               height: 1.35,
-              color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF667085),
+              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
           ),
         ],

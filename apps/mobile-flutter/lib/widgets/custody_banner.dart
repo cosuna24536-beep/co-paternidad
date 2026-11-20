@@ -50,11 +50,11 @@ class CustodyBanner extends StatelessWidget {
         borderRadius: AppRadius.br24,
         side: BorderSide(
           color: isDark
-              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-              : const Color(0xFFE3E9F3),
+              ? AppTheme.surfaceElevatedDark.withValues(alpha: 0.6)
+              : AppTheme.outlineLight,
         ),
       ),
-      color: isDark ? const Color(0xFF111827) : Colors.white,
+      color: isDark ? AppTheme.surfaceDark : Colors.white,
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -127,11 +127,11 @@ class CustodyBanner extends StatelessWidget {
         borderRadius: AppRadius.br24,
         side: BorderSide(
           color: isDark
-              ? const Color(0xFF2B303A)
-              : const Color(0xFFE5E7EB),
+              ? AppTheme.outlineDark
+              : AppTheme.outlineLight,
         ),
       ),
-      color: isDark ? const Color(0xFF1C1E22) : Colors.white,
+      color: isDark ? AppTheme.surfaceElevatedDark : Colors.white,
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -141,15 +141,15 @@ class CustodyBanner extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF242830) : const Color(0xFFF1F5F9),
+                color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight,
                 borderRadius: AppRadius.br12,
                 border: Border.all(
-                  color: isDark ? const Color(0xFF2E3440) : const Color(0xFFE2E8F0),
+                  color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight,
                 ),
               ),
               child: Icon(
                 Icons.calendar_month_rounded,
-                color: isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155),
+                color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                 size: 20,
               ),
             ),
@@ -162,20 +162,20 @@ class CustodyBanner extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF242830)
-                          : const Color(0xFFFEF3C7),
+                          ? AppTheme.surfaceElevatedDark
+                          : AppTheme.tertiaryLight.withValues(alpha: 0.14),
                       borderRadius: AppRadius.br12,
                       border: Border.all(
                         color: isDark
-                            ? const Color(0xFF383F4D)
-                            : const Color(0xFFFDE68A),
+                            ? AppTheme.outlineDark
+                            : AppTheme.tertiaryLight.withValues(alpha: 0.14),
                         width: 0.8,
                       ),
                     ),
                     child: Text(
                       '⇄ ${typeLabel.toUpperCase()}',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: isDark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
+                        color: isDark ? AppTheme.tertiaryDark : const Color(0xFF92400E),
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.4,
                         fontSize: 12,
@@ -188,7 +188,7 @@ class CustodyBanner extends StatelessWidget {
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+                      color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                     ),
                   ),
                 ],
@@ -206,12 +206,12 @@ class CustodyBanner extends StatelessWidget {
               depth: 2.2,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               constraints: const BoxConstraints(minHeight: 46),
-              backgroundColor: isDark ? const Color(0xFF242830) : Colors.white,
-              borderColor: isDark ? const Color(0xFF384358) : const Color(0xFFCBD5E1),
+              backgroundColor: isDark ? AppTheme.surfaceElevatedDark : Colors.white,
+              borderColor: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               highlightColor: isDark
                   ? Colors.white.withValues(alpha: 0.10)
                   : Colors.white.withValues(alpha: 0.90),
-              shadowColor: isDark ? const Color(0xFF101216) : const Color(0xFFCBD5E1),
+              shadowColor: isDark ? AppTheme.backgroundDark : AppTheme.outlineLight,
               semanticLabel: 'Cambiar régimen de custodia',
               child: Center(
                 child: Text(
@@ -219,7 +219,7 @@ class CustodyBanner extends StatelessWidget {
                   style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF0F172A),
+                    color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                   ),
                 ),
               ),
@@ -242,11 +242,11 @@ class CustodyBanner extends StatelessWidget {
         borderRadius: AppRadius.br24,
         side: BorderSide(
           color: isDark
-              ? const Color(0xFF2D3D5D).withValues(alpha: 0.6)
-              : const Color(0xFFE3E9F3),
+              ? AppTheme.surfaceElevatedDark.withValues(alpha: 0.6)
+              : AppTheme.outlineLight,
         ),
       ),
-      color: isDark ? const Color(0xFF111827) : Colors.white,
+      color: isDark ? AppTheme.surfaceDark : Colors.white,
       elevation: 0,
       child: Padding(
         padding: const EdgeInsets.all(16),

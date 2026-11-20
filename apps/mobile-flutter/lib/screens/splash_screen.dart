@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -147,13 +148,13 @@ class _SplashScreenState extends State<SplashScreen>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: isDark
-                  ? const [
-                      Color(0xFF090D16),
-                      Color(0xFF111827),
-                      Color(0xFF172033),
+                  ? [
+                      AppTheme.onSurfaceLight,
+                      AppTheme.onSurfaceLight,
+                      AppTheme.surfaceDark,
                     ]
-                  : const [
-                      Color(0xFFEAF4FF),
+                  : [
+                      AppTheme.primaryLight.withValues(alpha: 0.12),
                       Color(0xFFF0EEFF),
                       Color(0xFFFFEFF5),
                     ],
@@ -180,8 +181,8 @@ class _SplashScreenState extends State<SplashScreen>
                         'CoParenting MX',
                         style: TextStyle(
                           color: isDark
-                              ? const Color(0xFF60A5FA)
-                              : const Color(0xFF1768B7),
+                              ? AppTheme.primaryDark
+                              : AppTheme.primaryLight,
                           fontSize: 28,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.7,
@@ -196,8 +197,8 @@ class _SplashScreenState extends State<SplashScreen>
                       'Claridad sin Conflicto',
                       style: TextStyle(
                         color: isDark
-                            ? const Color(0xFF94A3B8)
-                            : const Color(0xFF667085),
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
                         fontSize: 14,
                         letterSpacing: 0.15,
                       ),
@@ -214,16 +215,16 @@ class _SplashScreenState extends State<SplashScreen>
                           Positioned.fill(
                             child: ColoredBox(
                               color: isDark
-                                  ? const Color(0xFF1E293B)
-                                  : const Color(0xFFDBE5F4),
+                                  ? AppTheme.surfaceDark
+                                  : AppTheme.primaryLight.withValues(alpha: 0.12),
                             ),
                           ),
                           FractionallySizedBox(
                             widthFactor: _progress.value,
                             child: ColoredBox(
                               color: isDark
-                                  ? const Color(0xFF4D8EFF)
-                                  : const Color(0xFF3776C8),
+                                  ? AppTheme.primaryDark
+                                  : AppTheme.primaryLight,
                             ),
                           ),
                         ],

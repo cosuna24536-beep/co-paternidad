@@ -160,3 +160,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-19 | CC | Apariencia: 5 temas de color elegibles (claro/oscuro) en Mi Perfil, persistentes; analyze 0, test 128/128, verificado en A55 | commit [CC] Apariencia
 2026-11-19 | CC | 3 detalles bajos: selector de fecha es_MX, fecha limite en hora local, tarjeta Balance con cifra real; analyze 0, test 132/132, verificado en A55 (db_*); API sin cambios | commit [CC] 3 detalles
 2026-11-19 | CC | Expiracion de intercambios en hora local: app envia expires_at, API lo acepta (swapExpiry.ts), desplegado en prod (respaldo pre_deploy_expiracion_20261119_165918), verificado A55+BD; analyze 0, app 133/133, API swap-expiry 5/5 | commit [CC] Expiracion de intercambios en hora local
+2026-11-19 | CC | Limpieza colores tema: hex a mano -> AppTheme, Produccion exacto, test 136/136, lc_* en A55 | commit [CC]

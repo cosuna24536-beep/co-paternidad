@@ -16,6 +16,9 @@ class PaletteColors {
   /// temas es igual a [primary]; "Menos azul" lo separa).
   final Color accent;
 
+  /// Azul profundo (rellenos oscuros, banners). Por defecto igual a [primary].
+  final Color primaryDeep;
+
   const PaletteColors({
     required this.primary,
     required this.secondary,
@@ -27,7 +30,9 @@ class PaletteColors {
     required this.onSurface,
     required this.onSurfaceVariant,
     Color? accent,
-  }) : accent = accent ?? primary;
+    Color? primaryDeep,
+  })  : accent = accent ?? primary,
+        primaryDeep = primaryDeep ?? primary;
 }
 
 class AppPalette {
@@ -68,14 +73,15 @@ class AppPalettes {
     ),
     dark: PaletteColors(
       primary: Color(0xFF3B82F6),
-      secondary: Color(0xFF10B981),
-      tertiary: Color(0xFFF59E0B),
+      primaryDeep: Color(0xFF1D4ED8),
+      secondary: Color(0xFF22C55E),
+      tertiary: Color(0xFFD97706),
       background: Color(0xFF121316),
       surface: Color(0xFF1C1E22),
-      surfaceElevated: Color(0xFF242830),
+      surfaceElevated: Color(0xFF252830),
       outline: Color(0xFF2B303A),
-      onSurface: Color(0xFFF1F5F9),
-      onSurfaceVariant: Color(0xFF94A3B8),
+      onSurface: Color(0xFFF9FAFB),
+      onSurfaceVariant: Color(0xFF9CA3AF),
     ),
   );
 

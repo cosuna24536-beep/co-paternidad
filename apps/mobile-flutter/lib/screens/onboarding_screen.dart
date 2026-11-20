@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../app_features.dart';
 import '../widgets/coparenting_logo.dart';
@@ -20,8 +21,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'title': 'Bienvenido a\nCoParenting MX',
       'description': 'Crianza compartida con claridad y sin conflictos.',
       'icon': Icons.family_restroom,
-      'color': const Color(0xFFE3F2FD),
-      'iconColor': const Color(0xFF0058BE),
+      'color': AppTheme.primaryLight.withValues(alpha: 0.12),
+      'iconColor': AppTheme.primaryLight,
     },
     {
       'title': 'Organización\nTotal',
@@ -57,7 +58,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Prueba todas las funciones de pago sin compromisos. Sin necesidad de tarjeta de crédito para iniciar.',
       'icon': Icons.card_giftcard_rounded,
       'color': const Color(0xFFE8F5E9),
-      'iconColor': const Color(0xFF059669),
+      'iconColor': AppTheme.secondaryLight,
     },
   ];
 
@@ -138,13 +139,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           width: double.infinity,
                           decoration: BoxDecoration(
                             color: isDark
-                                ? const Color(0xFF131D2E)
+                                ? AppTheme.surfaceDark
                                 : Colors.white,
                             borderRadius: BorderRadius.circular(32),
                             border: Border.all(
                               color: isDark
-                                  ? const Color(0xFF334155).withValues(alpha: 0.6)
-                                  : const Color(0xFFE2E8F0),
+                                  ? AppTheme.outlineDark.withValues(alpha: 0.6)
+                                  : AppTheme.outlineLight,
                               width: 1.2,
                             ),
                             boxShadow: [

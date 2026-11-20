@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
@@ -58,10 +59,10 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                    color: AppTheme.tertiaryDark.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.beach_access_rounded, color: Color(0xFFF59E0B), size: 20),
+                  child: Icon(Icons.beach_access_rounded, color: AppTheme.tertiaryDark, size: 20),
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -172,7 +173,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                   Navigator.of(ctx).pop(true);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1E3A8A),
+                  backgroundColor: AppTheme.primaryLight,
                   foregroundColor: Colors.white,
                 ),
                 child: const Text('Guardar'),
@@ -200,9 +201,9 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
         await _loadHolidays();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text('Período vacacional registrado con éxito'),
-            backgroundColor: Color(0xFF10B981),
+            backgroundColor: AppTheme.secondaryDark,
           ),
         );
       } catch (e) {
@@ -334,9 +335,9 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1E293B) : Colors.white,
+                        color: isDark ? AppTheme.surfaceDark : Colors.white,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.3)),
+                        border: Border.all(color: AppTheme.tertiaryDark.withValues(alpha: 0.3)),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.03),
@@ -353,10 +354,10 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                                  color: AppTheme.tertiaryDark.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: const Icon(Icons.beach_access_rounded, size: 18, color: Color(0xFFF59E0B)),
+                                child: Icon(Icons.beach_access_rounded, size: 18, color: AppTheme.tertiaryDark),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -388,17 +389,17 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                             decoration: BoxDecoration(
-                              color: isDark ? const Color(0xFF0F172A) : const Color(0xFFFEF3C7),
+                              color: isDark ? AppTheme.backgroundDark : AppTheme.tertiaryLight.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.person_pin_circle_rounded, size: 15, color: Color(0xFFD97706)),
+                                Icon(Icons.person_pin_circle_rounded, size: 15, color: AppTheme.tertiaryLight),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Asignación: ${_assignmentLabel(assignedTo)}',
-                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFB45309)),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.tertiaryLight),
                                   ),
                                 ),
                               ],
@@ -418,7 +419,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                 ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddHolidayDialog,
-        backgroundColor: const Color(0xFF1E3A8A),
+        backgroundColor: AppTheme.primaryLight,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
         label: Text(
