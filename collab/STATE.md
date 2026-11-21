@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-21 · CC (barra pildora)
+Última actualización: 2026-11-21 · CC (resaltado barra)
+
+## Barra: resaltado deslizante (2026-11-21, CC, local sin push)
+Ver docs/rediseno-2026-11-20.md (Barra: resaltado deslizante). Indicador unico animado que sigue la pagina (toque, boton central, switchTab). Verificado en A55 claro y oscuro (docs/nav3). analyze 0, test 155.
 
 ## Barra de navegacion pildora (2026-11-21, CC, local sin push)
 Ver docs/rediseno-2026-11-20.md (Barra de navegacion). Pildora flotante + boton central elevado Registrar Gasto (accent del tema, tokens; oscuro y claro). FAB viejo de Gastos quitado; boton central abre el formulario via ExpensesScreen.openAddExpense. Archivos: main_screen.dart, expenses_screen.dart. Verificado en A55 claro y oscuro (nav_*). analyze 0, test 155.

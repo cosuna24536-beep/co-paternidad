@@ -309,6 +309,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       final item = navItems[index];
       final isSelected = _selectedIndex == index;
       final fg = isSelected ? activeColor : inactiveColor;
+      final fgDur = disableAnimations ? Duration.zero : AppMotion.navSlide;
       return SizedBox(
         width: itemWidth,
         child: TouchableScale(
@@ -318,15 +319,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               '${item.label}, pestaña ${index + 1} de ${navItems.length}',
           semanticSelected: isSelected,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            height: pillHeight - 12,
             margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? activeColor.withValues(alpha: 0.16)
-                  : Colors.transparent,
-              borderRadius: AppRadius.br16,
-            ),
+            alignment: Alignment.center,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -340,10 +335,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                           ? Duration.zero
                           : AppMotion.navSlide,
                       curve: AppMotion.spring,
-                      child: Icon(
-                        isSelected ? item.activeIcon : item.icon,
-                        size: 22,
-                        color: fg,
+                      child: TweenAnimationBuilder<Color?>(
+                        tween: ColorTween(end: fg),
+                        duration: fgDur,
+                        builder: (_, c, _) => Icon(
+                          isSelected ? item.activeIcon : item.icon,
+                          size: 22,
+                          color: c,
+                        ),
                       ),
                     ),
                     if (item.label == 'Mensajes')
@@ -363,15 +362,19 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 AppSpacing.v4,
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    item.label,
-                    maxLines: 1,
-                    style: AppTypography.sans(
-                      fontSize: AppTypography.caption12,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      color: fg,
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(end: fg),
+                    duration: fgDur,
+                    builder: (_, c, _) => Text(
+                      item.label,
+                      maxLines: 1,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.caption12,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: c,
+                      ),
                     ),
                   ),
                 ),
@@ -430,13 +433,38 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: pillPad),
-                      child: Row(
+                      child: Stack(
+                        fit: StackFit.expand,
                         children: [
-                          for (var i = 0; i < leftCount; i++)
-                            buildItem(i, itemWidth),
-                          const SizedBox(width: centerSlot),
-                          for (var i = leftCount; i < navItems.length; i++)
-                            buildItem(i, itemWidth),
+                          // Resaltado unico que se desliza al destino activo.
+                          AnimatedPositioned(
+                            duration: disableAnimations
+                                ? Duration.zero
+                                : AppMotion.navSlide,
+                            curve: Curves.easeOutCubic,
+                            left:
+                                _selectedIndex * itemWidth +
+                                (_selectedIndex >= leftCount ? centerSlot : 0) +
+                                2,
+                            width: itemWidth - 4,
+                            top: 6,
+                            bottom: 6,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: activeColor.withValues(alpha: 0.16),
+                                borderRadius: AppRadius.br16,
+                              ),
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              for (var i = 0; i < leftCount; i++)
+                                buildItem(i, itemWidth),
+                              const SizedBox(width: centerSlot),
+                              for (var i = leftCount; i < navItems.length; i++)
+                                buildItem(i, itemWidth),
+                            ],
+                          ),
                         ],
                       ),
                     ),
