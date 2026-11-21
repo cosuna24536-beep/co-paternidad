@@ -10,4 +10,12 @@ void main() {
     final s = File('lib/services/notification_service.dart').readAsStringSync();
     expect(s, isNot(contains(r"Token obtenido: $token")));
   });
+  test('tiles Balance e Hijos de Inicio tienen accion', () {
+    final s = File('lib/screens/dashboard_screen.dart').readAsStringSync();
+    final i = s.indexOf('Widget _buildInsightRow');
+    final j = s.indexOf('Widget _buildInsightCard');
+    final row = s.substring(i, j);
+    expect('onTap:'.allMatches(row).length, 2);
+    expect(s, contains('VoidCallback? onTap'));
+  });
 }

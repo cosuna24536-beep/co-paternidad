@@ -1789,6 +1789,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             accent: const Color(0xFFEAF7F0),
             icon: Icons.account_balance_wallet_outlined,
             iconColor: const Color(0xFF1B9B7B),
+            onTap: () {
+              if (!MainScreen.switchTab(context, 2)) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+                );
+              }
+            },
           ),
         ),
         const SizedBox(width: 12),
@@ -1802,6 +1810,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             accent: const Color(0xFFFFF4EA),
             icon: Icons.favorite_border_rounded,
             iconColor: const Color(0xFFEF7B2D),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
           ),
         ),
       ],
@@ -1815,11 +1827,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required Color accent,
     required IconData icon,
     required Color iconColor,
+    VoidCallback? onTap,
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.all(AppSpacing.s16),
       decoration: BoxDecoration(
         color: theme.cardTheme.color ?? theme.colorScheme.surface,
@@ -1870,6 +1883,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ],
+      ),
+    );
+    if (onTap == null) return card;
+    return Semantics(
+      button: true,
+      label: '$title: $value',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.br24,
+        child: card,
       ),
     );
   }

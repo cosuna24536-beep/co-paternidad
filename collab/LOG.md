@@ -165,3 +165,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-20 · CC · Verificada rotacion llave Groq (Z649 activa en .env.api y en contenedor, /health 200, llamada a Groq 200). Sin commit.
 2026-11-20 | CC | 4 ajustes calendario: aviso turno (API), cancelar 1 dia, festivos por nombre, regimen por hijo; analyze 0, test 150/150; API sin desplegar, A55 sin verificar (adb install colgado) | commit [CC] 4 ajustes calendario
 2026-11-20 | CC | Auditoria parcial: allowBackup=false, npm audit fix, log FCM, reporte docs/auditoria-2026-11-20.md; analyze 0, test 152 | commit [CC] Auditoria
+2026-11-20 | CC | Auditoria fase 2: recorrido A55, gitleaks historial, BD sin RLS/superuser (propuesta), tiles Balance/Hijos corregidos; analyze 0, test 153 | commit [CC] Auditoria fase 2

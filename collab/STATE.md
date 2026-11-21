@@ -1,8 +1,11 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-20 · CC (verificacion rotacion llave Groq)
+Última actualización: 2026-11-20 · CC (auditoria fase 2)
 
-## Auditoria 2026-11-20 (CC, parcial)
+## Auditoria 2026-11-20 FASE 2 (CC, sin desplegar)
+Ver docs/auditoria-2026-11-20.md seccion FASE 2. A55 recorrido, gitleaks historial limpio (llave Groq vieja revocada), BD: API usa superusuario BYPASSRLS sin RLS (P1, propuesta), recuperar contrasena es stub (P1, decision), tiles Balance/Hijos corregidos. allowBackup verificado en A55. analyze 0, test 153. Falta: login/registro/onboarding (requieren cerrar sesion).
+
+## Auditoria 2026-11-20 (CC, parcial fase 1)
 Ver docs/auditoria-2026-11-20.md. Corregido local sin desplegar: allowBackup=false, npm audit fix (zod/fast-uri), log token FCM. Propuestas P1/P2 en el doc. Recorrido A55 solo Inicio; falta resto de pantallas, RLS BD y APK build con allowBackup nuevo.
 
 ## 4 ajustes calendario (2026-11-20, CC, SIN DESPLEGAR)
