@@ -9,16 +9,13 @@ import '../theme/app_theme.dart';
 
 Future<({String name, Uint8List bytes})?> _pickReceipt(String source) async {
   if (source == 'file') {
-    final result = await FilePicker.pickFiles(
+    final result = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
     );
     if (result == null) return null;
-    final f = result.files.single;
-    final bytes =
-        f.bytes ??
-        (f.path != null ? await XFile(f.path!).readAsBytes() : null);
-    return bytes == null ? null : (name: f.name, bytes: bytes);
+    final f = result;
+    return (name: f.name, bytes: await f.readAsBytes());
   }
   final picked = await ImagePicker().pickImage(
     source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,

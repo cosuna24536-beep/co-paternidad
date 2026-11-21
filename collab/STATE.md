@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-20 · CC (rediseno fase 2)
+Última actualización: 2026-11-21 · CC (AGP 9.0.1)
+
+## AGP 9.0.1 + plugins (2026-11-21, CC, local sin push)
+AGP 8.11.1 -> 9.0.1 (Gradle 9.1.0 sin cambio, Kotlin plugin 2.3.20). file_picker 11.0.2 -> 13.4.0 (API: pickFile + readAsBytes, sin withData), share_plus 12.0.2 -> 13.3.1, flutter_secure_storage 9.2.2 -> 10.0.0 (requerido por win32 de share_plus 13; sesion migra sola, quitado encryptedSharedPreferences). Flutter sigue forzando android.builtInKotlin=false y newDsl=false: in_app_review 2.0.12 (ultima), in_app_update 4.2.5 y purchases_flutter 9.16.2 aplican el plugin Kotlin viejo (purchases_flutter >=10.12 ya soporta built-in, no se subio por RevenueCat); firebase_* tambien lo aplican con flag false. Verificado: build apk --debug sin flag de salto OK, analyze 0, test 154. A55 (USB): arranca, sesion conservada, Inicio con datos, selector de archivos y hoja de compartir abren. AVISO: 'flutter build apk --debug' sin --target-platform dejo el APK sin libs nativas arm64 (libdartjni.so) y la app abria sin sesion; usar --target-platform android-arm64 para pruebas en A55.
 
 ## Correcciones UX-2/temas/donut (2026-11-21, CC, local sin push)
 Ver docs/rediseno-2026-11-20.md (Correcciones pendientes). Donut Tu 0% = datos (los 5 gastos los pago el otro), no bug. UX-2: Hero recibos (sin datos para verificar), 'Verificando' en PDF (verificado), haptica custodia y 'Calculando 50/50' (solo codigo, escriben en prod). Oscuro/paletas: bugs de contraste corregidos (IA, reporte, Saldar, Diario, onColor). analyze 0, test 154.

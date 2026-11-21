@@ -132,15 +132,14 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   }
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.pickFiles(
+    final result = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
     );
     if (result == null) return;
-    final f = result.files.single;
-    final bytes =
-        f.bytes ?? (f.path != null ? await XFile(f.path!).readAsBytes() : null);
-    if (bytes == null || !mounted) return;
+    final f = result;
+    final bytes = await f.readAsBytes();
+    if (!mounted) return;
     setState(() {
       _fileName = f.name;
       _fileBytes = bytes;

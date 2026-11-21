@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:image_picker/image_picker.dart';
 
 class FamilyAttachment {
   final Uint8List bytes;
@@ -16,21 +15,15 @@ class FamilyAttachment {
 }
 
 Future<FamilyAttachment?> pickFamilyAttachment() async {
-  final result = await FilePicker.pickFiles(
+  final result = await FilePicker.pickFile(
     type: FileType.custom,
-    allowMultiple: false,
-    withData: true,
     allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
   );
 
   if (result == null) return null;
-  final file = result.files.single;
+  final file = result;
 
-  Uint8List? bytes = file.bytes;
-  if (bytes == null && file.path != null) {
-    bytes = await XFile(file.path!).readAsBytes();
-  }
-  if (bytes == null) return null;
+  final Uint8List bytes = await file.readAsBytes();
 
   return FamilyAttachment(
     bytes: bytes,

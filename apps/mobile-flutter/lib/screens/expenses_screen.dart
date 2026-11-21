@@ -937,12 +937,12 @@ ${report['legalNotice']}
             }
 
             Future<void> pickEvidenceFile() async {
-              final result = await FilePicker.pickFiles(
+              final result = await FilePicker.pickFile(
                 type: FileType.custom,
                 allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
               );
-              if (result != null && result.files.isNotEmpty) {
-                final file = result.files.first;
+              if (result != null) {
+                final file = result;
                 Uint8List? bytes;
                 if (file.path != null) {
                   bytes = await XFile(file.path!).readAsBytes();
