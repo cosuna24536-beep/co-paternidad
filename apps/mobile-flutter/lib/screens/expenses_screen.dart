@@ -1,5 +1,6 @@
 import '../utils/money.dart';
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -24,6 +25,7 @@ import '../widgets/app_empty_state.dart';
 import '../widgets/filter_chips_bar.dart';
 import '../widgets/quick_actions_row.dart';
 import '../widgets/segmented_tabs.dart';
+import '../widgets/receipt_hero.dart';
 import '../widgets/split_donut.dart';
 import '../widgets/status_badge.dart';
 import '../widgets/expense_chart.dart';
@@ -365,6 +367,9 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             final totalSettled = (summary['totalSettled'] as num? ?? 0).toDouble();
             final totalPending = (summary['totalPending'] as num? ?? 0).toDouble();
             final expenses = report['expenses'] as List<dynamic>? ?? [];
+            final rcs = Theme.of(context).colorScheme;
+            final rdark = Theme.of(context).brightness == Brightness.dark;
+            final rwarn = rdark ? rcs.tertiary : Color.lerp(rcs.tertiary, Colors.black, 0.4)!;
 
             return AlertDialog(
               shape: RoundedRectangleBorder(borderRadius: AppRadius.br24),
@@ -389,7 +394,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         ),
                         Text(
                           'Documento de Apoyo y Transparencia',
-                          style: TextStyle(fontSize: 12, color: AppTheme.onSurfaceVariantLight),
+                          style: TextStyle(fontSize: 12, color: rcs.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -406,12 +411,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppTheme.backgroundLight,
+                          color: rdark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.fingerprint, size: 18, color: AppTheme.onSurfaceLight),
+                            Icon(Icons.fingerprint, size: 18, color: rcs.onSurface),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -420,7 +425,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                   fontSize: 12,
                                   fontFamily: 'monospace',
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.onSurfaceLight,
+                                  color: rcs.onSurface,
                                 ),
                               ),
                             ),
@@ -440,7 +445,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text('Registrado', style: TextStyle(fontSize: 12, color: AppTheme.primaryLight)),
+                                  Text('Registrado', style: TextStyle(fontSize: 12, color: rcs.primary)),
                                   const SizedBox(height: 4),
                                   Text(
                                     fmtMoney(totalExpenses, 2),
@@ -448,7 +453,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                     style: AppTypography.mono(
                                       fontWeight: FontWeight.w700,
                                       fontSize: AppTypography.body16,
-                                      color: AppTheme.primaryLight,
+                                      color: rcs.primary,
                                     ),
                                   ),
                                 ],
@@ -466,7 +471,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  const Text('Liquidado', style: TextStyle(fontSize: 12, color: Color(0xFF166534))),
+                                  Text('Liquidado', style: TextStyle(fontSize: 12, color: rcs.secondary)),
                                   const SizedBox(height: 4),
                                   Text(
                                     fmtMoney(totalSettled, 2),
@@ -474,7 +479,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                     style: AppTypography.mono(
                                       fontWeight: FontWeight.w700,
                                       fontSize: AppTypography.body16,
-                                      color: const Color(0xFF14532D),
+                                      color: rcs.secondary,
                                     ),
                                   ),
                                 ],
@@ -488,10 +493,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: totalPending > 0 ? AppTheme.tertiaryLight.withValues(alpha: 0.14) : AppTheme.backgroundLight,
+                          color: totalPending > 0 ? rcs.tertiary.withValues(alpha: 0.14) : (rdark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: totalPending > 0 ? const Color(0xFFFFEDD5) : AppTheme.outlineLight,
+                            color: totalPending > 0 ? rcs.tertiary.withValues(alpha: 0.35) : rcs.outlineVariant,
                           ),
                         ),
                         child: Row(
@@ -502,7 +507,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: totalPending > 0 ? const Color(0xFFC2410C) : AppTheme.onSurfaceVariantLight,
+                                color: totalPending > 0 ? rwarn : rcs.onSurfaceVariant,
                               ),
                             ),
                             Text(
@@ -511,7 +516,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               style: AppTypography.mono(
                                 fontSize: AppTypography.label14,
                                 fontWeight: FontWeight.w700,
-                                color: totalPending > 0 ? const Color(0xFF9A3412) : AppTheme.secondaryLight,
+                                color: totalPending > 0 ? rwarn : rcs.secondary,
                               ),
                             ),
                           ],
@@ -535,7 +540,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               Icon(
                                 isSettled ? Icons.check_circle_outline : Icons.schedule_outlined,
                                 size: 16,
-                                color: isSettled ? AppTheme.secondaryLight : const Color(0xFFEA580C),
+                                color: isSettled ? rcs.secondary : rcs.tertiary,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -564,7 +569,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       const SizedBox(height: 8),
                       Text(
                         report['legalNotice'] as String? ?? '',
-                        style: TextStyle(fontSize: 12, color: AppTheme.onSurfaceVariantLight, fontStyle: FontStyle.italic),
+                        style: TextStyle(fontSize: 12, color: rcs.onSurfaceVariant, fontStyle: FontStyle.italic),
                       ),
                     ],
                   ),
@@ -732,6 +737,13 @@ ${report['legalNotice']}
                   onTap: () async {
                     AppHaptics.selection();
                     Navigator.pop(sheetCtx);
+                    final stepMessenger = ScaffoldMessenger.of(context);
+                    stepMessenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Generando PDF...'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
                     try {
                       final path = await pdfReportService.downloadExpensesReportToDevice(
                         familyName: 'Familia CoParenting',
@@ -739,6 +751,19 @@ ${report['legalNotice']}
                         balance: balanceMap,
                         childName: childName,
                       );
+                      if (path != null) {
+                        stepMessenger.hideCurrentSnackBar();
+                        stepMessenger.showSnackBar(
+                          const SnackBar(
+                            content: Text('Verificando archivo...'),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
+                        final f = File(path);
+                        if (!await f.exists() || await f.length() == 0) {
+                          throw Exception('el archivo no se guardo correctamente');
+                        }
+                      }
                       AppHaptics.success();
                       if (mounted && path != null) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -962,7 +987,7 @@ ${report['legalNotice']}
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppTheme.backgroundLight,
+                          color: (Theme.of(context).brightness == Brightness.dark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -970,7 +995,7 @@ ${report['legalNotice']}
                           children: [
                             Text(
                               'Monto a saldar:',
-                              style: TextStyle(fontSize: 12, color: AppTheme.onSurfaceVariantLight),
+                              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
                             ),
                             const SizedBox(height: 4),
                             Text(
@@ -978,7 +1003,7 @@ ${report['legalNotice']}
                               style: AppTypography.mono(
                                 fontSize: AppTypography.title22,
                                 fontWeight: FontWeight.w700,
-                                color: AppTheme.onSurfaceLight,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -1014,16 +1039,16 @@ ${report['legalNotice']}
                             Expanded(
                               child: Text(
                                 selectedFileName!,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
-                                  color: Color(0xFF166534),
+                                  color: Theme.of(context).colorScheme.secondary,
                                   fontWeight: FontWeight.w500,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close, size: 18, color: Color(0xFF166534)),
+                              icon: Icon(Icons.close, size: 18, color: Theme.of(context).colorScheme.secondary),
                               tooltip: 'Quitar archivo adjunto',
                               onPressed: () {
                                 setStateDialog(() {
@@ -1045,16 +1070,16 @@ ${report['legalNotice']}
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.backgroundLight,
-                                  border: Border.all(color: AppTheme.outlineLight),
+                                  color: (Theme.of(context).brightness == Brightness.dark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight),
+                                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.camera_alt_outlined, size: 20, color: AppTheme.onSurfaceLight),
+                                    Icon(Icons.camera_alt_outlined, size: 20, color: Theme.of(context).colorScheme.onSurface),
                                     SizedBox(height: 4),
-                                    Text('Cámara', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.onSurfaceLight)),
+                                    Text('Cámara', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                                   ],
                                 ),
                               ),
@@ -1068,16 +1093,16 @@ ${report['legalNotice']}
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.backgroundLight,
-                                  border: Border.all(color: AppTheme.outlineLight),
+                                  color: (Theme.of(context).brightness == Brightness.dark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight),
+                                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.photo_outlined, size: 20, color: AppTheme.onSurfaceLight),
+                                    Icon(Icons.photo_outlined, size: 20, color: Theme.of(context).colorScheme.onSurface),
                                     SizedBox(height: 4),
-                                    Text('Galería', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.onSurfaceLight)),
+                                    Text('Galería', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                                   ],
                                 ),
                               ),
@@ -1091,16 +1116,16 @@ ${report['legalNotice']}
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.backgroundLight,
-                                  border: Border.all(color: AppTheme.outlineLight),
+                                  color: (Theme.of(context).brightness == Brightness.dark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight),
+                                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.attach_file, size: 20, color: AppTheme.onSurfaceLight),
+                                    Icon(Icons.attach_file, size: 20, color: Theme.of(context).colorScheme.onSurface),
                                     SizedBox(height: 4),
-                                    Text('Archivo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.onSurfaceLight)),
+                                    Text('Archivo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                                   ],
                                 ),
                               ),
@@ -1182,10 +1207,17 @@ ${report['legalNotice']}
                           }
                         },
                   child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                      ? const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            ),
+                            SizedBox(width: 8),
+                            Text('Calculando 50/50...'),
+                          ],
                         )
                       : const Text('Confirmar Pago'),
                 ),
@@ -1426,12 +1458,12 @@ ${report['legalNotice']}
                                 style: AppTypography.sans(
                                   fontWeight: FontWeight.w700,
                                   fontSize: AppTypography.label14,
-                                  color: Colors.white,
+                                  color: theme.colorScheme.onPrimary,
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: Colors.white,
+                                foregroundColor: theme.colorScheme.onPrimary,
                                 minimumSize: const Size(44, 48),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(
@@ -2551,6 +2583,13 @@ ${report['legalNotice']}
               const SizedBox(height: 16),
               const Divider(),
               const SizedBox(height: 8),
+              if (evidenceFileId != null &&
+                  isImageReceipt(evidenceFileName) &&
+                  familyService.familyId != null)
+                ReceiptHero(
+                  familyId: familyService.familyId!,
+                  fileId: evidenceFileId,
+                ),
               if (evidenceFileId != null) ...[
                 SizedBox(
                   width: double.infinity,

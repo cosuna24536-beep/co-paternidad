@@ -1,3 +1,4 @@
+import '../services/haptic_feedback_service.dart';
 import '../models/custody_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -406,8 +407,10 @@ class CustodyBanner extends StatelessWidget {
   Future<void> _confirmArrangement(BuildContext context) async {
     try {
       await familyService.confirmCustody();
+      AppHaptics.success();
       onRefresh?.call();
     } catch (e) {
+      AppHaptics.warning();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Error al confirmar. Intenta de nuevo.')),

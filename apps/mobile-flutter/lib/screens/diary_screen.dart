@@ -812,9 +812,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: isMother
-                            ? AppTheme.errorColor
-                            : AppTheme.primaryLight,
+                          color: isMother ? AppTheme.errorColor : theme.colorScheme.primary,
                         ),
                       ),
                     ),
@@ -974,9 +972,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: isMother
-                          ? AppTheme.errorColor
-                          : AppTheme.primaryLight,
+                      color: isMother ? AppTheme.errorColor : theme.colorScheme.primary,
                     ),
                   ),
                 ),
@@ -1021,9 +1017,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: isMother
-                          ? AppTheme.errorColor
-                          : AppTheme.primaryLight,
+                      color: isMother ? AppTheme.errorColor : theme.colorScheme.primary,
                     ),
                   ),
                 ),

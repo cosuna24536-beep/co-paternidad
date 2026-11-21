@@ -168,3 +168,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-20 | CC | Auditoria fase 2: recorrido A55, gitleaks historial, BD sin RLS/superuser (propuesta), tiles Balance/Hijos corregidos; analyze 0, test 153 | commit [CC] Auditoria fase 2
 2026-11-20 | CC | Rediseno fase 1: miles en importes, etiqueta familia, Saldar arriba (Inicio+Gastos) | commit [CC] Rediseno
 2026-11-20 | CC | Rediseno fase 2: tema global en tokens + 12 pantallas (Calendario, IA, Mensajes, Perfil, Custodia, Diario, Expediente, Escuela, Documentos, Bitacora, Ajustes); FAB Gastos y pildora plan; capturas dis2_*; analyze 0, test 154 | commit [CC] Rediseno fase 2
+2026-11-21 | CC | Correcciones: donut=datos, UX-2 (Hero recibos, Verificando PDF, haptica custodia, Calculando 50/50), contraste oscuro/paletas (IA, reporte, Saldar, Diario, onColor); capturas corr_*; analyze 0, test 154 | commit [CC] Correcciones UX-2 y temas

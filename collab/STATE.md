@@ -2,6 +2,9 @@
 
 Última actualización: 2026-11-20 · CC (rediseno fase 2)
 
+## Correcciones UX-2/temas/donut (2026-11-21, CC, local sin push)
+Ver docs/rediseno-2026-11-20.md (Correcciones pendientes). Donut Tu 0% = datos (los 5 gastos los pago el otro), no bug. UX-2: Hero recibos (sin datos para verificar), 'Verificando' en PDF (verificado), haptica custodia y 'Calculando 50/50' (solo codigo, escriben en prod). Oscuro/paletas: bugs de contraste corregidos (IA, reporte, Saldar, Diario, onColor). analyze 0, test 154.
+
 ## Rediseno visual fase 2 (2026-11-20, CC, local sin push)
 Ver docs/rediseno-2026-11-20.md (fase 2). Tema global en tokens (chips/segmentos/divisores/FAB) + Calendario, IA, Mensajes, Perfil, Custodia, Diario, Expediente, Escuela, Documentos, Bitacora, Ajustes; FAB Gastos y pildora plan resueltos. Referencias en asistente-local/analisis-dribbble-coparenting.md. Falta ver oscuro/otras paletas en A55. analyze 0, test 154.
 

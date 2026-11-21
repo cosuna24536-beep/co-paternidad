@@ -650,10 +650,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         fontWeight: FontWeight.w600,
                         color: (_remainingTrialCalls ?? 0) > 2
                             ? (isDark
-                                  ? AppTheme.primaryLight.withValues(alpha: 0.12)
+                                  ? AppTheme.primaryDark
                                   : AppTheme.primaryLight)
                             : (isDark
-                                  ? AppTheme.tertiaryLight.withValues(alpha: 0.14)
+                                  ? AppTheme.tertiaryDark
                                   : const Color(0xFF92400E)),
                       ),
                     ),

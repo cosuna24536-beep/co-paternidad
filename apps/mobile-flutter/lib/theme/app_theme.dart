@@ -82,6 +82,14 @@ class AppTypography {
 }
 
 class AppTheme {
+  /// Texto sobre un relleno de color: blanco si contrasta >= 3:1, si no oscuro.
+  /// La paleta de produccion siempre usa blanco (sin cambio de aspecto).
+  static Color onColor(Color bg) {
+    if (themeService.palette.id == AppPalettes.defaultId) return Colors.white;
+    final contrastWithWhite = 1.05 / (bg.computeLuminance() + 0.05);
+    return contrastWithWhite >= 3.0 ? Colors.white : const Color(0xFF0B1220);
+  }
+
   static PaletteColors get _l => themeService.palette.light;
   static PaletteColors get _d => themeService.palette.dark;
 
@@ -173,15 +181,15 @@ class AppTheme {
       colorScheme: ColorScheme(
         brightness: Brightness.light,
         primary: primaryLight,
-        onPrimary: Colors.white,
+        onPrimary: onColor(primaryLight),
         secondary: secondaryLight,
-        onSecondary: Colors.white,
+        onSecondary: onColor(secondaryLight),
         secondaryContainer: Color.alphaBlend(primaryLight.withValues(alpha: 0.14), surfaceLight),
         onSecondaryContainer: primaryLight,
         outlineVariant: outlineLight,
         surfaceContainerHighest: backgroundLight,
         tertiary: tertiaryLight,
-        onTertiary: Colors.white,
+        onTertiary: onColor(tertiaryLight),
         error: errorColor,
         onError: Colors.white,
         surface: surfaceLight,
@@ -197,7 +205,7 @@ class AppTheme {
       chipTheme: _chipTheme(primaryLight, outlineLight, onSurfaceVariantLight),
       dividerTheme: DividerThemeData(color: outlineLight, thickness: 1, space: 16),
       tabBarTheme: TabBarThemeData(dividerColor: outlineLight),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: primaryLight, foregroundColor: Colors.white),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: primaryLight, foregroundColor: onColor(primaryLight)),
       segmentedButtonTheme: _segmentedTheme(primaryLight, outlineLight, onSurfaceVariantLight),
       textTheme: GoogleFonts.interTextTheme().apply(
         bodyColor: onSurfaceLight,
@@ -213,7 +221,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: accentLight,
-          foregroundColor: Colors.white,
+          foregroundColor: onColor(accentLight),
           minimumSize: const Size(44, 48),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,
@@ -283,15 +291,15 @@ class AppTheme {
       colorScheme: ColorScheme(
         brightness: Brightness.dark,
         primary: primaryDark,
-        onPrimary: Colors.white,
+        onPrimary: onColor(primaryDark),
         secondary: secondaryDark,
-        onSecondary: Colors.white,
+        onSecondary: onColor(secondaryDark),
         secondaryContainer: Color.alphaBlend(primaryDark.withValues(alpha: 0.14), surfaceDark),
         onSecondaryContainer: primaryDark,
         outlineVariant: outlineDark,
         surfaceContainerHighest: backgroundDark,
         tertiary: tertiaryDark,
-        onTertiary: Colors.white,
+        onTertiary: onColor(tertiaryDark),
         error: errorColor,
         onError: Colors.white,
         surface: surfaceDark,
@@ -307,7 +315,7 @@ class AppTheme {
       chipTheme: _chipTheme(primaryDark, outlineDark, onSurfaceVariantDark),
       dividerTheme: DividerThemeData(color: outlineDark, thickness: 1, space: 16),
       tabBarTheme: TabBarThemeData(dividerColor: outlineDark),
-      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: primaryDark, foregroundColor: Colors.white),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: primaryDark, foregroundColor: onColor(primaryDark)),
       segmentedButtonTheme: _segmentedTheme(primaryDark, outlineDark, onSurfaceVariantDark),
       textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
         bodyColor: onSurfaceDark,
@@ -323,7 +331,7 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: accentDark,
-          foregroundColor: Colors.white,
+          foregroundColor: onColor(accentDark),
           minimumSize: const Size(44, 48),
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.br16,

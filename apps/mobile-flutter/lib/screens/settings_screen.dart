@@ -1147,6 +1147,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   );
                   try {
                     final data = await familyService.fetchDossier();
+                    messenger.hideCurrentSnackBar();
+                    messenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Verificando huella de integridad...'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                    if ((data['integrityHash'] ?? '').toString().isEmpty) {
+                      throw Exception('el expediente no trae huella de integridad');
+                    }
                     await PdfReportService().generateAndShareDossier(data);
                   } catch (e) {
                     if (!mounted) return;
