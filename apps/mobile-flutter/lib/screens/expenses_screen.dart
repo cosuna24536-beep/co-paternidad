@@ -1,3 +1,4 @@
+import '../utils/money.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -440,7 +441,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                   Text('Registrado', style: TextStyle(fontSize: 12, color: AppTheme.primaryLight)),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '\$${totalExpenses.toStringAsFixed(2)}',
+                                    fmtMoney(totalExpenses, 2),
                                     textAlign: TextAlign.right,
                                     style: AppTypography.mono(
                                       fontWeight: FontWeight.w700,
@@ -466,7 +467,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                   const Text('Liquidado', style: TextStyle(fontSize: 12, color: Color(0xFF166534))),
                                   const SizedBox(height: 4),
                                   Text(
-                                    '\$${totalSettled.toStringAsFixed(2)}',
+                                    fmtMoney(totalSettled, 2),
                                     textAlign: TextAlign.right,
                                     style: AppTypography.mono(
                                       fontWeight: FontWeight.w700,
@@ -503,7 +504,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                               ),
                             ),
                             Text(
-                              '\$${totalPending.toStringAsFixed(2)} MXN',
+                              '${fmtMoney(totalPending, 2)} MXN',
                               textAlign: TextAlign.right,
                               style: AppTypography.mono(
                                 fontSize: AppTypography.label14,
@@ -545,7 +546,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 ),
                               ),
                               Text(
-                                '\$${amt.toStringAsFixed(2)}',
+                                fmtMoney(amt, 2),
                                 textAlign: TextAlign.right,
                                 style: AppTypography.mono(
                                   fontSize: AppTypography.caption12,
@@ -577,12 +578,12 @@ Folio: $folio
 Generado por: ${report['generatedBy']}
 Fecha: ${DateTime.now().toLocal().toString().split('.')[0]}
 ----------------------------------------------
-Total Registrado: \$${totalExpenses.toStringAsFixed(2)} MXN
-Total Liquidado:  \$${totalSettled.toStringAsFixed(2)} MXN
-Saldo Pendiente:  \$${totalPending.toStringAsFixed(2)} MXN
+Total Registrado: ${fmtMoney(totalExpenses, 2)} MXN
+Total Liquidado:  ${fmtMoney(totalSettled, 2)} MXN
+Saldo Pendiente:  ${fmtMoney(totalPending, 2)} MXN
 ----------------------------------------------
 Partidas:
-${expenses.map((e) => "- ${e['description']}: \$${(e['amountMXN'] as num? ?? 0).toStringAsFixed(2)} MXN [${e['status'] == 'settled' ? 'LIQUIDADO' : 'PENDIENTE'}]").join('\n')}
+${expenses.map((e) => "- ${e['description']}: ${fmtMoney((e['amountMXN'] as num? ?? 0), 2)} MXN [${e['status'] == 'settled' ? 'LIQUIDADO' : 'PENDIENTE'}]").join('\n')}
 ==============================================
 ${report['legalNotice']}
 ''';
@@ -882,7 +883,7 @@ ${report['legalNotice']}
 
     final isSingle = expenseId != null;
     final titleText = isSingle ? 'Liquidar Gasto' : 'Saldar Deuda Total';
-    final amountText = amount != null ? '\$${amount.toStringAsFixed(2)} MXN' : '';
+    final amountText = amount != null ? '${fmtMoney(amount, 2)} MXN' : '';
 
     showDialog(
       context: context,
@@ -1336,7 +1337,7 @@ ${report['legalNotice']}
                                 alignment: Alignment.centerLeft,
                                 child: Text(
                                   _isBalanceVisible
-                                      ? '\$${(theyOwe - iOwe).abs().toStringAsFixed(0)}'
+                                      ? fmtMoney((theyOwe - iOwe).abs(), 0)
                                       : '***',
                                   textAlign: TextAlign.left,
                                   style: AppTypography.mono(
@@ -1378,7 +1379,7 @@ ${report['legalNotice']}
                                 context,
                                 'Te deben',
                                 _isBalanceVisible
-                                    ? '\$${theyOwe.toStringAsFixed(2)}'
+                                    ? fmtMoney(theyOwe, 2)
                                     : '***',
                                 isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                                 Icons.arrow_downward,
@@ -1390,7 +1391,7 @@ ${report['legalNotice']}
                                 context,
                                 'Tú debes',
                                 _isBalanceVisible
-                                    ? '\$${iOwe.toStringAsFixed(2)}'
+                                    ? fmtMoney(iOwe, 2)
                                     : '***',
                                 isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C),
                                 Icons.arrow_upward,
@@ -1399,6 +1400,34 @@ ${report['legalNotice']}
                           ],
                         ),
                         AppSpacing.v12,
+                        if (iOwe > 0) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
+                              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                              label: Text(
+                                'Saldar ${fmtMoney(iOwe, 2)} MXN vía SPEI / CoDi',
+                                style: AppTypography.sans(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: AppTypography.label14,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: theme.colorScheme.primary,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(44, 48),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: AppRadius.br16,
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+                              ),
+                            ),
+                          ),
+                          AppSpacing.v12,
+                        ],
                         AppSegmentedTabs<ExpenseView>(
                           values: ExpenseView.values,
                           value: _view,
@@ -1444,8 +1473,8 @@ ${report['legalNotice']}
                                 children: [
                                   Text(
                                     _view == ExpenseView.balance
-                                        ? 'Reparto: aporte total \$${totalSpent.toStringAsFixed(0)}'
-                                        : 'Gasto por categoría: \$${totalSpent.toStringAsFixed(0)}',
+                                        ? 'Reparto: aporte total ${fmtMoney(totalSpent, 0)}'
+                                        : 'Gasto por categoría: ${fmtMoney(totalSpent, 0)}',
                                     style: AppTypography.sans(
                                       fontSize: AppTypography.caption12,
                                       color: isDark
@@ -1475,34 +1504,6 @@ ${report['legalNotice']}
                         AppSpacing.v12,
                         ExpenseChart(expenses: _expenses, myUserId: myUserId),
                         AppSpacing.v12,
-                        if (iOwe > 0) ...[
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
-                              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
-                              label: Text(
-                                'Saldar \$${iOwe.toStringAsFixed(2)} MXN vía SPEI / CoDi',
-                                style: AppTypography.sans(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: AppTypography.label14,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size(44, 48),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: AppRadius.br16,
-                                ),
-                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
-                              ),
-                            ),
-                          ),
-                          AppSpacing.v12,
-                        ],
                         Row(
                           children: [
                             Expanded(
@@ -1799,7 +1800,7 @@ ${report['legalNotice']}
                             expense: expense as Map<String, dynamic>,
                             title: expense['description'] ?? 'Gasto',
                             subtitle: isMine ? 'Tú pagaste' : 'Otro pagó',
-                            amount: '\$${amount.toStringAsFixed(2)}',
+                            amount: fmtMoney(amount, 2),
                             icon: Icons.receipt,
                             color: isMine
                                 ? theme.colorScheme.primary
@@ -1939,7 +1940,7 @@ ${report['legalNotice']}
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    amount == null ? '-' : '\$${amount.toStringAsFixed(2)}',
+                    amount == null ? '-' : fmtMoney(amount, 2),
                     style: AppTypography.mono(
                       fontWeight: FontWeight.bold,
                       fontSize: AppTypography.body16,
@@ -2063,7 +2064,7 @@ ${report['legalNotice']}
   String _breakdownLine(Map<dynamic, dynamic> e, bool isMine, bool isSettled) {
     final other = expenseOtherShare(e);
     final pctOther = 100 - expenseSplitPctA(e);
-    final share = '\$${other.toStringAsFixed(2)} ($pctOther%)';
+    final share = '${fmtMoney(other, 2)} ($pctOther%)';
     if (isSettled) return 'Liquidado · parte del otro $share';
     return isMine ? 'Te deben $share' : 'Debes $share';
   }
@@ -2369,7 +2370,7 @@ ${report['legalNotice']}
                     ),
                   ),
                   Text(
-                    '\$${halfAmount.toStringAsFixed(2)} MXN',
+                    '${fmtMoney(halfAmount, 2)} MXN',
                     textAlign: TextAlign.right,
                     style: AppTypography.mono(
                       fontSize: AppTypography.label14,
@@ -2702,7 +2703,7 @@ ${report['legalNotice']}
                       );
                     },
                     icon: const Icon(Icons.payments_outlined, color: Colors.white),
-                    label: Text('Liquidar mi parte (\$${halfAmount.toStringAsFixed(2)} MXN)'),
+                    label: Text('Liquidar mi parte (${fmtMoney(halfAmount, 2)} MXN)'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.secondaryLight,
                       foregroundColor: Colors.white,

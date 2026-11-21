@@ -1,3 +1,4 @@
+import '../utils/money.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -89,7 +90,7 @@ Future<Map<String, dynamic>?> pickExpenseWithoutReceipt(
               minTileHeight: 56,
               leading: const Icon(Icons.receipt_long_outlined),
               title: Text((e['description'] ?? 'Gasto').toString()),
-              subtitle: Text('\$${expenseAmount(e).toStringAsFixed(2)}'),
+              subtitle: Text(fmtMoney(expenseAmount(e), 2)),
               onTap: () => Navigator.pop(ctx, Map<String, dynamic>.from(e)),
             ),
         ],

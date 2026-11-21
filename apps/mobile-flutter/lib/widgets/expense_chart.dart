@@ -1,3 +1,4 @@
+import '../utils/money.dart';
 import 'package:flutter/material.dart';
 import '../models/expense_stats.dart';
 import '../theme/app_theme.dart';
@@ -62,7 +63,7 @@ class _ExpenseChartState extends State<ExpenseChart> {
               ),
             ),
             Text(
-              '\$${total.toStringAsFixed(0)}',
+              fmtMoney(total, 0),
               style: AppTypography.mono(
                 fontSize: AppTypography.label14,
                 fontWeight: FontWeight.w700,
@@ -140,7 +141,7 @@ class _Bars extends StatelessWidget {
     double h(double v) => peak <= 0 || v <= 0 ? 0 : (v / peak * maxH).clamp(3, maxH);
     return Semantics(
       label:
-          '${bucket.label}: tú \$${bucket.mine.toStringAsFixed(0)}, otro \$${bucket.other.toStringAsFixed(0)}',
+          '${bucket.label}: tú ${fmtMoney(bucket.mine, 0)}, otro ${fmtMoney(bucket.other, 0)}',
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [

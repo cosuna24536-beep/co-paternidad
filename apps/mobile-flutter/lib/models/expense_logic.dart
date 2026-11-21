@@ -1,3 +1,4 @@
+import '../utils/money.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -278,7 +279,7 @@ class FamilyAlert {
   });
 }
 
-String _money(double v) => '\$${v.toStringAsFixed(2)}';
+String _money(double v) => fmtMoney(v, 2);
 
 String _ymd(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -421,7 +422,7 @@ Map<String, dynamic> computeExpenseBalance(
 
 /// Texto de la tarjeta Balance de Inicio: saldo neto real.
 String balanceInsightLabel(double theyOwe, double iOwe) {
-  String money(double v) => '\$${v.toStringAsFixed(v % 1 == 0 ? 0 : 2)}';
+  String money(double v) => fmtMoney(v, v % 1 == 0 ? 0 : 2);
   final net = theyOwe - iOwe;
   if (net.abs() < 0.005) return 'Al corriente';
   return net > 0 ? 'Te deben ${money(net)}' : 'Debes ${money(-net)}';

@@ -1,3 +1,4 @@
+import '../utils/money.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -468,8 +469,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           Flexible(
                             child: Text(
                               _hasFamily
-                                  ? 'Familia sincronizada'
-                                  : 'Sin familia configurada',
+                                  ? 'Familia'
+                                  : 'Sin familia',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.inter(
@@ -1080,7 +1081,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final pendingAmount = owed > 0
         ? owed
         : open.fold<double>(0, (t, e) => t + expenseAmount(e));
-    String money(double v) => '\$${v.toStringAsFixed(v % 1 == 0 ? 0 : 2)}';
+    String money(double v) => fmtMoney(v, v % 1 == 0 ? 0 : 2);
     void openCalendar() => Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => const CalendarScreen()),

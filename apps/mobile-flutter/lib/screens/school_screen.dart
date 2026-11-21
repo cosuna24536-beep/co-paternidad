@@ -1,3 +1,4 @@
+import '../utils/money.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_motion_extras.dart';
 import '../widgets/shimmer_loader.dart';
@@ -155,10 +156,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 children: [
                   Text('Concepto: $title', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   const SizedBox(height: 4),
-                  Text('Monto total escolar: \$${amount.toStringAsFixed(2)} MXN', style: const TextStyle(fontSize: 14)),
+                  Text('Monto total escolar: ${fmtMoney(amount, 2)} MXN', style: const TextStyle(fontSize: 14)),
                   const SizedBox(height: 4),
                   Text(
-                    'Corresponde a cada padre (50%): \$${half.toStringAsFixed(2)} MXN',
+                    'Corresponde a cada padre (50%): ${fmtMoney(half, 2)} MXN',
                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green, fontSize: 14),
                   ),
                 ],
