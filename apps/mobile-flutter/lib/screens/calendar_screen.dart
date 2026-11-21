@@ -1382,11 +1382,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ? bottomInset - 20
                     : (bottomInset > 0 ? bottomInset + 72 : 80),
               ),
-              child: FloatingActionButton.extended(
+              child: FloatingActionButton(
                 heroTag: null,
-                icon: const Icon(Icons.add),
-                label: const Text('Nuevo Evento'),
+                tooltip: 'Nuevo evento',
                 onPressed: _showAddEventDialog,
+                child: const Icon(Icons.add),
               ),
             ),
     );

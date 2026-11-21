@@ -603,7 +603,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey[300],
+                    color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
@@ -614,10 +614,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEE2E2),
+                      color: AppTheme.errorColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.emergency_rounded, color: Color(0xFFDC2626), size: 26),
+                    child: Icon(Icons.emergency_rounded, color: AppTheme.errorColor, size: 26),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -650,8 +650,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFFBEB),
-                          border: Border.all(color: AppTheme.tertiaryLight.withValues(alpha: 0.14)),
+                          color: AppTheme.tertiaryLight.withValues(alpha: 0.12),
+                          border: Border.all(color: AppTheme.tertiaryLight.withValues(alpha: 0.35)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -660,21 +660,21 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                             Row(
                               children: [
                                 Icon(Icons.warning_amber_rounded, size: 18, color: AppTheme.tertiaryLight),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Alergias Conocidas',
-                                  style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF92400E)),
+                                  style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
                             if (_allergies.isEmpty)
-                              const Text('Sin alergias registradas actualmente.', style: TextStyle(fontSize: 14, color: Color(0xFF78350F)))
+                              Text('Sin alergias registradas actualmente.', style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface))
                             else
                               ..._allergies.map((a) => Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Text('• ${a['name']} (${a['severity']?.toString().toUpperCase() ?? 'LEVE'}) ${a['notes'] != null ? "- ${a['notes']}" : ""}',
-                                  style: const TextStyle(fontSize: 14, color: Color(0xFF78350F), fontWeight: FontWeight.w600),
+                                  style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
                                 ),
                               )),
                           ],
@@ -684,8 +684,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0FDF4),
-                          border: Border.all(color: const Color(0xFFBBF7D0)),
+                          color: AppTheme.secondaryLight.withValues(alpha: 0.12),
+                          border: Border.all(color: AppTheme.secondaryLight.withValues(alpha: 0.35)),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -694,16 +694,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                             Row(
                               children: [
                                 Icon(Icons.vaccines, size: 18, color: AppTheme.secondaryLight),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Historial de Vacunación',
-                                  style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF166534)),
+                                  style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
                             if (_vaccines.isEmpty)
-                              const Text('Sin vacunas registradas.', style: TextStyle(fontSize: 14, color: Color(0xFF166534)))
+                              Text('Sin vacunas registradas.', style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface))
                             else
                               ..._vaccines.map((v) {
                                 final rawName = v['vaccine_name'] ?? v['name'];
@@ -715,7 +715,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
                                   child: Text('✓ $vName$dateInfo',
-                                    style: const TextStyle(fontSize: 14, color: Color(0xFF166534)),
+                                    style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
                                   ),
                                 );
                               }),
@@ -862,6 +862,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           indicatorColor: isDark ? theme.colorScheme.primary : AppTheme.primaryLight,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
+          dividerColor: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
           tabs: const [
             Tab(icon: Icon(Icons.dashboard_outlined, size: 18), text: 'Resumen'),
             Tab(
@@ -875,7 +876,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.medical_services_outlined, color: Color(0xFFDC2626)),
+            icon: Icon(Icons.medical_services_outlined, color: AppTheme.errorColor),
             tooltip: 'Ficha de Emergencia',
             onPressed: _showEmergencyMedicalCard,
           ),
@@ -1147,8 +1148,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       child: _buildMetricChip(
                         label: 'Alergias graves',
                         value: severeAllergies.toString(),
-                        color: isDark ? const Color(0xFFF87171) : const Color(0xFFBA1A1A),
-                        bg: isDark ? const Color(0xFF451A1A).withValues(alpha: 0.5) : const Color(0xFFFFE9E9),
+                        color: AppTheme.errorColor,
+                        bg: AppTheme.errorColor.withValues(alpha: isDark ? 0.2 : 0.12),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1156,8 +1157,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       child: _buildMetricChip(
                         label: 'Próximas dosis',
                         value: nextVaccines.toString(),
-                        color: isDark ? AppTheme.tertiaryDark : const Color(0xFF825100),
-                        bg: isDark ? const Color(0xFF452E0B).withValues(alpha: 0.5) : const Color(0xFFFFF1D6),
+                        color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
+                        bg: (isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight).withValues(alpha: isDark ? 0.2 : 0.14),
                       ),
                     ),
                   ],

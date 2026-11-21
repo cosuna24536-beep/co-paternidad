@@ -1,6 +1,5 @@
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
-import 'tactile_3d_button.dart';
 
 /// Tarjeta ilustrada y accionable para estados vacíos amigables en la app.
 class EmptyStateCard extends StatelessWidget {
@@ -91,50 +90,17 @@ class EmptyStateCard extends StatelessWidget {
           ),
           if (actionLabel != null && onActionPressed != null) ...[
             SizedBox(height: isCompact ? 12 : 16),
-            Tactile3DButton(
-              onTap: onActionPressed,
-              borderRadius: 16,
-              depth: 2.8,
-              padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? 16 : 24,
-                vertical: isCompact ? 12 : 12,
-              ),
-              constraints: const BoxConstraints(minHeight: 48),
-              backgroundColor: color,
-              borderColor: Color.alphaBlend(
-                Colors.white.withValues(alpha: isDark ? 0.20 : 0.40),
-                color,
-              ),
-              highlightColor: Colors.white.withValues(alpha: 0.35),
-              shadowColor: Color.alphaBlend(
-                Colors.black.withValues(alpha: isDark ? 0.50 : 0.30),
-                color,
-              ),
-              semanticLabel: actionLabel,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.add_rounded,
-                    size: 19,
-                    color: (isDark && accentColor == null)
-                        ? AppTheme.backgroundDark
-                        : Colors.white,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    actionLabel!,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
-                      letterSpacing: 0.2,
-                      color: (isDark && accentColor == null)
-                          ? AppTheme.backgroundDark
-                          : Colors.white,
-                    ),
-                  ),
-                ],
+            ElevatedButton.icon(
+              onPressed: onActionPressed,
+              icon: const Icon(Icons.add_rounded, size: 19),
+              label: Text(actionLabel!),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: color,
+                foregroundColor: (isDark && accentColor == null)
+                    ? AppTheme.backgroundDark
+                    : Colors.white,
+                minimumSize: const Size(0, 48),
+                padding: EdgeInsets.symmetric(horizontal: isCompact ? 16 : 24),
               ),
             ),
           ],

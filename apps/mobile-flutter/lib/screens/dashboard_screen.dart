@@ -503,11 +503,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(
-                                          0xFF7C3AED,
-                                        ).withValues(alpha: 0.3)
-                                      : const Color(0xFFF3E8FF),
+                                  color: (isDark
+                                          ? AppTheme.primaryDark
+                                          : AppTheme.primaryLight)
+                                      .withValues(alpha: isDark ? 0.25 : 0.12),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Text(
@@ -516,8 +515,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                     color: isDark
-                                        ? const Color(0xFFA78BFA)
-                                        : const Color(0xFF7C3AED),
+                                        ? AppTheme.primaryDark
+                                        : AppTheme.primaryLight,
                                   ),
                                 ),
                               );

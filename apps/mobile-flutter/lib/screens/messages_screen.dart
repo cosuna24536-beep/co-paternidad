@@ -216,10 +216,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
               radius: 26,
               backgroundColor: isAI
                   ? theme.colorScheme.primary.withValues(alpha: 0.1)
-                  : Colors.green.withValues(alpha: 0.1),
+                  : theme.colorScheme.secondary.withValues(alpha: 0.1),
               child: Icon(
                 isAI ? Icons.smart_toy : Icons.family_restroom,
-                color: isAI ? theme.colorScheme.primary : Colors.green,
+                color: isAI ? theme.colorScheme.primary : theme.colorScheme.secondary,
               ),
             ),
             if (isAI)

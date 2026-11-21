@@ -26,6 +26,7 @@ class VaultScreen extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 32 : 32),
         crossAxisSpacing: 16.0,
         mainAxisSpacing: 16.0,
+        childAspectRatio: 1.15,
         children: [
           _buildVaultCard(
             context,

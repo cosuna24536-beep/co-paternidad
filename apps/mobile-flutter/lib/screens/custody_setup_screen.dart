@@ -189,7 +189,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
       appBar: AppBar(
         title: Text(widget.childId != null
             ? 'Régimen de ${widget.childName ?? 'hijo/a'}'
-            : widget.isChangeRequest ? 'Solicitar Cambio' : 'Régimen de Custodia'),
+            : widget.isChangeRequest ? 'Solicitar cambio de régimen' : 'Régimen de Custodia'),
         centerTitle: true,
       ),
       body: SafeArea(

@@ -1,5 +1,6 @@
 import '../utils/money.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_empty_state.dart';
 import '../widgets/app_motion_extras.dart';
 import '../widgets/shimmer_loader.dart';
 import 'dart:async';
@@ -142,7 +143,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
           children: [
             Text(
               '¿Deseas enviar este pago escolar al registro de Gastos compartidos?',
-              style: TextStyle(color: Colors.grey.shade700, fontSize: 14),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
             ),
             const SizedBox(height: 12),
             Container(
@@ -160,7 +161,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Corresponde a cada padre (50%): ${fmtMoney(half, 2)} MXN',
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green, fontSize: 14),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.secondary, fontSize: 14),
                   ),
                 ],
               ),
@@ -198,7 +199,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              backgroundColor: Colors.green.shade700,
+              backgroundColor: Theme.of(context).colorScheme.secondary,
               content: const Text(
                 '✓ Gasto escolar dividido y registrado en Finanzas familiares.',
               ),
@@ -572,7 +573,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 final item = _items[i] as Map<String, dynamic>;
                 final cat = item['category'] as String? ?? 'otro';
                 final (icon, color) =
-                    _categoryIcons[cat] ?? (Icons.folder, Colors.grey);
+                    _categoryIcons[cat] ?? (Icons.folder, Theme.of(context).colorScheme.onSurfaceVariant);
                 final isPago = cat == 'pago';
                 final status = item['status'] as String? ?? 'pendiente';
                 final isAcknowledged = status == 'visto' || status == 'pagado';
@@ -585,8 +586,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
                     borderRadius: BorderRadius.circular(12),
                     side: BorderSide(
                       color: isAcknowledged
-                          ? Colors.green.shade200
-                          : Colors.grey.shade200,
+                          ? Theme.of(context).colorScheme.secondary.withValues(alpha: 0.4)
+                          : (Theme.of(context).brightness == Brightness.dark
+                              ? AppTheme.outlineDark
+                              : AppTheme.outlineLight),
                     ),
                   ),
                   child: Padding(
@@ -619,17 +622,17 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                   Row(
                                     children: [
                                       if (item['event_date'] != null) ...[
-                                        const Icon(
+                                        Icon(
                                           Icons.event,
                                           size: 13,
-                                          color: Colors.grey,
+                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
                                           _formatDate(item['event_date']),
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: Colors.grey.shade600,
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                         const SizedBox(width: 8),
@@ -639,7 +642,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                           'Por: ${item['creator_name']}',
                                           style: TextStyle(
                                             fontSize: 12,
-                                            color: Colors.grey.shade500,
+                                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                     ],
@@ -648,9 +651,9 @@ class _SchoolScreenState extends State<SchoolScreen> {
                               ),
                             ),
                             IconButton(
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.delete_outline,
-                                color: Colors.grey,
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 size: 20,
                               ),
                               padding: EdgeInsets.zero,
@@ -665,7 +668,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                             item['description'] as String,
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey.shade800,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                               height: 1.3,
                             ),
                           ),
@@ -758,14 +761,14 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 color: isExpenseSplit
                                     ? Colors.blue.shade50
                                     : isAcknowledged
-                                    ? Colors.green.shade50
+                                    ? Theme.of(context).colorScheme.secondary
                                     : Colors.orange.shade50,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: isExpenseSplit
                                       ? Colors.blue.shade200
                                       : isAcknowledged
-                                      ? Colors.green.shade300
+                                      ? Theme.of(context).colorScheme.secondary
                                       : Colors.orange.shade300,
                                 ),
                               ),
@@ -782,7 +785,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     color: isExpenseSplit
                                         ? Colors.blue.shade700
                                         : isAcknowledged
-                                        ? Colors.green.shade700
+                                        ? Theme.of(context).colorScheme.secondary
                                         : Colors.orange.shade800,
                                   ),
                                   const SizedBox(width: 4),
@@ -798,7 +801,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                       color: isExpenseSplit
                                           ? Colors.blue.shade800
                                           : isAcknowledged
-                                          ? Colors.green.shade800
+                                          ? Theme.of(context).colorScheme.secondary
                                           : Colors.orange.shade900,
                                     ),
                                   ),
@@ -822,7 +825,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     : Icons.check,
                                 size: 14,
                                 color: isAcknowledged
-                                    ? Colors.grey.shade600
+                                    ? Theme.of(context).colorScheme.onSurfaceVariant
                                     : AppTheme.primaryLight,
                               ),
                               label: Text(
@@ -832,7 +835,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isAcknowledged
-                                      ? Colors.grey.shade600
+                                      ? Theme.of(context).colorScheme.onSurfaceVariant
                                       : AppTheme.primaryLight,
                                 ),
                               ),
@@ -842,10 +845,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: isExpenseSplit
-                                      ? Colors.grey.shade300
+                                      ? Theme.of(context).colorScheme.onSurfaceVariant
                                       : AppTheme.primaryLight,
                                   foregroundColor: isExpenseSplit
-                                      ? Colors.grey.shade700
+                                      ? Theme.of(context).colorScheme.onSurfaceVariant
                                       : Colors.white,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
@@ -887,23 +890,13 @@ class _SchoolScreenState extends State<SchoolScreen> {
   Widget _buildEmptyState(String title, String body) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(32, 32, 32, 96),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.school_outlined, size: 60, color: Colors.grey.shade300),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              body,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
-              textAlign: TextAlign.center,
-            ),
-          ],
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 96),
+        child: AppEmptyState(
+          icon: Icons.school_outlined,
+          title: title,
+          message: body,
+          actionLabel: 'Agregar registro',
+          onAction: _showAddDialog,
         ),
       ),
     );
@@ -924,7 +917,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 60, color: Colors.grey.shade300),
+              Icon(icon, size: 60, color: Theme.of(context).colorScheme.onSurfaceVariant),
               const SizedBox(height: 16),
               Text(
                 title,
@@ -937,7 +930,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
               Text(
                 body,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
               ),
               if (actionLabel != null && onAction != null) ...[
                 const SizedBox(height: 16),

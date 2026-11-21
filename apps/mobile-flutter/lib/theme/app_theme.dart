@@ -125,6 +125,47 @@ class AppTheme {
     Color(0xFF94A3B8),
   ];
 
+  /// Chips y segmentos con seleccion en tono primario (antes heredaban el verde secundario).
+  static ChipThemeData _chipTheme(Color primary, Color outline, Color muted) {
+    return ChipThemeData(
+      backgroundColor: Colors.transparent,
+      selectedColor: primary.withValues(alpha: 0.12),
+      checkmarkColor: primary,
+      side: BorderSide(color: outline),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
+      labelStyle: AppTypography.sans(
+        fontSize: AppTypography.label14,
+        fontWeight: FontWeight.w500,
+        color: muted,
+      ),
+      secondaryLabelStyle: AppTypography.sans(
+        fontSize: AppTypography.label14,
+        fontWeight: FontWeight.w600,
+        color: primary,
+      ),
+    );
+  }
+
+  static SegmentedButtonThemeData _segmentedTheme(
+    Color primary,
+    Color outline,
+    Color muted,
+  ) {
+    return SegmentedButtonThemeData(
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected)
+              ? primary.withValues(alpha: 0.12)
+              : Colors.transparent,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? primary : muted,
+        ),
+        side: WidgetStatePropertyAll(BorderSide(color: outline)),
+      ),
+    );
+  }
+
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
@@ -135,6 +176,10 @@ class AppTheme {
         onPrimary: Colors.white,
         secondary: secondaryLight,
         onSecondary: Colors.white,
+        secondaryContainer: Color.alphaBlend(primaryLight.withValues(alpha: 0.14), surfaceLight),
+        onSecondaryContainer: primaryLight,
+        outlineVariant: outlineLight,
+        surfaceContainerHighest: backgroundLight,
         tertiary: tertiaryLight,
         onTertiary: Colors.white,
         error: errorColor,
@@ -149,6 +194,11 @@ class AppTheme {
         TargetPlatform.iOS: AppPageTransitionsBuilder(),
       }),
       scaffoldBackgroundColor: backgroundLight,
+      chipTheme: _chipTheme(primaryLight, outlineLight, onSurfaceVariantLight),
+      dividerTheme: DividerThemeData(color: outlineLight, thickness: 1, space: 16),
+      tabBarTheme: TabBarThemeData(dividerColor: outlineLight),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: primaryLight, foregroundColor: Colors.white),
+      segmentedButtonTheme: _segmentedTheme(primaryLight, outlineLight, onSurfaceVariantLight),
       textTheme: GoogleFonts.interTextTheme().apply(
         bodyColor: onSurfaceLight,
         displayColor: onSurfaceLight,
@@ -236,6 +286,10 @@ class AppTheme {
         onPrimary: Colors.white,
         secondary: secondaryDark,
         onSecondary: Colors.white,
+        secondaryContainer: Color.alphaBlend(primaryDark.withValues(alpha: 0.14), surfaceDark),
+        onSecondaryContainer: primaryDark,
+        outlineVariant: outlineDark,
+        surfaceContainerHighest: backgroundDark,
         tertiary: tertiaryDark,
         onTertiary: Colors.white,
         error: errorColor,
@@ -250,6 +304,11 @@ class AppTheme {
         TargetPlatform.iOS: AppPageTransitionsBuilder(),
       }),
       scaffoldBackgroundColor: backgroundDark,
+      chipTheme: _chipTheme(primaryDark, outlineDark, onSurfaceVariantDark),
+      dividerTheme: DividerThemeData(color: outlineDark, thickness: 1, space: 16),
+      tabBarTheme: TabBarThemeData(dividerColor: outlineDark),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(backgroundColor: primaryDark, foregroundColor: Colors.white),
+      segmentedButtonTheme: _segmentedTheme(primaryDark, outlineDark, onSurfaceVariantDark),
       textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
         bodyColor: onSurfaceDark,
         displayColor: onSurfaceDark,

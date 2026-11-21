@@ -743,16 +743,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final isPlus = sub?.hasAiAccess ?? false;
     final isTrial = sub?.isTrialing ?? false;
 
+    final planAccent = isDark ? AppTheme.primaryDark : AppTheme.primaryLight;
     final badgeColor = isTrial
-        ? const Color(0xFF7C3AED)
+        ? planAccent
         : (sub?.hasAccess ?? false)
-        ? const Color(0xFF027A48)
+        ? AppTheme.secondaryLight
         : AppTheme.onSurfaceVariantLight;
 
     final badgeBg = isTrial
-        ? const Color(0xFFF3E8FF)
+        ? planAccent.withValues(alpha: 0.12)
         : (sub?.hasAccess ?? false)
-        ? const Color(0xFFECFDF3)
+        ? AppTheme.secondaryLight.withValues(alpha: 0.12)
         : (isDark ? AppTheme.outlineDark : AppTheme.backgroundLight);
 
     return Container(
@@ -761,7 +762,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         borderRadius: AppRadius.br24,
         border: Border.all(
           color: (isPlus || isTrial)
-              ? const Color(0xFF7C3AED).withValues(alpha: 0.35)
+              ? planAccent.withValues(alpha: 0.35)
               : (isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
           width: (isPlus || isTrial) ? 1.5 : 1.0,
         ),
@@ -782,7 +783,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: (isPlus || isTrial)
-                            ? const Color(0xFF7C3AED).withValues(alpha: 0.12)
+                            ? planAccent.withValues(alpha: 0.12)
                             : AppTheme.primaryLight.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -791,7 +792,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ? Icons.auto_awesome
                             : Icons.workspace_premium,
                         color: (isPlus || isTrial)
-                            ? const Color(0xFF7C3AED)
+                            ? planAccent
                             : AppTheme.primaryLight,
                         size: 24,
                       ),
@@ -857,22 +858,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       value: (sub.trialDaysLeft / 7.0).clamp(0.0, 1.0),
                       backgroundColor: isDark
                           ? AppTheme.outlineDark
-                          : const Color(0xFFEDE9FE),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        Color(0xFF7C3AED),
-                      ),
+                          : planAccent.withValues(alpha: 0.15),
+                      valueColor: AlwaysStoppedAnimation<Color>(planAccent),
                       minHeight: 6,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${sub.trialDaysLeft} de 7 días de prueba restantes',
+                    '${sub.trialDaysLeft} de 7 días7 días de prueba restantes',
                     style: AppTypography.mono(
                       fontSize: AppTypography.caption12,
                       fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? const Color(0xFFA78BFA)
-                          : const Color(0xFF6D28D9),
+                      color: planAccent,
                     ),
                   ),
                 ],

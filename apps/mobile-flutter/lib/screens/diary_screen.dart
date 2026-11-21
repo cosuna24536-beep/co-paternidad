@@ -760,7 +760,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     CircleAvatar(
                       radius: 17,
                       backgroundColor: isMother
-                          ? const Color(0xFFFCE4EC)
+                          ? AppTheme.errorColor.withValues(alpha: 0.12)
                           : AppTheme.primaryLight.withValues(alpha: 0.12),
                       child: Text(
                         initial,
@@ -768,7 +768,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                           color: isMother
-                              ? const Color(0xFFC2185B)
+                              ? AppTheme.errorColor
                               : AppTheme.primaryLight,
                         ),
                       ),
@@ -803,7 +803,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       ),
                       decoration: BoxDecoration(
                         color: isMother
-                            ? const Color(0xFFFCE4EC)
+                            ? AppTheme.errorColor.withValues(alpha: 0.12)
                             : AppTheme.primaryLight.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -813,7 +813,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: isMother
-                            ? const Color(0xFFC2185B)
+                            ? AppTheme.errorColor
                             : AppTheme.primaryLight,
                         ),
                       ),
@@ -905,7 +905,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                                         : Icons.favorite_border_rounded,
                                     size: 20,
                                     color: _isLiked
-                                        ? Colors.red
+                                        ? AppTheme.errorColor
                                         : theme.colorScheme.outline,
                                   ),
                                 ),
@@ -916,7 +916,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.red,
+                                      color: AppTheme.errorColor,
                                     ),
                                   ),
                                 ],
@@ -967,7 +967,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                 CircleAvatar(
                   radius: 17,
                   backgroundColor: isMother
-                      ? const Color(0xFFFCE4EC)
+                      ? AppTheme.errorColor.withValues(alpha: 0.12)
                       : AppTheme.primaryLight.withValues(alpha: 0.12),
                   child: Text(
                     initial,
@@ -975,7 +975,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                       color: isMother
-                          ? const Color(0xFFC2185B)
+                          ? AppTheme.errorColor
                           : AppTheme.primaryLight,
                     ),
                   ),
@@ -1012,7 +1012,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                   ),
                   decoration: BoxDecoration(
                     color: isMother
-                        ? const Color(0xFFFCE4EC)
+                        ? AppTheme.errorColor.withValues(alpha: 0.12)
                         : AppTheme.primaryLight.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1022,7 +1022,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: isMother
-                          ? const Color(0xFFC2185B)
+                          ? AppTheme.errorColor
                           : AppTheme.primaryLight,
                     ),
                   ),
@@ -1091,7 +1091,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                                   : Icons.favorite_border_rounded,
                               size: 20,
                               color: _isLiked
-                                  ? Colors.red
+                                  ? AppTheme.errorColor
                                   : theme.colorScheme.outline,
                             ),
                             if (_isLiked) ...[
@@ -1101,7 +1101,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Colors.red,
+                                  color: AppTheme.errorColor,
                                 ),
                               ),
                             ],
@@ -1295,7 +1295,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               ElevatedButton(
                 onPressed: () => Navigator.pop(ctx, true),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
+                  backgroundColor: AppTheme.errorColor,
                   foregroundColor: Colors.white,
                 ),
                 child: const Text('Descartar'),
@@ -1343,7 +1343,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.grey.withAlpha(25),
+                color: AppTheme.outlineLight.withAlpha(120),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(

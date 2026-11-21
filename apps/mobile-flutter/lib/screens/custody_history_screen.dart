@@ -93,7 +93,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error al exportar reporte: $e'),
-          backgroundColor: Colors.red.shade800,
+          backgroundColor: AppTheme.errorColor,
         ),
       );
     } finally {
@@ -129,13 +129,6 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
           style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
         ),
         actions: [
-          IconButton(
-            tooltip: 'Exportar Reporte Pericial PDF',
-            icon: _isExporting
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : Icon(Icons.picture_as_pdf_rounded, color: AppTheme.secondaryDark),
-            onPressed: _isExporting ? null : _exportPdfReport,
-          ),
           IconButton(
             tooltip: 'Actualizar',
             icon: const Icon(Icons.refresh_rounded),
@@ -200,7 +193,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
         boxShadow: [
@@ -215,10 +208,10 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _buildMetricStat('Acuerdos', '$acceptedCount', AppTheme.secondaryDark, isDark),
-          Container(width: 1, height: 32, color: isDark ? Colors.grey.shade700 : Colors.grey.shade300),
+          Container(width: 1, height: 32, color: (isDark ? AppTheme.outlineDark : AppTheme.outlineLight)),
           _buildMetricStat('Solicitudes', '${_swaps.length}', AppTheme.primaryDark, isDark),
-          Container(width: 1, height: 32, color: isDark ? Colors.grey.shade700 : Colors.grey.shade300),
-          _buildMetricStat('Entregas', '$confirmedCheckins', const Color(0xFF8B5CF6), isDark),
+          Container(width: 1, height: 32, color: (isDark ? AppTheme.outlineDark : AppTheme.outlineLight)),
+          _buildMetricStat('Entregas', '$confirmedCheckins', AppTheme.tertiaryDark, isDark),
         ],
       ),
     );
@@ -241,7 +234,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
           style: GoogleFonts.inter(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+            color: (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
           ),
         ),
       ],
@@ -360,7 +353,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         badgeText = 'Aceptado';
         break;
       case 'rejected':
-        badgeColor = const Color(0xFFEF4444);
+        badgeColor = AppTheme.errorColor;
         badgeText = 'Rechazado';
         break;
       case 'counter_proposed':
@@ -368,11 +361,11 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         badgeText = 'Contrapropuesta';
         break;
       case 'expired':
-        badgeColor = Colors.grey;
+        badgeColor = AppTheme.onSurfaceVariantLight;
         badgeText = 'Expirado';
         break;
       case 'cancelled':
-        badgeColor = Colors.grey;
+        badgeColor = AppTheme.onSurfaceVariantLight;
         badgeText = 'Cancelado';
         break;
       default:
@@ -384,9 +377,9 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppTheme.outlineDark : Colors.grey.shade200),
+        border: Border.all(color: (isDark ? AppTheme.outlineDark : AppTheme.outlineLight)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -407,7 +400,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
               ),
               Text(
                 'Solicitó: $requester',
-                style: TextStyle(fontSize: 12, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600),
+                style: TextStyle(fontSize: 12, color: (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
               ),
             ],
           ),
@@ -424,7 +417,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
             const SizedBox(height: 4),
             Text(
               'Motivo: "$reason"',
-              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
             ),
           ],
           if (hash != null && hash.isNotEmpty) ...[
@@ -442,7 +435,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                 decoration: BoxDecoration(
                   color: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
+                  border: Border.all(color: AppTheme.outlineLight),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -451,10 +444,10 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                     const SizedBox(width: 4),
                     Text(
                       'Firma SHA-256: ${hash.substring(0, 14)}...',
-                      style: GoogleFonts.jetBrainsMono(fontSize: 12, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+                      style: GoogleFonts.jetBrainsMono(fontSize: 12, color: (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.copy_rounded, size: 11, color: Colors.grey),
+                    Icon(Icons.copy_rounded, size: 11, color: AppTheme.onSurfaceVariantLight),
                   ],
                 ),
               ),
@@ -485,9 +478,9 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isDark ? AppTheme.surfaceDark : Colors.white,
+        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isDark ? AppTheme.outlineDark : Colors.grey.shade200),
+        border: Border.all(color: (isDark ? AppTheme.outlineDark : AppTheme.outlineLight)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,7 +507,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
               ),
               Text(
                 'Por: $userName',
-                style: TextStyle(fontSize: 12, color: isDark ? Colors.grey.shade400 : Colors.grey.shade600),
+                style: TextStyle(fontSize: 12, color: (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
               ),
             ],
           ),

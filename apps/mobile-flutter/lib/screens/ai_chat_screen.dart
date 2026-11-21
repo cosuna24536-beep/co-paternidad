@@ -1117,9 +1117,10 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF3B0764)
-                            : const Color(0xFFF3E8FF),
+                        color: (isDark
+                                ? AppTheme.primaryDark
+                                : AppTheme.primaryLight)
+                            .withValues(alpha: isDark ? 0.25 : 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -1128,9 +1129,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                           Icon(
                             Icons.send_rounded,
                             size: 13,
-                            color: isDark
-                                ? const Color(0xFFD8B4FE)
-                                : const Color(0xFF7E22CE),
+                            color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -1138,9 +1137,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: isDark
-                                  ? const Color(0xFFD8B4FE)
-                                  : const Color(0xFF7E22CE),
+                              color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                             ),
                           ),
                         ],

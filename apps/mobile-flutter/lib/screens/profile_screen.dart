@@ -331,90 +331,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 24),
           const Text(
-            'Apariencia',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        themeService.isDarkMode
-                            ? Icons.dark_mode_rounded
-                            : Icons.light_mode_rounded,
-                        color: themeService.isDarkMode
-                            ? Colors.amber
-                            : AppTheme.primaryLight,
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          'Tema de la aplicación',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
-                      segments: const [
-                        ButtonSegment(
-                          value: ThemeMode.light,
-                          icon: Icon(Icons.wb_sunny_outlined, size: 16),
-                          label: Text('Claro', style: TextStyle(fontSize: 12)),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.dark,
-                          icon: Icon(Icons.nightlight_round, size: 16),
-                          label: Text('Oscuro', style: TextStyle(fontSize: 12)),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto, size: 16),
-                          label: Text('Sistema', style: TextStyle(fontSize: 12)),
-                        ),
-                      ],
-                      selected: {themeService.themeMode},
-                      onSelectionChanged: (newSelection) {
-                        HapticFeedback.lightImpact();
-                        themeService.setThemeMode(newSelection.first);
-                        setState(() {});
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Paleta de colores',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                  const SizedBox(height: 8),
-                  for (final p in AppPalettes.all)
-                    _PaletteTile(
-                      palette: p,
-                      selected: themeService.palette.id == p.id,
-                      dark: themeService.isDark(context),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        themeService.setPalette(p);
-                        setState(() {});
-                      },
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
             'Seguridad y Acceso',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
@@ -585,6 +501,90 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onChanged: (val) => _toggleCustodyReminder(val),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'Apariencia',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        themeService.isDarkMode
+                            ? Icons.dark_mode_rounded
+                            : Icons.light_mode_rounded,
+                        color: themeService.isDarkMode
+                            ? Colors.amber
+                            : AppTheme.primaryLight,
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Tema de la aplicación',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.wb_sunny_outlined, size: 16),
+                          label: Text('Claro', style: TextStyle(fontSize: 12)),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.nightlight_round, size: 16),
+                          label: Text('Oscuro', style: TextStyle(fontSize: 12)),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto, size: 16),
+                          label: Text('Sistema', style: TextStyle(fontSize: 12)),
+                        ),
+                      ],
+                      selected: {themeService.themeMode},
+                      onSelectionChanged: (newSelection) {
+                        HapticFeedback.lightImpact();
+                        themeService.setThemeMode(newSelection.first);
+                        setState(() {});
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Paleta de colores',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  ),
+                  const SizedBox(height: 8),
+                  for (final p in AppPalettes.all)
+                    _PaletteTile(
+                      palette: p,
+                      selected: themeService.palette.id == p.id,
+                      dark: themeService.isDark(context),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        themeService.setPalette(p);
+                        setState(() {});
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),

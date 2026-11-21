@@ -47,6 +47,8 @@ class ExpensesScreen extends StatefulWidget {
 
 class _ExpensesScreenState extends State<ExpensesScreen> {
   bool _isBalanceVisible = true;
+  // El boton Registrar Gasto solo aparece tras bajar de la grafica (no la tapa).
+  bool _fabVisible = false;
   bool _isLoading = true;
   List<dynamic> _expenses = [];
   List<Map<String, dynamic>> _children = [];
@@ -1232,6 +1234,12 @@ ${report['legalNotice']}
           ],
         ),
         actions: [
+          if (_expenses.isNotEmpty)
+            IconButton(
+              icon: Icon(Icons.add_circle_outline, color: theme.colorScheme.primary),
+              tooltip: 'Registrar gasto',
+              onPressed: _showAddExpenseDialog,
+            ),
           IconButton(
             icon: Icon(Icons.refresh, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
             tooltip: 'Actualizar',
@@ -1259,7 +1267,14 @@ ${report['legalNotice']}
           ),
         ],
       ),
-      body: _isLoading
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (n) {
+          if (n.metrics.axis != Axis.vertical || n.depth != 0) return false;
+          final show = n.metrics.pixels > 480;
+          if (show != _fabVisible) setState(() => _fabVisible = show);
+          return false;
+        },
+        child: _isLoading
           ? Padding(
               padding: const EdgeInsets.all(16),
               child: ListView(
@@ -1823,7 +1838,8 @@ ${report['legalNotice']}
               ),
             ),
           ),
-      floatingActionButton: _expenses.isEmpty
+      ),
+      floatingActionButton: (_expenses.isEmpty || !_fabVisible)
           ? null
           : Padding(
               padding: EdgeInsets.only(

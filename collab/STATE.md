@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-20 · CC (auditoria fase 2)
+Última actualización: 2026-11-20 · CC (rediseno fase 2)
+
+## Rediseno visual fase 2 (2026-11-20, CC, local sin push)
+Ver docs/rediseno-2026-11-20.md (fase 2). Tema global en tokens (chips/segmentos/divisores/FAB) + Calendario, IA, Mensajes, Perfil, Custodia, Diario, Expediente, Escuela, Documentos, Bitacora, Ajustes; FAB Gastos y pildora plan resueltos. Referencias en asistente-local/analisis-dribbble-coparenting.md. Falta ver oscuro/otras paletas en A55. analyze 0, test 154.
 
 ## Rediseno visual fase 1 (2026-11-20, CC, local sin push)
 Ver docs/rediseno-2026-11-20.md. Inicio y Gastos: importes con miles (fmtMoney), etiqueta familia, Saldar sube bajo balance. Resto de pantallas pendiente. analyze 0, test 154.
