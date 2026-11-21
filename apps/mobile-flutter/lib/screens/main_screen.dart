@@ -305,11 +305,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     const leftCount = 2;
     final disableAnimations = AppMotion.reduced(context);
 
-    Widget buildItem(int index) {
+    Widget buildItem(int index, double itemWidth) {
       final item = navItems[index];
       final isSelected = _selectedIndex == index;
       final fg = isSelected ? activeColor : inactiveColor;
-      return Expanded(
+      return SizedBox(
+        width: itemWidth,
         child: TouchableScale(
           onTap: () => _onItemTapped(index),
           scaleDown: 0.96,
@@ -388,95 +389,92 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         AppSpacing.s16,
         bottomInset > 0 ? bottomInset + AppSpacing.s4 : AppSpacing.s16,
       ),
-      child: SizedBox(
-        height: pillHeight + lift,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: pillHeight,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: pillColor,
-                  borderRadius: BorderRadius.circular(pillHeight / 2),
-                  border: isDark
-                      ? Border.all(color: AppTheme.outlineDark, width: 1)
-                      : null,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(
-                        alpha: isDark ? 0.45 : 0.22,
-                      ),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.s8,
-                  ),
-                  child: Row(
-                    children: [
-                      // Mitades iguales: el boton central queda al centro exacto.
-                      Expanded(
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < leftCount; i++) buildItem(i),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: centerSlot),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            for (var i = leftCount; i < navItems.length; i++)
-                              buildItem(i),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: TouchableScale(
-                  onTap: _onRegisterExpense,
-                  scaleDown: 0.94,
-                  semanticLabel: 'Registrar gasto',
-                  child: Container(
-                    width: centerSize + 2 * centerRing,
-                    height: centerSize + 2 * centerRing,
-                    padding: const EdgeInsets.all(centerRing),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Todos los destinos con el mismo ancho; el boton central queda en el
+          // hueco entre el ultimo destino izquierdo y el primero derecho.
+          const pillPad = AppSpacing.s8;
+          final itemWidth =
+              (constraints.maxWidth - 2 * pillPad - centerSlot) /
+              navItems.length;
+          final centerLeft =
+              pillPad +
+              leftCount * itemWidth +
+              (centerSlot - (centerSize + 2 * centerRing)) / 2;
+          return SizedBox(
+            height: pillHeight + lift,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: pillHeight,
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: pageBg,
-                      shape: BoxShape.circle,
+                      color: pillColor,
+                      borderRadius: BorderRadius.circular(pillHeight / 2),
+                      border: isDark
+                          ? Border.all(color: AppTheme.outlineDark, width: 1)
+                          : null,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.45 : 0.22,
+                          ),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
-                    child: DecoratedBox(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: pillPad),
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < leftCount; i++)
+                            buildItem(i, itemWidth),
+                          const SizedBox(width: centerSlot),
+                          for (var i = leftCount; i < navItems.length; i++)
+                            buildItem(i, itemWidth),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  left: centerLeft,
+                  child: TouchableScale(
+                    onTap: _onRegisterExpense,
+                    scaleDown: 0.94,
+                    semanticLabel: 'Registrar gasto',
+                    child: Container(
+                      width: centerSize + 2 * centerRing,
+                      height: centerSize + 2 * centerRing,
+                      padding: const EdgeInsets.all(centerRing),
                       decoration: BoxDecoration(
-                        color: accent,
+                        color: pageBg,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.receipt_long_rounded,
-                        size: 28,
-                        color: AppTheme.onColor(accent),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: accent,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.receipt_long_rounded,
+                          size: 28,
+                          color: AppTheme.onColor(accent),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

@@ -249,3 +249,7 @@ Respaldo: servidor-ubuntu:~/coparenting/backups_manual/pre_deploy_auditoria_2026
 Verif: healthy, 0 reinicios, /health 200 local (:8080) y publico/Caddy, swap respond/custody/events 401 sin token, 0 errores 5xx.
 Confirmado en prod (familia de prueba 8a7e, datos restaurados/borrados): aceptar intercambio = 200 'accepted' y crea evento 'entrega' (antes 500); GET custody resuelve today_turno en alternating_weeks y en custom con config.cycle; POST events type 'visita' se acepta y GET core/events lo devuelve como type.
 Pendiente: nada de este tema (falta rotar llave Groq).
+
+## Barra pildora: verificacion de paletas y ancho (2026-11-21, CC)
+Hecho: main_screen.dart usa LayoutBuilder; 5 destinos del mismo ancho, boton central en el hueco entre 2.o y 3.o. Paletas secundarias (claro/oscuro) OK sin tocar tokens. Capturas docs/nav2/nav2_antes_* / nav2_despues_*. analyze 0, test verde. Solo local, sin push.
+Pendiente: nada de este tema.
