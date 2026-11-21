@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-21 · CC (pendientes finales)
+Última actualización: 2026-11-21 · CC (barra pildora)
+
+## Barra de navegacion pildora (2026-11-21, CC, local sin push)
+Ver docs/rediseno-2026-11-20.md (Barra de navegacion). Pildora flotante + boton central elevado Registrar Gasto (accent del tema, tokens; oscuro y claro). FAB viejo de Gastos quitado; boton central abre el formulario via ExpensesScreen.openAddExpense. Archivos: main_screen.dart, expenses_screen.dart. Verificado en A55 claro y oscuro (nav_*). analyze 0, test 155.
 
 ## Pendientes finales (2026-11-21, CC, local sin push)
 Ver docs/rediseno-2026-11-20.md (Pendientes finales). Hero de recibos verificado en A55; arreglados 3 bugs (subida sin content-type = ningun comprobante subia, miniatura no salia, dialogo en blanco). Gasto de prueba creado y BORRADO por SQL (datos previos intactos). Haptica custodia: no verificable (no hay propuesta pendiente; requeriria alterar prod). 'Calculando 50/50': solo codigo (red cortada, falla al instante). Oscuro/paletas: 4 paletas x Salud/Escuela/Boveda/Diario sin defectos; hardcodes naranja de Inicio a tokens. vitest API: 36/41, los 5 fallos son red-teaming con llave Groq revocada en .env.test. analyze 0, test 155.

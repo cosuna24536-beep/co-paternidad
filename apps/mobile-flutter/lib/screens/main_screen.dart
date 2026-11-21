@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:animations/animations.dart';
 import '../app_features.dart';
@@ -44,7 +43,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _chatPushSub = NotificationService().chatPushes.stream.listen((_) => _refreshUnread());
+    _chatPushSub = NotificationService().chatPushes.stream.listen(
+      (_) => _refreshUnread(),
+    );
     _refreshUnread();
     _maybeShowTrialToast();
   }
@@ -80,7 +81,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       final day = (7 - left + 1).clamp(1, 7);
       showProgressToast(
         context,
-        message: 'Prueba gratis: día $day de 7. Te avisamos 2 días antes del cobro.',
+        message:
+            'Prueba gratis: día $day de 7. Te avisamos 2 días antes del cobro.',
         icon: Icons.hourglass_top_rounded,
         duration: const Duration(seconds: 6),
         staticProgress: day / 7,
@@ -166,9 +168,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget _buildNavigationRail(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final activeColor = isDark
-        ? AppTheme.primaryDark
-        : AppTheme.primaryLight;
+    final activeColor = isDark ? AppTheme.primaryDark : AppTheme.primaryLight;
     final inactiveColor = isDark
         ? AppTheme.onSurfaceVariantDark
         : AppTheme.onSurfaceVariantLight;
@@ -196,7 +196,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight,
+            color: isDark
+                ? AppTheme.surfaceElevatedDark
+                : AppTheme.backgroundLight,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
@@ -237,14 +239,39 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// Registrar Gasto (accion principal): abre el formulario de la pestana Gastos.
+  void _onRegisterExpense() {
+    const expensesIndex = 2;
+    if (_selectedIndex != expensesIndex) _onItemTapped(expensesIndex);
+    // La pestana se monta en el siguiente frame y registra su hook en initState.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ExpensesScreen.openAddExpense?.call();
+    });
+  }
+
   Widget _buildFloatingDock(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final inactiveColor = isDark
+    // Pildora: elevada en oscuro; en claro toma el tono oscuro de la paleta
+    // (color de texto del tema) para que siempre sea legible.
+    final pillColor = isDark
+        ? AppTheme.surfaceElevatedDark
+        : AppTheme.onSurfaceLight;
+    final onPill = isDark
         ? AppTheme.onSurfaceVariantDark
-        : AppTheme.onSurfaceVariantLight;
+        : AppTheme.surfaceLight;
+    final inactiveColor = onPill.withValues(alpha: isDark ? 1 : 0.72);
+    final activeColor = isDark ? AppTheme.accentDark : AppTheme.surfaceLight;
+    final accent = isDark ? AppTheme.accentDark : AppTheme.accentLight;
+    final pageBg = theme.scaffoldBackgroundColor;
+
+    const pillHeight = 68.0;
+    const centerSize = 62.0;
+    const centerRing = 4.0;
+    const lift = 20.0; // cuanto sobresale el boton central sobre la pildora
+    const centerSlot = centerSize + 2 * centerRing + 8;
 
     final navItems = <_NavItemData>[
       const _NavItemData(
@@ -274,148 +301,181 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         label: 'Mensajes',
       ),
     ];
+    // Dos destinos a la izquierda del boton central y el resto a la derecha.
+    const leftCount = 2;
+    final disableAnimations = AppMotion.reduced(context);
 
-    return Container(
-      color: Colors.transparent,
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.s12,
-        0,
-        AppSpacing.s12,
-        bottomInset > 0 ? bottomInset + AppSpacing.s4 : AppSpacing.s12,
-      ),
-      child: ClipRRect(
-        borderRadius: AppRadius.br24,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+    Widget buildItem(int index) {
+      final item = navItems[index];
+      final isSelected = _selectedIndex == index;
+      final fg = isSelected ? activeColor : inactiveColor;
+      return Expanded(
+        child: TouchableScale(
+          onTap: () => _onItemTapped(index),
+          scaleDown: 0.96,
+          semanticLabel:
+              '${item.label}, pestaña ${index + 1} de ${navItems.length}',
+          semanticSelected: isSelected,
           child: Container(
-            padding: const EdgeInsets.all(AppSpacing.s8),
+            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s4),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xF21C1E22) : const Color(0xF8FFFFFF),
-              borderRadius: AppRadius.br24,
-              border: Border.all(
-                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-                width: 1.0,
-              ),
+              color: isSelected
+                  ? activeColor.withValues(alpha: 0.16)
+                  : Colors.transparent,
+              borderRadius: AppRadius.br16,
             ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final disableAnimations = AppMotion.reduced(context);
-                final slot = box.maxWidth / navItems.length;
-                final primary = isDark ? AppTheme.accentDark : AppTheme.accentLight;
-                return Stack(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    AnimatedPositioned(
+                    AnimatedScale(
+                      scale: (isSelected && !disableAnimations) ? 1.12 : 1.0,
                       duration: disableAnimations
                           ? Duration.zero
                           : AppMotion.navSlide,
                       curve: AppMotion.spring,
-                      left: slot * _selectedIndex,
-                      top: 0,
-                      bottom: 0,
-                      width: slot,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: primary.withValues(alpha: 0.18),
-                          borderRadius: AppRadius.br16,
-                        ),
+                      child: Icon(
+                        isSelected ? item.activeIcon : item.icon,
+                        size: 22,
+                        color: fg,
                       ),
                     ),
-                    Row(
-                      children: List.generate(navItems.length, (index) {
-                        final item = navItems[index];
-                        final isSelected = _selectedIndex == index;
-                        final itemFgColor = isSelected
-                            ? primary
-                            : inactiveColor;
-                        return Expanded(
-                          child: TouchableScale(
-                            onTap: () => _onItemTapped(index),
-                            scaleDown: 0.96,
-                            semanticLabel:
-                                '${item.label}, pestaña ${index + 1} de ${navItems.length}',
-                            semanticSelected: isSelected,
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                minHeight: 48,
-                                minWidth: 48,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: AppSpacing.s8,
-                                  horizontal: AppSpacing.s4,
-                                ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Stack(
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                    AnimatedScale(
-                                      scale: (isSelected && !disableAnimations)
-                                          ? 1.18
-                                          : 1.0,
-                                      duration: disableAnimations
-                                          ? Duration.zero
-                                          : AppMotion.navSlide,
-                                      curve: AppMotion.spring,
-                                      child: TweenAnimationBuilder<Color?>(
-                                        tween: ColorTween(end: itemFgColor),
-                                        duration: disableAnimations
-                                            ? Duration.zero
-                                            : const Duration(milliseconds: 200),
-                                        builder: (context, c, _) => Icon(
-                                          isSelected
-                                              ? item.activeIcon
-                                              : item.icon,
-                                          size: 20,
-                                          color: c,
-                                        ),
-                                      ),
-                                    ),
-                                        if (item.label == 'Mensajes')
-                                          Positioned(
-                                            top: -6,
-                                            right: -10,
-                                            child: IgnorePointer(
-                                              child: CountBadge(
-                                                count: _unread,
-                                                color: theme.colorScheme.error,
-                                                textColor:
-                                                    theme.colorScheme.onError,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                    AppSpacing.v4,
-                                    FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        item.label,
-                                        maxLines: 1,
-                                        style: AppTypography.sans(
-                                          fontSize: AppTypography.caption12,
-                                          fontWeight: isSelected
-                                              ? FontWeight.w600
-                                              : FontWeight.w400,
-                                          color: itemFgColor,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                    if (item.label == 'Mensajes')
+                      Positioned(
+                        top: -6,
+                        right: -10,
+                        child: IgnorePointer(
+                          child: CountBadge(
+                            count: _unread,
+                            color: theme.colorScheme.error,
+                            textColor: theme.colorScheme.onError,
                           ),
-                        );
-                      }),
-                    ),
+                        ),
+                      ),
                   ],
-                );
-              },
+                ),
+                AppSpacing.v4,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    item.label,
+                    maxLines: 1,
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.caption12,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                      color: fg,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        0,
+        AppSpacing.s16,
+        bottomInset > 0 ? bottomInset + AppSpacing.s4 : AppSpacing.s16,
+      ),
+      child: SizedBox(
+        height: pillHeight + lift,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: pillHeight,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: pillColor,
+                  borderRadius: BorderRadius.circular(pillHeight / 2),
+                  border: isDark
+                      ? Border.all(color: AppTheme.outlineDark, width: 1)
+                      : null,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.45 : 0.22,
+                      ),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s8,
+                  ),
+                  child: Row(
+                    children: [
+                      // Mitades iguales: el boton central queda al centro exacto.
+                      Expanded(
+                        child: Row(
+                          children: [
+                            for (var i = 0; i < leftCount; i++) buildItem(i),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: centerSlot),
+                      Expanded(
+                        child: Row(
+                          children: [
+                            for (var i = leftCount; i < navItems.length; i++)
+                              buildItem(i),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: TouchableScale(
+                  onTap: _onRegisterExpense,
+                  scaleDown: 0.94,
+                  semanticLabel: 'Registrar gasto',
+                  child: Container(
+                    width: centerSize + 2 * centerRing,
+                    height: centerSize + 2 * centerRing,
+                    padding: const EdgeInsets.all(centerRing),
+                    decoration: BoxDecoration(
+                      color: pageBg,
+                      shape: BoxShape.circle,
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: accent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.receipt_long_rounded,
+                        size: 28,
+                        color: AppTheme.onColor(accent),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

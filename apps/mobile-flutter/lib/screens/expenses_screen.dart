@@ -43,15 +43,19 @@ enum ExpenseView { balance, category }
 class ExpensesScreen extends StatefulWidget {
   const ExpensesScreen({super.key});
 
+  /// Lo registra la pestana Gastos mientras esta montada; el boton central
+  /// de la barra (MainScreen) lo usa para abrir el formulario de gasto.
+  static VoidCallback? openAddExpense;
+
   @override
   State<ExpensesScreen> createState() => _ExpensesScreenState();
 }
 
 class _ExpensesScreenState extends State<ExpensesScreen> {
   bool _isBalanceVisible = true;
-  // El boton Registrar Gasto solo aparece tras bajar de la grafica (no la tapa).
-  bool _fabVisible = false;
   bool _isLoading = true;
+  // El boton central de la barra pidio registrar gasto antes de terminar la carga.
+  bool _pendingAdd = false;
   List<dynamic> _expenses = [];
   List<Map<String, dynamic>> _children = [];
   Map<String, dynamic>? _balance;
@@ -102,6 +106,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   @override
   void initState() {
     super.initState();
+    ExpensesScreen.openAddExpense = _requestAddExpense;
     _loadExpenses();
     // Auto-refresh pasivo en segundo plano optimizado para batería (60 segundos)
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
@@ -111,8 +116,19 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
 
   @override
   void dispose() {
+    if (ExpensesScreen.openAddExpense == _requestAddExpense) {
+      ExpensesScreen.openAddExpense = null;
+    }
     _autoRefreshTimer?.cancel();
     super.dispose();
+  }
+
+  void _requestAddExpense() {
+    if (_isLoading) {
+      _pendingAdd = true;
+    } else {
+      _showAddExpenseDialog();
+    }
   }
 
   Future<void> _silentReloadExpenses() async {
@@ -153,6 +169,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       }
       _isLoading = false;
     });
+    if (_pendingAdd) {
+      _pendingAdd = false;
+      _showAddExpenseDialog();
+    }
   }
 
   String _ymd(DateTime d) =>
@@ -1299,14 +1319,7 @@ ${report['legalNotice']}
           ),
         ],
       ),
-      body: NotificationListener<ScrollNotification>(
-        onNotification: (n) {
-          if (n.metrics.axis != Axis.vertical || n.depth != 0) return false;
-          final show = n.metrics.pixels > 480;
-          if (show != _fabVisible) setState(() => _fabVisible = show);
-          return false;
-        },
-        child: _isLoading
+      body: _isLoading
           ? Padding(
               padding: const EdgeInsets.all(16),
               child: ListView(
@@ -1870,28 +1883,6 @@ ${report['legalNotice']}
               ),
             ),
           ),
-      ),
-      floatingActionButton: (_expenses.isEmpty || !_fabVisible)
-          ? null
-          : Padding(
-              padding: EdgeInsets.only(
-                bottom: bottomInset > 80
-                    ? bottomInset - 20
-                    : (bottomInset > 0 ? bottomInset + 72 : 80),
-              ),
-              child: FloatingActionButton.extended(
-                heroTag: null,
-                onPressed: _showAddExpenseDialog,
-                backgroundColor: theme.brightness == Brightness.dark
-                    ? AppTheme.accentDark
-                    : AppTheme.accentLight,
-                icon: const Icon(Icons.receipt_long, color: Colors.white),
-                label: const Text(
-                  'Registrar Gasto',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
     );
   }
 
