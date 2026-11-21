@@ -188,7 +188,7 @@ class NotificationService {
     try {
       // ignore: deprecated_member_use
       final token = await _fcm.getToken();
-      debugPrint('[FCM] Token obtenido: $token');
+      debugPrint('[FCM] Token obtenido (${token == null ? 'null' : 'ok'})');
       return token;
     } catch (e) {
       debugPrint('[FCM] Error obteniendo FCM Token: $e');

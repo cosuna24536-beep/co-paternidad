@@ -2,6 +2,9 @@
 
 Última actualización: 2026-11-20 · CC (verificacion rotacion llave Groq)
 
+## Auditoria 2026-11-20 (CC, parcial)
+Ver docs/auditoria-2026-11-20.md. Corregido local sin desplegar: allowBackup=false, npm audit fix (zod/fast-uri), log token FCM. Propuestas P1/P2 en el doc. Recorrido A55 solo Inicio; falta resto de pantallas, RLS BD y APK build con allowBackup nuevo.
+
 ## 4 ajustes calendario (2026-11-20, CC, SIN DESPLEGAR)
 1) Aviso de cambio de turno: apps/api/src/custodyLogic.ts + shiftNotifier.ts; cada 30 min, desde 07:00 Mexico, un aviso por familia y dia a AMBOS padres (a quien le toca, por hijo, datos del intercambio aceptado); dedupe via audit_entries. 2) Cancelar un dia: migracion 026 (events.recurrence_exceptions), POST cancel acepta occurrence_date; app pregunta 'solo este dia / toda la serie'. 3) Festivos: assigned_to 'user:ID' (por nombre) + reglas por anio con padres reales; parentA/parentB legado = progenitor A/B real. 4) Por hijo: config.child_patterns[hijoId] dentro del regimen (sin migracion); boton 'Solo este hijo' (solicitud de cambio); turno, noches y Conmigo por hijo; 'Todos' = conmigo si algun hijo esta conmigo.
 Pendiente: desplegar API + migracion 026 (no autorizado), verificar en A55 (adb install por Wi-Fi se colgo 2 veces con el APK debug; build/app/outputs/flutter-apk/app-debug.apk listo), push FCM real solo verificable tras deploy. Inicio (dashboard) sigue con regimen familiar, no por hijo. analyze 0, flutter test 150/150, API vitest 11 nuevos OK (suites de auditoria previas necesitan Postgres en :5433).
