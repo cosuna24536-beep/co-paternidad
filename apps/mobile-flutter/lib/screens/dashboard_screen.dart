@@ -733,9 +733,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           final subtitle = _formatChildSubtitle(child);
           final accentColors = [
             AppTheme.primaryLight.withValues(alpha: 0.12),
-            const Color(0xFFFFEEF0),
-            const Color(0xFFEAF7F0),
-            const Color(0xFFFFF6E6),
+            AppTheme.errorColor.withValues(alpha: 0.12),
+            AppTheme.secondaryLight.withValues(alpha: 0.12),
+            AppTheme.tertiaryLight.withValues(alpha: 0.12),
           ];
 
           return _buildChildPill(
@@ -833,14 +833,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
-                    backgroundColor: isSheetDark
-                        ? const Color(0xFF064E3B).withValues(alpha: 0.5)
-                        : const Color(0xFFEAF7F0),
+                    backgroundColor: (isSheetDark
+                            ? AppTheme.secondaryDark
+                            : AppTheme.secondaryLight)
+                        .withValues(alpha: isSheetDark ? 0.25 : 0.12),
                     child: Icon(
                       Icons.receipt_long_rounded,
                       color: isSheetDark
                           ? AppTheme.secondaryDark
-                          : const Color(0xFF027A48),
+                          : AppTheme.secondaryLight,
                     ),
                   ),
                   title: const Text(
@@ -864,14 +865,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
-                    backgroundColor: isSheetDark
-                        ? const Color(0xFF78350F).withValues(alpha: 0.45)
-                        : const Color(0xFFFFF6E6),
+                    backgroundColor: (isSheetDark
+                            ? AppTheme.tertiaryDark
+                            : AppTheme.tertiaryLight)
+                        .withValues(alpha: isSheetDark ? 0.25 : 0.12),
                     child: Icon(
                       Icons.medical_services_rounded,
                       color: isSheetDark
                           ? AppTheme.tertiaryDark
-                          : const Color(0xFFB54708),
+                          : AppTheme.tertiaryLight,
                     ),
                   ),
                   title: const Text(
@@ -1286,7 +1288,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         buildPill(
           icon: Icons.add_card_rounded,
           label: 'Gasto',
-          iconColor: const Color(0xFFF97316),
+          iconColor: Theme.of(context).colorScheme.tertiary,
           onTap: () {
             if (!MainScreen.switchTab(context, 2)) {
               Navigator.push(
@@ -1508,14 +1510,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFFEF7B2D).withValues(alpha: 0.2)
-                      : const Color(0xFFFFF2E8),
+                  color: theme.colorScheme.tertiary
+                      .withValues(alpha: isDark ? 0.2 : 0.12),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.info_outline_rounded,
-                  color: Color(0xFFEF7B2D),
+                  color: theme.colorScheme.tertiary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -1786,9 +1787,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             title: 'Balance',
             value: balanceInsightLabel(theyOwe, iOwe),
             subtitle: 'Resumen de gastos compartidos',
-            accent: const Color(0xFFEAF7F0),
+            accent: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.12),
             icon: Icons.account_balance_wallet_outlined,
-            iconColor: const Color(0xFF1B9B7B),
+            iconColor: Theme.of(context).colorScheme.secondary,
             onTap: () {
               if (!MainScreen.switchTab(context, 2)) {
                 Navigator.push(
@@ -1807,9 +1808,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ? 'Sin perfiles'
                 : '${_children.length} activos',
             subtitle: 'Perfiles disponibles en familia',
-            accent: const Color(0xFFFFF4EA),
+            accent: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.12),
             icon: Icons.favorite_border_rounded,
-            iconColor: const Color(0xFFEF7B2D),
+            iconColor: Theme.of(context).colorScheme.tertiary,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const SettingsScreen()),

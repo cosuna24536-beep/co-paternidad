@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-21 · CC (correcciones AGP 9.0.1)
+Última actualización: 2026-11-21 · CC (pendientes finales)
+
+## Pendientes finales (2026-11-21, CC, local sin push)
+Ver docs/rediseno-2026-11-20.md (Pendientes finales). Hero de recibos verificado en A55; arreglados 3 bugs (subida sin content-type = ningun comprobante subia, miniatura no salia, dialogo en blanco). Gasto de prueba creado y BORRADO por SQL (datos previos intactos). Haptica custodia: no verificable (no hay propuesta pendiente; requeriria alterar prod). 'Calculando 50/50': solo codigo (red cortada, falla al instante). Oscuro/paletas: 4 paletas x Salud/Escuela/Boveda/Diario sin defectos; hardcodes naranja de Inicio a tokens. vitest API: 36/41, los 5 fallos son red-teaming con llave Groq revocada en .env.test. analyze 0, test 155.
 
 ## Correcciones AGP 9.0.1: flags Kotlin y libs arm64 (2026-11-21, CC, local sin push)
 1) Flags android.builtInKotlin=false y newDsl=false DEBEN quedarse. Probado quitandolos: 'gradlew help' falla al aplicar dev.flutter.flutter-gradle-plugin (ClassCastException ApplicationExtensionImpl -> AbstractAppExtension; el plugin de Flutter 3.47.0 aun no soporta el DSL nuevo de AGP 9). Ademas Flutter lista 7 plugins que aplican KGP: firebase_analytics/app_check/core/crashlytics, in_app_review, in_app_update, purchases_flutter. in_app_review 2.0.12 es la ultima (15-05-2026) y aplica kotlin-android: bloqueador duro aunque se subieran los demas. No se toco purchases_flutter (subirlo no quita los flags y evita riesgo en paywall/trial). Revisar cuando in_app_review, firebase_* y Flutter soporten Built-in Kotlin.

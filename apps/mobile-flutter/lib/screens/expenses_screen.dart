@@ -2584,7 +2584,7 @@ ${report['legalNotice']}
               const Divider(),
               const SizedBox(height: 8),
               if (evidenceFileId != null &&
-                  isImageReceipt(evidenceFileName) &&
+                  mayBeImageReceipt(evidenceFileName) &&
                   familyService.familyId != null)
                 ReceiptHero(
                   familyId: familyService.familyId!,

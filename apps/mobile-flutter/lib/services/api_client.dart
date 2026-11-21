@@ -125,6 +125,34 @@ class ApiClient {
     }
   }
 
+  /// Sin contentType, MultipartFile manda application/octet-stream y el API
+  /// lo rechaza (unsupported_file_type). Se infiere por extension.
+  @visibleForTesting
+  static MediaType? contentTypeFromName(String filename) {
+    final dot = filename.lastIndexOf('.');
+    if (dot < 0) return null;
+    switch (filename.substring(dot + 1).toLowerCase()) {
+      case 'jpg':
+      case 'jpeg':
+        return MediaType('image', 'jpeg');
+      case 'png':
+        return MediaType('image', 'png');
+      case 'webp':
+        return MediaType('image', 'webp');
+      case 'gif':
+        return MediaType('image', 'gif');
+      case 'heic':
+        return MediaType('image', 'heic');
+      case 'pdf':
+        return MediaType('application', 'pdf');
+      case 'mp4':
+        return MediaType('video', 'mp4');
+      case 'mov':
+        return MediaType('video', 'quicktime');
+    }
+    return null;
+  }
+
   static Future<dynamic> uploadFile(
     String path, {
     required String folder,
@@ -148,7 +176,7 @@ class ApiClient {
         filename: filename,
         contentType: (contentType != null && contentType.isNotEmpty)
             ? MediaType.parse(contentType)
-            : null,
+            : contentTypeFromName(filename),
       ),
     );
 
