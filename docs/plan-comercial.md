@@ -53,6 +53,7 @@ permanentemente.
 - Crear una familia e invitar al otro progenitor.
 - Perfiles de hijos y coordinación básica.
 - Calendario compartido y chat familiar básico.
+- Avisos de cambio de turno para los dos progenitores, cancelación de un solo día de eventos repetidos, festivos por nombre o por años pares e impares, y régimen distinto por hijo.
 - Hasta 5 gastos al mes.
 - Sin acceso a IA.
 - Gratis funciona sin anuncios.

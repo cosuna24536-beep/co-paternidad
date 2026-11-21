@@ -34,7 +34,7 @@ Invítale desde la aplicación con un código o con un enlace. Con una sola susc
 
 ### 3. Organiza el calendario de custodia
 
-Define los turnos habituales, los días festivos y los intercambios. Los dos ven lo mismo, siempre actualizado.
+Define los turnos habituales de cada hijo, los días festivos y los intercambios. Los dos ven lo mismo, siempre actualizado.
 
 ### 4. Registra los gastos compartidos
 
@@ -59,6 +59,10 @@ Genera reportes con el historial de tu familia para tener un registro ordenado y
 ### Calendario de custodia
 
 - Turnos regulares y alternancia de días festivos.
+- El régimen de custodia puede ser distinto para cada hijo, cada uno con su propio turno.
+- Días festivos asignados por nombre a cada progenitor, o alternados por años pares e impares.
+- Cancela un solo día de un evento que se repite, sin borrar toda la serie.
+- Aviso a los dos progenitores cuando cambia el turno.
 - Intercambios con su protocolo: qué se entrega, cuándo y dónde.
 - Confirmación presencial en la entrega.
 - Solicitudes de cambio de turno, con fecha límite para responder.
