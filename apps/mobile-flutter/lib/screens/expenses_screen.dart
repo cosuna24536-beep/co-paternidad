@@ -359,7 +359,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       children: [
                         CircularProgressIndicator(),
                         SizedBox(height: 16),
-                        Text('Calculando 50/50 y generando reporte...'),
+                        Text('Calculando 50/50 y generando reporte…'),
                       ],
                     ),
                   ),
@@ -760,7 +760,7 @@ ${report['legalNotice']}
                     final stepMessenger = ScaffoldMessenger.of(context);
                     stepMessenger.showSnackBar(
                       const SnackBar(
-                        content: Text('Generando PDF...'),
+                        content: Text('Generando PDF…'),
                         duration: Duration(seconds: 2),
                       ),
                     );
@@ -775,7 +775,7 @@ ${report['legalNotice']}
                         stepMessenger.hideCurrentSnackBar();
                         stepMessenger.showSnackBar(
                           const SnackBar(
-                            content: Text('Verificando archivo...'),
+                            content: Text('Verificando archivo…'),
                             duration: Duration(seconds: 1),
                           ),
                         );
@@ -1236,7 +1236,7 @@ ${report['legalNotice']}
                               child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                             ),
                             SizedBox(width: 8),
-                            Text('Calculando 50/50...'),
+                            Text('Calculando 50/50…'),
                           ],
                         )
                       : const Text('Confirmar Pago'),

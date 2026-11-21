@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-21 · CC (resaltado barra)
+Última actualización: 2026-11-21 · CC (skills de diseño)
+
+## Skills de diseno (2026-11-21, CC, local sin push)
+Ver docs/rediseno-2026-11-20.md (Skills de diseno). 3 skills en .agents/skills; revision Vercel: tooltip Mensajes, '…' en cargas, colores del calendario a tokens; hardcodes restantes listados como pendiente. Verificado A55 claro/oscuro (docs/sk). analyze 0, test 155.
 
 ## Barra: resaltado deslizante (2026-11-21, CC, local sin push)
 Ver docs/rediseno-2026-11-20.md (Barra: resaltado deslizante). Indicador unico animado que sigue la pagina (toque, boton central, switchTab). Verificado en A55 claro y oscuro (docs/nav3). analyze 0, test 155.

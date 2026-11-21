@@ -731,7 +731,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   const SizedBox(width: 8),
                   ShimmerEffect(
                     child: const Text(
-                      'Pensando...',
+                      'Pensando…',
                       style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
@@ -843,7 +843,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                           controller: _messageController,
                           style: TextStyle(color: theme.colorScheme.onSurface),
                           decoration: InputDecoration(
-                            hintText: 'Escribe un mensaje para neutralizar...',
+                            hintText: 'Escribe un mensaje para neutralizar…',
                             hintStyle: TextStyle(
                               color: isDark
                                   ? AppTheme.onSurfaceVariantDark

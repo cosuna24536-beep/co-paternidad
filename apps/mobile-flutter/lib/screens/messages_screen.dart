@@ -91,6 +91,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
               Icons.notifications_outlined,
               color: theme.colorScheme.onSurface,
             ),
+            tooltip: 'Notificaciones',
             onPressed: () => openActivityCenter(context),
           ),
         ],

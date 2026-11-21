@@ -360,8 +360,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     const SizedBox(height: 16),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.calendar_today, color: Colors.blueAccent),
-                      title: const Text('Fecha', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      leading: Icon(Icons.calendar_today, color: Theme.of(context).colorScheme.primary),
+                      title: Text('Fecha', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       subtitle: Text(dateDisplayStr, style: const TextStyle(fontWeight: FontWeight.bold)),
                       trailing: TextButton(
                         onPressed: () async {
@@ -380,8 +380,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.access_time, color: Colors.orangeAccent),
-                      title: const Text('Hora (opcional)', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      leading: Icon(Icons.access_time, color: Theme.of(context).colorScheme.tertiary),
+                      title: Text('Hora (opcional)', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       subtitle: Text(timeStr, style: const TextStyle(fontWeight: FontWeight.bold)),
                       trailing: TextButton(
                         onPressed: () async {
