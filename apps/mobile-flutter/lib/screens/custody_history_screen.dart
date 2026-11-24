@@ -126,7 +126,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       appBar: AppBar(
         title: Text(
           'Bitácora y Reportes',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+          style: AppTypography.sans(fontWeight: FontWeight.w700, fontSize: 16),
         ),
         actions: [
           IconButton(
@@ -137,7 +137,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelStyle: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
+          labelStyle: AppTypography.sans(fontWeight: FontWeight.bold, fontSize: 14),
           indicatorColor: theme.colorScheme.primary,
           tabs: const [
             Tab(icon: Icon(Icons.swap_horiz_rounded, size: 20), text: 'Intercambios'),
@@ -179,7 +179,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         icon: const Icon(Icons.description_rounded, size: 20),
         label: Text(
           _isExporting ? 'Generando...' : 'Exportar Expediente PDF',
-          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+          style: AppTypography.sans(fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -222,7 +222,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
       children: [
         Text(
           value,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: color,
@@ -231,7 +231,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         const SizedBox(height: 4),
         Text(
           label,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
@@ -409,7 +409,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
             children: [
               Text(
                 '$original  ➔  $proposed',
-                style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.bold),
+                style: AppTypography.sans(fontSize: 14, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -516,7 +516,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
             children: [
               Icon(Icons.pin_drop_rounded, size: 16, color: AppTheme.primaryLight),
               const SizedBox(width: 8),
-              Text('Llegada: ${formatDt(checkinTime)}', style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.w600)),
+              Text('Llegada: ${formatDt(checkinTime)}', style: AppTypography.sans(fontSize: 12, fontWeight: FontWeight.w600)),
             ],
           ),
           const SizedBox(height: 4),
@@ -530,7 +530,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
               const SizedBox(width: 8),
               Text(
                 'Recepción: ${formatDt(confirmedAt)}',
-                style: GoogleFonts.inter(
+                style: AppTypography.sans(
                   fontSize: 12,
                   color: isConfirmed ? (isDark ? Colors.grey.shade300 : Colors.grey.shade800) : Colors.grey,
                 ),

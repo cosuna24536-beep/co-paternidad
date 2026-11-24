@@ -10,7 +10,7 @@ class ThemeService extends ChangeNotifier {
   static const String _themePrefKey = 'user_theme_mode';
   static const String _palettePrefKey = 'user_palette_id';
   ThemeMode _themeMode = ThemeMode.system;
-  AppPalette _palette = AppPalettes.produccion;
+  AppPalette _palette = AppPalettes.oceano;
 
   AppPalette get palette => _palette;
 

@@ -4,17 +4,27 @@ import 'package:flutter/material.dart';
 class AppMotion {
   AppMotion._();
 
-  static const Duration press = Duration(milliseconds: 90);
+  static const Duration micro = Duration(milliseconds: 120);
+  static const Duration screen = Duration(milliseconds: 320);
+  static const Duration shared = Duration(milliseconds: 360);
+  static const Duration reducedFade = Duration(milliseconds: 100);
+
+  static const Duration press = micro;
   static const Duration release = Duration(milliseconds: 280);
-  static const Duration navSlide = Duration(milliseconds: 320);
-  static const Duration entry = Duration(milliseconds: 380);
+  static const Duration navSlide = screen;
+  static const Duration entry = shared;
   static const Duration entryStep = Duration(milliseconds: 60);
 
   /// Rebote suave tipo resorte al soltar.
   static const Curve spring = Curves.easeOutBack;
+  static const Curve easeOutSoft = Cubic(0.16, 1.0, 0.3, 1.0);
+  static const Curve easeEmphatic = Cubic(0.22, 1.0, 0.36, 1.0);
 
   static bool reduced(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+
+  static Duration durationOf(BuildContext context, Duration normal) =>
+      reduced(context) ? reducedFade : normal;
 }
 
 /// Entrada escalonada: fundido + subida leve. [index] define el retraso.
@@ -159,10 +169,15 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (AppMotion.reduced(context)) return child;
+    if (AppMotion.reduced(context)) {
+      return FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+        child: child,
+      );
+    }
     final curved = CurvedAnimation(
       parent: animation,
-      curve: Curves.easeOutCubic,
+      curve: AppMotion.easeEmphatic,
     );
     return FadeTransition(
       opacity: curved,

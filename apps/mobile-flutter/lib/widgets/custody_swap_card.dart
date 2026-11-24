@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
 import '../services/analytics_service.dart';
@@ -106,7 +105,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: AppRadius.br24),
-          title: Text('Proponer otra fecha', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text('Proponer otra fecha', style: AppTypography.sans(fontWeight: FontWeight.bold, fontSize: 16)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

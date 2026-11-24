@@ -116,12 +116,17 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       builder: (context, constraints) {
         final isWideScreen = constraints.maxWidth >= 720;
 
+        final reduced = AppMotion.reduced(context);
         final bodyContent = PageTransitionSwitcher(
-          duration: AppMotion.reduced(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 280),
+          duration: reduced ? AppMotion.reducedFade : AppMotion.screen,
           reverse: _selectedIndex < _previousIndex,
           transitionBuilder: (child, primaryAnimation, secondaryAnimation) {
+            if (reduced) {
+              return FadeTransition(
+                opacity: primaryAnimation,
+                child: child,
+              );
+            }
             return SharedAxisTransition(
               animation: primaryAnimation,
               secondaryAnimation: secondaryAnimation,
@@ -254,17 +259,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Pildora: elevada en oscuro; en claro toma el tono oscuro de la paleta
-    // (color de texto del tema) para que siempre sea legible.
-    final pillColor = isDark
-        ? AppTheme.surfaceElevatedDark
-        : AppTheme.onSurfaceLight;
-    final onPill = isDark
-        ? AppTheme.onSurfaceVariantDark
-        : AppTheme.surfaceLight;
-    final inactiveColor = onPill.withValues(alpha: isDark ? 1 : 0.72);
-    final activeColor = isDark ? AppTheme.accentDark : AppTheme.surfaceLight;
-    final accent = isDark ? AppTheme.accentDark : AppTheme.accentLight;
+    // Píldora flotante azul océano oscuro en claro y superficie Oscuro océano en oscuro.
+    final palette = AppTheme.of(context);
+    final pillColor = palette.navPill;
+    final onPill = isDark ? palette.onSurfaceVariant : Colors.white;
+    final inactiveColor = onPill.withValues(alpha: isDark ? 0.85 : 0.72);
+    final activeColor = isDark ? palette.primary : Colors.white;
+    final accent = palette.accent;
     final pageBg = theme.scaffoldBackgroundColor;
 
     const pillHeight = 68.0;
@@ -489,6 +490,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         decoration: BoxDecoration(
                           color: accent,
                           shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withValues(alpha: isDark ? 0.45 : 0.35),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
                         child: Icon(
                           Icons.receipt_long_rounded,

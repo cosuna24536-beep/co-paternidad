@@ -1,6 +1,5 @@
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
 import '../models/custody_calendar.dart';
@@ -94,7 +93,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                 const SizedBox(width: 8),
                 Text(
                   'Período Especial',
-                  style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: AppTypography.sans(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ],
             ),
@@ -314,7 +313,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
       appBar: AppBar(
         title: Text(
           'Vacaciones y Festivos',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+          style: AppTypography.sans(fontWeight: FontWeight.w700, fontSize: 16),
         ),
         actions: [
           IconButton(
@@ -393,7 +392,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                                   children: [
                                     Text(
                                       name,
-                                      style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
+                                      style: AppTypography.sans(fontWeight: FontWeight.bold, fontSize: 14),
                                     ),
                                     Text(
                                       '$start  al  $end',
@@ -451,7 +450,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
         icon: const Icon(Icons.add_rounded),
         label: Text(
           'Nuevo Período',
-          style: GoogleFonts.inter(fontWeight: FontWeight.bold),
+          style: AppTypography.sans(fontWeight: FontWeight.bold),
         ),
       ),
     );

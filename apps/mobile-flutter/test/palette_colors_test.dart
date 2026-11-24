@@ -13,10 +13,20 @@ void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await themeService.setPalette(AppPalettes.produccion);
+    await themeService.setPalette(AppPalettes.oceano);
   });
 
-  test('Produccion oscuro tiene los valores exactos', () {
+  test('Oscuro oceano tiene los valores exactos', () {
+    expect(AppTheme.backgroundDark, const Color(0xFF0B1526));
+    expect(AppTheme.surfaceDark, const Color(0xFF13223D));
+    expect(AppTheme.accentDark, const Color(0xFF1D4ED8));
+    expect(AppTheme.primaryDark, const Color(0xFF93C5FD));
+    expect(AppTheme.coralDark, const Color(0xFFFFA28B));
+    expect(AppTheme.amberDark, const Color(0xFFFCD34D));
+  });
+
+  test('Produccion oscuro conserva los valores exactos', () async {
+    await themeService.setPalette(AppPalettes.produccion);
     expect(AppTheme.backgroundDark, const Color(0xFF121316));
     expect(AppTheme.surfaceDark, const Color(0xFF1C1E22));
     expect(AppTheme.surfaceElevatedDark, const Color(0xFF252830));

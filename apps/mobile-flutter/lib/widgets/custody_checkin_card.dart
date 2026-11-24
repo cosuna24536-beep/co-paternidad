@@ -1,6 +1,5 @@
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
 import '../services/analytics_service.dart';
@@ -160,7 +159,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                 children: [
                   Text(
                     'Entrega completada y confirmada',
-                    style: GoogleFonts.inter(
+                    style: AppTypography.sans(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: isDark ? Colors.white : const Color(0xFF065F46),
@@ -212,7 +211,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                 Expanded(
                   child: Text(
                     '$otherName llegó al punto de entrega ($arrivalTime hrs)',
-                    style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: AppTypography.sans(fontSize: 14, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
@@ -304,7 +303,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
               children: [
                 Text(
                   'Entrega y Recepción',
-                  style: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.bold),
+                  style: AppTypography.sans(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   'Registra la hora oficial de llegada al punto de entrega',

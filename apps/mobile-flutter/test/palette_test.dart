@@ -11,15 +11,27 @@ void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await themeService.setPalette(AppPalettes.produccion);
+    await themeService.setPalette(AppPalettes.oceano);
   });
 
-  test('por defecto es Produccion con los azules actuales', () {
-    expect(themeService.palette.id, 'produccion');
-    expect(AppTheme.primaryDark, const Color(0xFF3B82F6));
-    expect(AppTheme.primaryLight, const Color(0xFF1D4ED8));
-    expect(AppTheme.backgroundDark, const Color(0xFF121316));
-    expect(AppTheme.darkTheme.colorScheme.primary, const Color(0xFF3B82F6));
+  test('por defecto es Oceano con crema claro y Oscuro oceano', () {
+    expect(themeService.palette.id, 'oceano');
+    expect(AppTheme.backgroundLight, const Color(0xFFFFF8F0));
+    expect(AppTheme.surfaceLight, const Color(0xFFFFFFFF));
+    expect(AppTheme.onSurfaceLight, const Color(0xFF1F2933));
+    expect(AppTheme.onSurfaceVariantLight, const Color(0xFF465363));
+    expect(AppTheme.primaryLight, const Color(0xFF1E3A8A));
+    expect(AppTheme.primaryDeepLight, const Color(0xFF172E6E));
+    expect(AppTheme.primarySoftLight, const Color(0xFFEBF2FF));
+    expect(AppTheme.coralLight, const Color(0xFFFF6B4A));
+    expect(AppTheme.amberLight, const Color(0xFFF59E0B));
+
+    expect(AppTheme.backgroundDark, const Color(0xFF0B1526));
+    expect(AppTheme.surfaceDark, const Color(0xFF13223D));
+    expect(AppTheme.accentDark, const Color(0xFF1D4ED8));
+    expect(AppTheme.primaryDark, const Color(0xFF93C5FD));
+    expect(AppTheme.coralDark, const Color(0xFFFFA28B));
+    expect(AppTheme.darkTheme.colorScheme.primary, const Color(0xFF93C5FD));
   });
 
   test('cambiar de tema cambia ThemeData y notifica', () async {
@@ -46,15 +58,15 @@ void main() {
     await themeService.setPalette(AppPalettes.verdeAzulado);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('user_palette_id'), 'verde_azulado');
-    await themeService.setPalette(AppPalettes.produccion);
+    await themeService.setPalette(AppPalettes.oceano);
     await prefs.setString('user_palette_id', 'azul_suave');
     await themeService.init();
     expect(themeService.palette.id, 'azul_suave');
     expect(AppTheme.lightTheme.colorScheme.primary, const Color(0xFF2563EB));
   });
 
-  test('id desconocido cae en Produccion', () {
-    expect(AppPalettes.byId('x').id, 'produccion');
-    expect(AppPalettes.all.length, 5);
+  test('id desconocido cae en Oceano', () {
+    expect(AppPalettes.byId('x').id, 'oceano');
+    expect(AppPalettes.all.length, 6);
   });
 }

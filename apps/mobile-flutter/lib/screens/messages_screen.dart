@@ -76,11 +76,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
             Image.asset('assets/images/logo.png', width: 26, height: 26),
             const SizedBox(width: 8),
             Text(
-              'CoParenting',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontSize: 16,
+              'Mensajes',
+              style: AppTypography.display(
+                fontWeight: FontWeight.w700,
+                color: theme.brightness == Brightness.dark
+                    ? AppTheme.primaryDark
+                    : AppTheme.primaryLight,
+                fontSize: 20,
               ),
             ),
           ],
@@ -113,7 +115,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 children: [
                   Text(
                     'Hablemos con calma',
-                    style: AppTypography.sans(
+                    style: AppTypography.display(
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
                       color: theme.colorScheme.onSurface,

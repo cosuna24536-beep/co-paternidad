@@ -218,6 +218,112 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     _goTo(_step + 1);
   }
 
+  void _addQuickAmount(int delta) {
+    HapticFeedback.selectionClick();
+    final current = double.tryParse(_amount.text.trim().replaceAll(',', '.')) ?? 0;
+    final next = current + delta;
+    final formatted = next % 1 == 0 ? next.toInt().toString() : next.toStringAsFixed(2);
+    setState(() {
+      _amount.text = formatted;
+      _amount.selection = TextSelection.collapsed(offset: formatted.length);
+    });
+  }
+
+  void _onKeypadTap(String key) {
+    HapticFeedback.selectionClick();
+    final text = _amount.text;
+    String next = text;
+    if (key == '⌫') {
+      if (text.isNotEmpty) next = text.substring(0, text.length - 1);
+    } else if (key == '.') {
+      if (!text.contains('.')) next = text.isEmpty ? '0.' : '$text.';
+    } else {
+      final dotIdx = text.indexOf('.');
+      if (dotIdx != -1 && text.length - dotIdx > 2) return;
+      if (text.length >= 10) return;
+      next = text == '0' ? key : '$text$key';
+    }
+    setState(() {
+      _amount.text = next;
+      _amount.selection = TextSelection.collapsed(offset: next.length);
+    });
+  }
+
+  Widget _buildQuickAmountsAndKeypad(ThemeData theme) {
+    final palette = AppTheme.of(context);
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppSpacing.v12,
+        Row(
+          children: [
+            for (final delta in const [100, 500, 1000]) ...[
+              if (delta != 100) AppSpacing.h8,
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(44, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    backgroundColor: palette.primarySoft,
+                    foregroundColor: palette.primary,
+                    side: BorderSide(color: palette.primary.withValues(alpha: 0.25)),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
+                  ),
+                  onPressed: () => _addQuickAmount(delta),
+                  child: Text(
+                    '+\$$delta',
+                    style: AppTypography.display(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: palette.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        AppSpacing.v12,
+        GridView.count(
+          crossAxisCount: 3,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 2.35,
+          children: [
+            for (final k in keys)
+              Material(
+                color: palette.surfaceMuted,
+                borderRadius: AppRadius.br12,
+                child: InkWell(
+                  borderRadius: AppRadius.br12,
+                  onTap: () => _onKeypadTap(k),
+                  child: Center(
+                    child: k == '⌫'
+                        ? Icon(
+                            Icons.backspace_outlined,
+                            size: 20,
+                            color: palette.onSurface,
+                          )
+                        : Text(
+                            k,
+                            style: AppTypography.display(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: palette.onSurface,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
   static const _stepTitles = [
     'Qué se compró',
     'Cuánto y cómo se reparte',
@@ -327,7 +433,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: sug ? 'Precio (\$)' : 'Monto (\$)',
+                    labelText: sug ? 'Precio (\$ MXN)' : 'Monto (\$ MXN)',
                   ),
                   validator: (v) {
                     final n = double.tryParse(
@@ -336,6 +442,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     return (n == null || n <= 0) ? 'Escribe un monto válido' : null;
                   },
                 ),
+                _buildQuickAmountsAndKeypad(theme),
                 if (!sug) ...[
                   AppSpacing.v12,
                   label('Reparto: tú $_splitPctA% · otro padre/madre $other%'),

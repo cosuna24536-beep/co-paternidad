@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../services/family_service.dart';
 import '../widgets/empty_state_card.dart';
@@ -179,7 +178,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     children: [
                       Text(
                         editingTask == null ? 'Nueva Tarea Compartida' : 'Editar Tarea',
-                        style: GoogleFonts.inter(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: AppTypography.sans(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       IconButton(
                         icon: const Icon(Icons.close),
@@ -316,7 +315,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           const SizedBox(width: 8),
                           Text(
                             dueDate != null ? 'Fecha límite: $dueDate' : 'Sin fecha límite (Toca para fijar)',
-                            style: GoogleFonts.inter(fontSize: 14),
+                            style: AppTypography.sans(fontSize: 14),
                           ),
                           if (dueDate != null) ...[
                             const Spacer(),
@@ -330,7 +329,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text('Pasos / Checklist:', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text('Pasos / Checklist:', style: AppTypography.sans(fontWeight: FontWeight.bold, fontSize: 14)),
                   const SizedBox(height: 8),
                   ...checklist.asMap().entries.map((entry) {
                     final idx = entry.key;
@@ -429,7 +428,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       },
                       child: Text(
                         editingTask == null ? 'Crear Tarea' : 'Guardar Cambios',
-                        style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 14),
+                        style: AppTypography.sans(fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                     ),
                   ),
@@ -636,7 +635,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     children: [
                       Text(
                         title,
-                        style: GoogleFonts.inter(
+                        style: AppTypography.sans(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           decoration: isCompleted ? TextDecoration.lineThrough : null,
@@ -649,7 +648,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         const SizedBox(height: 4),
                         Text(
                           desc,
-                          style: GoogleFonts.inter(
+                          style: AppTypography.sans(
                             fontSize: 12,
                             color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                           ),
@@ -793,7 +792,7 @@ class _TasksScreenState extends State<TasksScreen> {
               const SizedBox(height: 4),
               Text(
                 '$completedItems de ${checklist.length} pasos completados',
-                style: GoogleFonts.inter(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+                style: AppTypography.sans(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
               ),
             ],
           ],

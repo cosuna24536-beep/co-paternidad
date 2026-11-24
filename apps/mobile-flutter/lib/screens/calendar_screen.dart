@@ -695,9 +695,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           children: [
                             Text(
                               '${_monthNames[_focusedMonth.month - 1]} ${_focusedMonth.year}',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                              style: AppTypography.display(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
                                 color: theme.colorScheme.onSurface,
                               ),
                             ),
@@ -782,8 +782,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
             children: [
               Text(
                 'Noches de ${_monthNames[_focusedMonth.month - 1].toLowerCase()}',
-                style: AppTypography.sans(
-                  fontSize: AppTypography.body16,
+                style: AppTypography.display(
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
                   color: theme.colorScheme.onSurface,
                 ),

@@ -2,7 +2,6 @@ import '../utils/money.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../models/expense_logic.dart';
 import '../models/home_summary.dart';
@@ -22,6 +21,7 @@ import 'settings_screen.dart';
 import 'tasks_screen.dart';
 import 'vault_screen.dart';
 import '../widgets/app_input_dialog.dart';
+import '../widgets/child_filter_bar.dart';
 import '../widgets/custody_banner.dart';
 import '../widgets/expense_receipt_actions.dart';
 import '../widgets/family_alert_card.dart';
@@ -49,9 +49,14 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _nextEvents = [];
-  List<dynamic> get _activeEvents =>
-      _nextEvents.where((e) => !(e is Map && isEventCancelled(e))).toList();
+  List<dynamic> get _activeEvents => _nextEvents.where((e) {
+    if (e is! Map || isEventCancelled(e)) return false;
+    if (_selectedChildId == null) return true;
+    final cid = (e['childId'] ?? e['child_id'])?.toString();
+    return cid == null || cid.isEmpty || cid == _selectedChildId;
+  }).toList();
   List<Map<String, dynamic>> _children = [];
+  String? _selectedChildId;
   Map<String, dynamic>? _balance;
   Map<String, dynamic>? _custodyData;
   List<dynamic> _custodySwaps = [];
@@ -439,10 +444,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Text(
                 'CoParenting MX',
-                style: GoogleFonts.inter(
-                  fontSize: 16 - 2 * c,
+                style: AppTypography.display(
+                  fontSize: 17 - 2 * c,
                   fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onSurface,
+                  color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                 ),
               ),
               ClipRect(
@@ -473,7 +478,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   : 'Sin familia',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
+                              style: AppTypography.sans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: _hasFamily
@@ -620,7 +625,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         errorBuilder: (context, error, stackTrace) => Center(
                           child: Text(
                             initial,
-                            style: GoogleFonts.inter(
+                            style: AppTypography.sans(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
@@ -631,7 +636,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     : Center(
                         child: Text(
                           initial,
-                          style: GoogleFonts.inter(
+                          style: AppTypography.sans(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
@@ -791,7 +796,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           : AppTheme.primaryLight.withValues(alpha: 0.12),
                       child: Text(
                         name.isNotEmpty ? name[0].toUpperCase() : 'H',
-                        style: GoogleFonts.inter(
+                        style: AppTypography.sans(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: isSheetDark
@@ -807,7 +812,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         children: [
                           Text(
                             name,
-                            style: GoogleFonts.inter(
+                            style: AppTypography.sans(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: sheetTheme.colorScheme.onSurface,
@@ -816,7 +821,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const SizedBox(height: 4),
                           Text(
                             'Fecha de nacimiento: $birthDate',
-                            style: GoogleFonts.inter(
+                            style: AppTypography.sans(
                               fontSize: 14,
                               color: isSheetDark
                                   ? AppTheme.onSurfaceVariantDark
@@ -976,7 +981,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     )
                   : Text(
                       initial,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurface,
                       ),
@@ -991,7 +996,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     label,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
+                    style: AppTypography.sans(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: theme.colorScheme.onSurface,
@@ -1001,7 +1006,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(
                     subtitle,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
+                    style: AppTypography.sans(
                       fontSize: 12,
                       color: isDark
                           ? AppTheme.onSurfaceVariantDark
@@ -1026,8 +1031,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       children: [
         Text(
           title,
-          style: GoogleFonts.inter(
-            fontSize: 22,
+          style: AppTypography.display(
+            fontSize: 20,
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onSurface,
           ),
@@ -1035,7 +1040,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 4),
         Text(
           subtitle,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 14,
             color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
           ),
@@ -1068,7 +1073,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final myId = authService.currentUser?.id;
     final arr = _arrangement;
     final run = currentCustodyRun(arr, now);
-    final childNames = _children
+    final firstName = authService.currentUser?.displayName.split(' ').first ?? 'Usuario';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final visibleChildren = _selectedChildId == null
+        ? _children
+        : _children.where((c) => c['id']?.toString() == _selectedChildId).toList();
+    final childNames = visibleChildren
         .map((c) => (c['displayName'] ?? c['name'] ?? '').toString().trim())
         .where((s) => s.isNotEmpty)
         .toList();
@@ -1077,7 +1087,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : 'Custodia de ${childNames.join(' y ')}';
     final type = arr?['arrangement_type']?.toString();
     final days = custodyDaysThisMonth(arr, myId, now);
-    final open = openExpenses(_expenses);
+    final filteredExpenses = _selectedChildId == null
+        ? _expenses
+        : _expenses.where((e) {
+            if (e is! Map) return true;
+            final cid = (e['childId'] ?? e['child_id'])?.toString();
+            return cid == null || cid.isEmpty || cid == _selectedChildId;
+          }).toList();
+    final open = openExpenses(filteredExpenses);
     final owed = theyOwe + iOwe;
     final pendingAmount = owed > 0
         ? owed
@@ -1087,9 +1104,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context,
       MaterialPageRoute(builder: (_) => const CalendarScreen()),
     );
+    Future<void> goToExpenses() async {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const ExpensesScreen()),
+      );
+      _loadData();
+    }
 
     return [
-      const SizedBox(height: 12),
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.s4, bottom: AppSpacing.s8),
+        child: Text(
+          'Hola, $firstName',
+          style: AppTypography.display(
+            fontSize: AppTypography.headline28,
+            fontWeight: FontWeight.w700,
+            color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+          ),
+        ),
+      ),
+      if (_children.isNotEmpty) ...[
+        ChildFilterBar(
+          children: _children,
+          selectedChildId: _selectedChildId,
+          onSelected: (id) => setState(() => _selectedChildId = id),
+        ),
+        const SizedBox(height: 12),
+      ],
       if (arr != null && arr['status'] == 'active') ...[
         HomePriorityCard(
           run: run,
@@ -1102,6 +1144,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(height: 12),
       ],
+      HomeBalanceCard(
+        theyOwe: theyOwe,
+        iOwe: iOwe,
+        pendingCount: open.length,
+        onOpenExpenses: goToExpenses,
+      ),
+      const SizedBox(height: 12),
       HomeMetricsRow(
         metrics: [
           HomeMetric(
@@ -1118,13 +1167,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             detail: open.isEmpty
                 ? 'Al día'
                 : '${open.length} ${open.length == 1 ? 'solicitud' : 'solicitudes'}',
-            onTap: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-              );
-              _loadData();
-            },
+            onTap: goToExpenses,
           ),
           HomeMetric(
             icon: Icons.mark_chat_unread_outlined,
@@ -1145,19 +1188,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      if (theyOwe > 0 || iOwe > 0) ...[
-        const SizedBox(height: 8),
-        Text(
-          [
-            if (theyOwe > 0) 'Te deben ${money(theyOwe)}',
-            if (iOwe > 0) 'Debes ${money(iOwe)}',
-          ].join(' · '),
-          style: AppTypography.sans(
-            fontSize: AppTypography.caption12,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     ];
   }
 
@@ -1268,7 +1298,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
+                  style: AppTypography.sans(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isDark
@@ -1333,7 +1363,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     return Text(
       'Módulos de Apoyo Familiar',
-      style: GoogleFonts.inter(
+      style: AppTypography.sans(
         fontSize: 16,
         fontWeight: FontWeight.w700,
         color: theme.colorScheme.onSurface,
@@ -1450,7 +1480,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
+                  style: AppTypography.sans(
                     fontSize: 14,
                     height: 1.15,
                     fontWeight: FontWeight.w700,
@@ -1467,7 +1497,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             subtitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.inter(
+            style: AppTypography.sans(
               fontSize: 12,
               height: 1.35,
               color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -1526,7 +1556,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Text(
                       'Aún no tienes una familia',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurface,
                       ),
@@ -1534,7 +1564,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 4),
                     Text(
                       'Toca aquí para crear una o unirte con un código.',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 14,
                         color: isDark
                             ? AppTheme.onSurfaceVariantDark
@@ -1718,7 +1748,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: theme.colorScheme.onSurface,
@@ -1727,7 +1757,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const SizedBox(height: 4),
                     Text(
                       '$formattedDate${time.toString().isNotEmpty ? ' • $time' : ''}',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 14,
                         color: isDark
                             ? AppTheme.onSurfaceVariantDark
@@ -1762,7 +1792,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Expanded(
                     child: Text(
                       location,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 14,
                         color: isDark
                             ? AppTheme.onSurfaceVariantDark
@@ -1859,7 +1889,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 16),
           Text(
             title,
-            style: GoogleFonts.inter(
+            style: AppTypography.sans(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -1868,7 +1898,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 8),
           Text(
             value,
-            style: GoogleFonts.inter(
+            style: AppTypography.sans(
               fontSize: 16,
               fontWeight: FontWeight.w700,
               color: theme.colorScheme.onSurface,
@@ -1877,7 +1907,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 8),
           Text(
             subtitle,
-            style: GoogleFonts.inter(
+            style: AppTypography.sans(
               fontSize: 12,
               height: 1.35,
               color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,

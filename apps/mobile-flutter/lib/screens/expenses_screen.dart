@@ -22,6 +22,7 @@ import '../widgets/shimmer_loader.dart';
 import '../widgets/error_retry_card.dart';
 import '../widgets/expense_receipt_actions.dart';
 import '../widgets/app_empty_state.dart';
+import '../widgets/child_filter_bar.dart';
 import '../widgets/filter_chips_bar.dart';
 import '../widgets/quick_actions_row.dart';
 import '../widgets/segmented_tabs.dart';
@@ -58,6 +59,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   bool _pendingAdd = false;
   List<dynamic> _expenses = [];
   List<Map<String, dynamic>> _children = [];
+  String? _selectedChildId;
   Map<String, dynamic>? _balance;
   // Split % for party A from active custody arrangement (default 50)
   int _custodySplitPctA = 50;
@@ -70,6 +72,12 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   bool _isSettledExpense(dynamic e) => isExpenseSettled(e as Map);
 
   List<dynamic> get _visibleExpenses => _expenses.where((e) {
+        if (_selectedChildId != null && e is Map) {
+          final cid = (e['childId'] ?? e['child_id'])?.toString();
+          if (cid != null && cid.isNotEmpty && cid != _selectedChildId) {
+            return false;
+          }
+        }
         final settled = _isSettledExpense(e);
         if (_statusFilter == ExpenseStatusFilter.draft) return false;
         if (_tab == ExpenseTab.pending && settled) return false;
@@ -1264,7 +1272,7 @@ ${report['legalNotice']}
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: theme.colorScheme.surface,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
         title: Row(
           children: [
@@ -1276,11 +1284,11 @@ ${report['legalNotice']}
             ),
             const SizedBox(width: 8),
             Text(
-              'CoParenting MX',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
-                fontSize: 16,
+              'Gastos',
+              style: AppTypography.display(
+                fontWeight: FontWeight.w700,
+                color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                fontSize: 20,
               ),
             ),
           ],
@@ -1340,6 +1348,23 @@ ${report['legalNotice']}
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Column(
                 children: staggerAll([
+                  if (_children.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.s16,
+                        AppSpacing.s8,
+                        AppSpacing.s16,
+                        0,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ChildFilterBar(
+                          children: _children,
+                          selectedChildId: _selectedChildId,
+                          onSelected: (id) => setState(() => _selectedChildId = id),
+                        ),
+                      ),
+                    ),
                   Container(
                     margin: const EdgeInsets.fromLTRB(
                       AppSpacing.s16,
@@ -1453,7 +1478,7 @@ ${report['legalNotice']}
                                 _isBalanceVisible
                                     ? fmtMoney(iOwe, 2)
                                     : '***',
-                                isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C),
+                                isDark ? AppTheme.coralDark : AppTheme.coralLight,
                                 Icons.arrow_upward,
                               ),
                             ),
@@ -1468,15 +1493,21 @@ ${report['legalNotice']}
                               icon: const Icon(Icons.qr_code_2_rounded, size: 20),
                               label: Text(
                                 'Saldar ${fmtMoney(iOwe, 2)} MXN vía SPEI / CoDi',
-                                style: AppTypography.sans(
+                                style: AppTypography.display(
                                   fontWeight: FontWeight.w700,
                                   fontSize: AppTypography.label14,
-                                  color: theme.colorScheme.onPrimary,
+                                  color: AppTheme.onColor(
+                                    isDark ? AppTheme.accentDark : AppTheme.accentLight,
+                                  ),
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: theme.colorScheme.primary,
-                                foregroundColor: theme.colorScheme.onPrimary,
+                                backgroundColor: isDark
+                                    ? AppTheme.accentDark
+                                    : AppTheme.accentLight,
+                                foregroundColor: AppTheme.onColor(
+                                  isDark ? AppTheme.accentDark : AppTheme.accentLight,
+                                ),
                                 minimumSize: const Size(44, 48),
                                 elevation: 0,
                                 shape: RoundedRectangleBorder(

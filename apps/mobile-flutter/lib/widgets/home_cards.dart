@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../models/home_summary.dart';
 import '../theme/app_theme.dart';
+import '../utils/money.dart';
 import 'app_motion.dart';
 import 'app_motion_extras.dart';
 
@@ -41,7 +42,6 @@ class HomePriorityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
     final r = run;
     final String headline;
     final List<String> lines = [];
@@ -70,6 +70,19 @@ class HomePriorityCard extends StatelessWidget {
       }
     }
 
+    final palette = AppTheme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final heroBg = isDark ? palette.surface : palette.primary;
+    final heroBgDeep = isDark ? palette.surfaceElevated : palette.primaryDeep;
+    final heroTitleColor = isDark ? palette.primary : Colors.white;
+    final heroSubColor = isDark
+        ? palette.onSurfaceVariant
+        : Colors.white.withValues(alpha: 0.90);
+    final heroChipBg = isDark
+        ? palette.primarySoft
+        : Colors.white.withValues(alpha: 0.16);
+    final heroIconColor = isDark ? palette.primary : Colors.white;
+
     return Semantics(
       button: true,
       label: '$headline. ${lines.join('. ')}',
@@ -82,19 +95,38 @@ class HomePriorityCard extends StatelessWidget {
           },
           child: Container(
             width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 88),
+            constraints: const BoxConstraints(minHeight: 100),
             padding: const EdgeInsets.all(AppSpacing.s16),
-            decoration: _cardDecoration(context, border: cs.primary),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [heroBg, heroBgDeep],
+              ),
+              borderRadius: AppRadius.br24,
+              border: Border.all(
+                color: isDark
+                    ? palette.primary.withValues(alpha: 0.35)
+                    : palette.primaryDeep.withValues(alpha: 0.3),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.primary.withValues(alpha: isDark ? 0.18 : 0.22),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
             child: Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 46,
+                  height: 46,
                   decoration: BoxDecoration(
-                    color: cs.primary.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.br12,
+                    color: heroChipBg,
+                    borderRadius: AppRadius.br16,
                   ),
-                  child: Icon(Icons.swap_horiz_rounded, color: cs.primary),
+                  child: Icon(Icons.swap_horiz_rounded, color: heroIconColor),
                 ),
                 AppSpacing.h12,
                 Expanded(
@@ -108,17 +140,17 @@ class HomePriorityCard extends StatelessWidget {
                         style: AppTypography.sans(
                           fontSize: AppTypography.caption12,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                          color: cs.onSurfaceVariant,
+                          letterSpacing: 0.6,
+                          color: heroSubColor,
                         ),
                       ),
                       AppSpacing.v4,
                       Text(
                         headline,
-                        style: AppTypography.sans(
+                        style: AppTypography.display(
                           fontSize: AppTypography.title22,
                           fontWeight: FontWeight.w700,
-                          color: cs.onSurface,
+                          color: heroTitleColor,
                         ),
                       ),
                       for (final l in lines) ...[
@@ -127,14 +159,14 @@ class HomePriorityCard extends StatelessWidget {
                           l,
                           style: AppTypography.sans(
                             fontSize: AppTypography.label14,
-                            color: cs.onSurfaceVariant,
+                            color: heroSubColor,
                           ),
                         ),
                       ],
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+                Icon(Icons.chevron_right_rounded, color: heroSubColor),
               ],
             ),
           ),
@@ -222,7 +254,7 @@ class HomeMetricsRow extends StatelessWidget {
                             metrics[i].value,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.sans(
+                            style: AppTypography.display(
                               fontSize: AppTypography.title22,
                               fontWeight: FontWeight.w700,
                               color: cs.onSurface,
@@ -296,8 +328,8 @@ class TodayPlanCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Plan de hoy',
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.body16,
+                  style: AppTypography.display(
+                    fontSize: 18,
                     fontWeight: FontWeight.w700,
                     color: cs.onSurface,
                   ),
@@ -474,5 +506,208 @@ class TodayPlanCard extends StatelessWidget {
       'dic',
     ];
     return '${dias[now.weekday - 1]} ${now.day} ${meses[now.month - 1]}';
+  }
+}
+
+/// Tarjeta de balance financiero real para Inicio (datos de la API).
+class HomeBalanceCard extends StatelessWidget {
+  final double theyOwe;
+  final double iOwe;
+  final int pendingCount;
+  final VoidCallback onOpenExpenses;
+
+  const HomeBalanceCard({
+    super.key,
+    required this.theyOwe,
+    required this.iOwe,
+    required this.pendingCount,
+    required this.onOpenExpenses,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppTheme.of(context);
+    final net = theyOwe - iOwe;
+    final isEven = net.abs() < 0.01;
+    final inMyFavor = net > 0;
+
+    final String statusLabel;
+    final String amountText;
+    final Color badgeBg;
+    final Color badgeFg;
+    final IconData badgeIcon;
+
+    if (isEven) {
+      statusLabel = 'Cuentas al corriente';
+      amountText = fmtMoney(0, 0);
+      badgeBg = palette.primarySoft;
+      badgeFg = palette.primary;
+      badgeIcon = Icons.check_circle_outline_rounded;
+    } else if (inMyFavor) {
+      statusLabel = 'Saldo a tu favor';
+      amountText = fmtMoney(net.abs(), 0);
+      badgeBg = palette.primarySoft;
+      badgeFg = palette.primary;
+      badgeIcon = Icons.south_west_rounded;
+    } else {
+      statusLabel = 'Pendiente por liquidar';
+      amountText = fmtMoney(net.abs(), 0);
+      badgeBg = palette.coralSoft;
+      badgeFg = palette.coral;
+      badgeIcon = Icons.north_east_rounded;
+    }
+
+    return Semantics(
+      button: true,
+      label: '$statusLabel: $amountText. Toca para ver gastos y saldar.',
+      child: PressFeedback(
+        child: InkWell(
+          borderRadius: AppRadius.br24,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onOpenExpenses();
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            decoration: _cardDecoration(context),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: badgeBg,
+                        borderRadius: AppRadius.br12,
+                      ),
+                      child: Icon(badgeIcon, size: 20, color: badgeFg),
+                    ),
+                    AppSpacing.h12,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'BALANCE COMPARTIDO',
+                            style: AppTypography.sans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.6,
+                              color: palette.onSurfaceVariant,
+                            ),
+                          ),
+                          Text(
+                            statusLabel,
+                            style: AppTypography.display(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: palette.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          amountText,
+                          style: AppTypography.display(
+                            fontSize: AppTypography.title22,
+                            fontWeight: FontWeight.w700,
+                            color: badgeFg,
+                          ),
+                        ),
+                        if (pendingCount > 0)
+                          Text(
+                            '$pendingCount pendiente${pendingCount == 1 ? '' : 's'}',
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              color: palette.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+                AppSpacing.v12,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.s12,
+                          vertical: AppSpacing.s8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.surfaceMuted,
+                          borderRadius: AppRadius.br12,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Te deben',
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.caption12,
+                                color: palette.onSurfaceVariant,
+                              ),
+                            ),
+                            Text(
+                              fmtMoney(theyOwe, 0),
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.label14,
+                                fontWeight: FontWeight.w700,
+                                color: palette.primary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    AppSpacing.h8,
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.s12,
+                          vertical: AppSpacing.s8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.surfaceMuted,
+                          borderRadius: AppRadius.br12,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Debes',
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.caption12,
+                                color: palette.onSurfaceVariant,
+                              ),
+                            ),
+                            Text(
+                              fmtMoney(iOwe, 0),
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.label14,
+                                fontWeight: FontWeight.w700,
+                                color: iOwe > 0 ? palette.coral : palette.onSurface,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

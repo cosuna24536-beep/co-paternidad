@@ -2,7 +2,6 @@ import '../services/haptic_feedback_service.dart';
 import '../models/custody_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../screens/custody_setup_screen.dart';
 import '../services/family_service.dart';
 import 'tactile_3d_button.dart';
@@ -217,7 +216,7 @@ class CustodyBanner extends StatelessWidget {
               child: Center(
                 child: Text(
                   'Cambiar',
-                  style: GoogleFonts.inter(
+                  style: AppTypography.sans(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
