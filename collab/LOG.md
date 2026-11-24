@@ -176,3 +176,5 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-21 | CC | Barra pildora: 5 destinos de igual ancho y boton central en el hueco; 4 paletas secundarias claro/oscuro verificadas en A55 sin cambios de tokens; capturas docs/nav2/nav2_*; analyze 0, test verde | commit [CC] Barra: items iguales y paletas verificadas
 2026-11-21 [CC] Barra: resaltado deslizante animado que sigue la pagina (main_screen.dart, docs/nav3)
 2026-11-21 | CC | Instaladas skills taste/web-design-guidelines/image-to-code; revision Vercel de 5 pantallas + barra; 3 fixes (tooltip, elipsis, tokens calendario); docs/sk; analyze 0, test 155 | commit [CC] Skills de diseno: revision y pulido
+
+2026-11-24 | AG | Cierre port diseno crema/oceano: analyze 0, test 156/156, APK debug arm64 en A55 por USB, verificadas Inicio/Calendario/Gastos + barra pildora y Registrar Gasto en claro y oscuro sin defectos | commit 82812c9 [AG] Port de diseno crema/oceano, barra pildora y tipografia

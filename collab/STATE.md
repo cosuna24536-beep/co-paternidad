@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-21 · CC (skills de diseño)
+Última actualización: 2026-11-24 · AG (cierre port diseño crema/océano)
+
+## Port diseño crema/océano (2026-11-24, AG, local sin push)
+Commit `82812c9` (`[AG] Port de diseno crema/oceano, barra pildora y tipografia`, 29 archivos). `flutter analyze` 0 issues, `flutter test` 156/156 en verde. APK debug (`android-arm64`) instalado por USB en Samsung A55 (`RZCXB1WK7MR`); verificadas Inicio, Calendario, Gastos, barra flotante y botón central Registrar Gasto en claro crema/océano y oscuro océano sin defectos visuales. Sin AAB, sin Play Console, sin push.
 
 ## Skills de diseno (2026-11-21, CC, local sin push)
 Ver docs/rediseno-2026-11-20.md (Skills de diseno). 3 skills en .agents/skills; revision Vercel: tooltip Mensajes, '…' en cargas, colores del calendario a tokens; hardcodes restantes listados como pendiente. Verificado A55 claro/oscuro (docs/sk). analyze 0, test 155.
