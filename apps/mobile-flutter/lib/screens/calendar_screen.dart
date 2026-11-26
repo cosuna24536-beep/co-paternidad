@@ -22,9 +22,14 @@ import '../models/custody_calendar.dart';
 import 'custody_setup_screen.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/activity_pill.dart';
+import '../widgets/app_tabs.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
+
+  /// Lo registra la pestana Calendario mientras esta montada; la hoja de
+  /// acciones rapidas lo usa para abrir el formulario de evento.
+  static VoidCallback? openAddEvent;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -41,7 +46,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   List<Map<String, dynamic>> _children = [];
   String? _childId;
   bool _onlyMine = false;
-  String _tab = 'Horario';
+  String _listView = 'Visitas';
   String _otherName = '';
   Timer? _autoRefreshTimer;
   CalendarExportStatus _exportStatus = const CalendarExportStatus(state: CalendarSyncState.neverExported);
@@ -62,6 +67,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   void initState() {
     super.initState();
     _selectedDay = DateTime.now();
+    CalendarScreen.openAddEvent = _showAddEventDialog;
     _loadEvents();
     // Auto-refresh pasivo en segundo plano optimizado para batería (60 segundos)
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
@@ -71,6 +77,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   @override
   void dispose() {
+    if (CalendarScreen.openAddEvent == _showAddEventDialog) {
+      CalendarScreen.openAddEvent = null;
+    }
     _autoRefreshTimer?.cancel();
     super.dispose();
   }
@@ -535,24 +544,112 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return n == 0 ? 'Cambios' : 'Cambios ($n)';
   }
 
-  List<Widget> _buildBody(ThemeData theme, bool isDark, DateTime today) {
+  Widget _tabScroll(String key, List<Widget> children) {
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return RefreshIndicator(
+      onRefresh: _loadEvents,
+      child: SingleChildScrollView(
+        key: PageStorageKey<String>(key),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.only(
+          bottom: bottomInset > 0 ? bottomInset + 132 : 132,
+        ),
+        child: Column(children: staggerAll(children)),
+      ),
+    );
+  }
+
+  List<Widget> _buildListTab(ThemeData theme, bool isDark, DateTime today) {
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s8, AppSpacing.s16, 0),
         child: AppSegmentedTabs<String>(
-          values: const ['Horario', 'Visitas', 'Cambios'],
-          value: _tab,
+          values: const ['Visitas', 'Cambios'],
+          value: _listView,
           labelOf: (v) => v == 'Cambios' ? _pendingLabel() : v,
           onChanged: (v) {
             AppHaptics.selection();
-            setState(() => _tab = v);
+            setState(() => _listView = v);
           },
         ),
       ),
-      if (_tab != 'Cambios') _buildScopeBar(theme),
-      if (_tab == 'Horario') ..._buildScheduleTab(theme, isDark, today),
-      if (_tab == 'Visitas') ..._buildVisitsTab(theme, isDark, today),
-      if (_tab == 'Cambios') ..._buildChangesTab(theme, isDark),
+      if (_listView == 'Visitas') ...[
+        _buildScopeBar(theme),
+        ..._buildVisitsTab(theme, isDark, today),
+      ] else
+        ..._buildChangesTab(theme, isDark),
+    ];
+  }
+
+  void _selectDay(DateTime d) {
+    AppHaptics.selection();
+    setState(() {
+      _selectedDay = d;
+      _focusedMonth = DateTime(d.year, d.month);
+    });
+  }
+
+  List<Widget> _buildWeekTab(ThemeData theme, bool isDark, DateTime today) {
+    final r = _resolver;
+    final sel = _selectedDay ?? today;
+    final start = startOfWeek(sel);
+    final end = DateTime(start.year, start.month, start.day + 6);
+    DateTime shift(int days) => DateTime(sel.year, sel.month, sel.day + days);
+    String label(DateTime d) => '${d.day} ${_monthNames[d.month - 1].substring(0, 3)}';
+
+    return [
+      _buildScopeBar(theme),
+      _card(
+        theme,
+        isDark,
+        child: Column(
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  icon: const Icon(Icons.chevron_left),
+                  tooltip: 'Semana anterior',
+                  onPressed: () => _selectDay(shift(-7)),
+                ),
+                Expanded(
+                  child: Text(
+                    '${label(start)} - ${label(end)} ${end.year}',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.display(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  icon: const Icon(Icons.chevron_right),
+                  tooltip: 'Semana siguiente',
+                  onPressed: () => _selectDay(shift(7)),
+                ),
+              ],
+            ),
+            WeekStrip(
+              weekStart: start,
+              today: today,
+              selected: sel,
+              ownerOf: (d) => switch (r.ownerOn(d)) {
+                DayOwner.me => true,
+                DayOwner.other => false,
+                _ => null,
+              },
+              hasEvents: (d) => _dayEvents(d).isNotEmpty,
+              onSelect: _selectDay,
+              mineColor: theme.colorScheme.primary,
+              otherColor: theme.colorScheme.secondary,
+            ),
+            AppSpacing.v8,
+          ],
+        ),
+      ),
+      _buildSelectedDay(theme, isDark, today, sel),
     ];
   }
 
@@ -1159,9 +1256,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final today = DateTime.now();
-    final bottomInset = MediaQuery.of(context).padding.bottom;
+    final pendingChanges = _custodySwaps
+        .where((s) => s['status'] == 'pending' || s['status'] == 'counter_proposed')
+        .length;
 
-    return Scaffold(
+    return AppTabs(
+      length: 3,
+      child: Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
@@ -1270,6 +1371,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ],
           ),
         ],
+        bottom: TabBar(
+          tabs: [
+            const Tab(text: 'Mes'),
+            const Tab(text: 'Semana'),
+            Tab(
+              child: Badge(
+                isLabelVisible: pendingChanges > 0,
+                label: Text('$pendingChanges'),
+                offset: const Offset(14, -6),
+                child: const Text('Lista'),
+              ),
+            ),
+          ],
+        ),
       ),
       body: _isLoading
           ? Padding(
@@ -1285,15 +1400,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
             )
           : (familyService.failedFetches.contains('events') && _events.isEmpty)
           ? ErrorRetryCard(onRetry: _loadEvents)
-          : RefreshIndicator(
-              onRefresh: _loadEvents,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(
-                  bottom: bottomInset > 0 ? bottomInset + 132 : 132,
-                ),
-                child: Column(
-                  children: staggerAll([
+          : AppTabView(
+              children: [
+                _tabScroll('cal-mes', [
                 // ── Banner interactivo de actualización de calendario en Android ──
                 if (_exportStatus.state == CalendarSyncState.hasPendingUpdates)
                   GestureDetector(
@@ -1368,27 +1477,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                     ),
                   ),
-
-                ..._buildBody(theme, isDark, today),
-                  ]),
-                ),
-              ),
+                  _buildScopeBar(theme),
+                  ..._buildScheduleTab(theme, isDark, today),
+                ]),
+                _tabScroll('cal-semana', _buildWeekTab(theme, isDark, today)),
+                _tabScroll('cal-lista', _buildListTab(theme, isDark, today)),
+              ],
             ),
-      floatingActionButton: _tab == 'Cambios'
-          ? null
-          : Padding(
-              padding: EdgeInsets.only(
-                bottom: bottomInset > 80
-                    ? bottomInset - 20
-                    : (bottomInset > 0 ? bottomInset + 72 : 80),
-              ),
-              child: FloatingActionButton(
-                heroTag: null,
-                tooltip: 'Nuevo evento',
-                onPressed: _showAddEventDialog,
-                child: const Icon(Icons.add),
-              ),
-            ),
+      ),
     );
   }
 

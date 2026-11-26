@@ -178,3 +178,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-21 | CC | Instaladas skills taste/web-design-guidelines/image-to-code; revision Vercel de 5 pantallas + barra; 3 fixes (tooltip, elipsis, tokens calendario); docs/sk; analyze 0, test 155 | commit [CC] Skills de diseno: revision y pulido
 
 2026-11-24 | AG | Cierre port diseno crema/oceano: analyze 0, test 156/156, APK debug arm64 en A55 por USB, verificadas Inicio/Calendario/Gastos + barra pildora y Registrar Gasto en claro y oscuro sin defectos | commit 82812c9 [AG] Port de diseno crema/oceano, barra pildora y tipografia
+2026-11-26 | CC | Navegacion fase 1: hoja de acciones rapidas, tabs en Gastos y Calendario, regla de barra, hub en Inicio; analyze 0, test 160, APK debug en A55; verificacion visual pendiente | commit [CC] Navegacion fase 1

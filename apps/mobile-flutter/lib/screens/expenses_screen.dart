@@ -34,6 +34,8 @@ import 'expense_form_screen.dart';
 import 'paywall_screen.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
+import '../widgets/app_tabs.dart';
+import 'main_screen.dart';
 
 enum ExpenseTab { all, pending, settled }
 
@@ -1269,7 +1271,9 @@ ${report['legalNotice']}
 
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
-    return Scaffold(
+    return AppTabs(
+      length: 3,
+      child: Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: theme.scaffoldBackgroundColor,
@@ -1294,12 +1298,6 @@ ${report['legalNotice']}
           ],
         ),
         actions: [
-          if (_expenses.isNotEmpty)
-            IconButton(
-              icon: Icon(Icons.add_circle_outline, color: theme.colorScheme.primary),
-              tooltip: 'Registrar gasto',
-              onPressed: _showAddExpenseDialog,
-            ),
           IconButton(
             icon: Icon(Icons.refresh, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
             tooltip: 'Actualizar',
@@ -1326,6 +1324,13 @@ ${report['legalNotice']}
             onPressed: () => openActivityCenter(context),
           ),
         ],
+        bottom: const TabBar(
+          tabs: [
+            Tab(text: 'Resumen'),
+            Tab(text: 'Lista'),
+            Tab(text: 'Liquidaciones'),
+          ],
+        ),
       ),
       body: _isLoading
           ? Padding(
@@ -1342,29 +1347,9 @@ ${report['legalNotice']}
             )
           : (familyService.failedFetches.contains('expenses') && _expenses.isEmpty)
           ? ErrorRetryCard(onRetry: _loadExpenses)
-          : RefreshIndicator(
-              onRefresh: _loadExpenses,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                children: staggerAll([
-                  if (_children.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.s16,
-                        AppSpacing.s8,
-                        AppSpacing.s16,
-                        0,
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: ChildFilterBar(
-                          children: _children,
-                          selectedChildId: _selectedChildId,
-                          onSelected: (id) => setState(() => _selectedChildId = id),
-                        ),
-                      ),
-                    ),
+          : AppTabView(
+              children: [
+                _tabScroll('gastos-resumen', bottomInset, [
                   Container(
                     margin: const EdgeInsets.fromLTRB(
                       AppSpacing.s16,
@@ -1486,37 +1471,7 @@ ${report['legalNotice']}
                         ),
                         AppSpacing.v12,
                         if (iOwe > 0) ...[
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
-                              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
-                              label: Text(
-                                'Saldar ${fmtMoney(iOwe, 2)} MXN vía SPEI / CoDi',
-                                style: AppTypography.display(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: AppTypography.label14,
-                                  color: AppTheme.onColor(
-                                    isDark ? AppTheme.accentDark : AppTheme.accentLight,
-                                  ),
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: isDark
-                                    ? AppTheme.accentDark
-                                    : AppTheme.accentLight,
-                                foregroundColor: AppTheme.onColor(
-                                  isDark ? AppTheme.accentDark : AppTheme.accentLight,
-                                ),
-                                minimumSize: const Size(44, 48),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: AppRadius.br16,
-                                ),
-                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
-                              ),
-                            ),
-                          ),
+                          _buildSettleButton(iOwe, isDark),
                           AppSpacing.v12,
                         ],
                         AppSegmentedTabs<ExpenseView>(
@@ -1775,6 +1730,25 @@ ${report['legalNotice']}
                       ],
                     ),
                   ),
+                ]),
+                _tabScroll('gastos-lista', bottomInset, [
+                  if (_children.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.s16,
+                        AppSpacing.s8,
+                        AppSpacing.s16,
+                        0,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ChildFilterBar(
+                          children: _children,
+                          selectedChildId: _selectedChildId,
+                          onSelected: (id) => setState(() => _selectedChildId = id),
+                        ),
+                      ),
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: Column(
@@ -1873,49 +1847,166 @@ ${report['legalNotice']}
                               _statusFilter = null;
                             }),
                           ),
-                        ..._visibleExpenses.map((expense) {
-                          final isMine =
-                              (expense['paidByUserId'] ??
-                                  expense['paid_by_user_id']) ==
-                              myUserId;
-                          final amount =
-                              double.tryParse(
-                                (expense['amountMXN'] ??
-                                        expense['amount_mxn'] ??
-                                        '0')
-                                    .toString(),
-                              ) ??
-                              0.0;
-                          return _buildExpenseItem(
-                            context,
-                            expense: expense as Map<String, dynamic>,
-                            title: expense['description'] ?? 'Gasto',
-                            subtitle: isMine ? 'Tú pagaste' : 'Otro pagó',
-                            amount: fmtMoney(amount, 2),
-                            icon: Icons.receipt,
-                            color: isMine
-                                ? theme.colorScheme.primary
-                                : theme.colorScheme.secondary,
-                            evidenceFileName:
-                                expense['evidenceFileName'] ??
-                                expense['evidence_file_name'] ??
-                                expense['description'] ??
-                                'comprobante',
-                            evidenceFileId:
-                                expense['evidenceFileId'] ??
-                                expense['evidence_file_id'],
-                          );
-                        }),
+                        ..._visibleExpenses.map(
+                          (e) => _expenseTile(context, e, myUserId),
+                        ),
                       ],
                     ),
                   ),
-                  SizedBox(height: bottomInset > 0 ? bottomInset + 144 : 144),
                 ]),
-              ),
+                _tabScroll(
+                  'gastos-liquidaciones',
+                  bottomInset,
+                  _buildSettlements(context, iOwe, myUserId),
+                ),
+              ],
             ),
-          ),
+      ),
     );
   }
+
+  Widget _tabScroll(String key, double bottomInset, List<Widget> children) {
+    return RefreshIndicator(
+      onRefresh: _loadExpenses,
+      child: SingleChildScrollView(
+        key: PageStorageKey<String>(key),
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          children: staggerAll([
+            ...children,
+            SizedBox(height: bottomInset > 0 ? bottomInset + 144 : 144),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSettleButton(num iOwe, bool isDark) {
+    return SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
+                              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                              label: Text(
+                                'Saldar ${fmtMoney(iOwe, 2)} MXN vía SPEI / CoDi',
+                                style: AppTypography.display(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: AppTypography.label14,
+                                  color: AppTheme.onColor(
+                                    isDark ? AppTheme.accentDark : AppTheme.accentLight,
+                                  ),
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: isDark
+                                    ? AppTheme.accentDark
+                                    : AppTheme.accentLight,
+                                foregroundColor: AppTheme.onColor(
+                                  isDark ? AppTheme.accentDark : AppTheme.accentLight,
+                                ),
+                                minimumSize: const Size(44, 48),
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: AppRadius.br16,
+                                ),
+                                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+                              ),
+                            ),
+                          );
+  }
+
+  List<Widget> _buildSettlements(
+    BuildContext context,
+    num iOwe,
+    String? myUserId,
+  ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final settled = _expenses.where(_isSettledExpense).toList();
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s16,
+          AppSpacing.s16,
+          AppSpacing.s16,
+          0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildBalanceCard(
+              context,
+              'Por liquidar',
+              _isBalanceVisible ? fmtMoney(iOwe, 2) : '***',
+              isDark ? AppTheme.coralDark : AppTheme.coralLight,
+              Icons.arrow_upward,
+            ),
+            AppSpacing.v12,
+            if (iOwe > 0)
+              _buildSettleButton(iOwe, isDark)
+            else
+              Text(
+                'No tienes saldo por liquidar.',
+                textAlign: TextAlign.center,
+                style: AppTypography.sans(
+                  fontSize: AppTypography.label14,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            AppSpacing.v24,
+            if (settled.isEmpty)
+              AppEmptyState(
+                icon: Icons.handshake_outlined,
+                title: 'Aún no hay liquidaciones',
+                message: 'Los gastos saldados aparecerán aquí.',
+                actionLabel: 'Actualizar',
+                onAction: _loadExpenses,
+              )
+            else ...[
+              Text(
+                'Gastos liquidados',
+                style: AppTypography.display(
+                  fontSize: AppTypography.body16,
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.onSurface,
+                ),
+              ),
+              AppSpacing.v12,
+              ...settled.map((e) => _expenseTile(context, e, myUserId)),
+            ],
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _expenseTile(BuildContext context, dynamic expense, String? myUserId) {
+    final theme = Theme.of(context);
+    final isMine =
+        (expense['paidByUserId'] ?? expense['paid_by_user_id']) == myUserId;
+    final amount =
+        double.tryParse(
+          (expense['amountMXN'] ?? expense['amount_mxn'] ?? '0').toString(),
+        ) ??
+        0.0;
+    return _buildExpenseItem(
+      context,
+      expense: expense as Map<String, dynamic>,
+      title: expense['description'] ?? 'Gasto',
+      subtitle: isMine ? 'Tú pagaste' : 'Otro pagó',
+      amount: fmtMoney(amount, 2),
+      icon: Icons.receipt,
+      color: isMine ? theme.colorScheme.primary : theme.colorScheme.secondary,
+      evidenceFileName:
+          expense['evidenceFileName'] ??
+          expense['evidence_file_name'] ??
+          expense['description'] ??
+          'comprobante',
+      evidenceFileId:
+          expense['evidenceFileId'] ?? expense['evidence_file_id'],
+    );
+  }
+
 
   Widget _buildCategoryDonut() {
     final totals = <String, double>{};
@@ -2360,6 +2451,7 @@ ${report['legalNotice']}
         expenseId != null &&
         (state == ExpenseState.open || state == ExpenseState.suggested);
 
+    MainScreen.dockHidden.value = true;
     showGrowDialog(
       context: context,
       origin: origin ?? context,
@@ -2803,7 +2895,7 @@ ${report['legalNotice']}
         ],
         );
       },
-    );
+    ).whenComplete(() => MainScreen.dockHidden.value = false);
   }
 }
 

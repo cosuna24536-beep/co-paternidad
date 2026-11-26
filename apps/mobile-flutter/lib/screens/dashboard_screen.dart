@@ -9,10 +9,12 @@ import '../models/custody_calendar.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../services/notification_service.dart';
-import 'calendar_screen.dart';
 import 'diary_screen.dart';
-import 'expenses_screen.dart';
 import 'main_screen.dart';
+import '../widgets/home_sections.dart';
+import '../app_features.dart';
+import 'legal_documents_screen.dart';
+import 'custody_history_screen.dart';
 import 'p2p_chat_screen.dart';
 import 'medical_record_screen.dart';
 import 'profile_screen.dart';
@@ -208,11 +210,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _runAlertAction(AlertAction action, FamilyAlert alert) async {
     switch (action) {
       case AlertAction.settle:
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-        );
-        _loadData();
+        MainScreen.switchTab(context, MainScreen.expensesTab);
       case AlertAction.attachReceipt:
         if (alert.expense != null &&
             await attachReceiptToExpense(context, alert.expense!)) {
@@ -223,10 +221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           await requestReceiptFromOtherParent(context, alert.expense!);
         }
       case AlertAction.openCalendar:
-        await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const CalendarScreen()),
-        );
+        MainScreen.switchTab(context, MainScreen.calendarTab);
     }
   }
 
@@ -290,6 +285,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ..._buildHomeTop(context, theyOwe, iOwe)
                             else
                               _buildNoFamilyCard(),
+                            if (_hasFamily) ...[
+                              const SizedBox(height: 12),
+                              _buildSections(),
+                            ],
                             if (_hasFamily && _alerts.isNotEmpty) ...[
                               const SizedBox(height: 12),
                               ..._alerts
@@ -380,6 +379,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _buildSections() {
+    void open(Widget screen) => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => screen),
+    ).then((_) {
+      if (mounted) _loadData();
+    });
+
+    return HomeSectionsGrid(
+      sections: [
+        HomeSection(
+          icon: Icons.calendar_month_rounded,
+          label: 'Calendario',
+          onTap: () =>
+              MainScreen.switchTab(context, MainScreen.calendarTab),
+        ),
+        HomeSection(
+          icon: Icons.account_balance_wallet_rounded,
+          label: 'Gastos',
+          onTap: () =>
+              MainScreen.switchTab(context, MainScreen.expensesTab),
+        ),
+        if (aiFeatureEnabled)
+          HomeSection(
+            icon: Icons.smart_toy_rounded,
+            label: 'IA',
+            onTap: () => MainScreen.switchTab(context, MainScreen.aiTab),
+          ),
+        HomeSection(
+          icon: Icons.chat_bubble_rounded,
+          label: 'Mensajes',
+          onTap: () =>
+              MainScreen.switchTab(context, MainScreen.messagesTab),
+        ),
+        HomeSection(
+          icon: Icons.task_alt_rounded,
+          label: 'Tareas',
+          onTap: () => open(const TasksScreen()),
+        ),
+        HomeSection(
+          icon: Icons.description_rounded,
+          label: 'Documentos',
+          onTap: () => open(const LegalDocumentsScreen()),
+        ),
+        HomeSection(
+          icon: Icons.history_edu_rounded,
+          label: 'Bitácora',
+          onTap: () => open(const CustodyHistoryScreen()),
+        ),
+        HomeSection(
+          icon: Icons.family_restroom_rounded,
+          label: 'Familia',
+          onTap: () => open(const SettingsScreen()),
+        ),
+      ],
+    );
+  }
+
   Widget _buildFirstSteps(BuildContext context) {
     return FirstStepsCard(
       steps: [
@@ -403,13 +460,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         FirstStep(
           label: 'Crear el primer evento',
           done: _activeEvents.isNotEmpty,
-          onTap: () async {
-            await Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const CalendarScreen()),
-            );
-            if (mounted) _loadData();
-          },
+          onTap: () =>
+              MainScreen.switchTab(context, MainScreen.calendarTab),
         ),
       ],
     );
@@ -857,14 +909,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.pop(ctx);
-                    if (!MainScreen.switchTab(context, 2)) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ExpensesScreen(),
-                        ),
-                      );
-                    }
+                    MainScreen.switchTab(context, MainScreen.expensesTab);
                   },
                 ),
                 ListTile(
@@ -919,14 +964,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     Navigator.pop(ctx);
-                    if (!MainScreen.switchTab(context, 1)) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const CalendarScreen(),
-                        ),
-                      );
-                    }
+                    MainScreen.switchTab(context, MainScreen.calendarTab);
                   },
                 ),
               ],
@@ -1100,17 +1138,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ? owed
         : open.fold<double>(0, (t, e) => t + expenseAmount(e));
     String money(double v) => fmtMoney(v, v % 1 == 0 ? 0 : 2);
-    void openCalendar() => Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const CalendarScreen()),
-    );
-    Future<void> goToExpenses() async {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-      );
-      _loadData();
-    }
+    void openCalendar() => MainScreen.switchTab(context, MainScreen.calendarTab);
+    void goToExpenses() =>
+        MainScreen.switchTab(context, MainScreen.expensesTab);
 
     return [
       Padding(
@@ -1245,10 +1275,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       now: now,
       items: items,
       milestones: milestones,
-      onOpenCalendar: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const CalendarScreen()),
-      ),
+      onOpenCalendar: () => MainScreen.switchTab(context, MainScreen.calendarTab),
       footer: _buildQuickActionsStrip(context),
     );
   }
@@ -1320,12 +1347,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           label: 'Gasto',
           iconColor: Theme.of(context).colorScheme.tertiary,
           onTap: () {
-            if (!MainScreen.switchTab(context, 2)) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-              );
-            }
+            MainScreen.switchTab(context, MainScreen.expensesTab);
           },
         ),
         const SizedBox(width: 8),
@@ -1672,12 +1694,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               onPressed: () {
-                if (!MainScreen.switchTab(context, 1)) {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CalendarScreen()),
-                  );
-                }
+                MainScreen.switchTab(context, MainScreen.calendarTab);
               },
             ),
           ),
@@ -1821,12 +1838,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             icon: Icons.account_balance_wallet_outlined,
             iconColor: Theme.of(context).colorScheme.secondary,
             onTap: () {
-              if (!MainScreen.switchTab(context, 2)) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ExpensesScreen()),
-                );
-              }
+              MainScreen.switchTab(context, MainScreen.expensesTab);
             },
           ),
         ),

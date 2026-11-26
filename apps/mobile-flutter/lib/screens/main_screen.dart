@@ -7,25 +7,42 @@ import '../services/family_service.dart';
 import '../services/notification_service.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
+import '../widgets/quick_actions_sheet.dart';
 import '../widgets/touchable_scale.dart';
 import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
 import 'expenses_screen.dart';
 import 'ai_chat_screen.dart';
 import 'messages_screen.dart';
+import 'p2p_chat_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
-  /// Cambia a la pestaña indicada si `MainScreen` está en el árbol actual.
+  static const int calendarTab = 1;
+  static const int expensesTab = 2;
+  static const int aiTab = 3;
+  static const int messagesTab = aiFeatureEnabled ? 4 : 3;
+
+  /// Oculta la barra flotante mientras hay un detalle abierto sobre un destino
+  /// sin cambiar de ruta (p. ej. el detalle de gasto).
+  static final ValueNotifier<bool> dockHidden = ValueNotifier<bool>(false);
+
+  static _MainScreenState? _current;
+
+  /// Cambia a la pestaña indicada si `MainScreen` está montada. Desde una
+  /// pantalla apilada regresa primero a `MainScreen` (restaura la barra).
   static bool switchTab(BuildContext context, int index) {
     if (index < 0 || index >= _MainScreenState._screens.length) return false;
-    final state = context.findAncestorStateOfType<_MainScreenState>();
-    if (state != null) {
-      state._onItemTapped(index);
-      return true;
+    var state = context.findAncestorStateOfType<_MainScreenState>();
+    if (state == null) {
+      state = _current;
+      if (state == null) return false;
+      final home = ModalRoute.of(state.context);
+      Navigator.of(context).popUntil((r) => r == home || r.isFirst);
     }
-    return false;
+    state._onItemTapped(index);
+    return true;
   }
 
   @override
@@ -42,6 +59,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    MainScreen._current = this;
     WidgetsBinding.instance.addObserver(this);
     _chatPushSub = NotificationService().chatPushes.stream.listen(
       (_) => _refreshUnread(),
@@ -52,6 +70,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    if (MainScreen._current == this) MainScreen._current = null;
     WidgetsBinding.instance.removeObserver(this);
     _chatPushSub?.cancel();
     super.dispose();
@@ -164,7 +183,16 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           extendBody: true,
           backgroundColor: theme.scaffoldBackgroundColor,
           body: bodyContent,
-          bottomNavigationBar: _buildFloatingDock(context),
+          bottomNavigationBar: ValueListenableBuilder<bool>(
+            valueListenable: MainScreen.dockHidden,
+            builder: (context, hidden, _) => Visibility(
+              visible: !hidden,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: _buildFloatingDock(context),
+            ),
+          ),
         );
       },
     );
@@ -197,20 +225,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       unselectedIconTheme: IconThemeData(color: inactiveColor, size: 24),
       leading: Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: isDark
-                ? AppTheme.surfaceElevatedDark
-                : AppTheme.backgroundLight,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(
-            Icons.favorite_rounded,
-            color: AppTheme.primaryDark,
-            size: 22,
-          ),
+        child: FloatingActionButton(
+          heroTag: null,
+          tooltip: 'Registrar gasto, evento o mensaje',
+          onPressed: _openQuickActions,
+          child: const Icon(Icons.receipt_long_rounded),
         ),
       ),
       destinations: [
@@ -244,14 +263,36 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// Registrar Gasto (accion principal): abre el formulario de la pestana Gastos.
-  void _onRegisterExpense() {
-    const expensesIndex = 2;
-    if (_selectedIndex != expensesIndex) _onItemTapped(expensesIndex);
+  /// Accion principal: hoja de acciones rapidas.
+  Future<void> _openQuickActions() async {
+    final action = await showQuickActionsSheet(context);
+    if (!mounted || action == null) return;
+    switch (action) {
+      case MainQuickAction.expense:
+        _goAndRun(
+          MainScreen.expensesTab,
+          () => ExpensesScreen.openAddExpense?.call(),
+        );
+      case MainQuickAction.event:
+        _goAndRun(
+          MainScreen.calendarTab,
+          () => CalendarScreen.openAddEvent?.call(),
+        );
+      case MainQuickAction.message:
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const P2pChatScreen()));
+        if (mounted) _refreshUnread();
+    }
+  }
+
+  void _goAndRun(int tab, VoidCallback run) {
+    _onItemTapped(tab);
     // La pestana se monta en el siguiente frame y registra su hook en initState.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ExpensesScreen.openAddExpense?.call();
+      if (mounted) run();
     });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Widget _buildFloatingDock(BuildContext context) {
@@ -475,9 +516,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   top: 0,
                   left: centerLeft,
                   child: TouchableScale(
-                    onTap: _onRegisterExpense,
+                    onTap: _openQuickActions,
                     scaleDown: 0.94,
-                    semanticLabel: 'Registrar gasto',
+                    semanticLabel: 'Registrar gasto, evento o mensaje',
                     child: Container(
                       width: centerSize + 2 * centerRing,
                       height: centerSize + 2 * centerRing,

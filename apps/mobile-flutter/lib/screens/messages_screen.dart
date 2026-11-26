@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../app_features.dart';
 import '../services/family_service.dart';
 import '../theme/app_theme.dart';
-import 'ai_chat_screen.dart';
+import 'main_screen.dart';
 import 'p2p_chat_screen.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/shimmer_loader.dart';
@@ -141,9 +141,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 unread: 0,
                 isAI: true,
                 onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AiChatScreen()),
-                  );
+                  MainScreen.switchTab(context, MainScreen.aiTab);
                 },
               ),
             _isLoading

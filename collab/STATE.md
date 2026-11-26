@@ -2,6 +2,10 @@
 
 Última actualización: 2026-11-24 · AG (cierre port diseño crema/océano)
 
+## Navegacion fase 1 (2026-11-26, CC, local sin push)
+Hecho: (1) boton central abre hoja con Registrar gasto / Nuevo evento / Nuevo mensaje (abre Chat Familiar); quitados + del header de Gastos y FAB de Calendario; en pantallas anchas el boton va en el rail. (2) Tabs: Gastos Resumen/Lista/Liquidaciones; Calendario Mes/Semana/Lista (Lista = Visitas + Cambios). (3) Atajos a destinos usan MainScreen.switchTab (tambien desde pantallas apiladas); barra oculta con detalle de gasto abierto; no existe pantalla de detalle de evento. (4) Inicio: rejilla de 8 secciones (widgets/home_sections.dart).
+analyze 0, flutter test 160/160, APK debug en A55 por USB. Pendiente: verificacion visual (no hecha, a peticion). Sin AAB, Play Console, push, API ni BD.
+
 ## Port diseño crema/océano (2026-11-24, AG, local sin push)
 Commit `82812c9` (`[AG] Port de diseno crema/oceano, barra pildora y tipografia`, 29 archivos). `flutter analyze` 0 issues, `flutter test` 156/156 en verde. APK debug (`android-arm64`) instalado por USB en Samsung A55 (`RZCXB1WK7MR`); verificadas Inicio, Calendario, Gastos, barra flotante y botón central Registrar Gasto en claro crema/océano y oscuro océano sin defectos visuales. Sin AAB, sin Play Console, sin push.
 

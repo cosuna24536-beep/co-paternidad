@@ -9,7 +9,7 @@ import '../widgets/app_feedback.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/expediente_widgets.dart';
 import '../widgets/shimmer_loader.dart';
-import 'calendar_screen.dart';
+import 'main_screen.dart';
 import 'legal_documents_screen.dart';
 import 'settings_screen.dart';
 import '../theme/app_theme.dart';
@@ -1204,10 +1204,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   'Calendario',
                   'Citas',
                   const Color(0xFF825100),
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CalendarScreen()),
-                  ),
+                  () => MainScreen.switchTab(context, MainScreen.calendarTab),
                   theme: theme,
                   isDark: isDark,
                 ),
