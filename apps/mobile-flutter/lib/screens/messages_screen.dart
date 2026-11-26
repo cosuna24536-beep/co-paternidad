@@ -141,7 +141,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 unread: 0,
                 isAI: true,
                 onTap: () {
-                  MainScreen.switchTab(context, MainScreen.aiTab);
+                  MainScreen.openAi(context);
                 },
               ),
             _isLoading

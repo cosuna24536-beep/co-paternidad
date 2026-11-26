@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-24 · AG (cierre port diseño crema/océano)
+Última actualización: 2026-11-26 · CC (barra centrada)
+
+## Barra centrada, 4 destinos (2026-11-26, CC, local sin push)
+IA sale de la barra (queda Inicio/Calendario/Gastos/Mensajes) y se abre apilada con MainScreen.openAi desde la rejilla de Inicio y Mensajes; barra extraida a widgets/floating_dock.dart. Fix: la hoja rapida no cerraba con swipe-down (AppScrollBehavior se quedaba con el arrastre). analyze 0, test 162/162. APK debug arm64: apps/mobile-flutter/build/app/outputs/flutter-apk/app-debug.apk, instalado en A55 por USB. Verificado claro/oscuro (docs/nav-centrado): centro del boton x=539.5 = centro de pantalla. Reducir movimiento: solo en tests. Sin AAB, Play Console, push, API ni BD.
 
 ## Navegacion fase 1 (2026-11-26, CC, local sin push)
 Hecho: (1) boton central abre hoja con Registrar gasto / Nuevo evento / Nuevo mensaje (abre Chat Familiar); quitados + del header de Gastos y FAB de Calendario; en pantallas anchas el boton va en el rail. (2) Tabs: Gastos Resumen/Lista/Liquidaciones; Calendario Mes/Semana/Lista (Lista = Visitas + Cambios). (3) Atajos a destinos usan MainScreen.switchTab (tambien desde pantallas apiladas); barra oculta con detalle de gasto abierto; no existe pantalla de detalle de evento. (4) Inicio: rejilla de 8 secciones (widgets/home_sections.dart).

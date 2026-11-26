@@ -405,7 +405,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           HomeSection(
             icon: Icons.smart_toy_rounded,
             label: 'IA',
-            onTap: () => MainScreen.switchTab(context, MainScreen.aiTab),
+            onTap: () => MainScreen.openAi(context),
           ),
         HomeSection(
           icon: Icons.chat_bubble_rounded,

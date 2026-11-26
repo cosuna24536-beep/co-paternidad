@@ -83,37 +83,42 @@ class QuickActionsSheet extends StatelessWidget {
             borderRadius: AppRadius.br32,
             side: BorderSide(color: outline),
           ),
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.s12),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: outline,
-                      borderRadius: AppRadius.br12,
+          // El scroll global (siempre desplazable) se quedaria con el arrastre
+          // e impediria cerrar la hoja deslizando.
+          child: ScrollConfiguration(
+            behavior: const MaterialScrollBehavior(),
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.s12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: outline,
+                        borderRadius: AppRadius.br12,
+                      ),
                     ),
-                  ),
-                  AppSpacing.v12,
-                  option(
-                    MainQuickAction.expense,
-                    Icons.receipt_long_rounded,
-                    'Registrar gasto',
-                  ),
-                  option(
-                    MainQuickAction.event,
-                    Icons.event_rounded,
-                    'Nuevo evento',
-                  ),
-                  option(
-                    MainQuickAction.message,
-                    Icons.chat_bubble_rounded,
-                    'Nuevo mensaje',
-                  ),
-                ],
+                    AppSpacing.v12,
+                    option(
+                      MainQuickAction.expense,
+                      Icons.receipt_long_rounded,
+                      'Registrar gasto',
+                    ),
+                    option(
+                      MainQuickAction.event,
+                      Icons.event_rounded,
+                      'Nuevo evento',
+                    ),
+                    option(
+                      MainQuickAction.message,
+                      Icons.chat_bubble_rounded,
+                      'Nuevo mensaje',
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

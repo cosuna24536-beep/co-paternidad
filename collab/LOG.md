@@ -179,3 +179,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 
 2026-11-24 | AG | Cierre port diseno crema/oceano: analyze 0, test 156/156, APK debug arm64 en A55 por USB, verificadas Inicio/Calendario/Gastos + barra pildora y Registrar Gasto en claro y oscuro sin defectos | commit 82812c9 [AG] Port de diseno crema/oceano, barra pildora y tipografia
 2026-11-26 | CC | Navegacion fase 1: hoja de acciones rapidas, tabs en Gastos y Calendario, regla de barra, hub en Inicio; analyze 0, test 160, APK debug en A55; verificacion visual pendiente | commit [CC] Navegacion fase 1
+2026-11-26 | CC | Barra de 4 destinos con boton central centrado (IA desde Inicio/Mensajes), fix swipe-down de la hoja rapida; analyze 0, test 162; APK debug instalado en A55 (USB), verificado claro/oscuro en docs/nav-centrado | commit [CC] Barra centrada
