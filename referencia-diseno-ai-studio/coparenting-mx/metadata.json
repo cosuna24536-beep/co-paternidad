@@ -1,0 +1,6 @@
+{
+  "name": "CoParenting MX",
+  "description": "App móvil de coparentalidad cálida y organizada para padres separados en México: calendario de custodia, gastos 50/50, salud, escuela, diario y comunicación respetuosa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

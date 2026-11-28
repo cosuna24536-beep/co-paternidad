@@ -3,5 +3,6 @@
   "dart.flutterHotRestartOnSave": "never",
   "editor.formatOnSave": true,
   "dart.debugSdkLibraries": false,
-  "dart.debugExternalPackageLibraries": false
+  "dart.debugExternalPackageLibraries": false,
+  "workbench.editor.enablePreview": true
 }
