@@ -1,11 +1,11 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-28 · CC (cierre UX-2)
+Última actualización: 2026-11-28 · CC (cierre UX-2, verificado en A55)
 
-## Cierre UX-2 (2026-11-28, CC, local sin push)
+## Cierre UX-2 (2026-11-28, CC, local sin push) - VERIFICADO EN A55
 Llave Groq del historial: YA ROTADA por Cesar (fuera de sesion) — cerrado, retirar de pendientes.
 Pendientes de UX-2 resueltos: (1) Hero de recibos ya era inline para imagenes (ReceiptHero, widgets/receipt_hero.dart); el boton "Ver comprobante de gasto" (abria archivo externo via OpenFilex) ahora solo se muestra para no-imagenes (PDF), ya no es redundante con el Hero. (2) Paso "Verificando archivo..." agregado a los flujos WhatsApp e Imprimir/Compartir del reporte de gastos (antes solo existia en "Descargar a Descargas"); pdf_report_service.dart ahora valida bytes/archivo no vacio antes de compartir en ambos. (3) y (4) Haptica al confirmar custodia (custody_banner.dart, custody_swap_card.dart, custody_checkin_card.dart) y "Calculando 50/50..." en el boton Confirmar Pago de Saldar (expenses_screen.dart:1249) YA estaban en el codigo; no hacia falta escribir nada, solo verificar en vivo.
-analyze 0, test app 162/162. APK debug compilado OK. NO verificado visualmente: S22 (R5CTA0VZZ8B) y A55 (RZCXB1WK7MR) no estaban conectados por ADB en esta sesion; solo el Oppo A38 (PVS8DIOBGEYPCQ8T, USB y Wi-Fi 192.168.1.98) respondia, y quedo sin sesion iniciada (onboarding) sin credenciales de prueba a la mano. Pendiente: instalar y verificar en A55/S22 o loguear el A38 cuando Cesar lo indique.
+analyze 0, test app 162/162. APK debug instalado y VERIFICADO en A55 (RZCXB1WK7MR, Wi-Fi ADB, sesion google.reviewer, familia 8a7e1840): (1) Hero inline confirmado creando gasto de prueba "Prueba_hero_verif" ($1.00, Mateo, foto real vía camara) — el comprobante se ve en la tarjeta (ReceiptHero) y el boton "Ver comprobante de gasto" NO aparece (antes si aparecia para toda imagen). Gasto de prueba QUEDA en la familia 8a7e (sin forma de borrarlo desde la UI del dueño; no se tocó BD). (2) "Generando PDF..." -> "Verificando archivo..." confirmado en vivo en WhatsApp y en Compartir PDF/Imprimir (desde Gastos > Resumen > Ver Reportes > Compartir/Descargar): ambos abren el selector nativo de Android con el PDF listo, sin error. (3) y (4) no verificados en pantalla esta vez (no habia propuesta de custodia pendiente ni corte de red); el codigo ya estaba y no se toco.
 Sin AAB, Play Console, API ni BD.
 
 ## Barra centrada, 4 destinos (2026-11-26, CC, local sin push)
