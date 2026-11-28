@@ -80,8 +80,13 @@ class PdfReportService {
       childName: childName,
     );
 
+    final bytes = await doc.pdf.save();
+    if (bytes.isEmpty) {
+      throw Exception('el PDF se genero vacio');
+    }
+
     await Printing.sharePdf(
-      bytes: await doc.pdf.save(),
+      bytes: bytes,
       filename: 'Reporte_Gastos_${doc.folio}.pdf',
     );
   }
@@ -138,6 +143,10 @@ class PdfReportService {
     final tempDir = await getTemporaryDirectory();
     final file = File('${tempDir.path}/Reporte_Gastos_${doc.folio}.pdf');
     await file.writeAsBytes(bytes);
+
+    if (!await file.exists() || await file.length() == 0) {
+      throw Exception('el archivo no se guardo correctamente');
+    }
 
     final intro = 'Hola. Te comparto el reporte informativo de gastos de CoParenting MX para la familia $familyName correspondiente al menor $childName. Documento de apoyo familiar para revisión de saldos y cuentas claras.';
     final fullText = customNote != null && customNote.trim().isNotEmpty

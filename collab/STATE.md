@@ -1,6 +1,12 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-26 · CC (barra centrada)
+Última actualización: 2026-11-28 · CC (cierre UX-2)
+
+## Cierre UX-2 (2026-11-28, CC, local sin push)
+Llave Groq del historial: YA ROTADA por Cesar (fuera de sesion) — cerrado, retirar de pendientes.
+Pendientes de UX-2 resueltos: (1) Hero de recibos ya era inline para imagenes (ReceiptHero, widgets/receipt_hero.dart); el boton "Ver comprobante de gasto" (abria archivo externo via OpenFilex) ahora solo se muestra para no-imagenes (PDF), ya no es redundante con el Hero. (2) Paso "Verificando archivo..." agregado a los flujos WhatsApp e Imprimir/Compartir del reporte de gastos (antes solo existia en "Descargar a Descargas"); pdf_report_service.dart ahora valida bytes/archivo no vacio antes de compartir en ambos. (3) y (4) Haptica al confirmar custodia (custody_banner.dart, custody_swap_card.dart, custody_checkin_card.dart) y "Calculando 50/50..." en el boton Confirmar Pago de Saldar (expenses_screen.dart:1249) YA estaban en el codigo; no hacia falta escribir nada, solo verificar en vivo.
+analyze 0, test app 162/162. APK debug compilado OK. NO verificado visualmente: S22 (R5CTA0VZZ8B) y A55 (RZCXB1WK7MR) no estaban conectados por ADB en esta sesion; solo el Oppo A38 (PVS8DIOBGEYPCQ8T, USB y Wi-Fi 192.168.1.98) respondia, y quedo sin sesion iniciada (onboarding) sin credenciales de prueba a la mano. Pendiente: instalar y verificar en A55/S22 o loguear el A38 cuando Cesar lo indique.
+Sin AAB, Play Console, API ni BD.
 
 ## Barra centrada, 4 destinos (2026-11-26, CC, local sin push)
 IA sale de la barra (queda Inicio/Calendario/Gastos/Mensajes) y se abre apilada con MainScreen.openAi desde la rejilla de Inicio y Mensajes; barra extraida a widgets/floating_dock.dart. Fix: la hoja rapida no cerraba con swipe-down (AppScrollBehavior se quedaba con el arrastre). analyze 0, test 162/162. APK debug arm64: apps/mobile-flutter/build/app/outputs/flutter-apk/app-debug.apk, instalado en A55 por USB. Verificado claro/oscuro (docs/nav-centrado): centro del boton x=539.5 = centro de pantalla. Reducir movimiento: solo en tests. Sin AAB, Play Console, push, API ni BD.
@@ -195,7 +201,7 @@ Hecho: expenses_screen.dart (FAB 'Registrar Gasto') usa AppTheme.accentLight/acc
 ## Siguiente
 
 - UX-1 HECHO (commit "Mensajes quinto destino"), verificado en A55: 5 destinos caben, toque >=48dp. S22 no conectado.
-- UX-2 casi completo: ErrorRetryCard (Reintentar) en Gastos/Calendario/Diario/Mensajes via FamilyService.failedFetches; vacio con CTA en Mensajes (Gastos/Diario/Calendario ya lo tenian); pasos de recibo (Subiendo/Verificando/Guardando) + confirmacion al guardar gasto; haptica y error al enviar mensaje; Hero+visor en fotos del diario; pasos Preparando/Generando en PDF de gastos. Falta: Hero de recibos (se abren como archivo externo, no inline), paso 'Verificando' del PDF, haptica en confirmar custodia (ya existe en custody_banner), calculando 50/50 en liquidacion, verificar en A55.
+- UX-2 CERRADO en codigo (ver "Cierre UX-2" arriba). Falta: verificar en A55/S22 (no conectados en esta sesion).
 
 - Reels v2 aprobados por el usuario (finales); mp4 en `marketing/reels-remotion/out/`.
 

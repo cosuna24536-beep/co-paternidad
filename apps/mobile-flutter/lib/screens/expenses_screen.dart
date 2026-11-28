@@ -857,6 +857,13 @@ ${report['legalNotice']}
                   onTap: () async {
                     AppHaptics.success();
                     Navigator.pop(sheetCtx);
+                    final stepMessenger = ScaffoldMessenger.of(context);
+                    stepMessenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Generando PDF…'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
                     try {
                       await pdfReportService.generateAndShareWithFormalMessage(
                         familyName: 'Familia CoParenting',
@@ -864,7 +871,15 @@ ${report['legalNotice']}
                         balance: balanceMap,
                         childName: childName,
                       );
+                      stepMessenger.hideCurrentSnackBar();
+                      stepMessenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Verificando archivo…'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
                     } catch (e) {
+                      stepMessenger.hideCurrentSnackBar();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('Error al compartir por WhatsApp: $e')),
@@ -908,6 +923,13 @@ ${report['legalNotice']}
                   onTap: () async {
                     AppHaptics.selection();
                     Navigator.pop(sheetCtx);
+                    final stepMessenger = ScaffoldMessenger.of(context);
+                    stepMessenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Generando PDF…'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
                     try {
                       await pdfReportService.generateAndShareExpensesReport(
                         familyName: 'Familia CoParenting',
@@ -915,7 +937,15 @@ ${report['legalNotice']}
                         balance: balanceMap,
                         childName: childName,
                       );
+                      stepMessenger.hideCurrentSnackBar();
+                      stepMessenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Verificando archivo…'),
+                          duration: Duration(seconds: 1),
+                        ),
+                      );
                     } catch (e) {
+                      stepMessenger.hideCurrentSnackBar();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('Error al exportar documento PDF: $e')),
@@ -2704,7 +2734,7 @@ ${report['legalNotice']}
                   familyId: familyService.familyId!,
                   fileId: evidenceFileId,
                 ),
-              if (evidenceFileId != null) ...[
+              if (evidenceFileId != null && !mayBeImageReceipt(evidenceFileName)) ...[
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
