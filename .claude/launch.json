@@ -6,6 +6,18 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "marketing/store-screenshots"],
       "port": 3000
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "apps/api"],
+      "port": 8080
+    },
+    {
+      "name": "reels-remotion",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "marketing/reels-remotion", "--", "--port", "3334"],
+      "port": 3334
     }
   ]
 }
