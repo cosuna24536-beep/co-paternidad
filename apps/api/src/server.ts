@@ -865,8 +865,9 @@ app.get('/families/:familyId/core/:collection', { preHandler: requireAuth }, asy
   await requireActiveMember(params.familyId, user.id);
 
   const table = tableForCoreCollection(params.collection);
+  const deletedFilter = params.collection === 'expenses' ? 'and deleted_at is null' : '';
   const result = await pool.query<{ ai_usage_period_start: Date | string }>(
-    `select * from ${table} where family_id = $1 order by created_at desc limit 100`,
+    `select * from ${table} where family_id = $1 ${deletedFilter} order by created_at desc limit 100`,
     [params.familyId]
   );
 
@@ -1053,6 +1054,50 @@ app.post('/families/:familyId/expenses/:expenseId/review', { preHandler: require
   return { success: true, expenseId, approvalStatus: newStatus };
 });
 
+app.delete('/families/:familyId/expenses/:expenseId', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId, expenseId } = z.object({ familyId: uuidSchema, expenseId: uuidSchema }).parse(request.params);
+
+  await requireUsableEssentialAccess(familyId, user.id);
+
+  const existing = await pool.query<{
+    paid_by_user_id: string;
+    description: string;
+    amount_mxn: string;
+    approval_status: string;
+    status: string;
+    deleted_at: Date | null;
+  }>(
+    `select paid_by_user_id, description, amount_mxn, approval_status, status, deleted_at
+     from expenses where id = $1 and family_id = $2`,
+    [expenseId, familyId]
+  );
+  const row = existing.rows[0];
+  if (!row || row.deleted_at) return reply.code(404).send({ error: 'Gasto no encontrado' });
+  if (row.paid_by_user_id !== user.id) {
+    return reply.code(403).send({ error: 'Solo quien registro el gasto puede borrarlo' });
+  }
+  if (row.approval_status !== 'open' && row.approval_status !== 'suggested') {
+    return reply.code(409).send({ error: 'El otro padre o madre ya respondio a este gasto; ya no se puede borrar' });
+  }
+  if (row.status === 'settled') {
+    return reply.code(409).send({ error: 'No se puede borrar un gasto ya liquidado' });
+  }
+
+  await pool.query(
+    `update expenses set deleted_at = now(), deleted_by_user_id = $1, updated_at = now()
+     where id = $2 and family_id = $3`,
+    [user.id, expenseId, familyId]
+  );
+  await writeAudit(pool, familyId, user.id, 'expense.deleted', 'expenses', expenseId, {
+    description: row.description,
+    amountMXN: row.amount_mxn,
+    approvalStatus: row.approval_status
+  });
+
+  return { success: true, expenseId };
+});
+
 app.post('/families/:familyId/expenses/:expenseId/request-receipt', { preHandler: requireAuth }, async (request, reply) => {
   const user = request.user!;
   const { familyId, expenseId } = z.object({ familyId: uuidSchema, expenseId: uuidSchema }).parse(request.params);
@@ -1126,7 +1171,7 @@ app.post('/families/:familyId/expenses/settle-all', { preHandler: requireAuth },
          settlement_evidence_file_id = $2,
          settlement_notes = $3,
          updated_at = now()
-     where family_id = $4 and status != 'settled'
+     where family_id = $4 and status != 'settled' and deleted_at is null
      returning id`,
     [user.id, input.settlementEvidenceFileId ?? null, input.settlementNotes ?? null, familyId]
   );
@@ -1551,7 +1596,7 @@ app.get('/families/:familyId/core/expenses/balance', { preHandler: requireAuth }
        count(*) filter (where status = 'settled') as settled_count,
        count(*) as total_count
      from expenses
-     where family_id = $1 and is_private = false and approval_status not in ('rejected', 'suggested')`,
+     where family_id = $1 and is_private = false and approval_status not in ('rejected', 'suggested') and deleted_at is null`,
     [familyId, user.id]
   );
   const row = result.rows[0];
@@ -1594,7 +1639,7 @@ app.get('/families/:familyId/reports/expenses', { preHandler: requireAuth }, asy
        left join users su on su.id = e.settled_by_user_id
        left join children c on c.id = e.child_id
        left join family_files ff on ff.id = e.evidence_file_id
-       where e.family_id = $1
+       where e.family_id = $1 and e.deleted_at is null
        order by e.created_at desc`,
       [familyId]
     ),
@@ -1706,7 +1751,7 @@ app.get('/families/:familyId/reports/dossier', { preHandler: requireAuth }, asyn
        left join users su on su.id = e.settled_by_user_id
        left join children c on c.id = e.child_id
        left join family_files ff on ff.id = e.evidence_file_id
-       where e.family_id = $1 and e.created_at >= $2::date and e.created_at < ($3::date + interval '1 day')
+       where e.family_id = $1 and e.deleted_at is null and e.created_at >= $2::date and e.created_at < ($3::date + interval '1 day')
        order by e.created_at asc`,
       range
     ),

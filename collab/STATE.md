@@ -1,6 +1,13 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-28 · CC (cierre UX-2, verificado en A55)
+Última actualización: 2026-11-28 · CC (icono WhatsApp real + borrar gasto propio, codigo local sin desplegar API)
+
+## Icono WhatsApp real + borrar gasto propio (2026-11-28, CC, local sin push, API SIN DESPLEGAR)
+(a) Icono real de WhatsApp en la hoja "Reporte de Gastos Familiar" (antes Icons.mark_chat_unread_rounded generico): assets/images/whatsapp_logo.svg (glifo oficial, licencia MIT de Simple Icons) + paquete flutter_svg (font_awesome_flutter probado primero, DESCARTADO: incompatible con Flutter 3.47, IconData ahora es clase final). Verificado visualmente en A55.
+(b) Borrar gasto propio: 3 reglas acordadas con Cesar - (1) solo quien registro el gasto (paid_by_user_id) lo puede borrar; (2) solo mientras approval_status sigue en 'open'/'suggested' (en cuanto el otro padre aprueba/rechaza, el boton desaparece); (3) soft-delete, nunca hard-delete (deleted_at + deleted_by_user_id, migracion 027_expense_soft_delete.sql), con writeAudit 'expense.deleted' guardando snapshot (monto, descripcion, approval_status) en metadata para no perder trazabilidad legal.
+API (SIN DESPLEGAR): DELETE /families/:familyId/expenses/:expenseId en server.ts (reusa el patron 403 de /review); deleted_at filtrado en GET core/:collection (expenses), balance, reports/expenses y el dossier; settle-all excluye deleted_at. tsc 0 errores, vitest 24/24 (los que no requieren Postgres; mismas 2 suites de auditoria fallan por falta de Postgres :5433, no relacionado).
+Flutter: familyService.deleteExpense(expenseId); boton "Borrar" (rojo, con dialogo de confirmacion) en el detalle de gasto, visible solo si isMine && estado open/suggested — verificado en A55: aparece en gasto propio abierto, NO aparece en gasto del otro padre. analyze 0, test 162/162.
+Pendiente: autorizacion de Cesar para desplegar la migracion 027 + el endpoint DELETE a produccion (no se desplego nada; el boton en el APK instalado llamaria a un endpoint que aun no existe en prod si se toca "Borrar" de verdad).
 
 ## Cierre UX-2 (2026-11-28, CC, local sin push) - VERIFICADO EN A55
 Llave Groq del historial: YA ROTADA por Cesar (fuera de sesion) — cerrado, retirar de pendientes.

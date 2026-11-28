@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
@@ -830,12 +831,11 @@ ${report['legalNotice']}
                     ),
                   ),
                   leading: CircleAvatar(
-                    backgroundColor: isSheetDark
-                        ? const Color(0xFF064E3B).withValues(alpha: 0.45)
-                        : AppTheme.secondaryLight.withValues(alpha: 0.14),
-                    child: Icon(
-                      Icons.mark_chat_unread_rounded,
-                      color: isSheetDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+                    backgroundColor: const Color(0xFF25D366),
+                    child: SvgPicture.asset(
+                      'assets/images/whatsapp_logo.svg',
+                      width: 20,
+                      height: 20,
                     ),
                   ),
                   title: Text(
@@ -2480,6 +2480,9 @@ ${report['legalNotice']}
     final canReview = !isMine &&
         expenseId != null &&
         (state == ExpenseState.open || state == ExpenseState.suggested);
+    final canDelete = isMine &&
+        expenseId != null &&
+        (state == ExpenseState.open || state == ExpenseState.suggested);
 
     MainScreen.dockHidden.value = true;
     showGrowDialog(
@@ -2918,6 +2921,53 @@ ${report['legalNotice']}
           ),
         ),
         actions: [
+          if (canDelete)
+            TextButton(
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: c,
+                  builder: (dc) => AlertDialog(
+                    title: const Text('¿Borrar este gasto?'),
+                    content: const Text(
+                      'Solo puedes borrar gastos que tú registraste y que el otro '
+                      'padre o madre todavía no ha aprobado, rechazado ni liquidado. '
+                      'Esta acción no se puede deshacer.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dc, false),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(dc, true),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFFDC2626),
+                        ),
+                        child: const Text('Borrar'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true || !c.mounted) return;
+                try {
+                  final ok = await familyService.deleteExpense(expenseId);
+                  if (!c.mounted) return;
+                  Navigator.pop(c);
+                  _afterReview(ok, 'Gasto borrado.');
+                } catch (e) {
+                  if (!c.mounted) return;
+                  Navigator.pop(c);
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('No se pudo borrar: $e')),
+                  );
+                }
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFDC2626),
+              ),
+              child: const Text('Borrar'),
+            ),
           TextButton(
             onPressed: () => Navigator.pop(c),
             child: const Text('Cerrar'),

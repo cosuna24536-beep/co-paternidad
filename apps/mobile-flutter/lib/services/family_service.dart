@@ -227,6 +227,17 @@ class FamilyService {
     }
   }
 
+  /// Borra un gasto propio (solo si nadie mas lo ha revisado/liquidado). Lanza
+  /// la excepcion del servidor (texto legible) si el servidor lo rechaza.
+  Future<bool> deleteExpense(String expenseId) async {
+    if (_familyId == null) return false;
+    final response = await ApiClient.request(
+      '/families/$_familyId/expenses/$expenseId',
+      method: 'DELETE',
+    );
+    return response == null || response['success'] == true;
+  }
+
   /// Pide al otro padre/madre el comprobante (push + marca en el gasto).
   Future<bool> requestExpenseReceipt(String expenseId) async {
     if (_familyId == null) return false;
