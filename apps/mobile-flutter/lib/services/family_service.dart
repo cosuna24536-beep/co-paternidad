@@ -234,6 +234,7 @@ class FamilyService {
     final response = await ApiClient.request(
       '/families/$_familyId/expenses/$expenseId',
       method: 'DELETE',
+      body: const {},
     );
     return response == null || response['success'] == true;
   }
