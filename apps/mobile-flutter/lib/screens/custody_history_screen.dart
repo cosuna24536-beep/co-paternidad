@@ -435,7 +435,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                 decoration: BoxDecoration(
                   color: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.outlineLight),
+                  border: Border.all(color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -447,7 +447,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                       style: GoogleFonts.jetBrainsMono(fontSize: 12, color: (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                     ),
                     const SizedBox(width: 4),
-                    Icon(Icons.copy_rounded, size: 11, color: AppTheme.onSurfaceVariantLight),
+                    Icon(Icons.copy_outlined, size: 11, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                   ],
                 ),
               ),

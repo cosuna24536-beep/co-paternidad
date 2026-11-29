@@ -1,5 +1,6 @@
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../app_features.dart';
 import '../widgets/coparenting_logo.dart';
 import 'login_screen.dart';
@@ -16,13 +17,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<Map<String, dynamic>> _onboardingData = [
+  List<Map<String, dynamic>> _onboardingData(bool isDark) => [
     {
       'title': 'Bienvenido a\nCoParenting MX',
       'description': 'Crianza compartida con claridad y sin conflictos.',
       'icon': Icons.family_restroom,
-      'color': AppTheme.primaryLight.withValues(alpha: 0.12),
-      'iconColor': AppTheme.primaryLight,
+      'color': (isDark ? AppTheme.primaryDark : AppTheme.primaryLight)
+          .withValues(alpha: isDark ? 0.22 : 0.12),
+      'iconColor': isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
     },
     {
       'title': 'Organización\nTotal',
@@ -30,8 +32,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Sincroniza eventos, clases y citas médicas de tus hijos en un solo lugar. Ambos estarán siempre informados.',
       'icon': Icons.calendar_month_rounded,
       'image': 'assets/images/onboarding_calendar.png',
-      'color': const Color(0xFFE8F5E9),
-      'iconColor': const Color(0xFF2E7D32),
+      'color': isDark ? const Color(0xFF1B3A1F) : const Color(0xFFE8F5E9),
+      'iconColor': isDark ? const Color(0xFF66BB6A) : const Color(0xFF2E7D32),
     },
     {
       'title': 'Gastos\nTransparentes',
@@ -39,8 +41,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'Registra gastos y consulta el balance de forma discreta. Sin sorpresas, solo cuentas claras por el bienestar de tus hijos.',
       'icon': Icons.account_balance_wallet_rounded,
       'image': 'assets/images/onboarding_expenses.png',
-      'color': const Color(0xFFFFF3E0),
-      'iconColor': const Color(0xFFE65100),
+      'color': isDark ? const Color(0xFF3A2C14) : const Color(0xFFFFF3E0),
+      'iconColor': isDark ? const Color(0xFFFFB74D) : const Color(0xFFE65100),
     },
     if (aiFeatureEnabled)
       {
@@ -49,21 +51,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             'Nuestro asistente IA te ayuda a negociar cambios de horario con empatía, automatizando los ajustes en el calendario.',
         'icon': Icons.smart_toy_rounded,
         'image': 'assets/images/onboarding_ai.png',
-        'color': const Color(0xFFF3E5F5),
-        'iconColor': const Color(0xFF6A1B9A),
+        'color': isDark ? const Color(0xFF32263A) : const Color(0xFFF3E5F5),
+        'iconColor': isDark ? const Color(0xFFBA68C8) : const Color(0xFF6A1B9A),
       },
     {
       'title': 'Comienza gratis\npara tu familia',
       'description':
           'Prueba todas las funciones de pago sin compromisos. Sin necesidad de tarjeta de crédito para iniciar.',
       'icon': Icons.card_giftcard_rounded,
-      'color': const Color(0xFFE8F5E9),
-      'iconColor': AppTheme.secondaryLight,
+      'color': isDark ? const Color(0xFF1B3A1F) : const Color(0xFFE8F5E9),
+      'iconColor': isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
     },
   ];
 
   void _nextPage() {
-    if (_currentPage < _onboardingData.length - 1) {
+    HapticFeedback.lightImpact();
+    if (_currentPage < _onboardingData(false).length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 260),
         curve: Curves.easeOutCubic,
@@ -119,9 +122,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     _currentPage = index;
                   });
                 },
-                itemCount: _onboardingData.length,
+                itemCount: _onboardingData(isDark).length,
                 itemBuilder: (context, index) {
-                  final data = _onboardingData[index];
+                  final data = _onboardingData(isDark)[index];
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 32),
                     child: Column(
@@ -207,9 +210,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           data['title'] as String,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
+                          style: AppTypography.display(
+                            fontSize: AppTypography.headline28,
                             height: 1.2,
                             color: theme.colorScheme.onSurface,
                           ),
@@ -220,8 +222,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         Text(
                           data['description'] as String,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 16,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.body16,
                             color: theme.colorScheme.onSurfaceVariant,
                             height: 1.5,
                           ),
@@ -242,7 +244,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
-                      _onboardingData.length,
+                      _onboardingData(isDark).length,
                       (index) => AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
                         margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -279,7 +281,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            _currentPage == _onboardingData.length - 1
+                            _currentPage == _onboardingData(isDark).length - 1
                                 ? 'Comienza gratis'
                                 : 'Siguiente',
                             style: const TextStyle(

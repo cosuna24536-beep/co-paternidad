@@ -336,7 +336,6 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     final other = 100 - _splitPctA;
     final lines = <String>[
       'Gasto: ${_title.text.trim().isEmpty ? '-' : _title.text.trim()}',
-      'Monto: ${amount == null ? '-' : fmtMoney(amount, 2)}',
       if (!widget.suggestion) 'Reparto: tú $_splitPctA% · otro $other%',
       'Categoría: ${kExpenseCategories.firstWhere((c) => c.key == _category).label}',
     ];
@@ -349,6 +348,27 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Row(
+              children: [
+                Text(
+                  'Monto: ',
+                  style: TextStyle(color: theme.colorScheme.onSurface),
+                ),
+                Expanded(
+                  child: Text(
+                    amount == null ? '-' : fmtMoney(amount, 2),
+                    textAlign: TextAlign.right,
+                    style: AppTypography.mono(
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           for (final l in lines)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),

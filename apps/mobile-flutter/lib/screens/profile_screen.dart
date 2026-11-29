@@ -138,7 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: AppTheme.errorColor,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
@@ -150,6 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (confirm != true || !mounted) return;
 
+    HapticFeedback.mediumImpact();
     await biometricAuthService.clearPin();
     setState(() => _hasPin = false);
     if (mounted) {
@@ -186,7 +187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: AppTheme.errorColor,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(c, true),
@@ -197,6 +198,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (confirm != true || !mounted) return;
 
+    HapticFeedback.mediumImpact();
     try {
       await ApiClient.request(
         '/privacy/account-deletion',
@@ -337,7 +339,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           Card(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.br16,
             ),
             child: Column(
               children: [
@@ -346,7 +348,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: AppTheme.primaryLight.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: Icon(
                       Icons.fingerprint_rounded,
@@ -374,7 +376,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF0D9488).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(
                       Icons.pin_outlined,
@@ -402,7 +404,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         IconButton(
                           icon: const Icon(
                             Icons.delete_outline,
-                            color: Color(0xFFDC2626),
+                            color: AppTheme.errorColor,
                             size: 20,
                           ),
                           tooltip: 'Eliminar PIN',
@@ -417,7 +419,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: AppTheme.primaryLight.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: Icon(
                       Icons.password_rounded,
@@ -452,7 +454,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(
                       Icons.devices_rounded,
@@ -482,7 +484,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEA580C).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(
                       Icons.calendar_today_rounded,
@@ -636,15 +638,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.delete_forever, color: Colors.red),
+              leading: const Icon(Icons.delete_forever, color: AppTheme.errorColor),
               title: const Text(
                 'Eliminar cuenta',
-                style: TextStyle(color: Colors.red),
+                style: TextStyle(color: AppTheme.errorColor),
               ),
               subtitle: const Text(
                 'Solicita la eliminación de tu cuenta y de tus datos',
               ),
-              trailing: const Icon(Icons.chevron_right, color: Colors.red),
+              trailing: const Icon(Icons.chevron_right, color: AppTheme.errorColor),
               onTap: _deleteAccount,
             ),
           ),

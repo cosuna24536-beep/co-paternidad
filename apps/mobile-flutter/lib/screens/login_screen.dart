@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
 import '../services/biometric_auth_service.dart';
@@ -132,8 +131,10 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
+      HapticFeedback.lightImpact();
       await _navigateAfterAuth(context);
     } catch (e) {
+      HapticFeedback.selectionClick();
       if (mounted) {
         setState(() {
           _errorMessage = _humanizeError(e);
@@ -388,7 +389,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(
                       'CoParenting MX',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
                         color: isDark ? Colors.white : AppTheme.onSurfaceLight,
@@ -398,7 +399,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(
                       'Coordinación familiar clara, privada y sin fricción.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -436,7 +437,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Text(
                           '¿No tienes cuenta?',
-                          style: GoogleFonts.inter(
+                          style: AppTypography.sans(
                             fontSize: 14,
                             color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                           ),
@@ -445,7 +446,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: _navigateToRegister,
                           child: Text(
                             'Crear cuenta',
-                            style: GoogleFonts.inter(
+                            style: AppTypography.sans(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: theme.colorScheme.primary,
@@ -470,7 +471,7 @@ class _LoginScreenState extends State<LoginScreen> {
       children: [
         Text(
           'Iniciar sesión',
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 22,
             fontWeight: FontWeight.w700,
             color: isDark ? Colors.white : AppTheme.onSurfaceLight,
@@ -479,7 +480,7 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 8),
         Text(
           'Accede a eventos, acuerdos, gastos y seguimiento familiar.',
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 14,
             height: 1.4,
             color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -490,28 +491,28 @@ class _LoginScreenState extends State<LoginScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF3B1818) : const Color(0xFFFFF4F4),
-              borderRadius: BorderRadius.circular(16),
+              color: AppTheme.errorColor.withValues(alpha: isDark ? 0.18 : 0.08),
+              borderRadius: AppRadius.br16,
               border: Border.all(
-                color: isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFFD5D5),
+                color: AppTheme.errorColor.withValues(alpha: isDark ? 0.4 : 0.3),
               ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
+                const Icon(
                   Icons.error_outline,
-                  color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFFC43D3D),
+                  color: AppTheme.errorColor,
                   size: 18,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _errorMessage!,
-                    style: GoogleFonts.inter(
+                    style: AppTypography.sans(
                       fontSize: 14,
                       height: 1.4,
-                      color: isDark ? const Color(0xFFFCA5A5) : const Color(0xFF8F2F2F),
+                      color: AppTheme.errorColor,
                     ),
                   ),
                 ),
@@ -525,7 +526,7 @@ class _LoginScreenState extends State<LoginScreen> {
           keyboardType: TextInputType.emailAddress,
           textCapitalization: TextCapitalization.none,
           cursorColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 16,
             color: isDark ? Colors.white : AppTheme.onSurfaceLight,
             fontWeight: FontWeight.w500,
@@ -543,7 +544,7 @@ class _LoginScreenState extends State<LoginScreen> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _handleLogin(),
           cursorColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 16,
             color: isDark ? Colors.white : AppTheme.onSurfaceLight,
             fontWeight: FontWeight.w500,
@@ -604,7 +605,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(width: 8),
                       Text(
                         'Recordar correo',
-                        style: GoogleFonts.inter(
+                        style: AppTypography.sans(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -623,7 +624,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               child: Text(
                 '¿Olvidaste tu contraseña?',
-                style: GoogleFonts.inter(
+                style: AppTypography.sans(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: theme.colorScheme.primary,
@@ -656,7 +657,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   )
                 : Text(
                     'Entrar',
-                    style: GoogleFonts.inter(
+                    style: AppTypography.sans(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
@@ -676,7 +677,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Text(
                   'o acceso rápido',
-                  style: GoogleFonts.inter(
+                  style: AppTypography.sans(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -700,7 +701,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     icon: const Icon(Icons.fingerprint_rounded, size: 20),
                     label: Text(
                       'Huella / Rostro',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -724,7 +725,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     icon: const Icon(Icons.pin_outlined, size: 19),
                     label: Text(
                       'PIN (4 dígitos)',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -756,7 +757,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
                   'o continúa con',
-                  style: GoogleFonts.inter(
+                  style: AppTypography.sans(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -800,7 +801,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.center,
                     child: Text(
                       'G',
-                      style: GoogleFonts.inter(
+                      style: AppTypography.sans(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
@@ -810,7 +811,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Continuar con Google',
-                    style: GoogleFonts.inter(
+                    style: AppTypography.sans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: isDark ? Colors.white : AppTheme.onSurfaceLight,
@@ -849,7 +850,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Text(
           'Autoriza este dispositivo',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 22,
             fontWeight: FontWeight.w700,
             color: isDark ? Colors.white : AppTheme.onSurfaceLight,
@@ -859,7 +860,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Text(
           'Por seguridad, enviamos una notificación de autorización a $targetDevice.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 14,
             height: 1.4,
             color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -881,7 +882,7 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Text(
                 'Comprueba que coincida este número:',
-                style: GoogleFonts.inter(
+                style: AppTypography.sans(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -915,7 +916,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const SizedBox(width: 12),
             Text(
               'Esperando confirmación en tu teléfono...',
-              style: GoogleFonts.inter(
+              style: AppTypography.sans(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -939,7 +940,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             child: Text(
               'Cancelar intento',
-              style: GoogleFonts.inter(
+              style: AppTypography.sans(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: isDark ? Colors.white : AppTheme.onSurfaceLight,

@@ -191,11 +191,11 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('Reporte guardado en Descargas:\n$path'),
-                          backgroundColor: const Color(0xFF1B5E20),
+                          backgroundColor: AppTheme.secondaryDark,
                           duration: const Duration(seconds: 6),
                           action: SnackBarAction(
                             label: 'ABRIR',
-                            textColor: Colors.amberAccent,
+                            textColor: AppTheme.tertiaryLight,
                             onPressed: () {
                               OpenFilex.open(path);
                             },
@@ -602,7 +602,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
         : (isDark ? AppTheme.primaryLight.withValues(alpha: 0.45) : AppTheme.primaryLight.withValues(alpha: 0.12));
     final roleTextColor = isMother
         ? (isDark ? const Color(0xFFF472B6) : const Color(0xFFC2185B))
-        : (isDark ? AppTheme.primaryLight.withValues(alpha: 0.12) : AppTheme.primaryLight);
+        : (isDark ? AppTheme.primaryDark : AppTheme.primaryLight);
 
     final rawDate = msg['created_at'] ?? msg['createdAt'];
     String timeStr = '';

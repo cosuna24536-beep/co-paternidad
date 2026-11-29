@@ -1354,7 +1354,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         buildPill(
           icon: Icons.add_task_rounded,
           label: 'Tarea',
-          iconColor: const Color(0xFF0284C7),
+          iconColor: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
           onTap: () {
             Navigator.push(
               context,
@@ -1366,7 +1366,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         buildPill(
           icon: Icons.swap_horiz_rounded,
           label: 'Turno',
-          iconColor: const Color(0xFFEAB308),
+          iconColor: isDark ? const Color(0xFFFBBF24) : const Color(0xFFEAB308),
           onTap: () {
             showDialog<bool>(
               context: context,
@@ -1395,6 +1395,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildActionGrid(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GridView.count(
       padding: EdgeInsets.zero,
@@ -1410,8 +1411,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icons.medical_services_rounded,
           title: 'Salud Infantil',
           subtitle: 'Curvas OMS, vacunas y recetas.',
-          accent: const Color(0xFFFEE2E2),
-          iconColor: const Color(0xFFDC2626),
+          accent: isDark ? const Color(0xFF450A0A) : const Color(0xFFFEE2E2),
+          iconColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
           onTap: () {
             Navigator.push(
               context,
@@ -1424,8 +1425,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icons.school_rounded,
           title: 'Escuela',
           subtitle: 'Circulares, eventos y tareas.',
-          accent: const Color(0xFFE0F2FE),
-          iconColor: const Color(0xFF0369A1),
+          accent: isDark ? const Color(0xFF0C2A3A) : const Color(0xFFE0F2FE),
+          iconColor: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0369A1),
           onTap: () {
             Navigator.push(
               context,
@@ -1437,8 +1438,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icons.folder_open_rounded,
           title: 'Bóveda Legal',
           subtitle: 'CURP, actas y pólizas médicas.',
-          accent: AppTheme.primaryLight.withValues(alpha: 0.12),
-          iconColor: AppTheme.primaryLight,
+          accent: (isDark ? AppTheme.primaryDark : AppTheme.primaryLight).withValues(alpha: isDark ? 0.2 : 0.12),
+          iconColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
           onTap: () {
             Navigator.push(
               context,
@@ -1451,8 +1452,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: Icons.auto_stories_rounded,
           title: 'Diario Familiar',
           subtitle: 'Hitos, fotos y recuerdos.',
-          accent: const Color(0xFFF3EEFF),
-          iconColor: const Color(0xFF7653D6),
+          accent: isDark ? const Color(0xFF2E1F4D) : const Color(0xFFF3EEFF),
+          iconColor: isDark ? const Color(0xFFB794F6) : const Color(0xFF7653D6),
           onTap: () {
             Navigator.push(
               context,

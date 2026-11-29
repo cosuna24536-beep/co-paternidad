@@ -3,6 +3,7 @@ import '../widgets/shimmer_loader.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
 import '../services/family_service.dart';
 
 class ActivityCenterScreen extends StatefulWidget {
@@ -232,6 +233,14 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
             final desc = _describe(it);
             return desc.category == _selectedCategory;
           }).toList();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight;
+    final background = isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight;
+    final outline = isDark ? AppTheme.outlineDark : AppTheme.outlineLight;
+    final onSurface = isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight;
+    final onSurfaceVariant =
+        isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight;
+    final primary = isDark ? AppTheme.primaryDark : AppTheme.primaryLight;
 
     return Scaffold(
       appBar: AppBar(
@@ -266,18 +275,18 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                     cat,
                     style: TextStyle(
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected ? Colors.white : AppTheme.onSurfaceVariantLight,
+                      color: isSelected ? AppTheme.onColor(primary) : onSurfaceVariant,
                       fontSize: 14,
                     ),
                   ),
                   selected: isSelected,
-                  selectedColor: AppTheme.primaryLight,
-                  backgroundColor: AppTheme.backgroundLight,
+                  selectedColor: primary,
+                  backgroundColor: background,
                   showCheckmark: false,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: AppRadius.br24,
                     side: BorderSide(
-                      color: isSelected ? AppTheme.primaryLight : AppTheme.outlineLight,
+                      color: isSelected ? primary : outline,
                     ),
                   ),
                   onSelected: (val) {
@@ -287,7 +296,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
               },
             ),
           ),
-          Divider(height: 1, color: AppTheme.outlineLight),
+          Divider(height: 1, color: outline),
 
           // ── Lista de Actividades ──
           Expanded(
@@ -303,23 +312,24 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                               Icon(
                                 Icons.notifications_none,
                                 size: 60,
-                                color: Colors.grey.shade300,
+                                color: outline,
                               ),
                               const SizedBox(height: 16),
                               Text(
                                 _selectedCategory == 'Todos'
                                     ? 'Sin actividad todavía'
                                     : 'Sin actividad en $_selectedCategory',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
+                                  color: onSurface,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Text(
                                 'Cuando alguien registre eventos, gastos o recuerdos en la familia, aparecerán aquí.',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.grey.shade600),
+                                style: TextStyle(color: onSurfaceVariant),
                               ),
                             ],
                           ),
@@ -342,25 +352,25 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                             final item = filteredItems[index];
                             final desc = _describe(item);
                             final actor = item['actorName'] as String? ?? 'Miembro';
-                            final isMother = actor.toLowerCase().contains('maria');
-                            final isFather = actor.toLowerCase().contains('carlos');
-                            final roleBadge = isMother
-                                ? 'Mamá'
-                                : (isFather ? 'Papá' : null);
+                            final isSelf = authService.currentUser?.displayName != null &&
+                                actor == authService.currentUser!.displayName;
+                            final roleBadge = isSelf ? 'Tú' : null;
 
                             return Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: AppTheme.outlineLight),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: 2,
-                                    offset: Offset(0, 1),
-                                  ),
-                                ],
+                                color: surface,
+                                borderRadius: AppRadius.br16,
+                                border: Border.all(color: outline),
+                                boxShadow: isDark
+                                    ? null
+                                    : const [
+                                        BoxShadow(
+                                          color: Colors.black12,
+                                          blurRadius: 2,
+                                          offset: Offset(0, 1),
+                                        ),
+                                      ],
                               ),
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,7 +380,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                     height: 44,
                                     decoration: BoxDecoration(
                                       color: desc.color.withAlpha(28),
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: AppRadius.br12,
                                     ),
                                     child: Icon(desc.icon, color: desc.color, size: 22),
                                   ),
@@ -389,7 +399,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                                 style: TextStyle(
                                                   fontWeight: FontWeight.w700,
                                                   fontSize: 14,
-                                                  color: AppTheme.backgroundDark,
+                                                  color: onSurface,
                                                 ),
                                               ),
                                             ),
@@ -401,20 +411,15 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                                   vertical: 4,
                                                 ),
                                                 decoration: BoxDecoration(
-                                                  color: isMother
-                                                      ? const Color(0xFFFCE4EC)
-                                                      : AppTheme.primaryLight.withValues(alpha: 0.12),
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
+                                                  color: primary.withValues(alpha: 0.15),
+                                                  borderRadius: AppRadius.br12,
                                                 ),
                                                 child: Text(
                                                   roleBadge,
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.bold,
-                                                    color: isMother
-                                                        ? const Color(0xFFC2185B)
-                                                        : AppTheme.primaryLight,
+                                                    color: primary,
                                                   ),
                                                 ),
                                               ),
@@ -424,7 +429,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                         Text(
                                           desc.body,
                                           style: TextStyle(
-                                            color: AppTheme.onSurfaceVariantLight,
+                                            color: onSurfaceVariant,
                                             fontSize: 14,
                                           ),
                                         ),
@@ -438,7 +443,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                                 item['createdAt'] as String?,
                                               ),
                                               style: TextStyle(
-                                                color: AppTheme.onSurfaceVariantLight,
+                                                color: onSurfaceVariant,
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w500,
                                               ),
@@ -446,7 +451,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                                             Text(
                                               actor,
                                               style: TextStyle(
-                                                color: AppTheme.onSurfaceVariantLight,
+                                                color: onSurfaceVariant,
                                                 fontSize: 12,
                                                 fontStyle: FontStyle.italic,
                                               ),

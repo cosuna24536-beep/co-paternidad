@@ -240,16 +240,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     final code = await familyService.generateInviteCode();
     if (mounted) {
+      final isDark = Theme.of(context).brightness == Brightness.dark;
       if (code != null) {
         showDialog(
           context: context,
           builder: (c) => AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: AppRadius.br24,
             ),
             title: Row(
               children: [
-                Icon(Icons.mark_email_read_outlined, color: AppTheme.primaryLight),
+                Icon(
+                  Icons.mark_email_read_outlined,
+                  color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                ),
                 SizedBox(width: 8),
                 Text('Código de Invitación'),
               ],
@@ -259,7 +263,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 Text(
                   'Comparte este código con tu co-padre o tutor para unirse a tu espacio familiar:',
-                  style: TextStyle(fontSize: 14, color: AppTheme.onSurfaceVariantLight),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: isDark
+                        ? AppTheme.onSurfaceVariantDark
+                        : AppTheme.onSurfaceVariantLight,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
@@ -270,9 +279,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     horizontal: 16,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.backgroundLight,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.outlineLight),
+                    color: isDark
+                        ? AppTheme.surfaceElevatedDark
+                        : AppTheme.backgroundLight,
+                    borderRadius: AppRadius.br12,
+                    border: Border.all(
+                      color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                    ),
                   ),
                   child: Center(
                     child: SelectableText(
@@ -281,7 +294,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         fontSize: AppTypography.title22,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 4,
-                        color: AppTheme.backgroundDark,
+                        color: isDark
+                            ? AppTheme.onSurfaceDark
+                            : AppTheme.onSurfaceLight,
                       ),
                     ),
                   ),
@@ -289,7 +304,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'El código es válido por 48 horas.',
-                  style: TextStyle(fontSize: 12, color: AppTheme.onSurfaceVariantLight),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark
+                        ? AppTheme.onSurfaceVariantDark
+                        : AppTheme.onSurfaceVariantLight,
+                  ),
                 ),
               ],
             ),
@@ -688,14 +708,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 12),
           Card(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.br16,
             ),
             child: SwitchListTile.adaptive(
               secondary: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: AppTheme.secondaryDark.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.br12,
                 ),
                 child: Icon(
                   Icons.pin_drop_rounded,
@@ -725,7 +745,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         height: 100,
         decoration: BoxDecoration(
           color: isDark ? AppTheme.surfaceDark : Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: AppRadius.br24,
         ),
         child: const Center(
           child: SizedBox(
@@ -785,7 +805,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         color: (isPlus || isTrial)
                             ? planAccent.withValues(alpha: 0.12)
                             : AppTheme.primaryLight.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.br16,
                       ),
                       child: Icon(
                         (isPlus || isTrial)
@@ -821,7 +841,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: badgeBg,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: AppRadius.br12,
                             ),
                             child: Text(
                               statusBadge,
@@ -853,7 +873,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (isTrial && sub != null) ...[
                   const SizedBox(height: 12),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.br12,
                     child: LinearProgressIndicator(
                       value: (sub.trialDaysLeft / 7.0).clamp(0.0, 1.0),
                       backgroundColor: isDark
@@ -865,7 +885,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${sub.trialDaysLeft} de 7 días7 días de prueba restantes',
+                    '${sub.trialDaysLeft} de 7 días de prueba restantes',
                     style: AppTypography.mono(
                       fontSize: AppTypography.caption12,
                       fontWeight: FontWeight.w600,
@@ -903,7 +923,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: isSheetDark ? AppTheme.outlineDark : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                   ),
                 ),
@@ -946,7 +966,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: isSheetDark
                           ? AppTheme.primaryLight.withValues(alpha: 0.4)
                           : Colors.indigo.shade50,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: Icon(
                       Icons.download_rounded,
@@ -1043,7 +1063,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: isSheetDark
                           ? AppTheme.primaryLight.withValues(alpha: 0.4)
                           : Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.br12,
                     ),
                     child: Icon(
                       Icons.share_rounded,
@@ -1097,7 +1117,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       messenger.showSnackBar(
                         SnackBar(
                           content: Text('Error al generar reporte: $e'),
-                          backgroundColor: Colors.red,
+                          backgroundColor: AppTheme.errorColor,
                         ),
                       );
                     }
@@ -1113,7 +1133,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: isSheetDark
                         ? const Color(0xFF312E81).withValues(alpha: 0.45)
                         : Colors.indigo.shade50,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.br12,
                   ),
                   child: Icon(
                     Icons.gavel_rounded,
@@ -1212,7 +1232,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.br16,
         border: Border.all(color: borderCol),
       ),
       padding: const EdgeInsets.all(16),
@@ -1226,7 +1246,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: surfaceElevated,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: AppRadius.br12,
                   border: Border.all(color: borderCol),
                 ),
                 child: Icon(
@@ -1333,7 +1353,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               decoration: BoxDecoration(
                 color: surfaceElevated,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.br12,
               ),
               child: Row(
                 children: [
@@ -1374,7 +1394,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   decoration: BoxDecoration(
                     color: surfaceElevated,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.br12,
                     border: Border.all(color: borderCol),
                   ),
                   child: Row(
@@ -1426,7 +1446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 color: isDark
                     ? AppTheme.surfaceElevatedDark
                     : const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.br12,
                 border: Border.all(
                   color: isDark
                       ? AppTheme.tertiaryLight.withValues(alpha: 0.5)

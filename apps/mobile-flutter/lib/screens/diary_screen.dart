@@ -272,7 +272,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
-                                    Icons.auto_stories_outlined,
+                                    Icons.auto_stories_rounded,
                                     size: 20,
                                     color: theme.colorScheme.primary,
                                   ),
@@ -732,9 +732,9 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
       }
     }
 
-    final isMother = authorName.toLowerCase().contains('maria');
-    final isFather = authorName.toLowerCase().contains('carlos');
-    final authorRole = isMother ? 'Mamá' : (isFather ? 'Papá' : 'Familia');
+    final currentUserName = authService.currentUser?.displayName;
+    final isMine = currentUserName != null && authorName == currentUserName;
+    final authorRole = isMine ? 'Tú' : authorName;
     final isTextOnly = mediaFileId == null;
 
     if (isTextOnly) {
@@ -759,7 +759,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                   children: [
                     CircleAvatar(
                       radius: 17,
-                      backgroundColor: isMother
+                      backgroundColor: isMine
                           ? AppTheme.errorColor.withValues(alpha: 0.12)
                           : AppTheme.primaryLight.withValues(alpha: 0.12),
                       child: Text(
@@ -767,7 +767,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: isMother
+                          color: isMine
                               ? AppTheme.errorColor
                               : AppTheme.primaryLight,
                         ),
@@ -802,7 +802,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: isMother
+                        color: isMine
                             ? AppTheme.errorColor.withValues(alpha: 0.12)
                             : AppTheme.primaryLight.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
@@ -812,7 +812,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: isMother ? AppTheme.errorColor : theme.colorScheme.primary,
+                          color: isMine ? AppTheme.errorColor : theme.colorScheme.primary,
                         ),
                       ),
                     ),
@@ -964,7 +964,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
               children: [
                 CircleAvatar(
                   radius: 17,
-                  backgroundColor: isMother
+                  backgroundColor: isMine
                       ? AppTheme.errorColor.withValues(alpha: 0.12)
                       : AppTheme.primaryLight.withValues(alpha: 0.12),
                   child: Text(
@@ -972,7 +972,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: isMother ? AppTheme.errorColor : theme.colorScheme.primary,
+                      color: isMine ? AppTheme.errorColor : theme.colorScheme.primary,
                     ),
                   ),
                 ),
@@ -1007,7 +1007,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: isMother
+                    color: isMine
                         ? AppTheme.errorColor.withValues(alpha: 0.12)
                         : AppTheme.primaryLight.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
@@ -1017,7 +1017,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: isMother ? AppTheme.errorColor : theme.colorScheme.primary,
+                      color: isMine ? AppTheme.errorColor : theme.colorScheme.primary,
                     ),
                   ),
                 ),

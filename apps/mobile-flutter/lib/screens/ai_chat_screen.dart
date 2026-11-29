@@ -616,7 +616,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                           ? AppTheme.primaryLight.withValues(alpha: 0.35)
                           : AppTheme.primaryLight.withValues(alpha: 0.12))
                     : (isDark
-                          ? const Color(0xFF78350F).withValues(alpha: 0.35)
+                          ? AppTheme.tertiaryDark.withValues(alpha: 0.35)
                           : AppTheme.tertiaryLight.withValues(alpha: 0.14)),
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -654,7 +654,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                                   : AppTheme.primaryLight)
                             : (isDark
                                   ? AppTheme.tertiaryDark
-                                  : const Color(0xFF92400E)),
+                                  : AppTheme.tertiaryLight),
                       ),
                     ),
                   ),
@@ -803,18 +803,16 @@ class _AiChatScreenState extends State<AiChatScreen> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: isDark
-                                        ? AppTheme.primaryLight.withValues(alpha: 0.12)
+                                        ? AppTheme.primaryDark
                                         : AppTheme.primaryLight,
                                   ),
                                 ),
                                 backgroundColor: isDark
-                                    ? const Color(0xFF1E3A5F)
+                                    ? AppTheme.primarySoftDark
                                     : AppTheme.primaryLight.withValues(alpha: 0.12),
                                 side: BorderSide(
                                   color: isDark
-                                      ? const Color(
-                                          0xFF3B82F6,
-                                        ).withValues(alpha: 0.4)
+                                      ? AppTheme.primaryDark.withValues(alpha: 0.4)
                                       : AppTheme.primaryLight.withValues(alpha: 0.12),
                                 ),
                                 padding: const EdgeInsets.symmetric(
@@ -899,11 +897,13 @@ class _AiChatScreenState extends State<AiChatScreen> {
       margin: const EdgeInsets.only(bottom: 12, top: 4, right: 8, left: 8),
       decoration: BoxDecoration(
         color: isDark
-            ? const Color(0xFF064E3B).withValues(alpha: 0.35)
-            : Colors.green.shade50,
+            ? AppTheme.secondaryDark.withValues(alpha: 0.2)
+            : AppTheme.secondaryLight.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isDark ? AppTheme.secondaryDark : Colors.green.shade300,
+          color: isDark
+              ? AppTheme.secondaryDark
+              : AppTheme.secondaryLight.withValues(alpha: 0.4),
         ),
       ),
       padding: const EdgeInsets.all(12),
@@ -914,7 +914,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             children: [
               Icon(
                 Icons.event_available,
-                color: isDark ? AppTheme.secondaryDark : Colors.green.shade700,
+                color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                 size: 18,
               ),
               const SizedBox(width: 8),
@@ -922,9 +922,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 'Propuesta de Evento',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? const Color(0xFF6EE7B7)
-                      : Colors.green.shade800,
+                  color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                   fontSize: 14,
                 ),
               ),
@@ -975,7 +973,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
           Icon(
             icon,
             size: 14,
-            color: isDark ? AppTheme.secondaryDark : Colors.green.shade700,
+            color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -983,9 +981,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
               text,
               style: TextStyle(
                 fontSize: 14,
-                color: isDark
-                    ? const Color(0xFFECFDF5)
-                    : const Color(0xFF064E3B),
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),

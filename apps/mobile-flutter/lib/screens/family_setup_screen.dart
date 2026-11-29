@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -135,6 +134,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       final code = await familyService.generateInviteCode();
       if (!mounted) return;
 
+      HapticFeedback.lightImpact();
       setState(() {
         _createdFamilyCode = code;
         _isLoading = false;
@@ -169,6 +169,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       await authService.refreshActiveFamilyId();
 
       if (!mounted) return;
+      HapticFeedback.lightImpact();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -251,7 +252,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       appBar: AppBar(
         title: Text(
           'Configura tu Familia',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+          style: AppTypography.sans(fontWeight: FontWeight.w700, fontSize: 16),
         ),
         centerTitle: true,
         backgroundColor: Colors.transparent,
@@ -262,7 +263,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             onPressed: _skipAndGoToApp,
             child: Text(
               widget.isDismissible ? 'Cerrar' : 'Saltar',
-              style: GoogleFonts.inter(
+              style: AppTypography.sans(
                 fontWeight: FontWeight.w600,
                 fontSize: 14,
                 color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
@@ -312,7 +313,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Text(
           'Comencemos tu espacio',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: theme.colorScheme.onSurface,
@@ -322,7 +323,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Text(
           'Puedes crear un nuevo espacio para coordinar a tus hijos o unirte con el código que te compartió tu co-padre.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 14,
             height: 1.4,
             color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -335,7 +336,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.br16,
             border: Border.all(
               color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
             ),
@@ -428,18 +429,20 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.red.shade50,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.red.shade200),
+              color: AppTheme.errorColor.withValues(alpha: isDark ? 0.18 : 0.08),
+              borderRadius: AppRadius.br12,
+              border: Border.all(
+                color: AppTheme.errorColor.withValues(alpha: isDark ? 0.4 : 0.3),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                const Icon(Icons.error_outline, color: AppTheme.errorColor, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _errorMessage!,
-                    style: const TextStyle(color: Colors.red, fontSize: 14),
+                    style: const TextStyle(color: AppTheme.errorColor, fontSize: 14),
                   ),
                 ),
               ],
@@ -461,7 +464,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       children: [
         Text(
           'Nombre del espacio familiar',
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontWeight: FontWeight.w600,
             fontSize: 14,
             color: theme.colorScheme.onSurface,
@@ -476,7 +479,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             filled: true,
             fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.br16,
               borderSide: BorderSide(
                 color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
@@ -487,7 +490,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
 
         Text(
           'Nombre de tu primer hijo/a',
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontWeight: FontWeight.w600,
             fontSize: 14,
             color: theme.colorScheme.onSurface,
@@ -502,7 +505,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             filled: true,
             fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.br16,
               borderSide: BorderSide(
                 color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
@@ -513,7 +516,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
 
         Text(
           'Fecha de nacimiento (opcional)',
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontWeight: FontWeight.w600,
             fontSize: 14,
             color: theme.colorScheme.onSurface,
@@ -521,7 +524,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         ),
         const SizedBox(height: 8),
         InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.br16,
           onTap: () async {
             final now = DateTime.now();
             final picked = await showDatePicker(
@@ -538,14 +541,17 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.br16,
               border: Border.all(
                 color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.cake_outlined, color: Colors.grey),
+                Icon(
+                  Icons.cake_outlined,
+                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+                ),
                 const SizedBox(width: 12),
                 Text(
                   _selectedBirthDate != null
@@ -554,7 +560,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                   style: TextStyle(
                     color: _selectedBirthDate != null
                         ? theme.colorScheme.onSurface
-                        : Colors.grey,
+                        : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                   ),
                 ),
               ],
@@ -568,7 +574,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             backgroundColor: AppTheme.primaryLight,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
             elevation: 0,
           ),
           onPressed: _isLoading ? null : _handleCreateFamily,
@@ -580,7 +586,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                 )
               : Text(
                   'Crear Espacio Familiar',
-                  style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+                  style: AppTypography.sans(fontWeight: FontWeight.w700, fontSize: 16),
                 ),
         ),
       ],
@@ -593,7 +599,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       children: [
         Text(
           'Código de Invitación (8 caracteres)',
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontWeight: FontWeight.w600,
             fontSize: 14,
             color: theme.colorScheme.onSurface,
@@ -619,7 +625,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               onPressed: _pasteFromClipboard,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.br16,
               borderSide: BorderSide(
                 color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
@@ -653,7 +659,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             backgroundColor: AppTheme.primaryLight,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
             elevation: 0,
           ),
           onPressed: _isLoading ? null : _handleJoinFamily,
@@ -665,7 +671,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                 )
               : Text(
                   'Vincularme a la Familia',
-                  style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+                  style: AppTypography.sans(fontWeight: FontWeight.w700, fontSize: 16),
                 ),
         ),
       ],
@@ -682,14 +688,15 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Center(
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: Color(0xFFD1FAE5),
+            decoration: BoxDecoration(
+              color: (isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight)
+                  .withValues(alpha: isDark ? 0.22 : 0.15),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.check_circle_rounded,
               size: 56,
-              color: AppTheme.secondaryLight,
+              color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
             ),
           ),
         ),
@@ -697,7 +704,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Text(
           '¡Familia Creada Exitosamente!',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 22,
             fontWeight: FontWeight.w800,
           ),
@@ -706,7 +713,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Text(
           'Ahora puedes invitar al otro padre o tutor para comenzar a coordinar juntos.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.inter(
+          style: AppTypography.sans(
             fontSize: 14,
             color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
           ),
@@ -718,7 +725,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: AppRadius.br24,
             border: Border.all(
               color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
             ),
@@ -731,7 +738,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.5,
-                  color: AppTheme.primaryLight,
+                  color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                 ),
               ),
               const SizedBox(height: 8),
@@ -741,13 +748,16 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                   fontSize: AppTypography.headline28,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 6,
-                  color: isDark ? Colors.white : const Color(0xFF0B1C30),
+                  color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Válido por 48 horas',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+                ),
               ),
             ],
           ),
@@ -819,7 +829,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
           ),
           icon: const Icon(Icons.copy, size: 18),
           label: const Text('Copiar Solo Código'),
@@ -845,7 +855,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           onPressed: _finishAndGoToApp,
           child: Text(
             'Continuar al Inicio',
-            style: GoogleFonts.inter(
+            style: AppTypography.sans(
               fontWeight: FontWeight.bold,
               fontSize: 16,
               color: AppTheme.primaryLight,

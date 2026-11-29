@@ -1203,7 +1203,9 @@ ${report['legalNotice']}
                 ),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.secondaryLight,
+                    backgroundColor: Theme.of(context).brightness == Brightness.dark
+                        ? AppTheme.secondaryDark
+                        : AppTheme.secondaryLight,
                     foregroundColor: Colors.white,
                   ),
                   onPressed: isSubmitting
@@ -2579,7 +2581,7 @@ ${report['legalNotice']}
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Responsable:', style: TextStyle(color: AppTheme.onSurfaceVariantLight)),
+                  Text('Responsable:', style: TextStyle(color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                   Text(
                     subtitle,
                     style: TextStyle(
@@ -2593,7 +2595,7 @@ ${report['legalNotice']}
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Estado:', style: TextStyle(color: AppTheme.onSurfaceVariantLight)),
+                  Text('Estado:', style: TextStyle(color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
@@ -2617,7 +2619,7 @@ ${report['legalNotice']}
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Categoría:', style: TextStyle(color: AppTheme.onSurfaceVariantLight)),
+                  Text('Categoría:', style: TextStyle(color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                   Text(
                     expenseCategoryLabel(expenseCategoryKey(expense)),
                     style: const TextStyle(fontWeight: FontWeight.w600),
@@ -2629,7 +2631,7 @@ ${report['legalNotice']}
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Fecha de compra:', style: TextStyle(color: AppTheme.onSurfaceVariantLight)),
+                    Text('Fecha de compra:', style: TextStyle(color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                     Text(_ymd(purchase), style: const TextStyle(fontWeight: FontWeight.w600)),
                   ],
                 ),
@@ -2638,7 +2640,7 @@ ${report['legalNotice']}
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Comprobante:', style: TextStyle(color: AppTheme.onSurfaceVariantLight)),
+                  Text('Comprobante:', style: TextStyle(color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -2646,7 +2648,7 @@ ${report['legalNotice']}
                         evidenceFileId != null ? Icons.attach_file : Icons.warning_amber_rounded,
                         size: 16,
                         color: evidenceFileId != null
-                            ? AppTheme.secondaryLight
+                            ? (isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight)
                             : const Color(0xFFEA580C),
                       ),
                       AppSpacing.h4,
@@ -2671,7 +2673,7 @@ ${report['legalNotice']}
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Notas:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.onSurfaceVariantLight)),
+                      Text('Notas:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                       const SizedBox(height: 4),
                       Text(notes, style: const TextStyle(fontSize: 14)),
                     ],
@@ -2688,7 +2690,7 @@ ${report['legalNotice']}
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Fecha límite:', style: TextStyle(color: AppTheme.onSurfaceVariantLight)),
+                    Text('Fecha límite:', style: TextStyle(color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                     Text(
                       '${_ymd(expenseDueDate(expense)!)}${isExpenseOverdue(expense, DateTime.now()) ? ' (vencido)' : ''}',
                       style: TextStyle(
@@ -2707,21 +2709,21 @@ ${report['legalNotice']}
                   width: double.infinity,
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: AppTheme.backgroundLight,
+                    color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.backgroundLight,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppTheme.outlineLight),
+                    border: Border.all(color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Detalle de Liquidación:',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.onSurfaceVariantLight),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         settlementNotes.toString(),
-                        style: TextStyle(fontSize: 14, color: AppTheme.onSurfaceLight),
+                        style: TextStyle(fontSize: 14, color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight),
                       ),
                     ],
                   ),
@@ -2821,13 +2823,13 @@ ${report['legalNotice']}
                         );
                       }
                     },
-                    icon: Icon(Icons.verified, color: AppTheme.secondaryLight),
+                    icon: Icon(Icons.verified, color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
                     label: Text(
                       'Ver comprobante de pago / transferencia',
-                      style: TextStyle(color: AppTheme.secondaryLight),
+                      style: TextStyle(color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: BorderSide(color: AppTheme.secondaryLight),
+                      side: BorderSide(color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -2882,7 +2884,7 @@ ${report['legalNotice']}
                         },
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(44, 48),
-                          backgroundColor: AppTheme.secondaryLight,
+                          backgroundColor: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
                         ),
@@ -2907,7 +2909,7 @@ ${report['legalNotice']}
                     icon: const Icon(Icons.payments_outlined, color: Colors.white),
                     label: Text('Liquidar mi parte (${fmtMoney(halfAmount, 2)} MXN)'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.secondaryLight,
+                      backgroundColor: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

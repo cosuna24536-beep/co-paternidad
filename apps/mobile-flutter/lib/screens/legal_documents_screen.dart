@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../services/family_attachment_picker.dart';
 import '../services/family_file_opener.dart';
@@ -20,13 +21,25 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
   List<dynamic> _documents = [];
   List<Map<String, dynamic>> _children = [];
 
-  static const _docTypeIcons = {
-    'acta_nacimiento': (Icons.child_care, Colors.blue),
-    'pasaporte': (Icons.flight_takeoff, Colors.green),
-    'seguro': (Icons.health_and_safety, Colors.red),
-    'convenio': (Icons.gavel, Colors.purple),
-    'otro': (Icons.insert_drive_file, Colors.grey),
+  static const _docTypeIconByType = {
+    'acta_nacimiento': Icons.child_care,
+    'pasaporte': Icons.flight_takeoff,
+    'seguro': Icons.health_and_safety,
+    'convenio': Icons.gavel,
+    'otro': Icons.insert_drive_file,
   };
+
+  (IconData, Color) _docTypeVisual(String type, bool isDark) {
+    final icon = _docTypeIconByType[type] ?? Icons.insert_drive_file;
+    final color = switch (type) {
+      'acta_nacimiento' => isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+      'pasaporte' => isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+      'seguro' => AppTheme.errorColor,
+      'convenio' => isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
+      _ => isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+    };
+    return (icon, color);
+  }
 
   @override
   void initState() {
@@ -257,10 +270,13 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: AppTheme.errorColor,
               foregroundColor: Colors.white,
             ),
-            onPressed: () => Navigator.pop(c, true),
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              Navigator.pop(c, true);
+            },
             child: const Text('Eliminar'),
           ),
         ],
@@ -275,32 +291,20 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (_noFamily) {
       return Scaffold(
         appBar: AppBar(title: const Text('Registros legales')),
         body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.gavel_outlined,
-                  size: 60,
-                  color: Colors.grey.shade300,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Sin familia registrada',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Configura tu familia en Ajustes primero.',
-                  style: TextStyle(color: Colors.grey.shade500),
-                ),
-              ],
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.s32),
+            child: EmptyStateCard(
+              icon: Icons.gavel_outlined,
+              title: 'Sin familia registrada',
+              description: 'Configura tu familia en Ajustes primero.',
+              actionLabel: 'Ir a Ajustes',
+              onActionPressed: () => Navigator.of(context).pop(),
             ),
           ),
         ),
@@ -350,9 +354,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
               itemBuilder: (_, i) {
                 final doc = _documents[i] as Map<String, dynamic>;
                 final type = doc['doc_type'] as String? ?? 'otro';
-                final (icon, color) =
-                    _docTypeIcons[type] ??
-                    (Icons.insert_drive_file, Colors.grey);
+                final (icon, color) = _docTypeVisual(type, isDark);
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -376,14 +378,15 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.blue.shade50,
-                              borderRadius: BorderRadius.circular(12),
+                              color: (isDark ? AppTheme.primaryDark : AppTheme.primaryLight)
+                                  .withValues(alpha: isDark ? 0.18 : 0.1),
+                              borderRadius: AppRadius.br12,
                             ),
                             child: Text(
                               'Hijo/a: ${doc['child_name']}',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.blue.shade700,
+                                color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                               ),
                             ),
                           ),
@@ -399,17 +402,17 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                           const SizedBox(height: 4),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.warning_amber_rounded,
                                 size: 14,
-                                color: Colors.orange,
+                                color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 'Vence: ${_formatDate(doc['expiry_date'])}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.orange,
+                                  color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
                                 ),
                               ),
                             ],

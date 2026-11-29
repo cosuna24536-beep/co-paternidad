@@ -1,6 +1,8 @@
 import '../theme/app_theme.dart';
+import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
 import '../services/biometric_auth_service.dart';
@@ -64,7 +66,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: AppTheme.errorColor,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
@@ -76,6 +78,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
 
     if (confirm != true || !mounted) return;
 
+    HapticFeedback.mediumImpact();
     try {
       await authService.revokeDevice(deviceId);
       if (mounted) {
@@ -113,7 +116,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: isDark ? AppTheme.surfaceDark : AppTheme.primaryLight.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       border: Border.all(
                         color: isDark ? AppTheme.outlineDark : AppTheme.primaryLight.withValues(alpha: 0.12),
                       ),
@@ -141,17 +144,11 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                   ),
                   const SizedBox(height: 16),
                   if (_devices.isEmpty)
-                    Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
-                        child: Text(
-                          'No hay dispositivos registrados aún.',
-                          style: GoogleFonts.inter(
-                            fontSize: 14,
-                            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-                          ),
-                        ),
-                      ),
+                    EmptyStateCard(
+                      icon: Icons.security_rounded,
+                      title: 'Sin dispositivos registrados',
+                      description:
+                          'Cuando inicies sesión desde un nuevo teléfono o computadora, aparecerá aquí para que lo autorices.',
                     )
                   else
                     ..._devices.map((d) {
@@ -174,7 +171,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: AppRadius.br16,
                           side: BorderSide(
                             color: isCurrent
                                 ? AppTheme.primaryLight.withValues(alpha: 0.4)
@@ -193,7 +190,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                   color: isCurrent
                                       ? AppTheme.primaryLight.withValues(alpha: 0.12)
                                       : (isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: AppRadius.br12,
                                 ),
                                 child: Icon(
                                   platform.toString().toLowerCase().contains('ios') ||
@@ -232,7 +229,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                             ),
                                             decoration: BoxDecoration(
                                               color: AppTheme.secondaryLight.withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(12),
+                                              borderRadius: AppRadius.br12,
                                             ),
                                             child: Text(
                                               'Este equipo',
@@ -259,7 +256,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                               ),
                               if (!isCurrent)
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: Color(0xFFDC2626)),
+                                  icon: const Icon(Icons.delete_outline, color: AppTheme.errorColor),
                                   tooltip: 'Eliminar dispositivo',
                                   onPressed: () => _revokeDevice(d),
                                 ),

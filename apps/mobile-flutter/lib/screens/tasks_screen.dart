@@ -56,7 +56,7 @@ class _TasksScreenState extends State<TasksScreen> {
   Color _priorityColor(String? priority, bool isDark) {
     switch (priority) {
       case 'high':
-        return isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626);
+        return AppTheme.errorColor;
       case 'low':
         return isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight;
       default:
@@ -344,7 +344,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         ),
                         Expanded(child: Text(item['item'] as String? ?? '')),
                         IconButton(
-                          icon: const Icon(Icons.remove_circle_outline, size: 18, color: Colors.red),
+                          icon: const Icon(Icons.remove_circle_outline, size: 18, color: AppTheme.errorColor),
                           onPressed: () {
                             setModalState(() => checklist.removeAt(idx));
                           },
@@ -672,7 +672,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
                             TextButton(
                               onPressed: () => Navigator.pop(c, true),
-                              style: TextButton.styleFrom(foregroundColor: Colors.red),
+                              style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                               child: const Text('Eliminar'),
                             ),
                           ],
@@ -686,7 +686,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   },
                   itemBuilder: (_) => [
                     const PopupMenuItem(value: 'edit', child: Text('Editar')),
-                    const PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: Colors.red))),
+                    const PopupMenuItem(value: 'delete', child: Text('Eliminar', style: TextStyle(color: AppTheme.errorColor))),
                   ],
                 ),
               ],
@@ -736,12 +736,25 @@ class _TasksScreenState extends State<TasksScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF3B0764).withValues(alpha: 0.3) : const Color(0xFFF3E8FF),
+                      color: isDark
+                          ? AppTheme.primaryDark.withValues(alpha: 0.2)
+                          : AppTheme.primaryLight.withValues(alpha: 0.12),
                       borderRadius: AppRadius.br12,
                     ),
-                    child: Text(
-                      '👶 $childName',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFFD8B4FE) : const Color(0xFF7E22CE)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.child_care_outlined,
+                          size: 14,
+                          color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          childName,
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight),
+                        ),
+                      ],
                     ),
                   ),
                 // Asignado
@@ -749,12 +762,25 @@ class _TasksScreenState extends State<TasksScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : AppTheme.secondaryLight.withValues(alpha: 0.14),
+                      color: isDark
+                          ? AppTheme.secondaryDark.withValues(alpha: 0.2)
+                          : AppTheme.secondaryLight.withValues(alpha: 0.14),
                       borderRadius: AppRadius.br12,
                     ),
-                    child: Text(
-                      '👤 $assignedTo',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF15803D)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.person_outline,
+                          size: 14,
+                          color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          assignedTo,
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
+                        ),
+                      ],
                     ),
                   ),
                 // Fecha

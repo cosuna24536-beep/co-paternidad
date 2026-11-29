@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
 import '../models/custody_calendar.dart';
+import '../theme/app_theme.dart';
 
 class CustodySetupScreen extends StatefulWidget {
   final bool isChangeRequest;
@@ -38,21 +39,21 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   final _descriptionController = TextEditingController();
 
   static const _templateIcons = <String, IconData>{
-    'alternating_weeks': Icons.swap_horiz,
-    '2_2_3': Icons.view_week_outlined,
-    '3_4_4_3': Icons.view_week_outlined,
-    '5_2_2_5': Icons.repeat,
-    'eow': Icons.weekend_outlined,
-    'fixed_days': Icons.calendar_today,
+    'alternating_weeks': Icons.swap_horiz_rounded,
+    '2_2_3': Icons.view_week_rounded,
+    '3_4_4_3': Icons.view_week_rounded,
+    '5_2_2_5': Icons.repeat_rounded,
+    'eow': Icons.weekend_rounded,
+    'fixed_days': Icons.calendar_today_rounded,
     'custom_cycle': Icons.tune_rounded,
   };
 
   late final List<Map<String, dynamic>> _types = [
     for (final t in custodyTemplates)
-      {'value': t.id, 'label': t.label, 'icon': _templateIcons[t.id] ?? Icons.repeat, 'desc': t.description},
+      {'value': t.id, 'label': t.label, 'icon': _templateIcons[t.id] ?? Icons.repeat_rounded, 'desc': t.description},
     if (widget.childId == null) ...[
-    {'value': 'custom', 'label': 'Acuerdo libre', 'icon': Icons.edit_note, 'desc': 'Se describe con palabras; no marca turnos en el calendario'},
-    {'value': 'flexible', 'label': 'Sin Régimen Fijo', 'icon': Icons.all_inclusive, 'desc': 'Flexible según necesidades del momento'},
+    {'value': 'custom', 'label': 'Acuerdo libre', 'icon': Icons.edit_note_rounded, 'desc': 'Se describe con palabras; no marca turnos en el calendario'},
+    {'value': 'flexible', 'label': 'Sin Régimen Fijo', 'icon': Icons.all_inclusive_rounded, 'desc': 'Flexible según necesidades del momento'},
     ],
   ];
 
@@ -246,7 +247,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                 },
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(200, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
                 ),
                 icon: const Icon(Icons.home_outlined),
                 label: const Text('Volver al inicio'),
@@ -314,7 +315,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
                 color: theme.colorScheme.errorContainer.withValues(alpha: 0.4),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.br12,
                 border: Border.all(color: theme.colorScheme.error.withValues(alpha: 0.5)),
               ),
               child: Row(
@@ -338,7 +339,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                   onPressed: _isSubmitting ? null : details.onStepContinue,
                   style: FilledButton.styleFrom(
                     minimumSize: const Size(0, 48),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
                   ),
                   child: _isSubmitting
                       ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
@@ -350,7 +351,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                 onPressed: details.onStepCancel,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(80, 48),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
                 ),
                 child: const Text('Atrás'),
               ),
@@ -384,7 +385,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                   }
                 });
               },
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.br16,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
@@ -393,7 +394,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                   color: isSelected
                       ? theme.colorScheme.primaryContainer.withValues(alpha: 0.22)
                       : theme.colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: AppRadius.br16,
                   border: Border.all(
                     color: isSelected
                         ? theme.colorScheme.primary
@@ -410,7 +411,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                         color: isSelected
                             ? theme.colorScheme.primary.withValues(alpha: 0.15)
                             : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: AppRadius.br12,
                       ),
                       child: Icon(
                         t['icon'] as IconData,
@@ -505,7 +506,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
             );
             if (picked != null) setState(() => _referenceDate = picked);
           },
-          icon: const Icon(Icons.calendar_today, size: 18),
+          icon: const Icon(Icons.calendar_today_rounded, size: 18),
           label: Text(ymd(_referenceDate)),
         ),
         const SizedBox(height: 16),
@@ -553,7 +554,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
       label: 'Día ${i + 1}: ${mine ? "contigo" : "otro progenitor"}',
       excludeSemantics: true,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.br12,
         onTap: editable
             ? () {
                 HapticFeedback.selectionClick();
@@ -565,7 +566,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           margin: const EdgeInsets.all(1),
           decoration: BoxDecoration(
             color: mine ? primary : other.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.br12,
             border: mine ? null : Border.all(color: other, width: 1.2),
           ),
           child: Column(
@@ -619,7 +620,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           selectedColor: color.withValues(alpha: 0.22),
           checkmarkColor: color,
           visualDensity: const VisualDensity(horizontal: 1, vertical: 1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
           onSelected: (val) {
             HapticFeedback.selectionClick();
             setState(() => days[i] = val);
@@ -641,7 +642,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           maxLength: 500,
           decoration: InputDecoration(
             hintText: 'Describe el acuerdo o particularidades acordadas...',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: AppRadius.br12),
           ),
         ),
       ],
@@ -657,7 +658,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: AppRadius.br16,
             border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35)),
           ),
           child: Column(
@@ -674,7 +675,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
         DropdownButtonFormField<String?>(
           initialValue: _legalBasis,
           decoration: InputDecoration(
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: AppRadius.br12),
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
@@ -704,7 +705,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
         const SizedBox(height: 8),
         // Barra visual proporcional de división de gastos
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: AppRadius.br12,
           child: SizedBox(
             height: 12,
             child: Row(
@@ -764,7 +765,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.br12,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -800,7 +801,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           setState(() => _expenseSplitPctA = pctA);
         }
       },
-      visualDensity: const VisualDensity(horizontal: -2, vertical: -2),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
     );
   }
 

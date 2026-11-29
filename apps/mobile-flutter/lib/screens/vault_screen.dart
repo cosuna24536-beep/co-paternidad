@@ -73,7 +73,7 @@ class VaultScreen extends StatelessWidget {
           ),
           _buildVaultCard(
             context,
-            Icons.photo_library_outlined,
+            Icons.photo_library,
             'Diario familiar',
             'Fotos, videos y recuerdos compartidos',
             theme.colorScheme.primary,

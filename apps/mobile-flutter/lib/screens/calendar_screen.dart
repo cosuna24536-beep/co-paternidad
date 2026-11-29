@@ -1444,7 +1444,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF92400E),
+                                    color: isDark ? AppTheme.tertiaryDark : const Color(0xFF92400E),
                                   ),
                                 ),
                                 SizedBox(height: 4),
@@ -1452,7 +1452,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   'Toca aquí para actualizar los turnos en tu teléfono',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: AppTheme.tertiaryLight,
+                                    color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
                                   ),
                                 ),
                               ],

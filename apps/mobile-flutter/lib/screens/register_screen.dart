@@ -147,7 +147,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: isDark ? AppTheme.surfaceDark : Colors.white,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: AppRadius.br24,
                     border: Border.all(
                       color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                       width: 1,
@@ -189,16 +189,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF3B1818) : Colors.red.shade50,
-                      borderRadius: BorderRadius.circular(12),
+                      color: AppTheme.errorColor.withValues(alpha: isDark ? 0.18 : 0.08),
+                      borderRadius: AppRadius.br12,
                       border: Border.all(
-                        color: isDark ? const Color(0xFF7F1D1D) : Colors.red.shade200,
+                        color: AppTheme.errorColor.withValues(alpha: isDark ? 0.45 : 0.3),
                       ),
                     ),
                     child: Text(
                       _errorMessage!,
                       style: TextStyle(
-                        color: isDark ? const Color(0xFFFCA5A5) : Colors.red.shade800,
+                        color: AppTheme.errorColor,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -225,20 +225,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     filled: true,
                     fillColor: isDark ? AppTheme.surfaceDark : Colors.white,
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                         width: 1.6,
                       ),
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                       ),
@@ -269,20 +269,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     filled: true,
                     fillColor: isDark ? AppTheme.surfaceDark : Colors.white,
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                         width: 1.6,
                       ),
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                       ),
@@ -324,20 +324,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     filled: true,
                     fillColor: isDark ? AppTheme.surfaceDark : Colors.white,
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                         width: 1.6,
                       ),
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: AppRadius.br16,
                       borderSide: BorderSide(
                         color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                       ),
@@ -352,10 +352,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onPressed: _isLoading ? null : _handleRegister,
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
-                      backgroundColor: isDark ? AppTheme.primaryLight : AppTheme.primaryLight,
+                      backgroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: AppRadius.br16,
                       ),
                     ),
                     child: _isLoading
@@ -419,7 +419,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: AppRadius.br16,
                         ),
                       ),
                       child: Row(
@@ -430,9 +430,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             height: 26,
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: AppRadius.br16,
                               border: Border.all(
-                                color: AppTheme.outlineLight,
+                                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                               ),
                             ),
                             alignment: Alignment.center,
@@ -465,7 +465,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   children: [
                     Text(
                       '¿Ya tienes cuenta?',
-                      style: TextStyle(color: AppTheme.onSurfaceVariantLight),
+                      style: TextStyle(
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
+                      ),
                     ),
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(),

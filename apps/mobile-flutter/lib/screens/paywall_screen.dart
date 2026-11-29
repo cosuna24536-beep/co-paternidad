@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/subscription.dart';
 import '../services/auth_service.dart';
@@ -89,6 +90,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   Future<void> _subscribe() async {
+    HapticFeedback.lightImpact();
     if (!purchasesService.isConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -441,7 +443,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
           selected: active,
           child: InkWell(
             borderRadius: AppRadius.br12,
-            onTap: () => setState(() => _billingPeriod = period),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              setState(() => _billingPeriod = period);
+            },
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
               alignment: Alignment.center,
@@ -502,7 +507,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
       selected: isSelected,
       child: InkWell(
         borderRadius: AppRadius.br24,
-        onTap: () => setState(() => _planType = planType),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          setState(() => _planType = planType);
+        },
         child: Container(
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.all(AppSpacing.s16),
