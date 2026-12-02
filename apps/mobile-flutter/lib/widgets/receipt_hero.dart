@@ -21,11 +21,19 @@ bool mayBeImageReceipt(String? name) {
 
 /// Miniatura inline del comprobante (solo imagenes) con Hero hacia un visor
 /// a pantalla completa. Los PDF siguen abriendose con el visor externo.
+const kReceiptThumbnailLabel = 'Comprobante del gasto. Toca para ampliar';
+
 class ReceiptHero extends StatelessWidget {
   final String familyId;
   final String fileId;
+  final String? tokenOverride;
 
-  const ReceiptHero({super.key, required this.familyId, required this.fileId});
+  const ReceiptHero({
+    super.key,
+    required this.familyId,
+    required this.fileId,
+    this.tokenOverride,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +41,10 @@ class ReceiptHero extends StatelessWidget {
         '${ApiClient.baseUrl}/families/$familyId/files/$fileId/download';
     final tag = 'receipt-$fileId';
     return FutureBuilder<String?>(
-      future: ApiClient.getToken(),
+      future: tokenOverride != null
+          ? Future<String?>.value(tokenOverride)
+          : ApiClient.getToken(),
+      initialData: tokenOverride,
       builder: (context, snap) {
         final token = snap.data;
         if (token == null || token.isEmpty) return const SizedBox.shrink();
@@ -41,7 +52,12 @@ class ReceiptHero extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.s8),
           child: Center(
-            child: GestureDetector(
+            child: Semantics(
+              button: true,
+              image: true,
+              excludeSemantics: true,
+              label: kReceiptThumbnailLabel,
+              child: GestureDetector(
               onTap: () {
                 HapticFeedback.selectionClick();
                 Navigator.of(context).push(
@@ -58,7 +74,11 @@ class ReceiptHero extends StatelessWidget {
                         child: Hero(
                           tag: tag,
                           child: InteractiveViewer(
-                            child: Image.network(url, headers: headers),
+                            child: Image.network(
+                              url,
+                              headers: headers,
+                              semanticLabel: 'Comprobante del gasto ampliado',
+                            ),
                           ),
                         ),
                       ),
@@ -78,10 +98,12 @@ class ReceiptHero extends StatelessWidget {
                     width: 240,
                     height: 160,
                     fit: BoxFit.cover,
+                    excludeFromSemantics: true,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),
+            ),
             ),
           ),
         );

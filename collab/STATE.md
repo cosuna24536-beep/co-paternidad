@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · CC (diseno Fase 1). Antes: 2026-11-28 · CC (auditoría + fix UI/UX de las 28 pantallas contra app-design + flutter-uiux-polish, local sin push)
+Última actualización: 2026-12-02 · AG (correcciones revisión Fase 1, local sin push). Antes: 2026-12-02 · CC (diseno Fase 1).
+
+## Correcciones revisión Diseño Fase 1 (2026-12-02, AG, local sin push)
+Corregidos los 4 hallazgos: (1) gasto privado excluido de saldos, alertas, PDF, dona, liquidaciones, filtros de estado y notificación local en Flutter + rutas/archivos/bitácora blindados en `apps/api/src/server.ts` (API local sin desplegar); (2) gramática `Tú registraste:` / `Tú compartiste:` en `notification_service.dart`; (3) texto grande 1.3 sin desbordes ni truncamientos en Inicio, Calendario Mes, Gastos y Tareas (portrait; nota menor: NavigationRail en landscape desborda 1.5 px); (4) `ReceiptHero` con etiqueta semántica e ilustraciones excluidas del árbol a11y. `flutter analyze` 0 issues, `flutter test` 178/178, `tsc --noEmit` 0 errores, `vitest` 12/12 (`private-expense.test.ts`). Verificado en Galaxy A55 (`lastUpdateTime=2026-12-02 02:26:43`); gasto privado de prueba creado y borrado lógicamente. Ver `docs/diseno-fase1-correcciones/README.md`.
 
 ## Revision Diseno Fase 1 (2026-12-02, CC, local sin push)
 3 cambios de forma OK en A55; corregido a11y de tarjeta de evento. Hero de comprobante verificado; check de liquidacion pendiente (requiere gasto del otro progenitor); TalkBack parcial. Desbordes previos con fuente 1.3 (calendario Mes, filtros de Tareas). analyze 0, test 169/169. Ver docs/diseno-fase1-revision/README.md.

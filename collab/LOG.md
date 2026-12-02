@@ -187,3 +187,4 @@ Reporte final: archivos: lib/models/expense_logic.dart, lib/services/family_serv
 2026-11-28 · CC · Auditoria UI/UX de las 28 pantallas (app-design + flutter-uiux-polish) y fix de todos los hallazgos Alto/Medio/Bajo (2 bugs reales de contraste alpha, 2 bugs de rol por nombre hardcodeado, isDark faltante en ~8 pantallas, GoogleFonts.inter en 2 pantallas, bug de copy). analyze 0, test 162/162. Sin commit, sin API/BD/AAB.
 2026-12-02 CC: Diseno Fase 1 gratis (unDraw, Lottie, Phosphor, Hero/container transform), verificado en A55; commit [CC] local sin push.
 2026-12-02 CC: Revision Diseno Fase 1 en A55; fix a11y tarjeta de evento; analyze 0, test 169/169; commit [CC] local sin push.
+2026-12-02 · AG · Correcciones revisión Fase 1 (gasto privado app+API, gramática notificaciones, texto grande 1.3, a11y ReceiptHero); analyze 0, flutter test 178/178, vitest 12/12, verificado en A55; docs/diseno-fase1-correcciones/; commit [AG] local sin push.

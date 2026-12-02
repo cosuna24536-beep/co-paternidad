@@ -1,3 +1,4 @@
+import '../models/expense_logic.dart';
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -26,6 +27,7 @@ class PdfReportService {
     final folio =
         'CPMX-${now.year}${(now.month).toString().padLeft(2, '0')}-${now.millisecondsSinceEpoch.toString().substring(7)}';
 
+    expenses = expenses.where((e) => !expenseIsPrivate(e)).toList();
     final theyOwe = (balance?['theyOwe'] as num?)?.toDouble() ?? 0.0;
     final iOwe = (balance?['iOwe'] as num?)?.toDouble() ?? 0.0;
     final totalSpent = expenses.fold<double>(

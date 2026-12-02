@@ -480,16 +480,17 @@ class _TasksScreenState extends State<TasksScreen> {
                 // Filtros de estado
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  child: Row(
+                  width: double.infinity,
+                  child: Wrap(
+                    spacing: AppSpacing.s8,
+                    runSpacing: AppSpacing.s8,
                     children: [
                       _buildFilterChip('all', 'Todas (${_tasks.length})', isDark),
-                      const SizedBox(width: 8),
                       _buildFilterChip(
                         'pending',
                         'Pendientes (${_tasks.where((t) => t['status'] != 'completed').length})',
                         isDark,
                       ),
-                      const SizedBox(width: 8),
                       _buildFilterChip(
                         'completed',
                         'Completadas (${_tasks.where((t) => t['status'] == 'completed').length})',
@@ -545,7 +546,6 @@ class _TasksScreenState extends State<TasksScreen> {
           horizontal: AppSpacing.s16,
           vertical: AppSpacing.s12,
         ),
-        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isSelected
               ? AppTheme.primaryLight
@@ -557,14 +557,18 @@ class _TasksScreenState extends State<TasksScreen> {
                 : (isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
           ),
         ),
-        child: Text(
-          label,
-          style: AppTypography.sans(
-            fontSize: AppTypography.caption12,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            color: isSelected
-                ? Colors.white
-                : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            label,
+            style: AppTypography.sans(
+              fontSize: AppTypography.caption12,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              color: isSelected
+                  ? Colors.white
+                  : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+            ),
           ),
         ),
       ),

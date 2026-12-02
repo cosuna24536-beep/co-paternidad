@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../models/custody_calendar.dart';
@@ -157,8 +158,9 @@ class _Cell extends StatelessWidget {
         borderRadius: AppRadius.br12,
         onTap: () => onTap(day),
         child: Container(
-          height: 56,
+          constraints: const BoxConstraints(minHeight: 56),
           margin: const EdgeInsets.all(1),
+          padding: const EdgeInsets.symmetric(vertical: 2),
           decoration: BoxDecoration(
             borderRadius: AppRadius.br12,
             border: Border.all(
@@ -171,6 +173,7 @@ class _Cell extends StatelessWidget {
             ),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Stack(
@@ -263,13 +266,15 @@ class _Band extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // La banda crece con el tamano de letra para no recortar "Tu"/iniciales.
+    final height = math.max(16.0, MediaQuery.textScalerOf(context).scale(16));
     if (owner == DayOwner.none || dim) {
-      return const SizedBox(height: 16);
+      return SizedBox(height: height);
     }
     final isMe = owner == DayOwner.me;
     final text = isMe ? 'Tú' : (otherLabel.length > 2 ? otherLabel.substring(0, 2) : otherLabel);
     return Container(
-      height: 16,
+      height: height,
       margin: const EdgeInsets.symmetric(horizontal: 3),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(

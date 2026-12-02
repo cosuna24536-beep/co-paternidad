@@ -92,8 +92,9 @@ String expenseStateLabel(ExpenseState s) => switch (s) {
   ExpenseState.suggested => 'Sugerido',
 };
 
-/// Rechazados y sugerencias no entran al balance ni a las graficas.
+/// Privados, rechazados y sugerencias no entran al balance ni a las graficas.
 bool expenseCounts(Map<dynamic, dynamic> e) {
+  if (expenseIsPrivate(e)) return false;
   final s = expenseState(e);
   return s != ExpenseState.rejected && s != ExpenseState.suggested;
 }
@@ -124,8 +125,20 @@ int expenseSplitPctA(Map<dynamic, dynamic> e) {
 }
 
 /// Lo que debe el otro padre/madre de este gasto (parte que no pago).
-double expenseOtherShare(Map<dynamic, dynamic> e) =>
-    splitAmount(expenseAmount(e), expenseSplitPctA(e)).other;
+/// Un gasto privado no genera deuda.
+double expenseOtherShare(Map<dynamic, dynamic> e) => expenseIsPrivate(e)
+    ? 0
+    : splitAmount(expenseAmount(e), expenseSplitPctA(e)).other;
+
+/// Linea de desglose de cada gasto en la lista.
+String expenseBreakdownLine(Map<dynamic, dynamic> e,
+    {required bool isMine, required bool isSettled}) {
+  if (expenseIsPrivate(e)) return 'Privado · no entra al balance';
+  final share =
+      '${fmtMoney(expenseOtherShare(e), 2)} (${100 - expenseSplitPctA(e)}%)';
+  if (isSettled) return 'Liquidado · parte del otro $share';
+  return isMine ? 'Te deben $share' : 'Debes $share';
+}
 
 // ── Borrador local ────────────────────────────────────────────────────────
 
@@ -292,7 +305,7 @@ List<FamilyAlert> deriveAlerts({
   required DateTime now,
 }) {
   final alerts = <FamilyAlert>[];
-  final all = expenses.whereType<Map>().toList();
+  final all = expenses.whereType<Map>().where((e) => !expenseIsPrivate(e)).toList();
 
   double avg(Iterable<Map> items) {
     final list = items.toList();
@@ -389,7 +402,7 @@ Map<String, dynamic> computeExpenseBalance(
   var totalSettled = 0.0;
   for (final raw in expenses) {
     final e = raw as Map;
-    if (expenseIsPrivate(e) || !expenseCounts(e)) continue;
+    if (!expenseCounts(e)) continue;
     if (isExpenseSettled(e)) {
       settled++;
       totalSettled += expenseAmount(e);

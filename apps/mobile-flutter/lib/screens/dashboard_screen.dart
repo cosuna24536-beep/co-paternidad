@@ -518,7 +518,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     opacity: 1 - c,
                     child: Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Row(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
                             width: 7,
@@ -531,24 +535,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                           ),
                           const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              _hasFamily
-                                  ? 'Familia'
-                                  : 'Sin familia',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.sans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: _hasFamily
-                                    ? (isDark
-                                          ? AppTheme.secondaryDark
-                                          : AppTheme.secondaryLight)
-                                    : (isDark
-                                          ? AppTheme.tertiaryDark
-                                          : AppTheme.tertiaryLight),
-                              ),
+                          Text(
+                            _hasFamily ? 'Familia' : 'Sin familia',
+                            maxLines: 1,
+                            style: AppTypography.sans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _hasFamily
+                                  ? (isDark
+                                        ? AppTheme.secondaryDark
+                                        : AppTheme.secondaryLight)
+                                  : (isDark
+                                        ? AppTheme.tertiaryDark
+                                        : AppTheme.tertiaryLight),
                             ),
                           ),
                           if (_subscription != null &&
@@ -581,6 +580,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                         ],
+                      ),
                       ),
                     ),
                   ),
@@ -989,7 +989,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        width: 165,
+        width: 165 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.6),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         decoration: BoxDecoration(
           color: theme.cardTheme.color ?? theme.colorScheme.surface,
@@ -1045,6 +1045,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.sans(
                       fontSize: 12,

@@ -85,6 +85,11 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             return false;
           }
         }
+        final isPriv = e is Map && expenseIsPrivate(e);
+        if (isPriv &&
+            (_tab != ExpenseTab.all || _statusFilter != null)) {
+          return false;
+        }
         final settled = _isSettledExpense(e);
         if (_statusFilter == ExpenseStatusFilter.draft) return false;
         if (_tab == ExpenseTab.pending && settled) return false;
@@ -326,16 +331,20 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           content: Text(
             suggested
                 ? 'Compra sugerida. Le avisamos al otro padre o madre.'
+                : d.isPrivate
+                ? 'Gasto privado registrado. Solo tú lo ves.'
                 : 'Gasto registrado. Ya aparece en el balance.',
           ),
         ),
       );
       if (mounted) _loadExpenses();
-      notificationService.showExpenseNotification(
-        paidBy: 'Tú',
-        description: d.description,
-        amount: amount,
-      );
+      if (!d.isPrivate) {
+        notificationService.showExpenseNotification(
+          paidBy: 'Tú',
+          description: d.description,
+          amount: amount,
+        );
+      }
     } else {
       final limitReached = (familyService.lastExpenseError ?? '').contains(
         'free_expense_limit_reached',
@@ -1375,10 +1384,16 @@ ${report['legalNotice']}
           ),
         ],
         bottom: const TabBar(
+          labelPadding: EdgeInsets.symmetric(horizontal: AppSpacing.s4),
           tabs: [
-            Tab(text: 'Resumen'),
-            Tab(text: 'Lista'),
-            Tab(text: 'Liquidaciones'),
+            Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text('Resumen'))),
+            Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text('Lista'))),
+            Tab(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('Liquidaciones'),
+              ),
+            ),
           ],
         ),
       ),
@@ -1974,7 +1989,9 @@ ${report['legalNotice']}
   ) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final settled = _expenses.where(_isSettledExpense).toList();
+    final settled = _expenses
+        .where((e) => !expenseIsPrivate(e as Map) && _isSettledExpense(e))
+        .toList();
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -2064,7 +2081,8 @@ ${report['legalNotice']}
   Widget _buildCategoryDonut() {
     final totals = <String, double>{};
     for (final e in _expenses) {
-      final k = expenseCategoryKey(e as Map);
+      if (!expenseCounts(e as Map)) continue;
+      final k = expenseCategoryKey(e);
       totals[k] = (totals[k] ?? 0) + expenseAmount(e);
     }
     final segments = <DonutSegment>[];
@@ -2275,14 +2293,6 @@ ${report['legalNotice']}
     return '$who · $cat$dueText';
   }
 
-  String _breakdownLine(Map<dynamic, dynamic> e, bool isMine, bool isSettled) {
-    final other = expenseOtherShare(e);
-    final pctOther = 100 - expenseSplitPctA(e);
-    final share = '${fmtMoney(other, 2)} ($pctOther%)';
-    if (isSettled) return 'Liquidado · parte del otro $share';
-    return isMine ? 'Te deben $share' : 'Debes $share';
-  }
-
   Widget _buildExpenseItem(
     BuildContext context, {
     required Map<String, dynamic> expense,
@@ -2424,7 +2434,8 @@ ${report['legalNotice']}
                     const SizedBox(height: 6),
                     Text(
                       _isBalanceVisible
-                          ? _breakdownLine(expense, isMine, isSettled)
+                          ? expenseBreakdownLine(expense,
+                              isMine: isMine, isSettled: isSettled)
                           : 'Desglose oculto',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -2456,6 +2467,12 @@ ${report['legalNotice']}
                   const SizedBox(height: 4),
                   Builder(
                     builder: (_) {
+                      if (expenseIsPrivate(expense)) {
+                        return const StatusBadge(
+                          label: 'Privado',
+                          tone: BadgeTone.neutral,
+                        );
+                      }
                       final overdue = isExpenseOverdue(expense, DateTime.now());
                       final st = expenseState(expense);
                       if (st == ExpenseState.rejected) {
@@ -2604,7 +2621,9 @@ ${report['legalNotice']}
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Parte del otro ($otherPct%):',
+                    expenseIsPrivate(expense)
+                        ? 'Visibilidad:'
+                        : 'Parte del otro ($otherPct%):',
                     style: AppTypography.sans(
                       fontSize: AppTypography.label14,
                       color: isDark
@@ -2613,7 +2632,9 @@ ${report['legalNotice']}
                     ),
                   ),
                   Text(
-                    '${fmtMoney(halfAmount, 2)} MXN',
+                    expenseIsPrivate(expense)
+                        ? 'Privado, solo tú'
+                        : '${fmtMoney(halfAmount, 2)} MXN',
                     textAlign: TextAlign.right,
                     style: AppTypography.mono(
                       fontSize: AppTypography.label14,
@@ -2649,9 +2670,11 @@ ${report['legalNotice']}
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      state == ExpenseState.open
-                          ? statusLabel
-                          : expenseStateLabel(state),
+                      expenseIsPrivate(expense)
+                          ? 'Privado'
+                          : (state == ExpenseState.open
+                              ? statusLabel
+                              : expenseStateLabel(state)),
                       style: TextStyle(
                         color: statusColor,
                         fontWeight: FontWeight.bold,

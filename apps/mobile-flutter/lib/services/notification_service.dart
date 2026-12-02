@@ -15,6 +15,18 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('[FCM] Mensaje recibido en segundo plano: ${message.messageId}');
 }
 
+/// Texto del aviso de gasto, en segunda persona cuando es propio.
+String expenseNotificationBody(String paidBy, String description, double amount) {
+  final verb = paidBy == 'Tú' ? 'registraste' : 'registró';
+  return '$paidBy $verb: $description por \$${amount.toStringAsFixed(2)} MXN';
+}
+
+/// Texto del aviso del diario, en segunda persona cuando es propio.
+String diaryNotificationBody(String author, String content) {
+  final verb = author == 'Tú' ? 'compartiste' : 'compartió';
+  return '$author $verb: $content';
+}
+
 class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
@@ -244,7 +256,7 @@ class NotificationService {
   }) async {
     await showNotification(
       title: 'Nuevo gasto registrado',
-      body: '$paidBy registró: $description por \$${amount.toStringAsFixed(2)} MXN',
+      body: expenseNotificationBody(paidBy, description, amount),
       payload: 'expenses',
     );
   }
@@ -279,7 +291,7 @@ class NotificationService {
   }) async {
     await showNotification(
       title: 'Nuevo recuerdo en el Diario',
-      body: '$author compartió: $content',
+      body: diaryNotificationBody(author, content),
       payload: 'diary',
     );
   }

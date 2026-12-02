@@ -729,15 +729,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
-              child: Row(
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: Text(
-                      hasArrangement ? 'Régimen: ${arrangementLabel(_custody)}' : 'Sin régimen configurado',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: muted),
-                    ),
+                  Text(
+                    hasArrangement ? 'Régimen: ${arrangementLabel(_custody)}' : 'Sin régimen configurado',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: muted),
                   ),
                   TextButton(
                     style: TextButton.styleFrom(minimumSize: const Size(44, 44)),

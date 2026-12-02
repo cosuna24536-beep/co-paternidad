@@ -337,7 +337,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     final other = 100 - _splitPctA;
     final lines = <String>[
       'Gasto: ${_title.text.trim().isEmpty ? '-' : _title.text.trim()}',
-      if (!widget.suggestion) 'Reparto: tú $_splitPctA% · otro $other%',
+      if (!widget.suggestion)
+        _private
+            ? 'Privado: sin reparto'
+            : 'Reparto: tú $_splitPctA% · otro $other%',
       'Categoría: ${kExpenseCategories.firstWhere((c) => c.key == _category).label}',
     ];
     return Container(

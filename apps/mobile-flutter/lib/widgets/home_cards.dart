@@ -200,6 +200,8 @@ class HomeMetricsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    // Con letra grande el icono va arriba y la etiqueta usa todo el ancho.
+    final bigText = MediaQuery.textScalerOf(context).scale(1.0) > 1.15;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -228,7 +230,12 @@ class HomeMetricsRow extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Flex(
+                            direction: bigText ? Axis.vertical : Axis.horizontal,
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: bigText
+                                ? CrossAxisAlignment.start
+                                : CrossAxisAlignment.center,
                             children: [
                               Icon(
                                 metrics[i].icon,
@@ -236,10 +243,11 @@ class HomeMetricsRow extends StatelessWidget {
                                 color: cs.primary,
                               ),
                               AppSpacing.h4,
-                              Expanded(
+                              Flexible(
+                                fit: bigText ? FlexFit.loose : FlexFit.tight,
                                 child: Text(
                                   metrics[i].label,
-                                  maxLines: 2,
+                                  maxLines: bigText ? 3 : 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.sans(
                                     fontSize: AppTypography.caption12,

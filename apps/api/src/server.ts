@@ -1008,11 +1008,15 @@ app.post('/families/:familyId/expenses/:expenseId/evidence', { preHandler: requi
   const result = await pool.query(
     `update expenses set evidence_file_id = $1, updated_at = now()
      where id = $2 and family_id = $3 and evidence_file_id is null
+       and (is_private = false or paid_by_user_id = $4)
      returning id`,
-    [input.evidenceFileId, expenseId, familyId]
+    [input.evidenceFileId, expenseId, familyId, user.id]
   );
   if (result.rowCount === 0) {
-    const exists = await pool.query(`select id from expenses where id = $1 and family_id = $2`, [expenseId, familyId]);
+    const exists = await pool.query(
+      `select id from expenses where id = $1 and family_id = $2 and (is_private = false or paid_by_user_id = $3)`,
+      [expenseId, familyId, user.id]
+    );
     if (exists.rowCount === 0) return reply.code(404).send({ error: 'Gasto no encontrado' });
     return reply.code(409).send({ error: 'El gasto ya tiene comprobante' });
   }
@@ -1028,12 +1032,12 @@ app.post('/families/:familyId/expenses/:expenseId/review', { preHandler: require
 
   await requireUsableEssentialAccess(familyId, user.id);
 
-  const existing = await pool.query<{ paid_by_user_id: string; description: string }>(
-    `select paid_by_user_id, description from expenses where id = $1 and family_id = $2`,
+  const existing = await pool.query<{ paid_by_user_id: string; description: string; is_private: boolean }>(
+    `select paid_by_user_id, description, is_private from expenses where id = $1 and family_id = $2`,
     [expenseId, familyId]
   );
   const row = existing.rows[0];
-  if (!row) return reply.code(404).send({ error: 'Gasto no encontrado' });
+  if (!row || isForeignPrivate(row, user.id)) return reply.code(404).send({ error: 'Gasto no encontrado' });
   if (row.paid_by_user_id === user.id) {
     return reply.code(403).send({ error: 'Solo el otro padre o madre puede aprobar o rechazar' });
   }
@@ -1106,7 +1110,7 @@ app.post('/families/:familyId/expenses/:expenseId/request-receipt', { preHandler
 
   const result = await pool.query<{ description: string }>(
     `update expenses set receipt_requested_at = now(), updated_at = now()
-     where id = $1 and family_id = $2 and evidence_file_id is null and paid_by_user_id <> $3
+     where id = $1 and family_id = $2 and evidence_file_id is null and paid_by_user_id <> $3 and is_private = false
      returning description`,
     [expenseId, familyId, user.id]
   );
@@ -1131,11 +1135,14 @@ app.post('/families/:familyId/expenses/:expenseId/settle', { preHandler: require
   await requireUsableEssentialAccess(familyId, user.id);
 
   const existing = await pool.query(
-    `select id, amount_mxn, paid_by_user_id, status from expenses where id = $1 and family_id = $2`,
+    `select id, amount_mxn, paid_by_user_id, status, is_private from expenses where id = $1 and family_id = $2`,
     [expenseId, familyId]
   );
-  if (existing.rowCount === 0) {
+  if (existing.rowCount === 0 || isForeignPrivate(existing.rows[0], user.id)) {
     return reply.code(404).send({ error: 'Gasto no encontrado' });
+  }
+  if (existing.rows[0].is_private === true) {
+    return reply.code(400).send({ error: 'Un gasto privado no se liquida' });
   }
 
   const result = await pool.query(
@@ -1171,7 +1178,7 @@ app.post('/families/:familyId/expenses/settle-all', { preHandler: requireAuth },
          settlement_evidence_file_id = $2,
          settlement_notes = $3,
          updated_at = now()
-     where family_id = $4 and status != 'settled' and deleted_at is null
+     where family_id = $4 and status != 'settled' and deleted_at is null and is_private = false
      returning id`,
     [user.id, input.settlementEvidenceFileId ?? null, input.settlementNotes ?? null, familyId]
   );
@@ -1639,7 +1646,7 @@ app.get('/families/:familyId/reports/expenses', { preHandler: requireAuth }, asy
        left join users su on su.id = e.settled_by_user_id
        left join children c on c.id = e.child_id
        left join family_files ff on ff.id = e.evidence_file_id
-       where e.family_id = $1 and e.deleted_at is null
+       where e.family_id = $1 and e.deleted_at is null and e.is_private = false
        order by e.created_at desc`,
       [familyId]
     ),
@@ -1751,7 +1758,7 @@ app.get('/families/:familyId/reports/dossier', { preHandler: requireAuth }, asyn
        left join users su on su.id = e.settled_by_user_id
        left join children c on c.id = e.child_id
        left join family_files ff on ff.id = e.evidence_file_id
-       where e.family_id = $1 and e.deleted_at is null and e.created_at >= $2::date and e.created_at < ($3::date + interval '1 day')
+       where e.family_id = $1 and e.deleted_at is null and e.is_private = false and e.created_at >= $2::date and e.created_at < ($3::date + interval '1 day')
        order by e.created_at asc`,
       range
     ),
@@ -2427,11 +2434,12 @@ app.get('/families/:familyId/files', { preHandler: requireAuth }, async (request
   await requireActiveMember(familyId, user.id);
 
   const result = await pool.query(
-    `select * from family_files
-     where family_id = $1
-     order by created_at desc
+    `select f.* from family_files f
+     where f.family_id = $1
+       and ${notForeignPrivateReceipt('f.id', '$2')}
+     order by f.created_at desc
      limit 50`,
-    [familyId]
+    [familyId, user.id]
   );
 
   return {
@@ -2501,9 +2509,10 @@ app.get('/families/:familyId/files/:fileId/download', { preHandler: requireAuth 
   await requireActiveMember(params.familyId, user.id);
 
   const result = await pool.query(
-    `select display_name, content_type, storage_path from family_files
-     where id = $1 and family_id = $2`,
-    [params.fileId, params.familyId]
+    `select f.display_name, f.content_type, f.storage_path from family_files f
+     where f.id = $1 and f.family_id = $2
+       and ${notForeignPrivateReceipt('f.id', '$3')}`,
+    [params.fileId, params.familyId, user.id]
   );
   const row = result.rows[0];
 
@@ -2529,9 +2538,14 @@ app.get('/families/:familyId/activity', { preHandler: requireAuth }, async (requ
      from audit_entries ae
      join users u on u.id = ae.actor_user_id
      where ae.family_id = $1
+       and not exists (
+         select 1 from expenses x
+         where ae.resource_type = 'expenses' and x.id::text = ae.resource_id::text
+           and x.is_private and x.paid_by_user_id <> $2
+       )
      order by ae.created_at desc
      limit 50`,
-    [familyId]
+    [familyId, user.id]
   );
 
   return {
@@ -3731,6 +3745,16 @@ async function requireAuth(request: FastifyRequest) {
   } catch {
     throw app.httpErrors.unauthorized('invalid_token');
   }
+}
+
+// Un gasto privado ajeno no existe para el otro padre/madre.
+function isForeignPrivate(row: { is_private?: boolean; paid_by_user_id?: string }, userId: string) {
+  return row.is_private === true && row.paid_by_user_id !== userId;
+}
+
+// Condicion SQL: el archivo no es el comprobante de un gasto privado ajeno.
+function notForeignPrivateReceipt(fileColumn: string, userParam: string) {
+  return `not exists (select 1 from expenses x where x.evidence_file_id = ${fileColumn} and x.is_private and x.paid_by_user_id <> ${userParam})`;
 }
 
 async function requireActiveMember(familyId: string, userId: string): Promise<FamilyRole> {
