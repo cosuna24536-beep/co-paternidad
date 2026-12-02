@@ -31,6 +31,7 @@ import '../widgets/child_filter_bar.dart';
 import '../widgets/custody_banner.dart';
 import '../widgets/expense_receipt_actions.dart';
 import '../widgets/family_alert_card.dart';
+import '../widgets/home_attention_section.dart';
 import '../widgets/home_cards.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
@@ -68,6 +69,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<dynamic> _custodySwaps = [];
   List<dynamic> _expenses = [];
   List<Map<String, dynamic>> _members = [];
+  Map<String, Map<String, dynamic>> _medicalByChild = {};
   ({int count, String? senderName})? _unread;
   List<Map<String, dynamic>> _tasks = [];
   bool _checkinEnabled = false;
@@ -111,6 +113,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.dispose();
   }
 
+  Future<Map<String, Map<String, dynamic>>> _fetchMedicalForChildren(
+    List<Map<String, dynamic>> children,
+  ) async {
+    final entries = await Future.wait(
+      children.map((c) async {
+        final id = c['id']?.toString();
+        if (id == null || id.isEmpty) return null;
+        final med = await familyService
+            .fetchMedical(id)
+            .catchError((_) => null);
+        return med == null ? null : MapEntry(id, med);
+      }),
+    );
+    return {
+      for (final e in entries)
+        if (e != null) e.key: e.value,
+    };
+  }
+
   Future<void> _silentReloadData() async {
     final familyId = authService.activeFamilyId;
     if (familyId == null) return;
@@ -128,10 +149,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchChatUnread(),
         familyService.fetchSubscription(),
       ]);
+      final children = results[1] as List<Map<String, dynamic>>? ?? [];
+      final medicalByChild = await _fetchMedicalForChildren(children);
       if (!mounted) return;
       setState(() {
         _nextEvents = results[0] as List<dynamic>? ?? [];
-        _children = results[1] as List<Map<String, dynamic>>? ?? [];
+        _children = children;
+        _medicalByChild = medicalByChild;
         _balance = results[2] as Map<String, dynamic>?;
         _custodyData = results[3] as Map<String, dynamic>?;
         _custodySwaps = results[4] as List<dynamic>? ?? [];
@@ -159,6 +183,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       setState(() {
         _nextEvents = [];
         _children = [];
+        _medicalByChild = {};
         _balance = null;
         _custodyData = null;
         _custodySwaps = [];
@@ -186,11 +211,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchChatUnread(),
         familyService.fetchSubscription(),
       ]);
+      final children = results[1] as List<Map<String, dynamic>>? ?? [];
+      final medicalByChild = await _fetchMedicalForChildren(children);
 
       if (!mounted) return;
       setState(() {
         _nextEvents = results[0] as List<dynamic>? ?? [];
-        _children = results[1] as List<Map<String, dynamic>>? ?? [];
+        _children = children;
+        _medicalByChild = medicalByChild;
         _balance = results[2] as Map<String, dynamic>?;
         _custodyData = results[3] as Map<String, dynamic>?;
         _custodySwaps = results[4] as List<dynamic>? ?? [];
@@ -214,12 +242,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  List<FamilyAlert> get _alerts => deriveAlerts(
-    expenses: _expenses,
-    swaps: _custodySwaps,
-    myUserId: authService.currentUser?.id,
-    now: DateTime.now(),
-  );
+  Future<void> _handleAttentionAction(HomeAttentionItem item) async {
+    switch (item.kind) {
+      case HomeAttentionKind.expenseToApprove:
+        MainScreen.switchTab(context, MainScreen.expensesTab);
+      case HomeAttentionKind.unreadMessages:
+        await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const P2pChatScreen()),
+        );
+        if (mounted) _loadData();
+      case HomeAttentionKind.custodyProposal:
+      case HomeAttentionKind.custodySwap:
+      case HomeAttentionKind.swapTomorrow:
+      case HomeAttentionKind.expenseOverdue:
+      case HomeAttentionKind.missingReceipt:
+        if (item.alert != null) {
+          await showFamilyAlertDetail(context, item.alert!, _runAlertAction);
+        } else {
+          MainScreen.switchTab(context, MainScreen.calendarTab);
+        }
+    }
+  }
+
+  List<dynamic> get _filteredExpenses => _selectedChildId == null
+      ? _expenses
+      : _expenses.where((e) {
+          if (e is! Map) return true;
+          final cid = (e['childId'] ?? e['child_id'])?.toString();
+          return cid == null || cid.isEmpty || cid == _selectedChildId;
+        }).toList();
 
   Future<void> _runAlertAction(AlertAction action, FamilyAlert alert) async {
     switch (action) {
@@ -296,85 +348,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               const SizedBox(height: 12),
                             ],
                             if (_hasFamily)
-                              ..._buildHomeTop(context, theyOwe, iOwe)
+                              ..._buildHomeOrderedSections(context, theyOwe, iOwe)
                             else
                               _buildNoFamilyCard(),
-                            if (_hasFamily) ...[
-                              const SizedBox(height: 12),
-                              _buildSections(),
-                            ],
-                            if (_hasFamily && _alerts.isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              ..._alerts
-                                  .take(3)
-                                  .map(
-                                    (a) => FamilyAlertCard(
-                                      alert: a,
-                                      onAction: _runAlertAction,
-                                    ),
-                                  ),
-                            ],
-                            if (_hasFamily) ...[
-                              if (_custodySwaps.any(
-                                (s) =>
-                                    s['status'] == 'pending' ||
-                                    s['status'] == 'counter_proposed',
-                              )) ...[
-                                const SizedBox(height: 12),
-                                ..._custodySwaps
-                                    .where(
-                                      (s) =>
-                                          s['status'] == 'pending' ||
-                                          s['status'] == 'counter_proposed',
-                                    )
-                                    .map(
-                                      (swap) => CustodySwapCard(
-                                        swap: swap as Map<String, dynamic>,
-                                        currentUserId:
-                                            familyService.currentUserId,
-                                        onActionCompleted: _loadData,
-                                      ),
-                                    ),
-                              ],
-                              CustodyBanner(
-                                arrangement:
-                                    _custodyData?['arrangement']
-                                        as Map<String, dynamic>?,
-                                onRefresh: _loadData,
-                              ),
-                              if (_checkinEnabled) ...[
-                                const SizedBox(height: 12),
-                                CustodyCheckinCard(
-                                  currentUserId: familyService.currentUserId,
-                                  onCheckinUpdated: _loadData,
-                                ),
-                              ],
-                              const SizedBox(height: 12),
-                              _buildNowAndNextSection(context),
-                            ],
-                            const SizedBox(height: 16),
-                            _buildSectionHeader('Próximo evento', null),
-                            const SizedBox(height: 12),
-                            if (_isLoading)
-                              const ShimmerListCard()
-                            else if (!_hasFamily)
-                              _buildNoFamilyCard()
-                            else if (_loadError)
-                              _buildLoadErrorCard()
-                            else if (_activeEvents.isEmpty)
-                              _buildEmptyEventCard()
-                            else
-                              _buildNextEventCard(_activeEvents.first),
-                            const SizedBox(height: 24),
-                            _buildToolsInlineHeader(),
-                            const SizedBox(height: 12),
-                            _buildActionGrid(context),
-                            const SizedBox(height: 24),
-                            _buildChildrenRow(),
-                            const SizedBox(height: 24),
-                            _buildSectionHeader('Estado del hogar', null),
-                            const SizedBox(height: 12),
-                            _buildInsightRow(),
                           ]),
                         ),
                       ),
@@ -728,63 +704,140 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  Widget _buildChildrenRow() {
+  Widget _buildChildrenSection() {
     if (!_hasFamily) {
       return const SizedBox.shrink();
     }
+    final palette = AppTheme.of(context);
+    final visibleChildren = _selectedChildId == null
+        ? _children
+        : _children
+              .where((c) => c['id']?.toString() == _selectedChildId)
+              .toList();
 
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-
-    return SizedBox(
-      height: (78 * textScale).clamp(78.0, 116.0),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _children.isEmpty ? 1 : _children.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, index) {
-          if (_children.isEmpty) {
-            return _buildChildPill(
-              label: 'Sin perfiles',
-              subtitle: 'Toca para añadir',
-              accent: AppTheme.primaryLight.withValues(alpha: 0.12),
-              icon: PhosphorIconsRegular.plus,
-              onTap: _promptAddChild,
-            );
-          }
-
-          if (index == _children.length) {
-            return _buildChildPill(
-              label: 'Agregar',
-              subtitle: 'Nuevo perfil',
-              accent: AppTheme.primaryLight.withValues(alpha: 0.12),
-              icon: PhosphorIconsRegular.plus,
-              onTap: _promptAddChild,
-            );
-          }
-
-          final child = _children[index];
-          final name = child['displayName'] as String? ?? 'Hijo/a';
-          final subtitle = _formatChildSubtitle(child);
-          final accentColors = [
-            AppTheme.primaryLight.withValues(alpha: 0.12),
-            AppTheme.errorColor.withValues(alpha: 0.12),
-            AppTheme.secondaryLight.withValues(alpha: 0.12),
-            AppTheme.tertiaryLight.withValues(alpha: 0.12),
-          ];
-
-          return _buildChildPill(
-            label: name,
-            subtitle: subtitle,
-            accent: accentColors[index % accentColors.length],
-            avatarVariant: FamilyAvatarVariant.forChild(
-              name: name,
-              index: index,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Mis hijos',
+                style: AppTypography.display(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: palette.onSurface,
+                ),
+              ),
             ),
-            heroTag: _childHeroTag(child),
-            onTap: () => _showChildDetailsSheet(child, index: index),
-          );
-        },
-      ),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 44),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s12,
+                  vertical: AppSpacing.s8,
+                ),
+              ),
+              onPressed: _promptAddChild,
+              icon: Icon(
+                PhosphorIconsRegular.plus,
+                size: 16,
+                color: palette.primary,
+              ),
+              label: Text(
+                'Agregar',
+                style: AppTypography.sans(
+                  fontSize: AppTypography.label14,
+                  fontWeight: FontWeight.w700,
+                  color: palette.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+        AppSpacing.v8,
+        if (visibleChildren.isEmpty)
+          Material(
+            color: palette.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadius.br24,
+              side: BorderSide(color: palette.outline),
+            ),
+            child: InkWell(
+              borderRadius: AppRadius.br24,
+              onTap: _promptAddChild,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.s16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: palette.primarySoft,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        PhosphorIconsRegular.plus,
+                        color: palette.primary,
+                        size: 20,
+                      ),
+                    ),
+                    AppSpacing.h12,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Sin perfiles registrados',
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.label14,
+                              fontWeight: FontWeight.w700,
+                              color: palette.onSurface,
+                            ),
+                          ),
+                          AppSpacing.v4,
+                          Text(
+                            'Toca para añadir a tus hijos y ver sus alertas médicas.',
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              color: palette.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+        else
+          for (var i = 0; i < visibleChildren.length; i++) ...[
+            if (i > 0) AppSpacing.v8,
+            Builder(
+              builder: (context) {
+                final child = visibleChildren[i];
+                final cid = child['id']?.toString() ?? '';
+                final name =
+                    (child['displayName'] ?? child['display_name'] ?? 'Hijo/a')
+                        .toString();
+                final allergies = extractChildAllergies(_medicalByChild[cid]);
+                return HomeChildSummaryCard(
+                  name: name,
+                  subtitle: _formatChildSubtitle(child),
+                  avatarVariant: FamilyAvatarVariant.forChild(
+                    name: name,
+                    index: i,
+                  ),
+                  heroTag: _childHeroTag(child),
+                  allergies: allergies,
+                  onTap: () => _showChildDetailsSheet(child, index: i),
+                );
+              },
+            ),
+          ],
+      ],
     );
   }
 
@@ -795,14 +848,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     HapticFeedback.lightImpact();
     final name = child['displayName'] as String? ?? 'Hijo/a';
     final birthDate = child['birthDate'] as String? ?? 'No registrada';
+    final childId = child['id']?.toString() ?? '';
+    final allergies = extractChildAllergies(_medicalByChild[childId]);
 
     showHeroSheet<void>(
       context: context,
       builder: (ctx) {
         final sheetTheme = Theme.of(ctx);
+        final sheetPalette = AppTheme.of(ctx);
         final isSheetDark = sheetTheme.brightness == Brightness.dark;
         return SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -813,9 +869,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: isSheetDark
-                          ? AppTheme.outlineDark
-                          : Colors.grey.shade300,
+                      color: sheetPalette.outline,
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
@@ -854,9 +908,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             'Fecha de nacimiento: $birthDate',
                             style: AppTypography.sans(
                               fontSize: 14,
-                              color: isSheetDark
-                                  ? AppTheme.onSurfaceVariantDark
-                                  : Colors.grey.shade600,
+                              color: sheetPalette.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -864,6 +916,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                if (allergies.isNotEmpty)
+                  Wrap(
+                    spacing: AppSpacing.s8,
+                    runSpacing: AppSpacing.s8,
+                    children: [
+                      for (final a in allergies) AllergyAlertBadge(allergy: a),
+                    ],
+                  )
+                else
+                  Text(
+                    'Alergias: sin registros',
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.caption12,
+                      color: sheetPalette.onSurfaceVariant,
+                    ),
+                  ),
                 const SizedBox(height: 16),
                 const Divider(),
                 ListTile(
@@ -937,109 +1006,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _maybeHero(String? tag, Widget child) => tag == null
-      ? child
-      : Hero(
-          tag: tag,
-          child: Material(type: MaterialType.transparency, child: child),
-        );
-
-  Widget _buildChildPill({
-    required String label,
-    required String subtitle,
-    required Color accent,
-    IconData? icon,
-    FamilyAvatarVariant? avatarVariant,
-    String? heroTag,
-    VoidCallback? onTap,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final initial = label.isNotEmpty ? label[0].toUpperCase() : 'H';
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 165 * MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: theme.cardTheme.color ?? theme.colorScheme.surface,
-          borderRadius: AppRadius.br24,
-          border: Border.all(
-            color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-          ),
-        ),
-        child: Row(
-          children: [
-            _maybeHero(
-              heroTag,
-              avatarVariant != null
-                  ? FamilyAvatar(
-                      variant: avatarVariant,
-                      radius: 20,
-                    )
-                  : Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: isDark ? accent.withValues(alpha: 0.25) : accent,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: icon != null
-                          ? Icon(
-                              icon,
-                              color: isDark
-                                  ? AppTheme.primaryDark
-                                  : AppTheme.primaryLight,
-                              size: 20,
-                            )
-                          : Text(
-                              initial,
-                              style: AppTypography.sans(
-                                fontWeight: FontWeight.w700,
-                                color: theme.colorScheme.onSurface,
-                              ),
-                            ),
-                    ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.sans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.sans(
-                      fontSize: 12,
-                      color: isDark
-                          ? AppTheme.onSurfaceVariantDark
-                          : AppTheme.onSurfaceVariantLight,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildSectionHeader(String title, String? subtitle) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -1069,22 +1035,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  String _nameOf(String? id) {
-    if (id == null) return 'el otro padre o madre';
-    if (id == authService.currentUser?.id) return 'Tú';
-    for (final m in _members) {
-      if ((m['userId'] ?? m['id'])?.toString() == id) {
-        final n = (m['displayName'] ?? '').toString().trim();
-        if (n.isNotEmpty) return n.split(' ').first;
-      }
-    }
-    return 'el otro padre o madre';
-  }
+  String _nameOf(String? id) => resolveParentName(
+    userId: id,
+    myUserId: authService.currentUser?.id,
+    members: _members,
+  );
+
+  String? get _otherParentName => otherParentFirstName(
+    myUserId: authService.currentUser?.id,
+    members: _members,
+  );
 
   Map<String, dynamic>? get _arrangement =>
       _custodyData?['arrangement'] as Map<String, dynamic>?;
 
-  List<Widget> _buildHomeTop(
+  List<Widget> _buildHomeOrderedSections(
     BuildContext context,
     double theyOwe,
     double iOwe,
@@ -1093,11 +1058,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final myId = authService.currentUser?.id;
     final arr = _arrangement;
     final run = currentCustodyRun(arr, now);
-    final firstName = authService.currentUser?.displayName.split(' ').first ?? 'Usuario';
+    final firstName =
+        authService.currentUser?.displayName.split(' ').first ?? 'Usuario';
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final visibleChildren = _selectedChildId == null
         ? _children
-        : _children.where((c) => c['id']?.toString() == _selectedChildId).toList();
+        : _children
+              .where((c) => c['id']?.toString() == _selectedChildId)
+              .toList();
     final childNames = visibleChildren
         .map((c) => (c['displayName'] ?? c['name'] ?? '').toString().trim())
         .where((s) => s.isNotEmpty)
@@ -1107,13 +1075,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : 'Custodia de ${childNames.join(' y ')}';
     final type = arr?['arrangement_type']?.toString();
     final days = custodyDaysThisMonth(arr, myId, now);
-    final filteredExpenses = _selectedChildId == null
-        ? _expenses
-        : _expenses.where((e) {
-            if (e is! Map) return true;
-            final cid = (e['childId'] ?? e['child_id'])?.toString();
-            return cid == null || cid.isEmpty || cid == _selectedChildId;
-          }).toList();
+    final filteredExpenses = _filteredExpenses;
     final open = openExpenses(filteredExpenses);
     final owed = theyOwe + iOwe;
     final pendingAmount = owed > 0
@@ -1123,6 +1085,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
     void openCalendar() => MainScreen.switchTab(context, MainScreen.calendarTab);
     void goToExpenses() =>
         MainScreen.switchTab(context, MainScreen.expensesTab);
+
+    final alerts = deriveAlerts(
+      expenses: filteredExpenses,
+      swaps: _custodySwaps,
+      myUserId: myId,
+      now: now,
+    );
+    final attentionItems = buildAttentionItems(
+      arrangement: arr,
+      swaps: _custodySwaps,
+      expenses: filteredExpenses,
+      alerts: alerts,
+      unread: _unread,
+      myUserId: myId,
+      nameOf: _nameOf,
+      now: now,
+      otherParentName: _otherParentName,
+    );
+    final unreadSender = (_unread?.senderName ?? '').trim();
+    final unreadSenderLabel = unreadSender.isNotEmpty
+        ? unreadSender.split(RegExp(r'\s+')).first
+        : (_otherParentName ?? 'Co-padre');
 
     return [
       Padding(
@@ -1150,16 +1134,40 @@ class _DashboardScreenState extends State<DashboardScreen> {
           nameOf: _nameOf,
           myUserId: myId,
           childrenLabel: childrenLabel,
+          arrangementLabel: arrangementLabel(arr),
           flexibleOrNoTurn: type == 'flexible' || type == 'custom',
           now: now,
           onTap: openCalendar,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
+      ] else if (arr == null) ...[
+        CustodyBanner(arrangement: null, onRefresh: _loadData),
+        const SizedBox(height: 16),
       ],
+      HomeAttentionSection(
+        items: attentionItems,
+        pendingArrangementBanner: arr?['status'] == 'pending'
+            ? CustodyBanner(arrangement: arr, onRefresh: _loadData)
+            : null,
+        checkinCard: _checkinEnabled
+            ? CustodyCheckinCard(
+                currentUserId: familyService.currentUserId,
+                onCheckinUpdated: _loadData,
+              )
+            : null,
+        swapCardBuilder: (swap) => CustodySwapCard(
+          swap: swap,
+          currentUserId: familyService.currentUserId,
+          onActionCompleted: _loadData,
+        ),
+        onItemAction: _handleAttentionAction,
+      ),
+      const SizedBox(height: 16),
       HomeBalanceCard(
         theyOwe: theyOwe,
         iOwe: iOwe,
         pendingCount: open.length,
+        otherParentName: _otherParentName,
         onOpenExpenses: goToExpenses,
       ),
       const SizedBox(height: 12),
@@ -1190,7 +1198,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ? 'Sin datos'
                 : _unread!.count == 0
                 ? 'Al día'
-                : 'de ${(_unread!.senderName ?? 'el otro padre o madre').split(' ').first}',
+                : 'de $unreadSenderLabel',
             onTap: () async {
               await Navigator.push(
                 context,
@@ -1201,6 +1209,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
+      const SizedBox(height: 20),
+      _buildChildrenSection(),
+      const SizedBox(height: 20),
+      if (_isLoading)
+        const ShimmerListCard()
+      else if (_loadError)
+        _buildLoadErrorCard()
+      else
+        _buildNowAndNextSection(context),
+      const SizedBox(height: 24),
+      _buildToolsInlineHeader(),
+      const SizedBox(height: 12),
+      _buildActionGrid(context),
+      const SizedBox(height: 24),
+      _buildSectionHeader('Accesos rápidos', null),
+      const SizedBox(height: 12),
+      _buildSections(),
     ];
   }
 
@@ -1215,13 +1240,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       items.add(
         PlanItem(
           PhosphorIconsRegular.arrowsLeftRight,
-          mine ? 'Custodia: contigo' : 'Custodia: ${_nameOf(run.holderId)}',
+          mine ? 'Custodia: Tú' : 'Custodia: ${_nameOf(run.holderId)}',
           run.handoffDay == today ? 'Hay entrega hoy' : '',
         ),
       );
     }
-    for (final e in _nextEvents.whereType<Map>()) {
-      if (isEventCancelled(e) || eventDay(e) != today) continue;
+    for (final e in _activeEvents.whereType<Map>()) {
+      if (eventDay(e) != today) continue;
       final time = (e['eventTime'] ?? e['time'] ?? '').toString();
       final loc = (e['location'] ?? '').toString();
       items.add(
@@ -1247,8 +1272,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
 
     final milestones = upcomingMilestones(
-      events: _nextEvents,
-      expenses: _expenses,
+      events: _activeEvents,
+      expenses: _filteredExpenses,
       run: run,
       nameOf: _nameOf,
       now: now,
@@ -1679,317 +1704,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildEmptyEventCard() {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? theme.colorScheme.surface,
-        borderRadius: AppRadius.br24,
-        border: Border.all(
-          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                  borderRadius: AppRadius.br16,
-                ),
-                child: Icon(
-                  PhosphorIconsRegular.calendarCheck,
-                  size: 20,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              AppSpacing.h12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Sin eventos próximos',
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.body16,
-                        fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                    AppSpacing.v4,
-                    Text(
-                      'Tu agenda está despejada. Crea el primer evento en tu calendario.',
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.label14,
-                        height: 1.4,
-                        color: isDark
-                            ? AppTheme.onSurfaceVariantDark
-                            : AppTheme.onSurfaceVariantLight,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          AppSpacing.v16,
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: theme.colorScheme.primary,
-                backgroundColor: theme.colorScheme.primary.withValues(
-                  alpha: 0.08,
-                ),
-                side: BorderSide(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.25),
-                ),
-                minimumSize: const Size(44, 48),
-                shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-              ),
-              icon: const Icon(PhosphorIconsRegular.calendarBlank, size: 20),
-              label: Text(
-                'Ir al Calendario',
-                style: AppTypography.sans(
-                  fontSize: AppTypography.label14,
-                  fontWeight: FontWeight.w600,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              onPressed: () {
-                MainScreen.switchTab(context, MainScreen.calendarTab);
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNextEventCard(Map<String, dynamic> event) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final title = event['title'] as String? ?? 'Evento';
-    final dateStr = event['eventDate'] ?? event['date'] ?? '';
-    final time = event['eventTime'] ?? event['time'] ?? '';
-    final location = event['location'] as String? ?? '';
-
-    String formattedDate = dateStr;
-    try {
-      final d = DateTime.parse(dateStr);
-      final now = DateTime.now();
-      final isToday =
-          d.year == now.year && d.month == now.month && d.day == now.day;
-      final isTomorrow =
-          d.difference(DateTime(now.year, now.month, now.day)).inDays == 1;
-      formattedDate = isToday
-          ? 'Hoy'
-          : isTomorrow
-          ? 'Mañana'
-          : '${d.day}/${d.month}/${d.year}';
-    } catch (_) {}
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: isDark
-              ? AppTheme.surfaceElevatedDark.withValues(alpha: 0.6)
-              : AppTheme.outlineLight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppTheme.primaryLight.withValues(alpha: 0.2)
-                      : AppTheme.primaryLight.withValues(alpha: 0.12),
-                  borderRadius: AppRadius.br16,
-                ),
-                child: Icon(
-                  PhosphorIconsRegular.calendar,
-                  color: isDark
-                      ? AppTheme.primaryDark
-                      : AppTheme.primaryLight,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTypography.sans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$formattedDate${time.toString().isNotEmpty ? ' • $time' : ''}',
-                      style: AppTypography.sans(
-                        fontSize: 14,
-                        color: isDark
-                            ? AppTheme.onSurfaceVariantDark
-                            : AppTheme.onSurfaceVariantLight,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (location.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppTheme.backgroundDark
-                    : AppTheme.backgroundLight,
-                borderRadius: AppRadius.br16,
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    PhosphorIconsRegular.mapPin,
-                    size: 18,
-                    color: isDark
-                        ? AppTheme.onSurfaceVariantDark
-                        : AppTheme.onSurfaceVariantLight,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      location,
-                      style: AppTypography.sans(
-                        fontSize: 14,
-                        color: isDark
-                            ? AppTheme.onSurfaceVariantDark
-                            : AppTheme.onSurfaceVariantLight,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInsightRow() {
-    return _buildInsightCard(
-      title: 'Hijos',
-      value: _children.isEmpty
-          ? 'Sin perfiles'
-          : '${_children.length} activos',
-      subtitle: 'Perfiles disponibles en familia',
-      accent: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.12),
-      icon: PhosphorIconsRegular.heart,
-      iconColor: Theme.of(context).colorScheme.tertiary,
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const SettingsScreen()),
-      ),
-    );
-  }
-
-  Widget _buildInsightCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required Color accent,
-    required IconData icon,
-    required Color iconColor,
-    VoidCallback? onTap,
-  }) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final card = Container(
-      padding: const EdgeInsets.all(AppSpacing.s16),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? theme.colorScheme.surface,
-        borderRadius: AppRadius.br24,
-        border: Border.all(
-          color: isDark
-              ? AppTheme.surfaceElevatedDark.withValues(alpha: 0.6)
-              : AppTheme.outlineLight,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: isDark ? accent.withValues(alpha: 0.2) : accent,
-              borderRadius: AppRadius.br16,
-            ),
-            child: Icon(icon, color: iconColor, size: 20),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: AppTypography.sans(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: AppTypography.sans(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            subtitle,
-            style: AppTypography.sans(
-              fontSize: 12,
-              height: 1.35,
-              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-            ),
-          ),
-        ],
-      ),
-    );
-    if (onTap == null) return card;
-    return Semantics(
-      button: true,
-      label: '$title: $value',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.br24,
-        child: card,
       ),
     );
   }

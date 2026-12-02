@@ -26,6 +26,7 @@ class HomePriorityCard extends StatelessWidget {
   final String Function(String? userId) nameOf;
   final String? myUserId;
   final String childrenLabel;
+  final String? arrangementLabel;
   final bool flexibleOrNoTurn;
   final DateTime now;
   final VoidCallback onTap;
@@ -36,6 +37,7 @@ class HomePriorityCard extends StatelessWidget {
     required this.nameOf,
     required this.myUserId,
     required this.childrenLabel,
+    this.arrangementLabel,
     required this.flexibleOrNoTurn,
     required this.now,
     required this.onTap,
@@ -79,7 +81,7 @@ class HomePriorityCard extends StatelessWidget {
     final heroTitleColor = isDark ? palette.primary : Colors.white;
     final heroSubColor = isDark
         ? palette.onSurfaceVariant
-        : Colors.white.withValues(alpha: 0.90);
+        : Colors.white.withValues(alpha: 0.92);
     final heroChipBg = isDark
         ? palette.primarySoft
         : Colors.white.withValues(alpha: 0.16);
@@ -140,16 +142,43 @@ class HomePriorityCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        childrenLabel.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.sans(
-                          fontSize: AppTypography.caption12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.6,
-                          color: heroSubColor,
-                        ),
+                      Wrap(
+                        spacing: AppSpacing.s8,
+                        runSpacing: AppSpacing.s4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            childrenLabel.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.6,
+                              color: heroSubColor,
+                            ),
+                          ),
+                          if (arrangementLabel != null &&
+                              arrangementLabel!.isNotEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.s8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: heroChipBg,
+                                borderRadius: AppRadius.br12,
+                              ),
+                              child: Text(
+                                arrangementLabel!,
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.caption12,
+                                  fontWeight: FontWeight.w700,
+                                  color: heroTitleColor,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       AppSpacing.v4,
                       Text(
@@ -438,7 +467,10 @@ class TodayPlanCard extends StatelessWidget {
             ),
             AppSpacing.v8,
             SizedBox(
-              height: 64,
+              height: (68 * MediaQuery.textScalerOf(context).scale(1.0)).clamp(
+                68.0,
+                104.0,
+              ),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: milestones.length,
@@ -538,6 +570,7 @@ class HomeBalanceCard extends StatelessWidget {
   final double theyOwe;
   final double iOwe;
   final int pendingCount;
+  final String? otherParentName;
   final VoidCallback onOpenExpenses;
 
   const HomeBalanceCard({
@@ -545,6 +578,7 @@ class HomeBalanceCard extends StatelessWidget {
     required this.theyOwe,
     required this.iOwe,
     required this.pendingCount,
+    this.otherParentName,
     required this.onOpenExpenses,
   });
 
@@ -617,7 +651,7 @@ class HomeBalanceCard extends StatelessWidget {
                           Text(
                             'BALANCE COMPARTIDO',
                             style: AppTypography.sans(
-                              fontSize: 11,
+                              fontSize: AppTypography.caption12,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.6,
                               color: palette.onSurfaceVariant,
@@ -670,20 +704,26 @@ class HomeBalanceCard extends StatelessWidget {
                           color: palette.surfaceMuted,
                           borderRadius: AppRadius.br12,
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Te deben',
+                              otherParentName != null &&
+                                      otherParentName!.isNotEmpty
+                                  ? '$otherParentName te debe'
+                                  : 'Te deben',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppTypography.sans(
                                 fontSize: AppTypography.caption12,
                                 color: palette.onSurfaceVariant,
                               ),
                             ),
+                            AppSpacing.v4,
                             Text(
                               fmtMoney(theyOwe, 0),
                               style: AppTypography.sans(
-                                fontSize: AppTypography.label14,
+                                fontSize: AppTypography.body16,
                                 fontWeight: FontWeight.w700,
                                 color: palette.primary,
                               ),
@@ -703,22 +743,30 @@ class HomeBalanceCard extends StatelessWidget {
                           color: palette.surfaceMuted,
                           borderRadius: AppRadius.br12,
                         ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Debes',
+                              otherParentName != null &&
+                                      otherParentName!.isNotEmpty
+                                  ? 'Le debes a $otherParentName'
+                                  : 'Debes',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: AppTypography.sans(
                                 fontSize: AppTypography.caption12,
                                 color: palette.onSurfaceVariant,
                               ),
                             ),
+                            AppSpacing.v4,
                             Text(
                               fmtMoney(iOwe, 0),
                               style: AppTypography.sans(
-                                fontSize: AppTypography.label14,
+                                fontSize: AppTypography.body16,
                                 fontWeight: FontWeight.w700,
-                                color: iOwe > 0 ? palette.coral : palette.onSurface,
+                                color: iOwe > 0
+                                    ? palette.coral
+                                    : palette.onSurface,
                               ),
                             ),
                           ],

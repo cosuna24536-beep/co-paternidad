@@ -1,3 +1,4 @@
+import '../utils/money.dart';
 import 'custody_calendar.dart';
 import 'expense_logic.dart';
 
@@ -223,4 +224,301 @@ String relativeDayLabel(DateTime day, DateTime now) {
   if (diff == 0) return 'hoy';
   if (diff == 1) return 'mañana';
   return '${_dias[day.weekday - 1]} ${day.day} ${_meses[day.month - 1]}';
+}
+
+/// Resuelve el primer nombre real de un progenitor ('Tú' o su nombre).
+String resolveParentName({
+  required String? userId,
+  required String? myUserId,
+  required List<Map<String, dynamic>> members,
+  String fallback = 'Co-padre',
+}) {
+  if (userId != null && userId.isNotEmpty && userId == myUserId) return 'Tú';
+  for (final m in members) {
+    final mid = (m['userId'] ?? m['id'])?.toString();
+    if (mid == userId) {
+      final raw = (m['displayName'] ?? m['display_name'] ?? '').toString().trim();
+      if (raw.isNotEmpty) {
+        return raw.split(RegExp(r'\s+')).first;
+      }
+    }
+  }
+  return fallback;
+}
+
+/// Primer nombre del otro progenitor vinculado en la familia, o null.
+String? otherParentFirstName({
+  required String? myUserId,
+  required List<Map<String, dynamic>> members,
+}) {
+  for (final m in members) {
+    final mid = (m['userId'] ?? m['id'])?.toString();
+    if (mid == null || mid.isEmpty || mid == myUserId) continue;
+    final raw = (m['displayName'] ?? m['display_name'] ?? '').toString().trim();
+    if (raw.isNotEmpty) {
+      return raw.split(RegExp(r'\s+')).first;
+    }
+  }
+  return null;
+}
+
+/// Alergia médica relevante para mostrar en Inicio con estilo de alerta.
+class ChildAllergyAlert {
+  final String name;
+  final String severity;
+  final String? notes;
+
+  const ChildAllergyAlert({
+    required this.name,
+    required this.severity,
+    this.notes,
+  });
+
+  bool get isSevere => severity == 'grave';
+}
+
+/// Extrae y ordena alergias por severidad (grave > moderada > leve).
+List<ChildAllergyAlert> extractChildAllergies(Map<String, dynamic>? medical) {
+  final raw = medical?['allergies'];
+  if (raw is! List) return const [];
+  final out = <ChildAllergyAlert>[];
+  for (final entry in raw) {
+    if (entry is! Map) continue;
+    final name = (entry['name'] ?? '').toString().trim();
+    if (name.isEmpty) continue;
+    final sevRaw = (entry['severity'] ?? 'leve').toString().trim().toLowerCase();
+    final sev = (sevRaw == 'grave' || sevRaw == 'moderada' || sevRaw == 'leve')
+        ? sevRaw
+        : 'leve';
+    final notesRaw = (entry['notes'] ?? '').toString().trim();
+    out.add(
+      ChildAllergyAlert(
+        name: name,
+        severity: sev,
+        notes: notesRaw.isEmpty ? null : notesRaw,
+      ),
+    );
+  }
+  int rank(String s) => switch (s) {
+    'grave' => 0,
+    'moderada' => 1,
+    _ => 2,
+  };
+  out.sort((a, b) {
+    final cmp = rank(a.severity).compareTo(rank(b.severity));
+    return cmp != 0 ? cmp : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  });
+  return out;
+}
+
+enum HomeAttentionKind {
+  custodyProposal,
+  custodySwap,
+  expenseToApprove,
+  expenseOverdue,
+  missingReceipt,
+  swapTomorrow,
+  unreadMessages,
+}
+
+enum HomeAttentionUrgency { high, medium, info }
+
+/// Solicitud o alerta unificada para la sección "Requiere tu atención".
+class HomeAttentionItem {
+  final String id;
+  final HomeAttentionKind kind;
+  final HomeAttentionUrgency urgency;
+  final String badgeLabel;
+  final String title;
+  final String subtitle;
+  final String actionLabel;
+  final String? meta;
+  final Map<String, dynamic>? swap;
+  final FamilyAlert? alert;
+  final Map<dynamic, dynamic>? expense;
+
+  const HomeAttentionItem({
+    required this.id,
+    required this.kind,
+    required this.urgency,
+    required this.badgeLabel,
+    required this.title,
+    required this.subtitle,
+    required this.actionLabel,
+    this.meta,
+    this.swap,
+    this.alert,
+    this.expense,
+  });
+}
+
+String _expenseIdOf(Map<dynamic, dynamic>? e) =>
+    (e?['id'] ?? e?['expenseId'] ?? '').toString();
+
+/// Construye la lista priorizada por urgencia y deduplicada por gasto.
+List<HomeAttentionItem> buildAttentionItems({
+  required Map<String, dynamic>? arrangement,
+  required List<dynamic> swaps,
+  required List<dynamic> expenses,
+  required List<FamilyAlert> alerts,
+  required ({int count, String? senderName})? unread,
+  required String? myUserId,
+  required String Function(String?) nameOf,
+  required DateTime now,
+  String? otherParentName,
+}) {
+  final out = <HomeAttentionItem>[];
+  final seenExpenseIds = <String>{};
+
+  // 1. Solicitudes de cambio de turno activas (CustodySwapCard).
+  for (final raw in swaps) {
+    if (raw is! Map) continue;
+    final swap = Map<String, dynamic>.from(raw);
+    final status = swap['status']?.toString();
+    if (status != 'pending' && status != 'counter_proposed') continue;
+    final requesterId = swap['requester_id']?.toString();
+    final isMine = requesterId != null && requesterId == myUserId;
+    final other = isMine
+        ? (otherParentName != null && otherParentName.isNotEmpty
+              ? otherParentName
+              : 'Co-padre')
+        : nameOf(requesterId);
+    final swapId = (swap['id'] ?? out.length).toString();
+    out.add(
+      HomeAttentionItem(
+        id: 'swap_$swapId',
+        kind: HomeAttentionKind.custodySwap,
+        urgency: HomeAttentionUrgency.high,
+        badgeLabel: 'Cambio de turno',
+        title: isMine
+            ? 'Esperando respuesta de $other'
+            : '$other propone cambio de turno',
+        subtitle: 'Revisa las fechas y responde a la solicitud.',
+        actionLabel: 'Responder',
+        swap: swap,
+      ),
+    );
+  }
+
+  // 2. Gastos abiertos registrados por el otro progenitor pendientes de revisión.
+  for (final raw in expenses) {
+    if (raw is! Map) continue;
+    if (!expenseCounts(raw) || isExpenseSettled(raw)) continue;
+    if (expenseState(raw) != ExpenseState.open) continue;
+    final paidBy = (raw['paidByUserId'] ?? raw['paid_by_user_id'])?.toString();
+    if (paidBy == null || paidBy == myUserId) continue;
+
+    final id = _expenseIdOf(raw);
+    if (id.isNotEmpty) seenExpenseIds.add(id);
+    final desc = (raw['description'] ?? 'Gasto compartido').toString();
+    final amount = expenseAmount(raw);
+    final amountStr = fmtMoney(amount, amount % 1 == 0 ? 0 : 2);
+    final share = expenseOtherShare(raw);
+    final shareStr = fmtMoney(share, share % 1 == 0 ? 0 : 2);
+
+    out.add(
+      HomeAttentionItem(
+        id: 'expense_review_${id.isEmpty ? out.length : id}',
+        kind: HomeAttentionKind.expenseToApprove,
+        urgency: HomeAttentionUrgency.high,
+        badgeLabel: 'Gasto por revisar',
+        title: desc,
+        subtitle: '${nameOf(paidBy)} registró este gasto · Tu parte: $shareStr',
+        actionLabel: 'Revisar gasto',
+        meta: amountStr,
+        expense: raw,
+      ),
+    );
+  }
+
+  // 3. Intercambio acordado para mañana.
+  for (final a in alerts) {
+    if (a.kind != AlertKind.swapTomorrow) continue;
+    out.add(
+      HomeAttentionItem(
+        id: 'swap_tomorrow_${out.length}',
+        kind: HomeAttentionKind.swapTomorrow,
+        urgency: HomeAttentionUrgency.high,
+        badgeLabel: 'Intercambio mañana',
+        title: a.title,
+        subtitle: a.message,
+        actionLabel: 'Ver calendario',
+        alert: a,
+      ),
+    );
+  }
+
+  // 4. Gastos pendientes > 7 días (deduplicando si ya está en revisión).
+  for (final a in alerts) {
+    if (a.kind != AlertKind.pendingOver7Days) continue;
+    final expId = _expenseIdOf(a.expense);
+    if (expId.isNotEmpty && seenExpenseIds.contains(expId)) continue;
+    if (expId.isNotEmpty) seenExpenseIds.add(expId);
+    final hasSettle = a.actions.contains(AlertAction.settle);
+    final amount = a.expense == null ? null : expenseAmount(a.expense!);
+    out.add(
+      HomeAttentionItem(
+        id: 'overdue_${expId.isEmpty ? out.length : expId}',
+        kind: HomeAttentionKind.expenseOverdue,
+        urgency: HomeAttentionUrgency.medium,
+        badgeLabel: 'Pendiente > 7 días',
+        title: a.title,
+        subtitle: a.message,
+        actionLabel: hasSettle ? 'Liquidar mi parte' : 'Ver detalle',
+        meta: amount == null
+            ? null
+            : fmtMoney(amount, amount % 1 == 0 ? 0 : 2),
+        alert: a,
+        expense: a.expense,
+      ),
+    );
+  }
+
+  // 5. Gastos sin comprobante (deduplicando contra ítems ya mostrados del mismo gasto).
+  for (final a in alerts) {
+    if (a.kind != AlertKind.missingReceipt) continue;
+    final expId = _expenseIdOf(a.expense);
+    if (expId.isNotEmpty && seenExpenseIds.contains(expId)) continue;
+    if (expId.isNotEmpty) seenExpenseIds.add(expId);
+    final attach = a.actions.contains(AlertAction.attachReceipt);
+    final amount = a.expense == null ? null : expenseAmount(a.expense!);
+    out.add(
+      HomeAttentionItem(
+        id: 'receipt_${expId.isEmpty ? out.length : expId}',
+        kind: HomeAttentionKind.missingReceipt,
+        urgency: HomeAttentionUrgency.medium,
+        badgeLabel: 'Comprobante',
+        title: a.title,
+        subtitle: a.message,
+        actionLabel: attach ? 'Adjuntar comprobante' : 'Solicitar comprobante',
+        meta: amount == null
+            ? null
+            : fmtMoney(amount, amount % 1 == 0 ? 0 : 2),
+        alert: a,
+        expense: a.expense,
+      ),
+    );
+  }
+
+  // 6. Mensajes sin leer (un solo ítem unificado).
+  if (unread != null && unread.count > 0) {
+    final sender = (unread.senderName ?? '').trim();
+    final firstSender = sender.isEmpty
+        ? 'Co-padre'
+        : sender.split(RegExp(r'\s+')).first;
+    out.add(
+      HomeAttentionItem(
+        id: 'unread_messages',
+        kind: HomeAttentionKind.unreadMessages,
+        urgency: HomeAttentionUrgency.info,
+        badgeLabel: 'Mensajes',
+        title:
+            '${unread.count} ${unread.count == 1 ? 'mensaje sin leer' : 'mensajes sin leer'}',
+        subtitle: 'Conversación con $firstSender',
+        actionLabel: 'Abrir chat',
+      ),
+    );
+  }
+
+  return out;
 }
