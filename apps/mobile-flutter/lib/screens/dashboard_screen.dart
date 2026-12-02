@@ -26,8 +26,8 @@ import 'school_screen.dart';
 import 'settings_screen.dart';
 import 'tasks_screen.dart';
 import 'vault_screen.dart';
-import '../widgets/app_input_dialog.dart';
 import '../widgets/child_filter_bar.dart';
+import '../widgets/child_form_sheet.dart';
 import '../widgets/custody_banner.dart';
 import '../widgets/expense_receipt_actions.dart';
 import '../widgets/family_alert_card.dart';
@@ -596,7 +596,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                );
+                ).then((_) {
+                  if (mounted) _loadData();
+                });
                 break;
               case 'add_child':
                 _promptAddChild();
@@ -627,7 +629,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const ProfileScreen()),
-          ),
+          ).then((_) {
+            if (mounted) _loadData();
+          }),
           semanticLabel: 'Mi perfil',
           child: Padding(
             padding: const EdgeInsets.all(4),
@@ -643,11 +647,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               child: FamilyAvatar(
-                variant: FamilyAvatarVariant.forAdult(
+                variant: FamilyAvatarVariant.resolveAdult(
+                  avatarId: authService.currentUser?.avatarId,
                   seed: authService.currentUser?.id ?? initial,
                 ),
                 radius: 17,
                 photoUrl: authService.currentUser?.photoUrl,
+                avatarId: authService.currentUser?.avatarId,
+                displayName: authService.currentUser?.displayName,
               ),
             ),
           ),
@@ -657,16 +664,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _promptAddChild() async {
-    final name = await showTextInputDialog(
-      context: context,
-      title: 'Agregar hijo/a',
-      labelText: 'Nombre del hijo/a (ej. Mateo)',
-      textCapitalization: TextCapitalization.words,
+    final result = await showChildFormSheet(context);
+    if (result == null || !mounted) return;
+
+    final id = await familyService.createChild(
+      result.displayName,
+      birthDate: result.birthDate,
     );
-
-    if (name == null || name.isEmpty || !mounted) return;
-
-    final id = await familyService.createChild(name);
     if (!mounted) return;
     if (id != null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -681,27 +685,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   String _formatChildSubtitle(Map<String, dynamic> child) {
-    final birthDateRaw = child['birthDate'] ?? child['birth_date'];
-    if (birthDateRaw == null || birthDateRaw.toString().isEmpty) {
-      return 'Edad sin registrar';
-    }
-    try {
-      final birthDate = DateTime.parse(birthDateRaw.toString());
-      final now = DateTime.now();
-      int years = now.year - birthDate.year;
-      if (now.month < birthDate.month ||
-          (now.month == birthDate.month && now.day < birthDate.day)) {
-        years--;
-      }
-      if (years <= 0) {
-        final months =
-            (now.year - birthDate.year) * 12 + now.month - birthDate.month;
-        return months <= 1 ? '1 mes' : '$months meses';
-      }
-      return '$years años';
-    } catch (_) {
-      return 'Perfil activo';
-    }
+    return formatChildAgeFromRaw(child['birthDate'] ?? child['birth_date']);
   }
 
   Widget _buildChildrenSection() {
@@ -846,8 +830,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _showChildDetailsSheet(Map<String, dynamic> child, {int index = 0}) {
     HapticFeedback.lightImpact();
-    final name = child['displayName'] as String? ?? 'Hijo/a';
-    final birthDate = child['birthDate'] as String? ?? 'No registrada';
+    final name = (child['displayName'] ?? child['display_name'] ?? 'Hijo/a').toString();
+    final rawBirthDate = (child['birthDate'] ?? child['birth_date'])?.toString();
+    final parsedBirthDate = parseYmd(rawBirthDate);
+    final birthDateLabel = parsedBirthDate != null
+        ? '${formatDmy(parsedBirthDate)} · ${formatChildAge(parsedBirthDate)}'
+        : 'No registrada';
     final childId = child['id']?.toString() ?? '';
     final allergies = extractChildAllergies(_medicalByChild[childId]);
 
@@ -905,7 +893,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Fecha de nacimiento: $birthDate',
+                            'Fecha de nacimiento: $birthDateLabel',
                             style: AppTypography.sans(
                               fontSize: 14,
                               color: sheetPalette.onSurfaceVariant,
@@ -974,7 +962,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const MedicalRecordScreen(),
+                        builder: (_) => MedicalRecordScreen(
+                          initialChildId: childId.isEmpty ? null : childId,
+                        ),
                       ),
                     );
                   },
@@ -998,12 +988,110 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     MainScreen.switchTab(context, MainScreen.calendarTab);
                   },
                 ),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    PhosphorIconsRegular.pencilSimple,
+                    color: sheetPalette.primary,
+                  ),
+                  title: const Text(
+                    'Editar datos',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text('Actualizar nombre o fecha de nacimiento'),
+                  trailing: const Icon(PhosphorIconsRegular.caretRight),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _editChild(child);
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    PhosphorIconsRegular.trash,
+                    color: AppTheme.errorColor,
+                  ),
+                  title: const Text(
+                    'Quitar hijo/a',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.errorColor,
+                    ),
+                  ),
+                  subtitle: const Text('Ocultar de las listas activas'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _removeChild(child);
+                  },
+                ),
               ],
             ),
           ),
         );
       },
     );
+  }
+
+  Future<void> _editChild(Map<String, dynamic> child) async {
+    final childId = child['id']?.toString() ?? '';
+    if (childId.isEmpty) return;
+    final name = (child['displayName'] ?? child['display_name'] ?? '').toString();
+    final rawBirthDate = (child['birthDate'] ?? child['birth_date'])?.toString();
+
+    final result = await showChildFormSheet(
+      context,
+      initialName: name,
+      initialBirthDate: rawBirthDate,
+      isEditing: true,
+    );
+    if (result == null || !mounted) return;
+
+    final updated = await familyService.updateChild(
+      childId,
+      displayName: result.displayName,
+      birthDate: result.birthDate,
+    );
+    if (!mounted) return;
+    if (updated != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Datos del hijo/a actualizados')),
+      );
+      _loadData();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudieron actualizar los datos')),
+      );
+    }
+  }
+
+  Future<void> _removeChild(Map<String, dynamic> child) async {
+    final childId = child['id']?.toString() ?? '';
+    if (childId.isEmpty) return;
+    final name = (child['displayName'] ?? child['display_name'] ?? 'Hijo/a').toString();
+
+    final confirmed = await showDeleteChildConfirmation(
+      context,
+      childName: name,
+    );
+    if (!confirmed || !mounted) return;
+
+    HapticFeedback.mediumImpact();
+    final deleted = await familyService.deleteChild(childId);
+    if (!mounted) return;
+    if (deleted) {
+      if (_selectedChildId == childId) {
+        _selectedChildId = null;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$name se quitó de las listas activas')),
+      );
+      _loadData();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo quitar al hijo/a')),
+      );
+    }
   }
 
   Widget _buildSectionHeader(String title, String? subtitle) {

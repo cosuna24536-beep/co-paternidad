@@ -10,6 +10,7 @@ import '../services/family_attachment_picker.dart';
 import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/child_form_sheet.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/expediente_widgets.dart';
 import '../widgets/shimmer_loader.dart';
@@ -20,7 +21,9 @@ import '../theme/app_theme.dart';
 import '../widgets/app_motion_extras.dart';
 
 class MedicalRecordScreen extends StatefulWidget {
-  const MedicalRecordScreen({super.key});
+  final String? initialChildId;
+
+  const MedicalRecordScreen({super.key, this.initialChildId});
 
   @override
   State<MedicalRecordScreen> createState() => _MedicalRecordScreenState();
@@ -104,9 +107,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       });
       return;
     }
+    final preferredId = widget.initialChildId;
+    final matched = preferredId != null
+        ? children.where((c) => c['id']?.toString() == preferredId).toList()
+        : const <Map<String, dynamic>>[];
     setState(() {
       _children = children;
-      _selectedChildId = children[0]['id'] as String;
+      _selectedChildId = (matched.isNotEmpty ? matched.first['id'] : children[0]['id']) as String;
     });
     await _loadMedical();
   }
@@ -2117,54 +2124,23 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   }
 
   Future<void> _promptAddChild() async {
-    final nameCtrl = TextEditingController();
-    final birthCtrl = TextEditingController();
-    final added = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Agregar hijo/a'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Nombre'),
-            ),
-            TextField(
-              controller: birthCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Fecha de nacimiento (AAAA-MM-DD, opcional)',
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (nameCtrl.text.trim().isEmpty) return;
-              final id = await familyService.createChild(
-                nameCtrl.text.trim(),
-                birthDate: birthCtrl.text.trim().isEmpty
-                    ? null
-                    : birthCtrl.text.trim(),
-              );
-              if (ctx.mounted) Navigator.pop(ctx, id != null);
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
+    final result = await showChildFormSheet(context);
+    if (result == null || !mounted) return;
+    final id = await familyService.createChild(
+      result.displayName,
+      birthDate: result.birthDate,
     );
-    if (added == true) {
+    if (!mounted) return;
+    if (id != null) {
       setState(() {
         _noChild = false;
         _isLoading = true;
       });
       await _init();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo registrar el hijo/a.')),
+      );
     }
   }
 }

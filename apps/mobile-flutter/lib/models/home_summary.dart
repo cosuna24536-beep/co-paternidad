@@ -246,18 +246,30 @@ String resolveParentName({
   return fallback;
 }
 
+/// Primer miembro activo distinto a [myUserId], o null.
+Map<String, dynamic>? otherParentMember({
+  required String? myUserId,
+  required List<Map<String, dynamic>> members,
+}) {
+  for (final m in members) {
+    if (m['isActive'] == false) continue;
+    final mid = (m['userId'] ?? m['user_id'] ?? m['id'])?.toString();
+    if (mid == null || mid.isEmpty || mid == myUserId) continue;
+    return m;
+  }
+  return null;
+}
+
 /// Primer nombre del otro progenitor vinculado en la familia, o null.
 String? otherParentFirstName({
   required String? myUserId,
   required List<Map<String, dynamic>> members,
 }) {
-  for (final m in members) {
-    final mid = (m['userId'] ?? m['id'])?.toString();
-    if (mid == null || mid.isEmpty || mid == myUserId) continue;
-    final raw = (m['displayName'] ?? m['display_name'] ?? '').toString().trim();
-    if (raw.isNotEmpty) {
-      return raw.split(RegExp(r'\s+')).first;
-    }
+  final other = otherParentMember(myUserId: myUserId, members: members);
+  if (other == null) return null;
+  final raw = (other['displayName'] ?? other['display_name'] ?? '').toString().trim();
+  if (raw.isNotEmpty) {
+    return raw.split(RegExp(r'\s+')).first;
   }
   return null;
 }

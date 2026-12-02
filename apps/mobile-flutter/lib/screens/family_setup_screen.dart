@@ -10,6 +10,7 @@ import '../services/play_services.dart';
 import '../services/analytics_service.dart';
 import '../services/deep_link_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/child_form_sheet.dart';
 import 'main_screen.dart';
 import 'setup_assistant_screen.dart';
 
@@ -515,58 +516,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         ),
         const SizedBox(height: 16),
 
-        Text(
-          'Fecha de nacimiento (opcional)',
-          style: AppTypography.sans(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(height: 8),
-        InkWell(
-          borderRadius: AppRadius.br16,
-          onTap: () async {
-            final now = DateTime.now();
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: DateTime(now.year - 6),
-              firstDate: DateTime(now.year - 20),
-              lastDate: now,
-            );
-            if (picked != null) {
-              setState(() => _selectedBirthDate = picked);
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
-              borderRadius: AppRadius.br16,
-              border: Border.all(
-                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  PhosphorIconsRegular.cake,
-                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  _selectedBirthDate != null
-                      ? '${_selectedBirthDate!.day}/${_selectedBirthDate!.month}/${_selectedBirthDate!.year}'
-                      : 'Seleccionar fecha',
-                  style: TextStyle(
-                    color: _selectedBirthDate != null
-                        ? theme.colorScheme.onSurface
-                        : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        ChildBirthDateField(
+          value: _selectedBirthDate,
+          onChanged: (d) => setState(() => _selectedBirthDate = d),
         ),
         const SizedBox(height: 32),
 

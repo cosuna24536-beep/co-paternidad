@@ -35,6 +35,9 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   final _composerKey = GlobalKey<BiffComposerState>();
   final List<Map<String, dynamic>> _failed = [];
   String? _otherParentName;
+  String? _otherParentPhotoUrl;
+  String? _otherParentAvatarId;
+  String? _otherParentSeed;
 
   @override
   void initState() {
@@ -87,12 +90,17 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     if (!mounted) return;
     final messages = results[0] as List<dynamic>? ?? [];
     final members = results[1] as List<Map<String, dynamic>>? ?? [];
+    final myId = familyService.currentUserId;
+    final other = otherParentMember(myUserId: myId, members: members);
     setState(() {
       _messages = messages;
       _otherParentName = otherParentFirstName(
-        myUserId: familyService.currentUserId,
+        myUserId: myId,
         members: members,
       );
+      _otherParentPhotoUrl = (other?['photoUrl'] ?? other?['photo_url'])?.toString();
+      _otherParentAvatarId = (other?['avatarId'] ?? other?['avatar_id'])?.toString();
+      _otherParentSeed = (other?['userId'] ?? other?['user_id'] ?? other?['id'])?.toString();
       _isLoading = false;
     });
     _scrollToBottom();
@@ -508,9 +516,18 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
         titleSpacing: 0,
         title: Row(
           children: [
-            const FamilyAvatar(
-              variant: FamilyAvatarVariant.adultB,
+            FamilyAvatar(
+              variant: _otherParentSeed != null
+                  ? FamilyAvatarVariant.resolveAdult(
+                      avatarId: _otherParentAvatarId,
+                      seed: _otherParentSeed!,
+                    )
+                  : (FamilyAvatarVariant.fromId(_otherParentAvatarId) ??
+                      FamilyAvatarVariant.adultNeutral),
               radius: 17,
+              photoUrl: _otherParentPhotoUrl,
+              avatarId: _otherParentAvatarId,
+              displayName: _otherParentName,
             ),
             AppSpacing.h8,
             Expanded(

@@ -1,9 +1,14 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Fase 7 solo investigación: gestión de hijos y edición de perfil en `docs/investigacion-hijos-perfil/`, local sin push). Antes: 2026-12-02 · AG (Fase 6c, commit `65026f1`).
+Última actualización: 2026-12-02 · AG (Fase 8: correcciones P0/P1/P2 de hijos y perfil + deploy API prod, local sin push). Antes: 2026-12-02 · AG (Fase 7 solo investigación, commit `202c4f2`).
 
 ## Locks
 - (ninguno)
+
+## Fase 8 — Correcciones de hijos y edición de perfil (2026-12-02, AG, autorizado por Cesar, local sin push)
+- **API desplegado en `servidor-ubuntu`** (respaldo `pre_deploy_fase8_hijos_perfil_20261202_130652.sql.gz` 27K `gzip -t` OK; imagen previa `deploy-api:pre-fase8-hijos-perfil-20261202`; `dist` previo `dist.bak-pre-fase8-hijos-perfil-20261202`; migración `028_user_avatar_id.sql` aplicada sola vía `psql -1` y registrada): `PATCH /families/:id/children/:childId`, `DELETE /families/:id/children/:childId` (soft-delete `is_active = false` + auditoría), filtro `is_active = true` y `LEFT JOIN users` (`photoUrl`, `avatarId`) en `GET /families/:id`, `GET /me` fresco desde `users`, `PATCH /me`, `POST /me/photo`, `DELETE /me/photo`, `GET /avatars/:fileName`. Verificado `coparenting-api` `healthy` en `caddy_proxy`, `/health` 200 local/público, 401 sin token, 0 errores 500, y E2E real con cuenta de pruebas `Mariana` (`Prueba` creado→editado→soft-deleted, foto subida y limpiada).
+- **Flutter**: `ChildFormSheet` unificado con `showDatePicker` en los 7 flujos; `Editar datos` y `Quitar hijo/a` con confirmación en detalle y `Ajustes de Familia`; `MedicalRecordScreen(initialChildId: ...)` corrige el expediente de Alina; `ProfileScreen` con hoja `Editar perfil` (nombre, galería/cámara, quitar foto, 4 avatares incluyendo `adulto_neutro.svg` e `initials`); eliminado `index` en `SettingsScreen` y `adultB` hardcodeado en `MessagesScreen`/`P2pChatScreen`. `flutter analyze` 0 issues, `flutter test` 207/207, API `tsc --noEmit` 0 y Vitest 35/35 (`children-and-profile`, `private-expense`, `custody-logic`, `swap-expiry`).
+- **Galaxy A55 (`RZCXB1WK7MR`) y bloqueo de firma**: APK release compilado (`84.8 MB`); `adb install -r` rechazado por `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (la app instalada `1.2.5+59` viene de Play Store con Google Play App Signing, firma distinta a la llave de subida). Por regla de seguridad NO se desinstaló ni se tocó la sesión real; verificada foto de Google ya visible en `Ajustes de Familia` (`docs/fase8-hijos-perfil/02_a55_ajustes_foto_google.png`), Sofia/Alina/Cesar 100% intactos. Pendiente decisión de Cesar: vía de instalación de la nueva build, elección de avatar y fecha de nacimiento de Alina. Sin `git push`, sin AAB, sin Play Console.
 
 ## Fase 7 — Investigación: gestión de hijos y edición de perfil (2026-12-02, AG, solo investigación, local sin push)
 - **Alcance y seguridad**: 0 cambios de código, 0 cambios en datos reales, sesión real de Cesar en Galaxy A55 (`RZCXB1WK7MR`, APK release `1.2.5+59`) intacta; Sofia y Alina verificadas intactas al cierre. Evidencia y capturas locales en `docs/investigacion-hijos-perfil/README.md`.

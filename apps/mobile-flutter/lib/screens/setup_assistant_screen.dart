@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/child_form_sheet.dart';
 import 'custody_setup_screen.dart';
 import 'main_screen.dart';
 
@@ -65,21 +66,6 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
     );
   }
 
-  Future<void> _pickBirthDate() async {
-    final now = DateTime.now();
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _birthDate ?? DateTime(now.year - 5),
-      firstDate: DateTime(now.year - 25),
-      lastDate: now,
-      helpText: 'Fecha de nacimiento',
-    );
-    if (d != null) setState(() => _birthDate = d);
-  }
-
-  String _ymd(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
   Future<void> _next() async {
     HapticFeedback.lightImpact();
     if (_step == 0 && _childName == null) {
@@ -91,7 +77,7 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
         });
         final id = await familyService.createChild(
           name,
-          birthDate: _birthDate == null ? null : _ymd(_birthDate!),
+          birthDate: _birthDate == null ? null : formatYmd(_birthDate!),
         );
         if (!mounted) return;
         if (id == null) {
@@ -295,18 +281,9 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
             decoration: const InputDecoration(labelText: 'Nombre del hijo/a'),
           ),
           AppSpacing.v16,
-          InkWell(
-            borderRadius: AppRadius.br12,
-            onTap: _pickBirthDate,
-            child: InputDecorator(
-              decoration: const InputDecoration(
-                labelText: 'Fecha de nacimiento (opcional)',
-                suffixIcon: Icon(PhosphorIconsRegular.calendar),
-              ),
-              child: Text(
-                _birthDate == null ? 'Sin fecha' : _ymd(_birthDate!),
-              ),
-            ),
+          ChildBirthDateField(
+            value: _birthDate,
+            onChanged: (d) => setState(() => _birthDate = d),
           ),
         ],
       ],

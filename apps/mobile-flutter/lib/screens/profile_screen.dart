@@ -1,3 +1,4 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -162,6 +163,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _openEditProfileSheet() async {
+    final updated = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _EditProfileSheet(),
+    );
+    if (updated == true && mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Perfil actualizado')),
+      );
+    }
+  }
+
   Future<void> _openPrivacyPolicy() async {
     try {
       await launchUrl(_privacyPolicyUri, mode: LaunchMode.externalApplication);
@@ -265,42 +282,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                FamilyAvatar(
-                  variant: FamilyAvatarVariant.forAdult(
-                    seed: user?.id ?? user?.email ?? initial,
-                  ),
-                  radius: 28,
-                  photoUrl: user?.photoUrl,
+                Row(
+                  children: [
+                    FamilyAvatar(
+                      variant: FamilyAvatarVariant.resolveAdult(
+                        avatarId: user?.avatarId,
+                        seed: user?.id ?? user?.email ?? initial,
+                      ),
+                      radius: 28,
+                      photoUrl: user?.photoUrl,
+                      avatarId: user?.avatarId,
+                      displayName: user?.displayName,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            user?.displayName ?? 'Usuario',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            user?.email ?? '',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark
+                                  ? AppTheme.onSurfaceVariantDark
+                                  : AppTheme.onSurfaceVariantLight,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        user?.displayName ?? 'Usuario',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        user?.email ?? '',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark
-                              ? AppTheme.onSurfaceVariantDark
-                              : AppTheme.onSurfaceVariantLight,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 44),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                   ),
+                  onPressed: _openEditProfileSheet,
+                  icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 18),
+                  label: const Text('Editar perfil'),
                 ),
               ],
             ),
@@ -616,6 +651,370 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: _deleteAccount,
             ),
           ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EditProfileSheet extends StatefulWidget {
+  const _EditProfileSheet();
+
+  @override
+  State<_EditProfileSheet> createState() => _EditProfileSheetState();
+}
+
+class _EditProfileSheetState extends State<_EditProfileSheet> {
+  static const List<({String id, String label, FamilyAvatarVariant variant})>
+      _avatarOptions = [
+    (id: 'adult_a', label: 'Hombre', variant: FamilyAvatarVariant.adultA),
+    (id: 'adult_b', label: 'Mujer', variant: FamilyAvatarVariant.adultB),
+    (
+      id: 'adult_neutral',
+      label: 'Neutro',
+      variant: FamilyAvatarVariant.adultNeutral,
+    ),
+    (id: 'initials', label: 'Iniciales', variant: FamilyAvatarVariant.adultNeutral),
+  ];
+
+  late final TextEditingController _nameController;
+  String? _selectedAvatarId;
+  Uint8List? _pickedBytes;
+  String? _pickedFilename;
+  bool _removePhoto = false;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final user = authService.currentUser;
+    _nameController = TextEditingController(text: user?.displayName ?? '');
+    _selectedAvatarId = user?.avatarId;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickPhoto() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      useSafeArea: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              minTileHeight: 56,
+              leading: const Icon(PhosphorIconsRegular.image),
+              title: const Text('Elegir de galería'),
+              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            ),
+            ListTile(
+              minTileHeight: 56,
+              leading: const Icon(PhosphorIconsRegular.camera),
+              title: const Text('Tomar foto'),
+              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1024,
+        maxHeight: 1024,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _pickedBytes = bytes;
+        _pickedFilename = picked.name;
+        _removePhoto = false;
+        _error = null;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'No se pudo cargar la imagen seleccionada.');
+      }
+    }
+  }
+
+  Future<void> _save() async {
+    final user = authService.currentUser;
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      setState(() => _error = 'Escribe tu nombre visible');
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+
+    try {
+      if (_pickedBytes != null) {
+        await authService.uploadProfilePhoto(
+          bytes: _pickedBytes!,
+          filename: _pickedFilename ?? 'avatar.jpg',
+        );
+      } else if (_removePhoto &&
+          (user?.photoUrl?.trim().isNotEmpty == true)) {
+        await authService.deleteProfilePhoto();
+      }
+
+      final nameChanged = name != (user?.displayName ?? '');
+      final avatarChanged = _selectedAvatarId != user?.avatarId;
+      if (nameChanged || avatarChanged) {
+        await authService.updateProfile(
+          displayName: nameChanged ? name : null,
+          avatarId: avatarChanged ? _selectedAvatarId : null,
+        );
+      }
+
+      if (!mounted) return;
+      HapticFeedback.lightImpact();
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = e.toString().replaceAll('Exception: ', '');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final palette = AppTheme.of(context);
+    final user = authService.currentUser;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final previewName = _nameController.text.trim().isNotEmpty
+        ? _nameController.text.trim()
+        : (user?.displayName ?? 'Usuario');
+    final hasExistingPhoto = user?.photoUrl?.trim().isNotEmpty == true;
+    final hasVisiblePhoto =
+        _pickedBytes != null || (!_removePhoto && hasExistingPhoto);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.r32),
+        ),
+      ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.s24,
+        AppSpacing.s12,
+        AppSpacing.s24,
+        AppSpacing.s24 + bottomInset,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: palette.outline,
+                  borderRadius: AppRadius.br12,
+                ),
+              ),
+            ),
+            AppSpacing.v16,
+            Text(
+              'Editar perfil',
+              style: AppTypography.display(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            AppSpacing.v16,
+            Center(
+              child: _pickedBytes != null
+                  ? ClipOval(
+                      child: Image.memory(
+                        _pickedBytes!,
+                        width: 72,
+                        height: 72,
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : FamilyAvatar(
+                      variant: FamilyAvatarVariant.resolveAdult(
+                        avatarId: _selectedAvatarId,
+                        seed: user?.id ?? user?.email ?? previewName,
+                      ),
+                      radius: 36,
+                      photoUrl: _removePhoto ? null : user?.photoUrl,
+                      avatarId: _selectedAvatarId,
+                      displayName: previewName,
+                    ),
+            ),
+            AppSpacing.v12,
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.s8,
+              runSpacing: AppSpacing.s8,
+              children: [
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+                  ),
+                  onPressed: _saving ? null : _pickPhoto,
+                  icon: const Icon(PhosphorIconsRegular.camera, size: 18),
+                  label: const Text('Subir foto'),
+                ),
+                if (hasVisiblePhoto)
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      foregroundColor: AppTheme.errorColor,
+                    ),
+                    onPressed: _saving
+                        ? null
+                        : () => setState(() {
+                              _pickedBytes = null;
+                              _pickedFilename = null;
+                              _removePhoto = true;
+                            }),
+                    icon: const Icon(PhosphorIconsRegular.trash, size: 18),
+                    label: const Text('Quitar foto'),
+                  ),
+              ],
+            ),
+            if (hasVisiblePhoto) ...[
+              AppSpacing.v8,
+              Text(
+                'Tu foto tiene prioridad sobre el avatar; puedes quitarla si prefieres usar un avatar.',
+                textAlign: TextAlign.center,
+                style: AppTypography.sans(
+                  fontSize: AppTypography.caption12,
+                  color: palette.onSurfaceVariant,
+                ),
+              ),
+            ],
+            AppSpacing.v16,
+            TextField(
+              controller: _nameController,
+              textCapitalization: TextCapitalization.words,
+              maxLength: 120,
+              onChanged: (_) => setState(() => _error = null),
+              decoration: InputDecoration(
+                labelText: 'Nombre visible',
+                counterText: '',
+                errorText: _error,
+              ),
+            ),
+            AppSpacing.v16,
+            Text(
+              'Elige un avatar',
+              style: AppTypography.sans(
+                fontSize: AppTypography.label14,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            AppSpacing.v8,
+            Wrap(
+              spacing: AppSpacing.s8,
+              runSpacing: AppSpacing.s8,
+              children: _avatarOptions.map((opt) {
+                final selected = _selectedAvatarId == opt.id;
+                return InkWell(
+                  borderRadius: AppRadius.br16,
+                  onTap: _saving
+                      ? null
+                      : () => setState(() => _selectedAvatarId = opt.id),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.s12,
+                      vertical: AppSpacing.s8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected ? palette.primarySoft : palette.surfaceMuted,
+                      borderRadius: AppRadius.br16,
+                      border: Border.all(
+                        color: selected ? palette.primary : palette.outline,
+                        width: selected ? 1.5 : 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FamilyAvatar(
+                          variant: opt.variant,
+                          radius: 14,
+                          avatarId: opt.id,
+                          displayName: previewName,
+                        ),
+                        AppSpacing.h8,
+                        Text(
+                          opt.label,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.label14,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w500,
+                            color: selected
+                                ? palette.primary
+                                : theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            AppSpacing.v24,
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+                    ),
+                    onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+                    child: const Text('Cancelar'),
+                  ),
+                ),
+                AppSpacing.h12,
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+                    ),
+                    onPressed: _saving ? null : _save,
+                    child: _saving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Guardar cambios'),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

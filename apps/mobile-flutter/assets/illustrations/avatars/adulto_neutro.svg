@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="60" fill="#E0ECFF"/>
+  <!-- Torso neutro azul marca con cuello calido -->
+  <path d="M22 114 C25 88, 95 88, 98 114 Z" fill="#1D4ED8"/>
+  <path d="M49 90 Q60 97 71 90" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+  <!-- Silueta de usuario serena y neutra -->
+  <circle cx="60" cy="50" r="22" fill="#93C5FD"/>
+  <circle cx="60" cy="50" r="14" fill="#FFFFFF" opacity="0.92"/>
+</svg>

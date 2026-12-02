@@ -9,6 +9,7 @@ import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
 import '../services/calendar_export_service.dart';
 import '../widgets/app_input_dialog.dart';
+import '../widgets/child_form_sheet.dart';
 import '../widgets/shimmer_loader.dart';
 import '../widgets/error_retry_card.dart';
 import '../widgets/empty_state_card.dart';
@@ -337,14 +338,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         icon: const Icon(PhosphorIconsRegular.userPlus),
                         label: const Text('Agregar hijo/a para asociar'),
                         onPressed: () async {
-                          final name = await showTextInputDialog(
-                            context: dialogCtx,
-                            title: 'Agregar hijo/a',
-                            labelText: 'Nombre del hijo/a',
-                            textCapitalization: TextCapitalization.words,
-                          );
-                          if (name != null && name.isNotEmpty) {
-                            final id = await familyService.createChild(name);
+                          final result = await showChildFormSheet(dialogCtx);
+                          if (result != null) {
+                            final id = await familyService.createChild(
+                              result.displayName,
+                              birthDate: result.birthDate,
+                            );
                             if (id != null) {
                               final refreshed = await familyService.fetchChildren();
                               setDialogState(() {

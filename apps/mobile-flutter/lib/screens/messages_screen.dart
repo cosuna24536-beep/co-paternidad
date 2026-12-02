@@ -44,6 +44,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
   bool _isLoading = true;
   List<dynamic> _familyMessages = [];
   String? _otherParentName;
+  String? _otherParentPhotoUrl;
+  String? _otherParentAvatarId;
+  String? _otherParentSeed;
   bool _hasCoParent = false;
   int _unreadCount = 0;
 
@@ -64,13 +67,14 @@ class _MessagesScreenState extends State<MessagesScreen> {
     final members = results[1] as List<Map<String, dynamic>>? ?? [];
     final unread = results[2] as ({int count, String? senderName})?;
     final myId = familyService.currentUserId;
-    final others = members
-        .where((m) => (m['userId'] ?? m['id'])?.toString() != myId && m['isActive'] != false)
-        .toList();
+    final other = otherParentMember(myUserId: myId, members: members);
     setState(() {
       _familyMessages = messages;
       _otherParentName = otherParentFirstName(myUserId: myId, members: members);
-      _hasCoParent = others.isNotEmpty;
+      _otherParentPhotoUrl = (other?['photoUrl'] ?? other?['photo_url'])?.toString();
+      _otherParentAvatarId = (other?['avatarId'] ?? other?['avatar_id'])?.toString();
+      _otherParentSeed = (other?['userId'] ?? other?['user_id'] ?? other?['id'])?.toString();
+      _hasCoParent = other != null;
       _unreadCount = unread?.count ?? 0;
       _isLoading = false;
     });
@@ -354,9 +358,18 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 ),
               )
             else
-              const FamilyAvatar(
-                variant: FamilyAvatarVariant.adultB,
+              FamilyAvatar(
+                variant: _otherParentSeed != null
+                    ? FamilyAvatarVariant.resolveAdult(
+                        avatarId: _otherParentAvatarId,
+                        seed: _otherParentSeed!,
+                      )
+                    : (FamilyAvatarVariant.fromId(_otherParentAvatarId) ??
+                        FamilyAvatarVariant.adultNeutral),
                 radius: 26,
+                photoUrl: _otherParentPhotoUrl,
+                avatarId: _otherParentAvatarId,
+                displayName: _otherParentName,
               ),
             if (isAI)
               Positioned(

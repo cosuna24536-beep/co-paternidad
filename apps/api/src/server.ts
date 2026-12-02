@@ -3,7 +3,7 @@ import { calcTurno } from './custodyLogic.js';
 import { runShiftNotices } from './shiftNotifier.js';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { createReadStream, existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { basename, join, normalize } from 'node:path';
 
 import cors from '@fastify/cors';
@@ -48,7 +48,9 @@ const assignableRoles: FamilyRole[] = ['coParent', 'guardian', 'viewer'];
 const allowedFolders = ['receipts', 'diary', 'docs'] as const;
 const allowedAgreementTypes = ['schedule_change', 'expense_review', 'document_request'] as const;
 const allowedAgreementResponses = ['accepted', 'countered', 'declined'] as const;
+const allowedAdultAvatarIds = ['adult_a', 'adult_b', 'adult_neutral', 'initials'] as const;
 const maxUploadBytes = 10 * 1024 * 1024;
+const maxAvatarUploadBytes = 5 * 1024 * 1024;
 
 const app = fastify({
   logger: {
@@ -252,10 +254,12 @@ app.post('/auth/register', {
     id: string;
     email: string;
     display_name: string;
+    photo_url: string | null;
+    avatar_id: string | null;
   }>(
     `insert into users (email, password_hash, display_name)
      values ($1, $2, $3)
-     returning id, email, display_name`,
+     returning id, email, display_name, photo_url, avatar_id`,
     [input.email.toLowerCase(), passwordHash, input.displayName]
   );
 
@@ -277,8 +281,9 @@ app.post('/auth/login', {
     password_hash: string;
     display_name: string;
     photo_url: string | null;
+    avatar_id: string | null;
   }>(
-    'select id, email, password_hash, display_name, photo_url from users where email = $1',
+    'select id, email, password_hash, display_name, photo_url, avatar_id from users where email = $1',
     [input.email.toLowerCase()]
   );
   const row = result.rows[0];
@@ -406,8 +411,14 @@ app.get('/auth/device-challenges/:challengeId/status', async (request, reply) =>
       [challenge.user_id, challenge.target_device_id, challenge.target_device_name]
     );
 
-    const userRes = await pool.query<{ id: string; email: string; display_name: string }>(
-      'select id, email, display_name from users where id = $1',
+    const userRes = await pool.query<{
+      id: string;
+      email: string;
+      display_name: string;
+      photo_url: string | null;
+      avatar_id: string | null;
+    }>(
+      'select id, email, display_name, photo_url, avatar_id from users where id = $1',
       [challenge.user_id]
     );
     const user = mapUser(userRes.rows[0]);
@@ -550,21 +561,28 @@ app.post('/auth/google', async (request, reply) => {
     display_name: string;
     google_id: string | null;
     photo_url: string | null;
+    avatar_id: string | null;
   }>(
-    'select id, email, display_name, google_id, photo_url from users where email = $1 or google_id = $2',
+    'select id, email, display_name, google_id, photo_url, avatar_id from users where email = $1 or google_id = $2',
     [email, googleId]
   );
 
   let row = result.rows[0];
 
   if (row) {
-    // Si existe pero no tiene google_id o falta photo_url, lo actualizamos
-    if (!row.google_id || (photoUrl && !row.photo_url)) {
+    // Solo completamos foto de Google si el usuario aún no tiene foto ni eligió un avatar explícito
+    const shouldFillPhoto = Boolean(photoUrl && !row.photo_url && !row.avatar_id);
+    if (!row.google_id || shouldFillPhoto) {
       await pool.query(
-        'update users set google_id = coalesce(google_id, $1), photo_url = coalesce(photo_url, $2) where id = $3',
+        `update users
+         set google_id = coalesce(google_id, $1),
+             photo_url = case when photo_url is null and avatar_id is null then $2 else photo_url end
+         where id = $3`,
         [googleId, photoUrl, row.id]
       );
-      row.photo_url = row.photo_url || photoUrl;
+      if (shouldFillPhoto) {
+        row.photo_url = photoUrl;
+      }
     }
   } else {
     // No existe, lo creamos sin password_hash y con photo_url
@@ -574,10 +592,11 @@ app.post('/auth/google', async (request, reply) => {
       display_name: string;
       google_id: string | null;
       photo_url: string | null;
+      avatar_id: string | null;
     }>(
       `insert into users (email, display_name, google_id, photo_url)
        values ($1, $2, $3, $4)
-       returning id, email, display_name, google_id, photo_url`,
+       returning id, email, display_name, google_id, photo_url, avatar_id`,
       [email, displayName, googleId, photoUrl]
     );
     row = insertResult.rows[0];
@@ -600,24 +619,218 @@ app.post('/auth/password-reset', {
   };
 });
 
-app.get('/me', { preHandler: requireAuth }, async (request) => {
+app.get('/me', { preHandler: requireAuth }, async (request, reply) => {
   const user = request.user!;
   const profile = await pool.query<{
+    id: string;
+    email: string;
+    display_name: string;
     active_family_id: string | null;
     photo_url: string | null;
+    avatar_id: string | null;
   }>(
-    'select active_family_id, photo_url from users where id = $1',
+    'select id, email, display_name, active_family_id, photo_url, avatar_id from users where id = $1',
     [user.id]
   );
   const row = profile.rows[0];
+  if (!row) {
+    return reply.code(401).send({ error: 'user_not_found' });
+  }
 
   return {
-    user: {
-      ...user,
-      photoUrl: row?.photo_url ?? user.photoUrl ?? null
-    },
-    activeFamilyId: row?.active_family_id ?? null
+    user: mapUser(row),
+    activeFamilyId: row.active_family_id ?? null
   };
+});
+
+app.patch('/me', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const input = updateProfileSchema.parse(request.body);
+
+  if (input.photoUrl !== undefined && input.photoUrl !== null && !isSafeProfilePhotoUrl(input.photoUrl)) {
+    throw app.httpErrors.badRequest('invalid_photo_url');
+  }
+
+  const outcome = await withTransaction(async (client) => {
+    const currentRes = await client.query<{
+      id: string;
+      email: string;
+      display_name: string;
+      photo_url: string | null;
+      avatar_id: string | null;
+    }>(
+      'select id, email, display_name, photo_url, avatar_id from users where id = $1',
+      [user.id]
+    );
+    const current = currentRes.rows[0];
+    if (!current) {
+      throw app.httpErrors.unauthorized('user_not_found');
+    }
+
+    const nextName = input.displayName !== undefined ? input.displayName : current.display_name;
+    const nextAvatarId = input.avatarId !== undefined ? input.avatarId : current.avatar_id;
+    const nextPhotoUrl = input.photoUrl !== undefined ? input.photoUrl : current.photo_url;
+
+    const updatedRes = await client.query<{
+      id: string;
+      email: string;
+      display_name: string;
+      photo_url: string | null;
+      avatar_id: string | null;
+    }>(
+      `update users
+       set display_name = $1, avatar_id = $2, photo_url = $3, updated_at = now()
+       where id = $4
+       returning id, email, display_name, photo_url, avatar_id`,
+      [nextName, nextAvatarId, nextPhotoUrl, user.id]
+    );
+
+    if (input.displayName !== undefined) {
+      await client.query(
+        'update family_members set display_name = $1, updated_at = now() where user_id = $2',
+        [nextName, user.id]
+      );
+    }
+
+    return {
+      previousPhotoUrl: current.photo_url,
+      freshUser: mapUser(updatedRes.rows[0])
+    };
+  });
+
+  if (outcome.previousPhotoUrl && outcome.previousPhotoUrl !== outcome.freshUser.photoUrl) {
+    await cleanupLocalAvatar(outcome.previousPhotoUrl);
+  }
+
+  return {
+    user: outcome.freshUser,
+    token: signToken(outcome.freshUser)
+  };
+});
+
+app.post('/me/photo', {
+  config: { rateLimit: { max: 15, timeWindow: '1 minute' } },
+  preHandler: requireAuth
+}, async (request) => {
+  const user = request.user!;
+  const data = await request.file();
+
+  if (!data) {
+    throw app.httpErrors.badRequest('file_required');
+  }
+
+  const bytes = await data.toBuffer();
+  if (bytes.length === 0 || bytes.length > maxAvatarUploadBytes) {
+    throw app.httpErrors.badRequest('file_too_large');
+  }
+
+  const detected = detectImageExtension(bytes);
+  if (!detected) {
+    throw app.httpErrors.badRequest('unsupported_file_type');
+  }
+
+  const fileName = `${randomUuid()}.${detected.ext}`;
+  const relativePath = join('avatars', fileName);
+  const absolutePath = safeUploadPath(relativePath);
+  const publicUrl = `/avatars/${fileName}`;
+
+  await mkdir(join(env.UPLOAD_ROOT, 'avatars'), { recursive: true });
+  await writeFile(absolutePath, bytes);
+
+  const prevRes = await pool.query<{ photo_url: string | null }>(
+    'select photo_url from users where id = $1',
+    [user.id]
+  );
+  const previousPhotoUrl = prevRes.rows[0]?.photo_url ?? null;
+
+  const updated = await pool.query<{
+    id: string;
+    email: string;
+    display_name: string;
+    photo_url: string | null;
+    avatar_id: string | null;
+  }>(
+    `update users
+     set photo_url = $1, updated_at = now()
+     where id = $2
+     returning id, email, display_name, photo_url, avatar_id`,
+    [publicUrl, user.id]
+  );
+
+  if (!updated.rows[0]) {
+    await cleanupLocalAvatar(publicUrl);
+    throw app.httpErrors.unauthorized('user_not_found');
+  }
+
+  if (previousPhotoUrl && previousPhotoUrl !== publicUrl) {
+    await cleanupLocalAvatar(previousPhotoUrl);
+  }
+
+  return {
+    user: mapUser(updated.rows[0]),
+    photoUrl: publicUrl
+  };
+});
+
+app.delete('/me/photo', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+
+  const prevRes = await pool.query<{ photo_url: string | null }>(
+    'select photo_url from users where id = $1',
+    [user.id]
+  );
+  const previousPhotoUrl = prevRes.rows[0]?.photo_url ?? null;
+
+  const updated = await pool.query<{
+    id: string;
+    email: string;
+    display_name: string;
+    photo_url: string | null;
+    avatar_id: string | null;
+  }>(
+    `update users
+     set photo_url = null, updated_at = now()
+     where id = $1
+     returning id, email, display_name, photo_url, avatar_id`,
+    [user.id]
+  );
+
+  if (!updated.rows[0]) {
+    throw app.httpErrors.unauthorized('user_not_found');
+  }
+
+  if (previousPhotoUrl) {
+    await cleanupLocalAvatar(previousPhotoUrl);
+  }
+
+  return {
+    user: mapUser(updated.rows[0])
+  };
+});
+
+app.get('/avatars/:fileName', async (request, reply) => {
+  const { fileName } = z.object({ fileName: z.string() }).parse(request.params);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png|webp)$/i.test(fileName)) {
+    throw app.httpErrors.badRequest('invalid_avatar_file');
+  }
+
+  const absPath = safeUploadPath(join('avatars', fileName));
+  if (!existsSync(absPath)) {
+    throw app.httpErrors.notFound('avatar_not_found');
+  }
+
+  const lower = fileName.toLowerCase();
+  const mime = lower.endsWith('.png')
+    ? 'image/png'
+    : lower.endsWith('.webp')
+      ? 'image/webp'
+      : 'image/jpeg';
+
+  return reply
+    .type(mime)
+    .header('x-content-type-options', 'nosniff')
+    .header('cache-control', 'public, max-age=31536000, immutable')
+    .send(createReadStream(absPath));
 });
 
 app.patch('/me/active-family', { preHandler: requireAuth }, async (request) => {
@@ -703,12 +916,18 @@ app.get('/families/:familyId', { preHandler: requireAuth }, async (request) => {
   const [children, members, subscription, freeExpensesUsed] = await Promise.all([
     pool.query(
       `select id, display_name, birth_date, avatar_label, is_active
-       from children where family_id = $1 order by created_at asc`,
+       from children where family_id = $1 and is_active = true order by created_at asc`,
       [familyId]
     ),
     pool.query(
-      `select user_id, role, display_name, invited_by_user_id, joined_at, is_active
-       from family_members where family_id = $1 order by joined_at asc`,
+      `select fm.user_id, fm.role,
+              coalesce(nullif(trim(fm.display_name), ''), u.display_name) as display_name,
+              fm.invited_by_user_id, fm.joined_at, fm.is_active,
+              u.photo_url, u.avatar_id
+       from family_members fm
+       left join users u on u.id = fm.user_id
+       where fm.family_id = $1
+       order by fm.joined_at asc`,
       [familyId]
     ),
     pool.query('select * from subscriptions where family_id = $1', [familyId]),
@@ -806,6 +1025,87 @@ app.post('/families/:familyId/children', { preHandler: requireAuth }, async (req
 
   return {
     childId: result.rows[0].id
+  };
+});
+
+app.patch('/families/:familyId/children/:childId', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId, childId } = childParamsSchema.parse(request.params);
+  const input = updateChildSchema.parse(request.body);
+
+  await requireManager(familyId, user.id);
+
+  const existing = await pool.query<{
+    id: string;
+    display_name: string;
+    birth_date: Date | string | null;
+    avatar_label: string;
+    is_active: boolean;
+  }>(
+    `select id, display_name, birth_date, avatar_label, is_active
+     from children
+     where id = $1 and family_id = $2 and is_active = true`,
+    [childId, familyId]
+  );
+  const current = existing.rows[0];
+  if (!current) {
+    throw app.httpErrors.notFound('child_not_found');
+  }
+
+  const nextName = input.displayName !== undefined ? input.displayName : current.display_name;
+  const nextBirthDate = input.birthDate !== undefined ? input.birthDate : safeDateString(current.birth_date);
+  const nextAvatarLabel = nextName.slice(0, 1).toUpperCase();
+
+  const updated = await pool.query(
+    `update children
+     set display_name = $1, birth_date = $2, avatar_label = $3, updated_at = now()
+     where id = $4 and family_id = $5 and is_active = true
+     returning id, display_name, birth_date, avatar_label, is_active`,
+    [nextName, nextBirthDate, nextAvatarLabel, childId, familyId]
+  );
+  const updatedRow = updated.rows[0];
+
+  await writeAudit(pool, familyId, user.id, 'child.updated', 'children', childId, {
+    displayName: nextName,
+    birthDate: safeDateString(updatedRow.birth_date)
+  });
+
+  return {
+    child: mapChild(updatedRow)
+  };
+});
+
+app.delete('/families/:familyId/children/:childId', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId, childId } = childParamsSchema.parse(request.params);
+
+  await requireManager(familyId, user.id);
+
+  const existing = await pool.query<{ id: string; display_name: string }>(
+    `select id, display_name
+     from children
+     where id = $1 and family_id = $2 and is_active = true`,
+    [childId, familyId]
+  );
+  const current = existing.rows[0];
+  if (!current) {
+    throw app.httpErrors.notFound('child_not_found');
+  }
+
+  // Desactivación lógica: events/expenses/agreement_requests tienen ON DELETE RESTRICT hacia children(id)
+  await pool.query(
+    `update children
+     set is_active = false, updated_at = now()
+     where id = $1 and family_id = $2 and is_active = true`,
+    [childId, familyId]
+  );
+  await writeAudit(pool, familyId, user.id, 'child.deactivated', 'children', childId, {
+    displayName: current.display_name
+  });
+
+  return {
+    childId,
+    isActive: false
   };
 });
 
@@ -4080,8 +4380,10 @@ function mapUser(row: {
   email: string;
   display_name: string;
   photo_url?: string | null;
+  avatar_id?: string | null;
 }): AuthUser {
   return {
+    avatarId: row.avatar_id ?? null,
     displayName: row.display_name,
     email: row.email,
     id: row.id,
@@ -4103,11 +4405,13 @@ function mapChild(row: Record<string, unknown>) {
 
 function mapMember(row: Record<string, unknown>) {
   return {
+    avatarId: row.avatar_id ? String(row.avatar_id) : null,
     displayName: String(row.display_name ?? 'Adulto autorizado'),
     id: String(row.user_id),
     invitedByUserId: row.invited_by_user_id ? String(row.invited_by_user_id) : null,
     isActive: row.is_active === true,
     joinedAt: safeIsoString(row.joined_at),
+    photoUrl: row.photo_url ? String(row.photo_url) : null,
     role: row.role,
     userId: String(row.user_id)
   };
@@ -4330,7 +4634,78 @@ function isHttpError(error: unknown): error is Error & { statusCode: number } {
   );
 }
 
+function isValidBirthDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const [y, m, d] = value.split('-').map(Number);
+  const parsed = new Date(Date.UTC(y, m - 1, d));
+  if (
+    parsed.getUTCFullYear() !== y ||
+    parsed.getUTCMonth() !== m - 1 ||
+    parsed.getUTCDate() !== d
+  ) {
+    return false;
+  }
+  if (y < 1990) {
+    return false;
+  }
+  // Margen de +1 día para cubrir husos horarios adelantados respecto a UTC
+  const tomorrow = Date.now() + 24 * 60 * 60 * 1000;
+  return parsed.getTime() <= tomorrow;
+}
+
+function isSafeProfilePhotoUrl(value: string): boolean {
+  if (/^\/avatars\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png|webp)$/i.test(value)) {
+    return true;
+  }
+  if (!value.startsWith('https://')) {
+    return false;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'https:' && parsed.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function detectImageExtension(bytes: Buffer): { ext: 'jpg' | 'png' | 'webp'; mime: string } | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { ext: 'jpg', mime: 'image/jpeg' };
+  }
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return { ext: 'png', mime: 'image/png' };
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    bytes.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return { ext: 'webp', mime: 'image/webp' };
+  }
+  return null;
+}
+
+async function cleanupLocalAvatar(photoUrl: string | null | undefined) {
+  if (!photoUrl || !/^\/avatars\/[0-9a-f-]{36}\.(jpg|jpeg|png|webp)$/i.test(photoUrl)) {
+    return;
+  }
+  await unlink(safeUploadPath(photoUrl.slice(1))).catch(() => {});
+}
+
 const uuidSchema = z.string().uuid();
+const birthDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isValidBirthDate, 'invalid_birth_date');
 const registerSchema = z.object({
   displayName: z.string().trim().min(1).max(120),
   email: z.string().trim().email(),
@@ -4349,6 +4724,10 @@ const loginEmailSchema = z.object({
 });
 const familyParamsSchema = z.object({
   familyId: uuidSchema
+});
+const childParamsSchema = z.object({
+  familyId: uuidSchema,
+  childId: uuidSchema
 });
 const memberParamsSchema = z.object({
   familyId: uuidSchema,
@@ -4376,9 +4755,24 @@ const joinFamilySchema = z.object({
   inviteCode: z.string().trim().min(6).max(20)
 });
 const createChildSchema = z.object({
-  birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  birthDate: birthDateSchema.nullable().optional(),
   displayName: z.string().trim().min(1).max(80)
 });
+const updateChildSchema = z.object({
+  birthDate: birthDateSchema.nullable().optional(),
+  displayName: z.string().trim().min(1).max(80).optional()
+}).refine(
+  (d) => d.displayName !== undefined || d.birthDate !== undefined,
+  { message: 'at_least_one_field_required' }
+);
+const updateProfileSchema = z.object({
+  avatarId: z.enum(allowedAdultAvatarIds).nullable().optional(),
+  displayName: z.string().trim().min(1).max(120).optional(),
+  photoUrl: z.string().trim().max(2048).nullable().optional()
+}).refine(
+  (d) => d.displayName !== undefined || d.avatarId !== undefined || d.photoUrl !== undefined,
+  { message: 'at_least_one_field_required' }
+);
 const createEventSchema = z.object({
   childId: uuidSchema,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

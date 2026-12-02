@@ -236,11 +236,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         Padding(
                           padding: const EdgeInsets.only(right: 16),
                           child: FamilyAvatar(
-                            variant: FamilyAvatarVariant.forAdult(
+                            variant: FamilyAvatarVariant.resolveAdult(
+                              avatarId: authService.currentUser?.avatarId,
                               seed: authService.currentUser?.id ?? userInitial,
                             ),
                             radius: 16,
                             photoUrl: authService.currentUser?.photoUrl,
+                            avatarId: authService.currentUser?.avatarId,
+                            displayName: authService.currentUser?.displayName,
                           ),
                         ),
                       ],

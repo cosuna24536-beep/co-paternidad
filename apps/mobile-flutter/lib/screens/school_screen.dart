@@ -14,6 +14,7 @@ import '../services/family_attachment_picker.dart';
 import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
+import '../widgets/child_form_sheet.dart';
 
 class SchoolScreen extends StatefulWidget {
   const SchoolScreen({super.key});
@@ -419,65 +420,22 @@ class _SchoolScreenState extends State<SchoolScreen> {
   }
 
   Future<void> _createChildFromSchool() async {
-    final nameCtrl = TextEditingController();
-    final birthDateCtrl = TextEditingController();
-    await showDialog(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Registrar hijo/a'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre *',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: birthDateCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Fecha de nacimiento (AAAA-MM-DD)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (nameCtrl.text.trim().isEmpty) return;
-              final childId = await familyService.createChild(
-                nameCtrl.text.trim(),
-                birthDate: birthDateCtrl.text.trim().isEmpty
-                    ? null
-                    : birthDateCtrl.text.trim(),
-              );
-              if (!c.mounted) return;
-              Navigator.pop(c);
-              if (childId != null) {
-                await _init();
-              } else if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('No se pudo registrar el hijo/a.'),
-                  ),
-                );
-              }
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
-      ),
+    final result = await showChildFormSheet(context);
+    if (result == null || !mounted) return;
+    final childId = await familyService.createChild(
+      result.displayName,
+      birthDate: result.birthDate,
     );
+    if (!mounted) return;
+    if (childId != null) {
+      await _init();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No se pudo registrar el hijo/a.'),
+        ),
+      );
+    }
   }
 
   @override

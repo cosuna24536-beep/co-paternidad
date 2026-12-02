@@ -30,13 +30,33 @@ class User {
   final String email;
   final String displayName;
   final String? photoUrl;
+  final String? avatarId;
 
   User({
     required this.id,
     required this.email,
     required this.displayName,
     this.photoUrl,
+    this.avatarId,
   });
+
+  User copyWith({
+    String? id,
+    String? email,
+    String? displayName,
+    String? photoUrl,
+    bool clearPhotoUrl = false,
+    String? avatarId,
+    bool clearAvatarId = false,
+  }) {
+    return User(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      displayName: displayName ?? this.displayName,
+      photoUrl: clearPhotoUrl ? null : (photoUrl ?? this.photoUrl),
+      avatarId: clearAvatarId ? null : (avatarId ?? this.avatarId),
+    );
+  }
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
@@ -47,6 +67,7 @@ class User {
           json['photo_url'] as String? ??
           json['avatarUrl'] as String? ??
           json['avatar_url'] as String?,
+      avatarId: json['avatarId'] as String? ?? json['avatar_id'] as String?,
     );
   }
 
@@ -55,6 +76,7 @@ class User {
     'email': email,
     'displayName': displayName,
     if (photoUrl != null) 'photoUrl': photoUrl,
+    if (avatarId != null) 'avatarId': avatarId,
   };
 }
 
@@ -203,13 +225,9 @@ class AuthService {
       if (photoUrl != null &&
           photoUrl.isNotEmpty &&
           _currentUser != null &&
-          (_currentUser!.photoUrl == null || _currentUser!.photoUrl!.isEmpty)) {
-        _currentUser = User(
-          id: _currentUser!.id,
-          email: _currentUser!.email,
-          displayName: _currentUser!.displayName,
-          photoUrl: photoUrl,
-        );
+          (_currentUser!.photoUrl == null || _currentUser!.photoUrl!.isEmpty) &&
+          (_currentUser!.avatarId == null || _currentUser!.avatarId!.isEmpty)) {
+        _currentUser = _currentUser!.copyWith(photoUrl: photoUrl);
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('cpmx_user_photo_url', photoUrl);
       }
@@ -259,6 +277,83 @@ class AuthService {
     );
   }
 
+  Future<User> updateProfile({
+    String? displayName,
+    String? avatarId,
+    bool clearAvatarId = false,
+    String? photoUrl,
+    bool clearPhotoUrl = false,
+  }) async {
+    final body = <String, dynamic>{};
+    if (displayName != null) body['displayName'] = displayName.trim();
+    if (clearAvatarId) {
+      body['avatarId'] = null;
+    } else if (avatarId != null) {
+      body['avatarId'] = avatarId;
+    }
+    if (clearPhotoUrl) {
+      body['photoUrl'] = null;
+    } else if (photoUrl != null) {
+      body['photoUrl'] = photoUrl;
+    }
+
+    final response = await ApiClient.request(
+      '/me',
+      method: 'PATCH',
+      body: body,
+    );
+    if (response == null || response['user'] == null) {
+      throw Exception('No se pudo actualizar el perfil.');
+    }
+    if (response['token'] != null) {
+      await ApiClient.setToken(response['token'] as String);
+    }
+    _currentUser = User.fromJson(Map<String, dynamic>.from(response['user'] as Map));
+    final prefs = await SharedPreferences.getInstance();
+    if (_currentUser!.photoUrl != null && _currentUser!.photoUrl!.isNotEmpty) {
+      await prefs.setString('cpmx_user_photo_url', _currentUser!.photoUrl!);
+    } else {
+      await prefs.remove('cpmx_user_photo_url');
+    }
+    return _currentUser!;
+  }
+
+  Future<User> uploadProfilePhoto({
+    required List<int> bytes,
+    required String filename,
+    String? contentType,
+  }) async {
+    final response = await ApiClient.uploadProfilePhoto(
+      bytes: bytes,
+      filename: filename,
+      contentType: contentType,
+    );
+    if (response == null || response['user'] == null) {
+      throw Exception('No se pudo subir la foto de perfil.');
+    }
+    _currentUser = User.fromJson(Map<String, dynamic>.from(response['user'] as Map));
+    final prefs = await SharedPreferences.getInstance();
+    if (_currentUser!.photoUrl != null && _currentUser!.photoUrl!.isNotEmpty) {
+      await prefs.setString('cpmx_user_photo_url', _currentUser!.photoUrl!);
+    }
+    return _currentUser!;
+  }
+
+  Future<User> deleteProfilePhoto() async {
+    final response = await ApiClient.request(
+      '/me/photo',
+      method: 'DELETE',
+      body: const {},
+    );
+    if (response == null || response['user'] == null) {
+      throw Exception('No se pudo quitar la foto de perfil.');
+    }
+    _currentUser = User.fromJson(Map<String, dynamic>.from(response['user'] as Map));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('cpmx_user_photo_url');
+    return _currentUser!;
+  }
+
   Future<void> signOut() async {
     await ApiClient.setToken(null);
     await purchasesService.signOut();
@@ -275,20 +370,21 @@ class AuthService {
     try {
       final response = await ApiClient.request('/me');
       if (response != null && response['user'] != null) {
-        _currentUser = User.fromJson(response['user']);
+        final rawUser = Map<String, dynamic>.from(response['user'] as Map);
+        _currentUser = User.fromJson(rawUser);
         final prefs = await SharedPreferences.getInstance();
-        final cachedPhoto = prefs.getString('cpmx_user_photo_url');
-        if ((_currentUser!.photoUrl == null || _currentUser!.photoUrl!.isEmpty) &&
-            cachedPhoto != null &&
-            cachedPhoto.isNotEmpty) {
-          _currentUser = User(
-            id: _currentUser!.id,
-            email: _currentUser!.email,
-            displayName: _currentUser!.displayName,
-            photoUrl: cachedPhoto,
-          );
-        } else if (_currentUser!.photoUrl != null && _currentUser!.photoUrl!.isNotEmpty) {
-          await prefs.setString('cpmx_user_photo_url', _currentUser!.photoUrl!);
+        final serverDefinesPhoto =
+            rawUser.containsKey('photoUrl') || rawUser.containsKey('photo_url');
+        final serverPhoto = _currentUser!.photoUrl;
+        if (serverPhoto != null && serverPhoto.isNotEmpty) {
+          await prefs.setString('cpmx_user_photo_url', serverPhoto);
+        } else if (serverDefinesPhoto) {
+          await prefs.remove('cpmx_user_photo_url');
+        } else {
+          final cachedPhoto = prefs.getString('cpmx_user_photo_url');
+          if (cachedPhoto != null && cachedPhoto.isNotEmpty) {
+            _currentUser = _currentUser!.copyWith(photoUrl: cachedPhoto);
+          }
         }
 
         _activeFamilyId = response['activeFamilyId'];

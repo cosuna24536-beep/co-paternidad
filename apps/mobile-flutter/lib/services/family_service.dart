@@ -502,6 +502,50 @@ class FamilyService {
     }
   }
 
+  Future<Map<String, dynamic>?> updateChild(
+    String childId, {
+    required String displayName,
+    String? birthDate,
+  }) async {
+    if (_familyId == null) return null;
+    try {
+      final cleanBirthDate = birthDate?.trim();
+      final response = await ApiClient.request(
+        '/families/$_familyId/children/$childId',
+        method: 'PATCH',
+        body: {
+          'displayName': displayName.trim(),
+          'birthDate':
+              (cleanBirthDate != null && cleanBirthDate.isNotEmpty)
+                  ? cleanBirthDate
+                  : null,
+        },
+      );
+      if (response != null && response['child'] is Map) {
+        return Map<String, dynamic>.from(response['child'] as Map);
+      }
+      return null;
+    } catch (e) {
+      debugPrint('Error updating child: $e');
+      return null;
+    }
+  }
+
+  Future<bool> deleteChild(String childId) async {
+    if (_familyId == null) return false;
+    try {
+      final response = await ApiClient.request(
+        '/families/$_familyId/children/$childId',
+        method: 'DELETE',
+        body: const {},
+      );
+      return response != null && response['isActive'] == false;
+    } catch (e) {
+      debugPrint('Error deleting child: $e');
+      return false;
+    }
+  }
+
   // Diario de Vida
   Future<List<dynamic>> fetchDiary() async {
     if (_familyId == null) return [];

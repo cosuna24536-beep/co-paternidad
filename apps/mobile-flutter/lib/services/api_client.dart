@@ -153,6 +153,61 @@ class ApiClient {
     return null;
   }
 
+  /// Resuelve rutas relativas del API (como `/avatars/...`) usando [baseUrl].
+  static String? resolveUrl(String? raw) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    if (trimmed.startsWith('/')) return '$baseUrl$trimmed';
+    return trimmed;
+  }
+
+  /// Sube la foto de perfil del usuario autenticado (`POST /me/photo`).
+  static Future<dynamic> uploadProfilePhoto({
+    required List<int> bytes,
+    required String filename,
+    String? contentType,
+  }) async {
+    final uri = Uri.parse('$baseUrl/me/photo');
+    final token = await getToken();
+    final request = http.MultipartRequest('POST', uri);
+
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: filename,
+        contentType: (contentType != null && contentType.isNotEmpty)
+            ? MediaType.parse(contentType)
+            : contentTypeFromName(filename),
+      ),
+    );
+
+    try {
+      final response = await (() async {
+        final streamedResponse = await _sharedClient.send(request);
+        return http.Response.fromStream(streamedResponse);
+      })().timeout(_uploadTimeout);
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return jsonDecode(response.body);
+      } else {
+        throw Exception(
+          'Error subiendo foto de perfil: ${response.statusCode} - ${response.body}',
+        );
+      }
+    } on TimeoutException {
+      throw Exception(
+        'La carga tardó demasiado. Revisa tu conexión e inténtalo de nuevo.',
+      );
+    } catch (e) {
+      throw Exception('Error de conexión al subir foto: $e');
+    }
+  }
+
   static Future<dynamic> uploadFile(
     String path, {
     required String folder,

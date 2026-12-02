@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
-import '../widgets/app_input_dialog.dart';
+import '../widgets/child_form_sheet.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'paywall_screen.dart';
@@ -73,32 +73,168 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _showAddChildDialog() async {
-    final name = await showTextInputDialog(
-      context: context,
-      title: 'Registrar Hijo/a',
-      labelText: 'Nombre completo o de pila',
-      textCapitalization: TextCapitalization.words,
-      confirmLabel: 'Registrar',
+    final result = await showChildFormSheet(context);
+    if (result == null || !mounted) return;
+
+    final childId = await familyService.createChild(
+      result.displayName,
+      birthDate: result.birthDate,
     );
-    if (name != null && name.trim().isNotEmpty && mounted) {
-      final childId = await familyService.createChild(name.trim());
-      if (childId != null && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Hijo/a "$name" registrado exitosamente.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        _loadFamilyData();
-      } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No fue posible registrar al hijo/a. Revisa tu conexión.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+    if (!mounted) return;
+    if (childId != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Hijo/a "${result.displayName}" registrado exitosamente.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      _loadFamilyData();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No fue posible registrar al hijo/a. Revisa tu conexión.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
+  }
+
+  Future<void> _showChildActionsSheet(Map<String, dynamic> child, int index) async {
+    final childId = child['id']?.toString() ?? '';
+    if (childId.isEmpty) return;
+    final name = (child['displayName'] ?? child['name'] ?? 'Hijo/a').toString();
+    final rawBirthDate = (child['birthDate'] ?? child['birth_date'])?.toString();
+    final ageSubtitle = formatChildAgeFromRaw(rawBirthDate);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      builder: (ctx) {
+        final palette = AppTheme.of(ctx);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    FamilyAvatar(
+                      variant: FamilyAvatarVariant.forChild(
+                        name: name,
+                        index: index,
+                      ),
+                      radius: 22,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            style: AppTypography.display(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            ageSubtitle,
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              color: palette.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    PhosphorIconsRegular.pencilSimple,
+                    color: palette.primary,
+                  ),
+                  title: const Text(
+                    'Editar datos',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text('Actualizar nombre o fecha de nacimiento'),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final result = await showChildFormSheet(
+                      context,
+                      initialName: name,
+                      initialBirthDate: rawBirthDate,
+                      isEditing: true,
+                    );
+                    if (result == null || !mounted) return;
+                    final updated = await familyService.updateChild(
+                      childId,
+                      displayName: result.displayName,
+                      birthDate: result.birthDate,
+                    );
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          updated != null
+                              ? 'Datos de ${result.displayName} actualizados.'
+                              : 'No se pudieron actualizar los datos.',
+                        ),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                    if (updated != null) _loadFamilyData();
+                  },
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(
+                    PhosphorIconsRegular.trash,
+                    color: AppTheme.errorColor,
+                  ),
+                  title: const Text(
+                    'Quitar hijo/a',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.errorColor,
+                    ),
+                  ),
+                  subtitle: const Text('Ocultar de las listas activas'),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    final confirmed = await showDeleteChildConfirmation(
+                      context,
+                      childName: name,
+                    );
+                    if (!confirmed || !mounted) return;
+                    HapticFeedback.mediumImpact();
+                    final ok = await familyService.deleteChild(childId);
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ok
+                              ? '$name se quitó de las listas activas.'
+                              : 'No se pudo quitar al hijo/a.',
+                        ),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                    if (ok) _loadFamilyData();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _toggleCheckin(bool value) async {
@@ -1393,34 +1529,50 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 final child = entry.value;
                 final name =
                     (child['displayName'] ?? child['name'] ?? 'Hijo').toString();
-                return Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: surfaceElevated,
+                return Material(
+                  color: surfaceElevated,
+                  shape: RoundedRectangleBorder(
                     borderRadius: AppRadius.br12,
-                    border: Border.all(color: borderCol),
+                    side: BorderSide(color: borderCol),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FamilyAvatar(
-                        variant: FamilyAvatarVariant.forChild(
-                          name: name,
-                          index: idx,
-                        ),
-                        radius: 14,
+                  child: InkWell(
+                    borderRadius: AppRadius.br12,
+                    onTap: () => _showChildActionsSheet(child, idx),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        name,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.onSurface,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FamilyAvatar(
+                            variant: FamilyAvatarVariant.forChild(
+                              name: name,
+                              index: idx,
+                            ),
+                            radius: 14,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            name,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            PhosphorIconsRegular.pencilSimple,
+                            size: 13,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : AppTheme.onSurfaceVariantLight,
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 );
               }).toList(),
@@ -1446,9 +1598,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _members.asMap().entries.map((entry) {
-                final idx = entry.key;
-                final m = entry.value;
+              children: _members.map((m) {
                 final memberName = (m['displayName'] ??
                         m['display_name'] ??
                         m['email'] ??
@@ -1457,6 +1607,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 final seed =
                     (m['userId'] ?? m['user_id'] ?? memberName).toString();
                 final photo = (m['photoUrl'] ?? m['photo_url'])?.toString();
+                final avatarId = (m['avatarId'] ?? m['avatar_id'])?.toString();
                 return Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -1469,12 +1620,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       FamilyAvatar(
-                        variant: FamilyAvatarVariant.forAdult(
+                        variant: FamilyAvatarVariant.resolveAdult(
+                          avatarId: avatarId,
                           seed: seed,
-                          index: idx,
                         ),
                         radius: 14,
                         photoUrl: photo,
+                        avatarId: avatarId,
+                        displayName: memberName,
                       ),
                       const SizedBox(width: 8),
                       Text(
