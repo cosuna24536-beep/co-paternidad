@@ -69,6 +69,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _checkinEnabled = false;
   bool _hasFamily = false;
   bool _isLoading = true;
+  bool _loadError = false;
+  Subscription? _subscription;
   Timer? _autoRefreshTimer;
   StreamSubscription<void>? _chatPushSub;
   final ScrollController _scroll = ScrollController();
@@ -120,6 +122,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchExpenses(),
         familyService.fetchMembers(),
         familyService.fetchChatUnread(),
+        familyService.fetchSubscription(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -135,6 +138,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _expenses = results[7] as List<dynamic>? ?? [];
         _members = results[8] as List<Map<String, dynamic>>? ?? [];
         _unread = results[9] as ({int count, String? senderName})?;
+        _subscription = results[10] as Subscription?;
       });
     } catch (_) {}
   }
@@ -144,6 +148,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _hasFamily = familyId != null;
       _isLoading = true;
+      _loadError = false;
     });
 
     if (familyId == null) {
@@ -175,6 +180,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         familyService.fetchExpenses(),
         familyService.fetchMembers(),
         familyService.fetchChatUnread(),
+        familyService.fetchSubscription(),
       ]);
 
       if (!mounted) return;
@@ -191,12 +197,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _expenses = results[7] as List<dynamic>? ?? [];
         _members = results[8] as List<Map<String, dynamic>>? ?? [];
         _unread = results[9] as ({int count, String? senderName})?;
+        _subscription = results[10] as Subscription?;
         _isLoading = false;
       });
     } catch (e) {
       debugPrint('Error cargando datos del dashboard: $e');
       if (!mounted) return;
-      setState(() => _isLoading = false);
+      setState(() {
+        _isLoading = false;
+        _loadError = true;
+      });
     }
   }
 
@@ -339,15 +349,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               _buildNowAndNextSection(context),
                             ],
                             const SizedBox(height: 16),
-                            _buildSectionHeader(
-                              'Próximo evento',
-                              'Lo que sigue para tu familia',
-                            ),
+                            _buildSectionHeader('Próximo evento', null),
                             const SizedBox(height: 12),
                             if (_isLoading)
                               const ShimmerListCard()
                             else if (!_hasFamily)
                               _buildNoFamilyCard()
+                            else if (_loadError)
+                              _buildLoadErrorCard()
                             else if (_activeEvents.isEmpty)
                               _buildEmptyEventCard()
                             else
@@ -359,12 +368,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             const SizedBox(height: 24),
                             _buildChildrenRow(),
                             const SizedBox(height: 24),
-                            _buildSectionHeader(
-                              'Estado del hogar',
-                              'Señales rápidas para operar sin fricción',
-                            ),
+                            _buildSectionHeader('Estado del hogar', null),
                             const SizedBox(height: 12),
-                            _buildInsightRow(theyOwe, iOwe),
+                            _buildInsightRow(),
                           ]),
                         ),
                       ),
@@ -543,42 +549,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                           ),
-                          FutureBuilder<Subscription?>(
-                            future: familyService.fetchSubscription(),
-                            builder: (context, snapshot) {
-                              final sub = snapshot.data;
-                              if (sub == null) return const SizedBox.shrink();
-                              final isPlus = sub.hasAiAccess;
-                              final isTrial = sub.isTrialing;
-                              if (!isPlus && !isTrial) {
-                                return const SizedBox.shrink();
-                              }
-                              return Container(
-                                margin: const EdgeInsets.only(left: 8),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: (isDark
-                                          ? AppTheme.primaryDark
-                                          : AppTheme.primaryLight)
-                                      .withValues(alpha: isDark ? 0.25 : 0.12),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  isTrial ? 'Trial Plus' : sub.planDisplayName,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: isDark
+                          if (_subscription != null &&
+                              (_subscription!.hasAiAccess ||
+                                  _subscription!.isTrialing))
+                            Container(
+                              margin: const EdgeInsets.only(left: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: (isDark
                                         ? AppTheme.primaryDark
-                                        : AppTheme.primaryLight,
-                                  ),
+                                        : AppTheme.primaryLight)
+                                    .withValues(alpha: isDark ? 0.25 : 0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                _subscription!.isTrialing
+                                    ? 'Trial Plus'
+                                    : _subscription!.planDisplayName,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: isDark
+                                      ? AppTheme.primaryDark
+                                      : AppTheme.primaryLight,
                                 ),
-                              );
-                            },
-                          ),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -889,17 +888,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const Divider(),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: (isSheetDark
-                            ? AppTheme.secondaryDark
-                            : AppTheme.secondaryLight)
-                        .withValues(alpha: isSheetDark ? 0.25 : 0.12),
-                    child: Icon(
-                      Icons.receipt_long_rounded,
-                      color: isSheetDark
-                          ? AppTheme.secondaryDark
-                          : AppTheme.secondaryLight,
-                    ),
+                  leading: Icon(
+                    Icons.receipt_long_rounded,
+                    color: isSheetDark
+                        ? AppTheme.secondaryDark
+                        : AppTheme.secondaryLight,
                   ),
                   title: const Text(
                     'Registrar gasto asociado',
@@ -914,17 +907,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: (isSheetDark
-                            ? AppTheme.tertiaryDark
-                            : AppTheme.tertiaryLight)
-                        .withValues(alpha: isSheetDark ? 0.25 : 0.12),
-                    child: Icon(
-                      Icons.medical_services_rounded,
-                      color: isSheetDark
-                          ? AppTheme.tertiaryDark
-                          : AppTheme.tertiaryLight,
-                    ),
+                  leading: Icon(
+                    Icons.medical_services_rounded,
+                    color: isSheetDark
+                        ? AppTheme.tertiaryDark
+                        : AppTheme.tertiaryLight,
                   ),
                   title: const Text(
                     'Ficha Médica',
@@ -945,16 +932,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: CircleAvatar(
-                    backgroundColor: isSheetDark
-                        ? AppTheme.primaryLight.withValues(alpha: 0.4)
-                        : AppTheme.primaryLight.withValues(alpha: 0.12),
-                    child: Icon(
-                      Icons.event_rounded,
-                      color: isSheetDark
-                          ? AppTheme.primaryDark
-                          : AppTheme.primaryLight,
-                    ),
+                  leading: Icon(
+                    Icons.event_rounded,
+                    color: isSheetDark
+                        ? AppTheme.primaryDark
+                        : AppTheme.primaryLight,
                   ),
                   title: const Text(
                     'Agenda y traslados',
@@ -1060,7 +1042,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title, String subtitle) {
+  Widget _buildSectionHeader(String title, String? subtitle) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -1075,14 +1057,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             color: theme.colorScheme.onSurface,
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          subtitle,
-          style: AppTypography.sans(
-            fontSize: 14,
-            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+        if (subtitle != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: AppTypography.sans(
+              fontSize: 14,
+              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
@@ -1610,6 +1594,96 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _buildLoadErrorCard() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.s16),
+      decoration: BoxDecoration(
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
+        borderRadius: AppRadius.br24,
+        border: Border.all(
+          color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppTheme.errorColor.withValues(alpha: 0.12),
+                  borderRadius: AppRadius.br16,
+                ),
+                child: Icon(
+                  Icons.cloud_off_rounded,
+                  size: 20,
+                  color: AppTheme.errorColor,
+                ),
+              ),
+              AppSpacing.h12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'No se pudo cargar tu agenda',
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.body16,
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onSurface,
+                      ),
+                    ),
+                    AppSpacing.v4,
+                    Text(
+                      'Revisa tu conexión e intenta de nuevo.',
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.label14,
+                        height: 1.4,
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          AppSpacing.v16,
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppTheme.errorColor,
+                backgroundColor: AppTheme.errorColor.withValues(alpha: 0.08),
+                side: BorderSide(
+                  color: AppTheme.errorColor.withValues(alpha: 0.25),
+                ),
+                minimumSize: const Size(44, 48),
+                shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+              ),
+              icon: const Icon(Icons.refresh_rounded, size: 20),
+              label: Text(
+                'Reintentar',
+                style: AppTypography.sans(
+                  fontSize: AppTypography.label14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.errorColor,
+                ),
+              ),
+              onPressed: _loadData,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildEmptyEventCard() {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -1827,40 +1901,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildInsightRow(double theyOwe, double iOwe) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildInsightCard(
-            title: 'Balance',
-            value: balanceInsightLabel(theyOwe, iOwe),
-            subtitle: 'Resumen de gastos compartidos',
-            accent: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.12),
-            icon: Icons.account_balance_wallet_outlined,
-            iconColor: Theme.of(context).colorScheme.secondary,
-            onTap: () {
-              MainScreen.switchTab(context, MainScreen.expensesTab);
-            },
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildInsightCard(
-            title: 'Hijos',
-            value: _children.isEmpty
-                ? 'Sin perfiles'
-                : '${_children.length} activos',
-            subtitle: 'Perfiles disponibles en familia',
-            accent: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.12),
-            icon: Icons.favorite_border_rounded,
-            iconColor: Theme.of(context).colorScheme.tertiary,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const SettingsScreen()),
-            ),
-          ),
-        ),
-      ],
+  Widget _buildInsightRow() {
+    return _buildInsightCard(
+      title: 'Hijos',
+      value: _children.isEmpty
+          ? 'Sin perfiles'
+          : '${_children.length} activos',
+      subtitle: 'Perfiles disponibles en familia',
+      accent: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.12),
+      icon: Icons.favorite_border_rounded,
+      iconColor: Theme.of(context).colorScheme.tertiary,
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const SettingsScreen()),
+      ),
     );
   }
 
