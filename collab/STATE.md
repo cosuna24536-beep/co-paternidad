@@ -2,6 +2,9 @@
 
 Última actualización: 2026-12-02 · CC (diseno Fase 1). Antes: 2026-11-28 · CC (auditoría + fix UI/UX de las 28 pantallas contra app-design + flutter-uiux-polish, local sin push)
 
+## Revision Diseno Fase 1 (2026-12-02, CC, local sin push)
+3 cambios de forma OK en A55; corregido a11y de tarjeta de evento. Hero de comprobante verificado; check de liquidacion pendiente (requiere gasto del otro progenitor); TalkBack parcial. Desbordes previos con fuente 1.3 (calendario Mes, filtros de Tareas). analyze 0, test 169/169. Ver docs/diseno-fase1-revision/README.md.
+
 ## Diseno Fase 1 gratis (2026-12-02, CC, local sin push)
 unDraw (assets/illustrations, onboarding sin flujo), Lottie exito gasto/liquidacion, phosphoricons_flutter en pantallas principales y barra, Hero (avatar hijo, evento, comprobante) y container transform en gasto (detalle ahora es pagina). Evidencia y limites: docs/diseno-fase1/README.md. analyze 0, test 168/168. Gasto de prueba Prueba_diseno_f1 creado y borrado (soft-delete) en familia 8a7e. Sin AAB, Play, push ni API.
 

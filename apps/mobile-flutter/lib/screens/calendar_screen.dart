@@ -1550,7 +1550,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Column(
+              child: HeroDetailTarget(child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
@@ -1597,7 +1597,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   if (cancelled && cancelReason != null && cancelReason.isNotEmpty)
                     line(PhosphorIconsRegular.info, 'Motivo: $cancelReason'),
                 ],
-              ),
+              )),
             ),
             if (!cancelled && !detail)
               PopupMenuButton<String>(

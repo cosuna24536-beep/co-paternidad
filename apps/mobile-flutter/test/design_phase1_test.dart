@@ -144,4 +144,43 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('perfil'), findsNothing);
   });
+
+  testWidgets('tarjeta de evento se anuncia como un solo boton con su texto', (
+    t,
+  ) async {
+    final handle = t.ensureSemantics();
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HeroDetailCard(
+            detailTitle: 'Detalle',
+            detail: const Text('completo'),
+            child: Card(
+              child: Row(
+                children: [
+                  const HeroDetailTarget(child: Text('Cita medica')),
+                  IconButton(
+                    tooltip: 'Opciones',
+                    onPressed: () {},
+                    icon: const Icon(Icons.more_vert),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(
+      t.getSemantics(find.text('Cita medica')),
+      matchesSemantics(
+        label: 'Cita medica',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(find.bySemanticsLabel('Cita medica'), findsOneWidget);
+    expect(find.byTooltip('Opciones'), findsOneWidget);
+    handle.dispose();
+  });
 }

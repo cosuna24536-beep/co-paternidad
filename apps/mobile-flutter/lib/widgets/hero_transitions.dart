@@ -157,7 +157,26 @@ class _HeroDetailCardState extends State<HeroDetailCard> {
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
+    // La accion para el lector de pantalla la pone [HeroDetailTarget].
+    excludeFromSemantics: true,
     onTap: _open,
     child: _hero(widget.child),
   );
+}
+
+/// Texto de una [HeroDetailCard]: se anuncia como un solo boton que abre el
+/// detalle. Los demas controles de la tarjeta (menu) quedan aparte.
+class HeroDetailTarget extends StatelessWidget {
+  final Widget child;
+
+  const HeroDetailTarget({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final card = context.findAncestorStateOfType<_HeroDetailCardState>();
+    if (card == null) return child;
+    return MergeSemantics(
+      child: Semantics(button: true, onTap: card._open, child: child),
+    );
+  }
 }
