@@ -3,7 +3,8 @@
 - **Dispositivo**: Samsung Galaxy A55 (`SM-A556E`, `1080×2340`, USB `RZCXB1WK7MR`)
 - **Build**: APK release `1.2.5+59` (`com.coparentingmx.app`, firmado con llave de subida, sin banner debug)
 - **Configuración**: Tema claro (`Oceano`), escala de fuente `0.8`, TalkBack apagado, sesión de pruebas activa (`Mariana` / `Carlos`, hijos `Mateo` y `Sofia`)
-- **Estado**: Versiones `*_app.png` regeneradas en la Fase 6c con nombres reales inventados (`Mariana` y `Carlos`). Listas para sustituir las 6 `phoneScreenshots` vigentes en Google Play Console cuando el usuario autorice la subida (no subidas en esta corrida).
+- **Estado**: Versiones `*_app.png` regeneradas en la Fase 6c con nombres inventados (`Mariana` y `Carlos`, hijos `Mateo` y `Sofia`) y **subidas el 2026-12-02 a Google Play Store (`es-419`, `phoneScreenshots`, Edit ID `05024908459450309409`)** mediante [scripts/upload_play_store_screenshots.py](../../scripts/upload_play_store_screenshots.py). Verificadas por lectura de API (`Edit ID 10282126421280030794`) con SHA-256 idénticos; icono (`8799083096890178889`), gráfico destacado (`10780481406079429908`), textos, bundles y tracks intactos.
+  - IDs en Play Console: `store_01` `9648690106544802929`, `store_02` `12116262307971281955`, `store_03` `11527065453752114806`, `store_04` `7264979290991657460`, `store_05` `2256165446060312091`, `store_06` `12310714869578941989`.
 
 | Archivo | Pantalla | Qué muestra |
 | :--- | :--- | :--- |

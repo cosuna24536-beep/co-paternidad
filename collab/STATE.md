@@ -1,9 +1,13 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Fase 10: auditoría forense y corrección restante de edge-to-edge + AAB 1.2.7+61 local sin subir ni push). Antes: 2026-12-02 · AG (Fase 9 revisada, commit `95f38ca`).
+Última actualización: 2026-12-02 · AG (Fase 11 revisada: 6 capturas promocionales *_app.png verificadas y subidas a ficha Play Store es-419; A55 intacto; local sin push). Antes: 2026-12-02 · AG (Fase 10, commit `db8797b`).
 
 ## Locks
 - (ninguno)
+
+## Fase 11 revisada — Subida de 6 capturas promocionales a ficha Play Store (2026-12-02, AG, autorizado por Cesar, local sin push)
+- **Verificación de capturas existentes (Fase 6c, `docs/playstore/*_app.png`)**: inspeccionadas las 6 imágenes (`1080×2114`, RGBA, recorte 100 px arriba / 126 px abajo app-only, modo claro, sin banner debug, nombres inventados `Hola, Mariana`, `Hoy están con Carlos`, `Mateo` y `Sofia`). Como todas estaban completas y vigentes, **no se retomó ninguna** y el **Galaxy A55 (`RZCXB1WK7MR`) junto con la sesión real de Cesar (Alina/Sofia) quedaron 100% intactos** (sin ejecutar `adb`). Nota menor observada en datos de prueba existentes: `store_01` muestra descripciones `Prueba_movimiento`/`Prueba_bal_50-50` y `store_04` muestra `Prueba_metrica_push` en la vista previa de chat.
+- **Subida y verificación vía API (`scripts/upload_play_store_screenshots.py`, cuenta de servicio `play-console-mcp-co-paternidad.json`)**: reemplazadas únicamente las 6 `phoneScreenshots` en `es-419` con `store_01..06_app.png` (**Edit ID `05024908459450309409`**). Lectura posterior de confirmación (`Edit ID 10282126421280030794` + `scripts/check_play_status.py`): las 6 capturas nuevas están persistidas con SHA-256 idéntico al local (`9648690106544802929`, `12116262307971281955`, `11527065453752114806`, `7264979290991657460`, `2256165446060312091`, `12310714869578941989`); `icon` (`8799083096890178889`), `featureGraphic` (`10780481406079429908`), `listings` (`CoParenting MX - Custodia`), bundles y tracks (`production: 1.2.6 (60)`) permanecieron intactos. Sin `git push`, sin tocar R8/DEX ni AAB.
 
 ## Fase 10 — Auditoría y correcciones restantes edge-to-edge + AAB 1.2.7+61 (2026-12-02, AG, autorizado por Cesar, local sin subir ni push)
 - **Diagnóstico forense sobre AAB `1.2.6+60` (`docs/fase10-edge-to-edge/README.md`)**:
