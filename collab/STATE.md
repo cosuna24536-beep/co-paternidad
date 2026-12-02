@@ -1,9 +1,14 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Fase 6b: APK release 1.2.5+59 instalado en Galaxy A55 por USB y 6 capturas limpias guardadas en `docs/playstore/`, local sin push). Antes: 2026-12-02 · AG (Fase 6, commit `9689ad3`).
+Última actualización: 2026-12-02 · AG (Fase 6c: nombres de prueba `Mariana` y `Carlos` en BD prod y 6 capturas `*_app.png` regeneradas en `docs/playstore/`, local sin push). Antes: 2026-12-02 · AG (Fase 6b, commit `40082b5`).
 
 ## Locks
 - (ninguno)
+
+## Fase 6c — Nombres reales inventados (`Mariana`/`Carlos`) y nuevas capturas Play Store (2026-12-02, AG, autorizado por Cesar, local sin push)
+- **Respaldo previo en servidor**: `servidor-ubuntu:/home/cesar/coparenting/backups_manual/pre_rename_fase6c_20261202_101018.sql.gz` (`26,012` bytes, `gzip -t` OK).
+- **Renombre en BD prod (solo familia de pruebas `8a7e1840-0188-44a3-89fb-945ca69f0e33`)**: `reviewer@coparentingmx.test` (`Reviewer Test` → `Mariana`) y `google.reviewer@coparenting.mx` (`Google Reviewer` → `Carlos`) actualizados en `users.display_name`, `family_members.display_name` (de esa familia) y `diary_posts.author_name` (de esa familia). Verificados conteos intactos (`15` usuarios, `22` familias, `22` hijos, `10` gastos, `13` eventos, `2` diarios, `11` mensajes) y hash MD5 de los otros 13 usuarios idéntico (`0fc77b1a26f0c108da4c112a0429f2a6`).
+- **Verificación y capturas en Galaxy A55 (`RZCXB1WK7MR`, USB, APK release `1.2.5+59`)**: sesión `reviewer@coparentingmx.test` renovada para refrescar el JWT; verificado en vivo `'Hola, Mariana'`, `'Hoy están con Carlos'`, `'Carlos → Tú'` e iniciales `C`. Tomadas y recortadas (`1080×2114`, 100 px arriba y 126 px abajo, modo claro, `font_scale 0.8`) las 6 `*_app.png` en `docs/playstore/`: `store_01_inicio_app.png`, `store_02_calendario_app.png`, `store_03_gastos_app.png`, `store_04_mensajes_app.png`, `store_05_diario_app.png` y `store_06_perfil_app.png` (encuadrada ligeramente desplazada para ocultar el correo de pruebas; originales `store_01..06.png` de Fase 6b intactas). `0` crashes/excepciones en `logcat`; A55 restaurado en Inicio, claro, `0.8`, TalkBack apagado (`null`), sesión intacta y Chrome sin tocar. Sin `git push`, sin AAB, sin Play Console.
 
 ## Fase 6b — Instalación release 1.2.5+59 en A55 y 6 capturas limpias (2026-12-02, AG, autorizado por Cesar, local sin push)
 - **Instalación y verificación en Galaxy A55 (`RZCXB1WK7MR`, USB)**: desinstalado rastro previo e instalado `apps/mobile-flutter/build/app/outputs/flutter-apk/app-release.apk` (`versionName=1.2.5`, `versionCode=59`, firma v2 `CN=CoParenting MX`, sin `DEBUGGABLE`). Verificado arranque limpio sin crashes ni excepciones en `logcat`.
