@@ -1,9 +1,15 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Fase 6c: nombres de prueba `Mariana` y `Carlos` en BD prod y 6 capturas `*_app.png` regeneradas en `docs/playstore/`, local sin push). Antes: 2026-12-02 · AG (Fase 6b, commit `40082b5`).
+Última actualización: 2026-12-02 · AG (Fase 7 solo investigación: gestión de hijos y edición de perfil en `docs/investigacion-hijos-perfil/`, local sin push). Antes: 2026-12-02 · AG (Fase 6c, commit `65026f1`).
 
 ## Locks
 - (ninguno)
+
+## Fase 7 — Investigación: gestión de hijos y edición de perfil (2026-12-02, AG, solo investigación, local sin push)
+- **Alcance y seguridad**: 0 cambios de código, 0 cambios en datos reales, sesión real de Cesar en Galaxy A55 (`RZCXB1WK7MR`, APK release `1.2.5+59`) intacta; Sofia y Alina verificadas intactas al cierre. Evidencia y capturas locales en `docs/investigacion-hijos-perfil/README.md`.
+- **Hallazgo 1 (Eliminar hijo)**: No existe `DELETE /families/:familyId/children/:childId` ni opción en UI; `GET /families/:familyId` tampoco filtra `is_active = true` y `events`/`expenses`/`agreement_requests` tienen `ON DELETE RESTRICT` hacia `children(id)`. Propuesta (P1): soft-delete (`is_active = false`) + filtro `is_active = true` + auditoría + botón `Quitar hijo/a` con confirmación.
+- **Hallazgo 2 (Edad / fecha de nacimiento)**: La BD/API soportan `birthDate`, pero los flujos principales (`DashboardScreen`, `SettingsScreen`, `CalendarScreen`) solo piden nombre (`showTextInputDialog`), y no existe `PATCH /families/:familyId/children/:childId` ni edición posterior. Propuesta (P0): `PATCH` de hijo + formulario único con `showDatePicker` en todos los puntos y edición en detalle/ajustes (además de pasar `childId` al abrir `MedicalRecordScreen`).
+- **Hallazgo 3 (Perfil y avatar femenino)**: `ProfileScreen` es de solo lectura y no existe `PATCH /me`. En `Inicio`/`Mi Perfil` usa foto de Google si existe, pero `GET /families/:familyId` no hace `JOIN users` para devolver `photoUrl`, por lo que en `Ajustes de Familia` cae a `FamilyAvatarVariant.forAdult` (paridad ASCII del `userId`), mostrando a Cesar el SVG femenino `adulto_b.svg` (y `MessagesScreen`/`P2pChatScreen` hardcodean `adultB`). Propuesta (P0/P2): `PATCH /me` + `GET /me` fresco + columna `avatar_id` + UI de edición de perfil/avatar/foto y `LEFT JOIN users` en `GET /families/:familyId`.
 
 ## Fase 6c — Nombres reales inventados (`Mariana`/`Carlos`) y nuevas capturas Play Store (2026-12-02, AG, autorizado por Cesar, local sin push)
 - **Respaldo previo en servidor**: `servidor-ubuntu:/home/cesar/coparenting/backups_manual/pre_rename_fase6c_20261202_101018.sql.gz` (`26,012` bytes, `gzip -t` OK).
