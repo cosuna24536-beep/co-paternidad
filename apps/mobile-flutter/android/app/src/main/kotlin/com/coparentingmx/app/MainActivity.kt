@@ -2,11 +2,14 @@ package com.coparentingmx.app
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -16,10 +19,24 @@ import java.util.concurrent.Executors
 
 class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Activa edge-to-edge nativo desde AndroidX para compatibilidad en API < 35
-        // y cumplimiento explícito con el análisis estático de Play Console.
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Se invoca después de super.onCreate para que FlutterFragmentActivity
+        // (configureStatusBarForFullscreenFlutterExperience) no sobrescriba la
+        // transparencia ni los flags de borde a borde con setSystemUiVisibility(0x500)
+        // ni setStatusBarColor(0x40000000) en API < 35.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(
+                Color.TRANSPARENT,
+                Color.TRANSPARENT,
+            ),
+            navigationBarStyle = SystemBarStyle.auto(
+                Color.TRANSPARENT,
+                Color.TRANSPARENT,
+            ),
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
     }
 
     private val splashAudioChannel = "coparentingmx/splash_audio"
