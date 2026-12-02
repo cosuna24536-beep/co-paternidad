@@ -1,9 +1,15 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Fase 6: AAB 1.2.5+59 compilado, firmado y subido directo a producción en Play Store vía API; capturas nuevas pendientes por A55 desconectado, local sin push). Antes: 2026-12-02 · AG (Diseño Fase 5, commit 8a477aa).
+Última actualización: 2026-12-02 · AG (Fase 6b: APK release 1.2.5+59 instalado en Galaxy A55 por USB y 6 capturas limpias guardadas en `docs/playstore/`, local sin push). Antes: 2026-12-02 · AG (Fase 6, commit `9689ad3`).
 
 ## Locks
 - (ninguno)
+
+## Fase 6b — Instalación release 1.2.5+59 en A55 y 6 capturas limpias (2026-12-02, AG, autorizado por Cesar, local sin push)
+- **Instalación y verificación en Galaxy A55 (`RZCXB1WK7MR`, USB)**: desinstalado rastro previo e instalado `apps/mobile-flutter/build/app/outputs/flutter-apk/app-release.apk` (`versionName=1.2.5`, `versionCode=59`, firma v2 `CN=CoParenting MX`, sin `DEBUGGABLE`). Verificado arranque limpio sin crashes ni excepciones en `logcat`.
+- **Sesión de pruebas**: iniciada sesión con `reviewer@coparentingmx.test` (sin registrar credenciales) tras aceptar permiso de notificaciones y saltar onboarding; cargada familia real (`Hola, Reviewer`, Mateo y Sofía, balance `$1,275`).
+- **6 capturas limpias en `docs/playstore/`** (`1080×2340`, modo claro, `font_scale 0.8`, sin banner debug, `0` desbordes/fantasmas/cortes): `store_01_inicio.png`, `store_02_calendario.png`, `store_03_gastos.png`, `store_04_mensajes.png`, `store_05_diario.png`, `store_06_perfil.png`, documentadas en `docs/playstore/README.md`. Pendiente subirlas a Play Console solo cuando Cesar autorice.
+- **Estado final del A55**: app al frente en Inicio, tema claro, `font_scale 0.8`, TalkBack apagado (`null`), sesión `reviewer` intacta, Chrome sin tocar. Sin `git push`, sin AAB, sin Play Console.
 
 ## Fase 6 — Release AAB 1.2.5+59 y subida a producción Play Store (2026-12-02, AG, autorizado por Cesar, local sin push)
 - **Calidad y versión**: `flutter analyze` 0 issues (`No issues found!`), `flutter test` 200/200 en verde. `apps/mobile-flutter/pubspec.yaml` actualizado a `1.2.5+59` (`versionName 1.2.5`, `versionCode 59`).
