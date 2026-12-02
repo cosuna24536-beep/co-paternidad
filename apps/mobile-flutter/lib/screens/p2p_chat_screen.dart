@@ -1,8 +1,10 @@
 import '../widgets/app_illustration.dart';
+import '../widgets/family_avatar.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../models/home_summary.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/pdf_report_service.dart';
@@ -32,6 +34,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   Timer? _pollTimer;
   final _composerKey = GlobalKey<BiffComposerState>();
   final List<Map<String, dynamic>> _failed = [];
+  String? _otherParentName;
 
   @override
   void initState() {
@@ -77,9 +80,19 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   }
 
   Future<void> _loadMessages() async {
-    final messages = await familyService.fetchChatMessages();
+    final results = await Future.wait([
+      familyService.fetchChatMessages(),
+      familyService.fetchMembers().catchError((_) => <Map<String, dynamic>>[]),
+    ]);
+    if (!mounted) return;
+    final messages = results[0] as List<dynamic>? ?? [];
+    final members = results[1] as List<Map<String, dynamic>>? ?? [];
     setState(() {
       _messages = messages;
+      _otherParentName = otherParentFirstName(
+        myUserId: familyService.currentUserId,
+        members: members,
+      );
       _isLoading = false;
     });
     _scrollToBottom();
@@ -492,7 +505,45 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text('Chat Familiar', style: TextStyle(fontWeight: FontWeight.bold)),
+        titleSpacing: 0,
+        title: Row(
+          children: [
+            const FamilyAvatar(
+              variant: FamilyAvatarVariant.adultB,
+              radius: 17,
+            ),
+            AppSpacing.h8,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _otherParentName != null
+                        ? 'Chat con $_otherParentName'
+                        : 'Chat Familiar',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.display(
+                      fontSize: AppTypography.body16,
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                  Text(
+                    'Historial verificable · Tono BIFF',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.caption12,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
         elevation: 0,
         actions: [
           IconButton(
@@ -597,16 +648,12 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   }
 
   Widget _buildMessageBubble(Map<String, dynamic> msg, bool isMe, ThemeData theme, bool isDark) {
+    final palette = AppTheme.of(context);
     final text = msg['content']?.toString() ?? '';
-    final sender = msg['sender_name']?.toString() ?? (isMe ? 'Tú' : 'Usuario');
-    final isMother = sender.toLowerCase().contains('maria') || sender.toLowerCase().contains('mam');
-    final roleBadge = isMother ? 'Mamá' : 'Papá';
-    final roleColor = isMother
-        ? (isDark ? const Color(0xFF831843).withValues(alpha: 0.45) : const Color(0xFFFCE8EF))
-        : (isDark ? AppTheme.primaryLight.withValues(alpha: 0.45) : AppTheme.primaryLight.withValues(alpha: 0.12));
-    final roleTextColor = isMother
-        ? (isDark ? const Color(0xFFF472B6) : const Color(0xFFC2185B))
-        : (isDark ? AppTheme.primaryDark : AppTheme.primaryLight);
+    final sender = msg['sender_name']?.toString() ?? (isMe ? 'Tú' : 'Co-padre');
+    final roleBadge = 'Co-padre';
+    final roleColor = palette.primarySoft;
+    final roleTextColor = palette.primary;
 
     final rawDate = msg['created_at'] ?? msg['createdAt'];
     String timeStr = '';
@@ -649,8 +696,10 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (!isMe) ...[
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              Wrap(
+                spacing: AppSpacing.s8,
+                runSpacing: AppSpacing.s4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(
                     sender,
@@ -660,11 +709,10 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  AppSpacing.h8,
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.s8,
-                      vertical: AppSpacing.s4,
+                      vertical: 2,
                     ),
                     decoration: BoxDecoration(
                       color: roleColor,
@@ -695,14 +743,27 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
               AppSpacing.v4,
               Align(
                 alignment: Alignment.bottomRight,
-                child: Text(
-                  timeStr,
-                  style: AppTypography.mono(
-                    fontSize: AppTypography.caption12,
-                    color: isMe
-                        ? Colors.white.withValues(alpha: 0.78)
-                        : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      timeStr,
+                      style: AppTypography.mono(
+                        fontSize: AppTypography.caption12,
+                        color: isMe
+                            ? Colors.white.withValues(alpha: 0.82)
+                            : palette.onSurfaceVariant,
+                      ),
+                    ),
+                    if (isMe) ...[
+                      const SizedBox(width: 4),
+                      Icon(
+                        PhosphorIconsRegular.checks,
+                        size: 14,
+                        color: Colors.white.withValues(alpha: 0.88),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],

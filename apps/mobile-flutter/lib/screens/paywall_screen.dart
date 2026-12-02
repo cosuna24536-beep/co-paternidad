@@ -376,6 +376,34 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   Widget _buildHero(ColorScheme cs) {
+    final palette = AppTheme.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    Widget trustChip(IconData icon, String label) => Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s8,
+            vertical: 4,
+          ),
+          decoration: BoxDecoration(
+            color: palette.surfaceMuted,
+            borderRadius: AppRadius.br12,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: cs.primary),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: AppTypography.sans(
+                  fontSize: AppTypography.caption12,
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        );
+
     return Container(
       decoration: BoxDecoration(
         color: cs.surface,
@@ -391,21 +419,31 @@ class _PaywallScreenState extends State<PaywallScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'COMIENZA GRATIS',
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.caption12,
-                    fontWeight: FontWeight.w700,
-                    color: cs.secondary,
-                    letterSpacing: 0.5,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.primarySoft,
+                    borderRadius: AppRadius.br12,
+                  ),
+                  child: Text(
+                    'COMIENZA GRATIS',
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.caption12,
+                      fontWeight: FontWeight.w700,
+                      color: palette.primary,
+                      letterSpacing: 0.5,
+                    ),
                   ),
                 ),
-                AppSpacing.v4,
+                AppSpacing.v8,
                 Text(
                   'Escribe sin pelear',
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.title22,
-                    fontWeight: FontWeight.w800,
+                  style: AppTypography.display(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
                     color: cs.onSurface,
                   ),
                 ),
@@ -418,6 +456,16 @@ class _PaywallScreenState extends State<PaywallScreen> {
                     height: 1.4,
                   ),
                 ),
+                AppSpacing.v12,
+                Wrap(
+                  spacing: AppSpacing.s8,
+                  runSpacing: AppSpacing.s8,
+                  children: [
+                    trustChip(PhosphorIconsRegular.usersThree, '1 plan para ambos padres'),
+                    trustChip(PhosphorIconsRegular.calendarCheck, 'Cancela en Google Play'),
+                    trustChip(PhosphorIconsRegular.prohibit, 'Sin anuncios'),
+                  ],
+                ),
               ],
             ),
           ),
@@ -427,7 +475,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
               horizontal: AppSpacing.s16,
               vertical: AppSpacing.s12,
             ),
-            color: Theme.of(context).brightness == Brightness.dark
+            color: isDark
                 ? AppTheme.surfaceElevatedDark
                 : AppTheme.primarySoftLight,
             child: const AppIllustration(
@@ -502,11 +550,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }) {
     final isSelected = _planType == planType;
     final isYearly = _billingPeriod == BillingPeriod.yearly;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = AppTheme.of(context);
     final price = isYearly ? yearly : monthly;
     final weekly = (price * (isYearly ? 1 : 12) / 52).round();
+    final savingsPct = ((1 - yearly / (monthly * 12)) * 100).round();
     final detail = isYearly
         ? '/ año · \$${(yearly / 12).round()} MXN al mes'
         : '/ mes';
+    final planIcon = planType == PlanType.plus
+        ? PhosphorIconsRegular.sparkle
+        : PhosphorIconsRegular.shieldCheck;
 
     return Semantics(
       button: true,
@@ -521,7 +575,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.all(AppSpacing.s16),
           decoration: BoxDecoration(
-            color: cs.surface,
+            color: isSelected
+                ? cs.primary.withValues(alpha: isDark ? 0.14 : 0.05)
+                : cs.surface,
             borderRadius: AppRadius.br24,
             border: Border.all(
               color: isSelected ? cs.primary : cs.outline,
@@ -533,6 +589,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
             children: [
               Row(
                 children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: isSelected ? palette.primarySoft : palette.surfaceMuted,
+                      borderRadius: AppRadius.br12,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      planIcon,
+                      size: 18,
+                      color: isSelected ? palette.primary : cs.onSurfaceVariant,
+                    ),
+                  ),
+                  AppSpacing.h12,
                   Expanded(
                     child: Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,
@@ -563,6 +634,25 @@ class _PaywallScreenState extends State<PaywallScreen> {
                                 fontSize: AppTypography.caption12,
                                 fontWeight: FontWeight.w800,
                                 color: cs.onPrimary,
+                              ),
+                            ),
+                          ),
+                        if (isYearly && savingsPct > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.s8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: palette.primarySoft,
+                              borderRadius: AppRadius.br12,
+                            ),
+                            child: Text(
+                              'Ahorras $savingsPct%',
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.caption12,
+                                fontWeight: FontWeight.w700,
+                                color: palette.primary,
                               ),
                             ),
                           ),
@@ -685,10 +775,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   Widget _buildTimeline(ColorScheme cs) {
-    final steps = <(String, String)>[
-      ('Hoy', 'Empiezas gratis. No pagas nada ahora.'),
-      ('Día 5', 'Recordatorio antes de que termine tu prueba.'),
-      ('Día 7', 'Primer cobro: $_chargeLabel. Cancela antes desde Google Play.'),
+    final palette = AppTheme.of(context);
+    final steps = <(String, String, IconData)>[
+      ('Hoy', 'Empiezas gratis. No pagas nada ahora.', PhosphorIconsRegular.gift),
+      ('Día 5', 'Recordatorio antes de que termine tu prueba.', PhosphorIconsRegular.bell),
+      ('Día 7', 'Primer cobro: $_chargeLabel. Cancela antes desde Google Play.', PhosphorIconsRegular.calendarCheck),
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),
@@ -715,18 +806,25 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    width: 20,
+                    width: 28,
                     child: Column(
                       children: [
                         Container(
-                          width: 12,
-                          height: 12,
-                          margin: const EdgeInsets.only(top: AppSpacing.s4),
+                          width: 26,
+                          height: 26,
                           decoration: BoxDecoration(
                             color: i == steps.length - 1
                                 ? cs.primary
-                                : cs.secondary,
+                                : palette.primarySoft,
                             shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            steps[i].$3,
+                            size: 14,
+                            color: i == steps.length - 1
+                                ? cs.onPrimary
+                                : palette.primary,
                           ),
                         ),
                         if (i < steps.length - 1)
@@ -736,7 +834,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       ],
                     ),
                   ),
-                  AppSpacing.h8,
+                  AppSpacing.h12,
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.s12),

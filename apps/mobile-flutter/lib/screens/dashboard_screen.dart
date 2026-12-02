@@ -1129,15 +1129,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 12),
       ],
       if (arr != null && arr['status'] == 'active') ...[
-        HomePriorityCard(
-          run: run,
-          nameOf: _nameOf,
-          myUserId: myId,
-          childrenLabel: childrenLabel,
-          arrangementLabel: arrangementLabel(arr),
-          flexibleOrNoTurn: type == 'flexible' || type == 'custom',
-          now: now,
-          onTap: openCalendar,
+        Builder(
+          builder: (_) {
+            final resolver = CustodyResolver(
+              arrangement: arr,
+              myUserId: myId ?? '',
+              swaps: _custodySwaps,
+            );
+            final monday = dayOnly(now).subtract(Duration(days: now.weekday - 1));
+            final weekDays = [
+              for (var i = 0; i < 7; i++)
+                () {
+                  final d = monday.add(Duration(days: i));
+                  final owner = resolver.ownerOn(d);
+                  final prev = resolver.ownerOn(d.subtract(const Duration(days: 1)));
+                  final isMine = switch (owner) {
+                    DayOwner.me => true,
+                    DayOwner.other => false,
+                    DayOwner.none => null,
+                  };
+                  final handover = owner != DayOwner.none &&
+                      prev != DayOwner.none &&
+                      prev != owner;
+                  return (day: d, isMine: isMine, isHandover: handover);
+                }(),
+            ];
+            return HomePriorityCard(
+              run: run,
+              nameOf: _nameOf,
+              myUserId: myId,
+              childrenLabel: childrenLabel,
+              arrangementLabel: arrangementLabel(arr),
+              flexibleOrNoTurn: type == 'flexible' || type == 'custom',
+              now: now,
+              weekStripDays: weekDays,
+              childNames: childNames,
+              otherInitial: _otherParentName,
+              onTap: openCalendar,
+            );
+          },
         ),
         const SizedBox(height: 16),
       ] else if (arr == null) ...[

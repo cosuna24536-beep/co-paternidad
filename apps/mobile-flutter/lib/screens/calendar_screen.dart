@@ -541,6 +541,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return eventsOnDay(_scopedEvents, day);
   }
 
+  bool _isHandoverDay(CustodyResolver r, DateTime day) {
+    final owner = r.ownerOn(day);
+    if (owner == DayOwner.none) return false;
+    final prev = r.ownerOn(day.subtract(const Duration(days: 1)));
+    return prev != DayOwner.none && prev != owner;
+  }
+
+  String? _dayOverlapNotice(List<Map<String, dynamic>> events, bool handover) {
+    if (events.length < 2) return null;
+    final times = <String>[];
+    for (final e in events) {
+      final t = (e['eventTime'] ?? e['time'] ?? '').toString().trim();
+      if (t.isNotEmpty) times.add(t);
+    }
+    final uniqueTimes = times.toSet();
+    if (times.length > uniqueTimes.length) {
+      return 'Posible empalme de horario entre actividades del mismo día.';
+    }
+    if (handover) {
+      return 'Día de entrega con ${events.length} actividades programadas.';
+    }
+    return null;
+  }
+
   String _pendingLabel() {
     final n = _custodySwaps
         .where((s) => s['status'] == 'pending' || s['status'] == 'counter_proposed')
@@ -645,6 +669,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 _ => null,
               },
               hasEvents: (d) => _dayEvents(d).isNotEmpty,
+              isHandover: (d) => _isHandoverDay(r, d),
+              otherLabel: _otherShort,
               onSelect: _selectDay,
               mineColor: theme.colorScheme.primary,
               otherColor: theme.colorScheme.secondary,
@@ -708,6 +734,35 @@ class _CalendarScreenState extends State<CalendarScreen> {
         border: Border.all(color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
       ),
       child: child,
+    );
+  }
+
+  Widget _utilityPill(
+    BuildContext context, {
+    required Widget icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    final palette = AppTheme.of(context);
+    return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(44, 44),
+        backgroundColor: palette.surfaceMuted,
+        foregroundColor: palette.onSurface,
+        side: BorderSide(color: palette.outline),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s12,
+          vertical: AppSpacing.s8,
+        ),
+        textStyle: AppTypography.sans(
+          fontSize: AppTypography.caption12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      onPressed: onTap,
+      icon: icon,
+      label: Text(label),
     );
   }
 
@@ -892,50 +947,54 @@ class _CalendarScreenState extends State<CalendarScreen> {
               isHoliday: (d) => r.holidayOn(d) != null,
               eventCount: (d) => _dayEvents(d).length,
               hasCancelled: (d) => cancelledDays.contains(ymd(d)),
+              isHandover: (d) => _isHandoverDay(r, d),
               onSelect: (d) {
                 AppHaptics.selection();
                 setState(() => _selectedDay = d);
               },
             ),
             const SizedBox(height: AppSpacing.s8),
-            CustodyLegend(otherLabel: _otherShort),
-            const SizedBox(height: AppSpacing.s4),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpacing.s8,
-              children: [
-                TextButton.icon(
-                  style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-                  onPressed: () {
-                    AppHaptics.selection();
-                    _openCalendarExportSheet();
-                  },
-                  icon: Icon(
-                    _exportStatus.state == CalendarSyncState.hasPendingUpdates
-                        ? PhosphorIconsRegular.arrowsClockwise
-                        : PhosphorIconsRegular.deviceMobile,
-                    size: 18,
-                  ),
-                  label: Text(
-                    _exportStatus.state == CalendarSyncState.hasPendingUpdates
+            CustodyLegend(otherLabel: _otherShort, showHandoverLegend: true),
+            const SizedBox(height: AppSpacing.s8),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.s8, 0, AppSpacing.s8, AppSpacing.s8),
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: AppSpacing.s8,
+                runSpacing: AppSpacing.s8,
+                children: [
+                  _utilityPill(
+                    context,
+                    icon: Icon(
+                      _exportStatus.state == CalendarSyncState.hasPendingUpdates
+                          ? PhosphorIconsRegular.arrowsClockwise
+                          : PhosphorIconsRegular.deviceMobile,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
+                    label: _exportStatus.state == CalendarSyncState.hasPendingUpdates
                         ? 'Actualizar en móvil'
                         : 'Pasar a mi móvil',
+                    onTap: () {
+                      AppHaptics.selection();
+                      _openCalendarExportSheet();
+                    },
                   ),
-                ),
-                TextButton.icon(
-                  style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
-                  onPressed: () {
-                    AppHaptics.selection();
-                    setState(() => _showHandoverProtocol = !_showHandoverProtocol);
-                  },
-                  icon: AppCustomIcon(
-                    AppCustomIconId.intercambio,
-                    size: 18,
-                    color: theme.colorScheme.primary,
+                  _utilityPill(
+                    context,
+                    icon: AppCustomIcon(
+                      AppCustomIconId.intercambio,
+                      size: 16,
+                      color: theme.colorScheme.primary,
+                    ),
+                    label: 'Mochila e intercambio',
+                    onTap: () {
+                      AppHaptics.selection();
+                      setState(() => _showHandoverProtocol = !_showHandoverProtocol);
+                    },
                   ),
-                  label: const Text('Mochila e intercambio'),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -982,6 +1041,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final handover = owner != DayOwner.none && prev != DayOwner.none && prev != owner;
     final isToday = dateOnly(sel) == dateOnly(today);
     final isPast = dateOnly(sel).isBefore(dateOnly(today));
+    final overlapNotice = _dayOverlapNotice(events, handover);
+    final palette = AppTheme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s24, AppSpacing.s16, 0),
       child: Column(
@@ -1019,6 +1080,42 @@ class _CalendarScreenState extends State<CalendarScreen> {
               kind: ActivityKind.entrega,
               title: owner == DayOwner.me ? 'Recibes de $_otherShort' : 'Entregas a $_otherShort',
               subtitle: 'Buen momento para revisar la mochila, medicinas y pendientes.',
+            ),
+          if (overlapNotice != null)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: AppSpacing.s12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.s12,
+                vertical: AppSpacing.s12,
+              ),
+              decoration: BoxDecoration(
+                color: palette.amberSoft,
+                borderRadius: AppRadius.br16,
+                border: Border.all(
+                  color: palette.amber.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    PhosphorIconsRegular.warningCircle,
+                    size: 18,
+                    color: palette.amber,
+                  ),
+                  AppSpacing.h8,
+                  Expanded(
+                    child: Text(
+                      overlapNotice,
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.caption12,
+                        fontWeight: FontWeight.w600,
+                        color: palette.onSurface,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           if (events.isEmpty)
             EmptyStateCard(
@@ -1510,77 +1607,80 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 _tabScroll('cal-mes', [
                 // ── Banner interactivo de actualización de calendario en Android ──
                 if (_exportStatus.state == CalendarSyncState.hasPendingUpdates)
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      AppHaptics.selection();
-                      _openCalendarExportSheet();
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF451A03).withValues(alpha: 0.6)
-                            : AppTheme.tertiaryLight.withValues(alpha: 0.14),
-                        borderRadius: AppRadius.br16,
-                        border: Border.all(
-                          color: AppTheme.tertiaryDark.withValues(alpha: isDark ? 0.4 : 0.8),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppTheme.tertiaryDark.withValues(alpha: 0.2),
-                              shape: BoxShape.circle,
+                  Builder(
+                    builder: (ctx) {
+                      final palette = AppTheme.of(ctx);
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () {
+                          AppHaptics.selection();
+                          _openCalendarExportSheet();
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: palette.amberSoft,
+                            borderRadius: AppRadius.br16,
+                            border: Border.all(
+                              color: palette.amber.withValues(alpha: isDark ? 0.5 : 0.7),
+                              width: 1,
                             ),
-                            child: Icon(PhosphorIconsRegular.arrowsClockwise, size: 16, color: AppTheme.tertiaryLight),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Cambios recientes en tu agenda',
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: palette.amber.withValues(alpha: 0.16),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(PhosphorIconsRegular.arrowsClockwise, size: 16, color: palette.amber),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Cambios recientes en tu agenda',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                        color: palette.onSurface,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Toca aquí para actualizar los turnos en tu teléfono',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: palette.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: palette.amber,
+                                  borderRadius: AppRadius.br12,
+                                ),
+                                child: Text(
+                                  'Actualizar',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
-                                    color: isDark ? AppTheme.tertiaryDark : const Color(0xFF92400E),
+                                    color: AppTheme.onColor(palette.amber),
                                   ),
                                 ),
-                                SizedBox(height: 4),
-                                Text(
-                                  'Toca aquí para actualizar los turnos en tu teléfono',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AppTheme.tertiaryLight,
-                              borderRadius: AppRadius.br12,
-                            ),
-                            child: const Text(
-                              'Actualizar',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
                               ),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                   _buildScopeBar(theme),
                   ..._buildScheduleTab(theme, isDark, today),

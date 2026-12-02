@@ -8,6 +8,7 @@ import '../utils/money.dart';
 import 'app_custom_icon.dart';
 import 'app_motion.dart';
 import 'app_motion_extras.dart';
+import 'family_avatar.dart';
 
 BoxDecoration _cardDecoration(BuildContext context, {Color? border}) {
   final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -30,6 +31,9 @@ class HomePriorityCard extends StatelessWidget {
   final bool flexibleOrNoTurn;
   final DateTime now;
   final VoidCallback onTap;
+  final List<({DateTime day, bool? isMine, bool isHandover})>? weekStripDays;
+  final List<String> childNames;
+  final String? otherInitial;
 
   const HomePriorityCard({
     super.key,
@@ -41,7 +45,18 @@ class HomePriorityCard extends StatelessWidget {
     required this.flexibleOrNoTurn,
     required this.now,
     required this.onTap,
+    this.weekStripDays,
+    this.childNames = const [],
+    this.otherInitial,
   });
+
+  String? _countdownLabel(DateTime? handoff) {
+    if (handoff == null) return null;
+    final diff = dayOnly(handoff).difference(dayOnly(now)).inDays;
+    if (diff <= 0) return 'Hoy';
+    if (diff == 1) return 'Mañana';
+    return 'En $diff días';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +101,8 @@ class HomePriorityCard extends StatelessWidget {
         ? palette.primarySoft
         : Colors.white.withValues(alpha: 0.16);
     final heroIconColor = isDark ? palette.primary : Colors.white;
+    final countdown = _countdownLabel(r?.handoffDay);
+    final visibleAvatars = childNames.take(2).toList();
 
     return Semantics(
       button: true,
@@ -121,91 +138,322 @@ class HomePriorityCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: heroChipBg,
-                    borderRadius: AppRadius.br16,
-                  ),
-                  alignment: Alignment.center,
-                  child: AppCustomIcon(
-                    AppCustomIconId.intercambio,
-                    size: 24,
-                    color: heroIconColor,
-                  ),
-                ),
-                AppSpacing.h12,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        spacing: AppSpacing.s8,
-                        runSpacing: AppSpacing.s4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: heroChipBg,
+                        borderRadius: AppRadius.br16,
+                      ),
+                      alignment: Alignment.center,
+                      child: AppCustomIcon(
+                        AppCustomIconId.intercambio,
+                        size: 24,
+                        color: heroIconColor,
+                      ),
+                    ),
+                    AppSpacing.h12,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            childrenLabel.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.sans(
-                              fontSize: AppTypography.caption12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.6,
-                              color: heroSubColor,
-                            ),
-                          ),
-                          if (arrangementLabel != null &&
-                              arrangementLabel!.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.s8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: heroChipBg,
-                                borderRadius: AppRadius.br12,
-                              ),
-                              child: Text(
-                                arrangementLabel!,
-                                style: AppTypography.sans(
-                                  fontSize: AppTypography.caption12,
-                                  fontWeight: FontWeight.w700,
-                                  color: heroTitleColor,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Wrap(
+                                  spacing: AppSpacing.s8,
+                                  runSpacing: AppSpacing.s4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      childrenLabel.toUpperCase(),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.sans(
+                                        fontSize: AppTypography.caption12,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.6,
+                                        color: heroSubColor,
+                                      ),
+                                    ),
+                                    if (arrangementLabel != null &&
+                                        arrangementLabel!.isNotEmpty)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: AppSpacing.s8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: heroChipBg,
+                                          borderRadius: AppRadius.br12,
+                                        ),
+                                        child: Text(
+                                          arrangementLabel!,
+                                          style: AppTypography.sans(
+                                            fontSize: AppTypography.caption12,
+                                            fontWeight: FontWeight.w700,
+                                            color: heroTitleColor,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
+                              if (visibleAvatars.isNotEmpty) ...[
+                                AppSpacing.h8,
+                                ExcludeSemantics(
+                                  child: SizedBox(
+                                    width: visibleAvatars.length == 1 ? 28 : 48,
+                                    height: 28,
+                                    child: Stack(
+                                      children: [
+                                        for (var i = 0; i < visibleAvatars.length; i++)
+                                          Positioned(
+                                            left: i * 18.0,
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: isDark ? palette.surface : Colors.white,
+                                                  width: 1.5,
+                                                ),
+                                              ),
+                                              child: FamilyAvatar(
+                                                variant: FamilyAvatarVariant.forChild(
+                                                  name: visibleAvatars[i],
+                                                  index: i,
+                                                ),
+                                                radius: 12,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          AppSpacing.v4,
+                          Text(
+                            headline,
+                            style: AppTypography.display(
+                              fontSize: AppTypography.title22,
+                              fontWeight: FontWeight.w700,
+                              color: heroTitleColor,
                             ),
+                          ),
+                          for (var i = 0; i < lines.length; i++) ...[
+                            AppSpacing.v4,
+                            if (countdown != null &&
+                                i == lines.length - 1 &&
+                                r?.handoffDay != null)
+                              Wrap(
+                                spacing: AppSpacing.s8,
+                                runSpacing: AppSpacing.s4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    lines[i],
+                                    style: AppTypography.sans(
+                                      fontSize: AppTypography.label14,
+                                      color: heroSubColor,
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.s8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isDark ? palette.primarySoft : Colors.white,
+                                      borderRadius: AppRadius.br12,
+                                    ),
+                                    child: Text(
+                                      countdown,
+                                      style: AppTypography.sans(
+                                        fontSize: AppTypography.caption12,
+                                        fontWeight: FontWeight.w700,
+                                        color: isDark ? palette.primary : palette.primaryDeep,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                            else
+                              Text(
+                                lines[i],
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.label14,
+                                  color: heroSubColor,
+                                ),
+                              ),
+                          ],
                         ],
                       ),
-                      AppSpacing.v4,
-                      Text(
-                        headline,
-                        style: AppTypography.display(
-                          fontSize: AppTypography.title22,
-                          fontWeight: FontWeight.w700,
-                          color: heroTitleColor,
-                        ),
-                      ),
-                      for (final l in lines) ...[
-                        AppSpacing.v4,
-                        Text(
-                          l,
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.label14,
-                            color: heroSubColor,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                    ),
+                    AppSpacing.h4,
+                    Icon(PhosphorIconsRegular.caretRight, color: heroSubColor),
+                  ],
                 ),
-                Icon(PhosphorIconsRegular.caretRight, color: heroSubColor),
+                if (weekStripDays != null && weekStripDays!.length == 7) ...[
+                  AppSpacing.v12,
+                  _HomeMiniWeekStrip(
+                    days: weekStripDays!,
+                    now: now,
+                    isDark: isDark,
+                    otherInitial: (otherInitial != null && otherInitial!.isNotEmpty)
+                        ? otherInitial!.characters.first.toUpperCase()
+                        : 'C',
+                  ),
+                ],
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeMiniWeekStrip extends StatelessWidget {
+  final List<({DateTime day, bool? isMine, bool isHandover})> days;
+  final DateTime now;
+  final bool isDark;
+  final String otherInitial;
+
+  const _HomeMiniWeekStrip({
+    required this.days,
+    required this.now,
+    required this.isDark,
+    required this.otherInitial,
+  });
+
+  static const _letters = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppTheme.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final today = dayOnly(now);
+
+    return ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s8,
+          vertical: AppSpacing.s8,
+        ),
+        decoration: BoxDecoration(
+          color: isDark
+              ? palette.surfaceElevated.withValues(alpha: 0.75)
+              : Colors.white.withValues(alpha: 0.14),
+          borderRadius: AppRadius.br16,
+        ),
+        child: Row(
+          children: [
+            for (var i = 0; i < days.length; i++)
+              Expanded(
+                child: Builder(
+                  builder: (_) {
+                    final d = days[i];
+                    final isToday = dayOnly(d.day) == today;
+                    final mine = d.isMine;
+                    final pillBg = mine == true
+                        ? (isDark ? palette.primary : Colors.white)
+                        : mine == false
+                            ? (isDark
+                                ? palette.surface
+                                : Colors.white.withValues(alpha: 0.14))
+                            : Colors.transparent;
+                    final pillFg = mine == true
+                        ? (isDark ? cs.onPrimary : palette.primaryDeep)
+                        : (isDark ? palette.onSurface : Colors.white);
+                    final labelColor = isDark
+                        ? palette.onSurfaceVariant
+                        : Colors.white.withValues(alpha: 0.88);
+                    final mark = mine == null
+                        ? '${d.day.day}'
+                        : (mine ? 'T' : otherInitial);
+
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _letters[(d.day.weekday - 1) % 7],
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
+                              color: isToday
+                                  ? (isDark ? palette.primary : Colors.white)
+                                  : labelColor,
+                            ),
+                          ),
+                        ),
+                        AppSpacing.v4,
+                        Container(
+                          width: 30,
+                          height: 28,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: pillBg,
+                            borderRadius: AppRadius.br12,
+                            border: isToday
+                                ? Border.all(
+                                    color: isDark ? palette.primary : Colors.white,
+                                    width: 1.8,
+                                  )
+                                : mine == false
+                                    ? Border.all(
+                                        color: isDark
+                                            ? palette.outline
+                                            : Colors.white.withValues(alpha: 0.45),
+                                        width: 1,
+                                      )
+                                    : null,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    mark,
+                                    style: AppTypography.mono(
+                                      fontSize: AppTypography.caption12,
+                                      fontWeight: FontWeight.w700,
+                                      color: pillFg,
+                                    ),
+                                  ),
+                                  if (d.isHandover) ...[
+                                    const SizedBox(width: 2),
+                                    Icon(
+                                      PhosphorIconsRegular.arrowsLeftRight,
+                                      size: 10,
+                                      color: pillFg,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -691,6 +939,31 @@ class HomeBalanceCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (theyOwe > 0 || iOwe > 0) ...[
+                  AppSpacing.v12,
+                  ClipRRect(
+                    borderRadius: AppRadius.br12,
+                    child: SizedBox(
+                      height: 6,
+                      child: Row(
+                        children: [
+                          if (theyOwe > 0)
+                            Expanded(
+                              flex: (theyOwe * 100).round().clamp(1, 1000000),
+                              child: Container(color: palette.primary),
+                            ),
+                          if (theyOwe > 0 && iOwe > 0)
+                            Container(width: 2, color: palette.surface),
+                          if (iOwe > 0)
+                            Expanded(
+                              flex: (iOwe * 100).round().clamp(1, 1000000),
+                              child: Container(color: palette.coral),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 AppSpacing.v12,
                 Row(
                   children: [

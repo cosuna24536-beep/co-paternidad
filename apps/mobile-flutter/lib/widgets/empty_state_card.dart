@@ -62,7 +62,19 @@ class EmptyStateCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (illustration != null)
-            AppIllustration(illustration!, height: isCompact ? 80 : 128)
+            Container(
+              padding: EdgeInsets.all(isCompact ? AppSpacing.s8 : AppSpacing.s12),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppTheme.surfaceElevatedDark
+                    : AppTheme.primarySoftLight.withValues(alpha: 0.45),
+                borderRadius: AppRadius.br24,
+                border: Border.all(
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                ),
+              ),
+              child: AppIllustration(illustration!, height: isCompact ? 76 : 112),
+            )
           else
             Container(
               width: isCompact ? 44 : 68,

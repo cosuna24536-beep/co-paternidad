@@ -1,5 +1,6 @@
 import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
+import '../widgets/family_avatar.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -1072,7 +1073,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             'Centraliza vacunas, alergias, contactos y registros de salud.',
             style: TextStyle(
               fontSize: 12,
-              color: isDark ? AppTheme.onSurfaceVariantDark : Colors.grey.shade600,
+              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
           ),
           const SizedBox(height: 8),
@@ -1097,6 +1098,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ),
                 Row(
                   children: [
+                    FamilyAvatar(
+                      variant: FamilyAvatarVariant.forChild(name: childName),
+                      radius: 20,
+                    ),
+                    const SizedBox(width: 8),
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(

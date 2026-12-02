@@ -769,16 +769,16 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     CircleAvatar(
                       radius: 17,
                       backgroundColor: isMine
-                          ? AppTheme.errorColor.withValues(alpha: 0.12)
-                          : AppTheme.primaryLight.withValues(alpha: 0.12),
+                          ? AppTheme.of(context).primarySoft
+                          : AppTheme.of(context).surfaceMuted,
                       child: Text(
                         initial,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                           color: isMine
-                              ? AppTheme.errorColor
-                              : AppTheme.primaryLight,
+                              ? AppTheme.of(context).primary
+                              : AppTheme.of(context).secondary,
                         ),
                       ),
                     ),

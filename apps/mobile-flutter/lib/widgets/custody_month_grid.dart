@@ -17,6 +17,7 @@ class CustodyMonthGrid extends StatelessWidget {
   final bool Function(DateTime) isHoliday;
   final int Function(DateTime) eventCount;
   final bool Function(DateTime) hasCancelled;
+  final bool Function(DateTime)? isHandover;
   final ValueChanged<DateTime> onSelect;
   final String otherLabel;
 
@@ -32,6 +33,7 @@ class CustodyMonthGrid extends StatelessWidget {
     required this.isHoliday,
     required this.eventCount,
     required this.hasCancelled,
+    this.isHandover,
     required this.onSelect,
     required this.otherLabel,
     this.onlyMine = false,
@@ -90,6 +92,7 @@ class CustodyMonthGrid extends StatelessWidget {
                           holiday: isHoliday(cells[r * 7 + c]!),
                           events: eventCount(cells[r * 7 + c]!),
                           cancelled: hasCancelled(cells[r * 7 + c]!),
+                          handover: isHandover?.call(cells[r * 7 + c]!) ?? false,
                           otherLabel: otherLabel,
                           onlyMine: onlyMine,
                           onTap: onSelect,
@@ -110,6 +113,7 @@ class _Cell extends StatelessWidget {
   final bool holiday;
   final int events;
   final bool cancelled;
+  final bool handover;
   final String otherLabel;
   final bool onlyMine;
   final ValueChanged<DateTime> onTap;
@@ -122,6 +126,7 @@ class _Cell extends StatelessWidget {
     required this.holiday,
     required this.events,
     required this.cancelled,
+    this.handover = false,
     required this.otherLabel,
     required this.onlyMine,
     required this.onTap,
@@ -151,6 +156,7 @@ class _Cell extends StatelessWidget {
       selected: isSel,
       excludeSemantics: true,
       label: '${day.day}, ${isToday ? "hoy, " : ""}$ownerText'
+          '${handover ? ", día de entrega" : ""}'
           '${holiday ? ", festivo" : ""}'
           '${events > 0 ? ", $events eventos" : ""}'
           '${cancelled ? ", hay eventos cancelados" : ""}',
@@ -158,7 +164,7 @@ class _Cell extends StatelessWidget {
         borderRadius: AppRadius.br12,
         onTap: () => onTap(day),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
+          constraints: const BoxConstraints(minHeight: 58),
           margin: const EdgeInsets.all(1),
           padding: const EdgeInsets.symmetric(vertical: 2),
           decoration: BoxDecoration(
@@ -214,12 +220,20 @@ class _Cell extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               _Band(owner: owner, dim: dim, primary: primary, secondary: secondary, otherLabel: otherLabel),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               SizedBox(
-                height: 5,
+                height: 10,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    if (handover)
+                      Icon(
+                        PhosphorIconsRegular.arrowsLeftRight,
+                        size: 10,
+                        color: primary,
+                      ),
+                    if (handover && (events > 0 || cancelled))
+                      const SizedBox(width: 3),
                     if (events > 0)
                       Container(
                         width: 5,
@@ -329,7 +343,12 @@ class _StripePainter extends CustomPainter {
 /// Leyenda con muestras de banda.
 class CustodyLegend extends StatelessWidget {
   final String otherLabel;
-  const CustodyLegend({super.key, required this.otherLabel});
+  final bool showHandoverLegend;
+  const CustodyLegend({
+    super.key,
+    required this.otherLabel,
+    this.showHandoverLegend = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -373,6 +392,11 @@ class CustodyLegend extends StatelessWidget {
           ),
           otherLabel,
         ),
+        if (showHandoverLegend)
+          item(
+            Icon(PhosphorIconsRegular.arrowsLeftRight, size: 14, color: theme.colorScheme.primary),
+            'Entrega',
+          ),
         item(Icon(PhosphorIconsRegular.flag, size: 14, color: amber), 'Festivo'),
         item(
           Container(
@@ -387,7 +411,7 @@ class CustodyLegend extends StatelessWidget {
   }
 }
 
-/// "Noches este mes": conteo y porcentaje por progenitor.
+/// "Noches este mes": conteo y porcentaje por progenitor (estilo Parenting Report).
 class OvernightSummaryCard extends StatelessWidget {
   final OvernightSummary summary;
   final String otherLabel;
@@ -398,9 +422,11 @@ class OvernightSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final palette = AppTheme.of(context);
     final secondary = isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight;
     final muted = isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight;
     final strong = isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight;
+    final bigText = MediaQuery.textScalerOf(context).scale(1.0) > 1.25;
 
     if (summary.assigned == 0) {
       return Text(
@@ -409,37 +435,61 @@ class OvernightSummaryCard extends StatelessWidget {
       );
     }
 
-    Widget row(String label, int n, int pct, Color color, bool striped) => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.s8),
-          child: Row(
+    Widget kpiCard(String label, int n, int pct, Color color, bool striped) => Container(
+          padding: const EdgeInsets.all(AppSpacing.s12),
+          decoration: BoxDecoration(
+            color: isDark ? palette.surfaceElevated : palette.surfaceMuted,
+            borderRadius: AppRadius.br16,
+            border: Border.all(
+              color: striped
+                  ? secondary.withValues(alpha: 0.35)
+                  : theme.colorScheme.primary.withValues(alpha: 0.28),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 14,
-                height: 14,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: striped ? color.withValues(alpha: 0.18) : color,
-                  borderRadius: BorderRadius.circular(4),
-                  border: striped ? Border.all(color: color, width: 1.2) : null,
-                ),
-                child: striped
-                    ? CustomPaint(painter: _StripePainter(color.withValues(alpha: 0.45)))
-                    : null,
+              Row(
+                children: [
+                  Container(
+                    width: 12,
+                    height: 12,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: striped ? color.withValues(alpha: 0.18) : color,
+                      borderRadius: BorderRadius.circular(4),
+                      border: striped ? Border.all(color: color, width: 1.2) : null,
+                    ),
+                    child: striped
+                        ? CustomPaint(painter: _StripePainter(color.withValues(alpha: 0.45)))
+                        : null,
+                  ),
+                  AppSpacing.h8,
+                  Expanded(
+                    child: Text(
+                      'Noches $label',
+                      style: AppTypography.sans(
+                        fontSize: AppTypography.caption12,
+                        fontWeight: FontWeight.w600,
+                        color: muted,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.s8),
-              Expanded(
+              AppSpacing.v8,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
                 child: Text(
-                  'Noches $label',
-                  style: TextStyle(fontSize: 14, color: strong),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text(
-                '$n ($pct%)',
-                style: AppTypography.mono(
-                  fontSize: AppTypography.label14,
-                  fontWeight: FontWeight.w700,
-                  color: strong,
+                  '$n ($pct%)',
+                  style: AppTypography.mono(
+                    fontSize: AppTypography.title22,
+                    fontWeight: FontWeight.w700,
+                    color: striped ? secondary : theme.colorScheme.primary,
+                  ),
                 ),
               ),
             ],
@@ -449,29 +499,68 @@ class OvernightSummaryCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        row('contigo', summary.mine, summary.minePct, theme.colorScheme.primary, false),
-        row('con $otherLabel', summary.other, summary.otherPct, secondary, true),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: SizedBox(
-            height: 8,
-            child: Row(
-              children: [
-                Expanded(
-                  flex: summary.mine == 0 ? 0 : summary.mine,
-                  child: Container(color: theme.colorScheme.primary),
+        if (bigText) ...[
+          kpiCard('contigo', summary.mine, summary.minePct, theme.colorScheme.primary, false),
+          AppSpacing.v8,
+          kpiCard('con $otherLabel', summary.other, summary.otherPct, secondary, true),
+        ] else
+          Row(
+            children: [
+              Expanded(
+                child: kpiCard(
+                  'contigo',
+                  summary.mine,
+                  summary.minePct,
+                  theme.colorScheme.primary,
+                  false,
                 ),
-                Expanded(
-                  flex: summary.other == 0 ? 0 : summary.other,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: secondary.withValues(alpha: 0.35),
-                      border: Border(left: BorderSide(color: theme.colorScheme.surface, width: 2)),
-                    ),
+              ),
+              AppSpacing.h8,
+              Expanded(
+                child: kpiCard(
+                  'con $otherLabel',
+                  summary.other,
+                  summary.otherPct,
+                  secondary,
+                  true,
+                ),
+              ),
+            ],
+          ),
+        AppSpacing.v12,
+        LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            alignment: Alignment.center,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: SizedBox(
+                  height: 10,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: summary.mine == 0 ? 0 : summary.mine,
+                        child: Container(color: theme.colorScheme.primary),
+                      ),
+                      Expanded(
+                        flex: summary.other == 0 ? 0 : summary.other,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: secondary.withValues(alpha: 0.35),
+                            border: Border(left: BorderSide(color: theme.colorScheme.surface, width: 2)),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
+              ),
+              Container(
+                width: 2,
+                height: 14,
+                color: strong.withValues(alpha: 0.45),
+              ),
+            ],
           ),
         ),
         if (summary.unassigned > 0)

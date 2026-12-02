@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 
 const _weekdayShort = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
@@ -54,6 +55,8 @@ class WeekStrip extends StatelessWidget {
   final ValueChanged<DateTime> onSelect;
   final Color mineColor;
   final Color otherColor;
+  final String otherLabel;
+  final bool Function(DateTime)? isHandover;
 
   const WeekStrip({
     super.key,
@@ -65,6 +68,8 @@ class WeekStrip extends StatelessWidget {
     required this.onSelect,
     required this.mineColor,
     required this.otherColor,
+    this.otherLabel = 'Otro',
+    this.isHandover,
   });
 
   @override
@@ -81,17 +86,24 @@ class WeekStrip extends StatelessWidget {
             child: Builder(builder: (context) {
               final day = weekStart.add(Duration(days: i));
               final owner = ownerOf(day);
+              final handover = isHandover?.call(day) ?? false;
               final isSelected =
                   selected != null && dateOnly(selected!) == dateOnly(day);
               final isToday = dateOnly(today) == dateOnly(day);
               final block = owner == null
                   ? null
                   : (owner ? mineColor : otherColor);
+              final otherShort = otherLabel.trim().isEmpty
+                  ? 'Otro'
+                  : (otherLabel.trim().length > 4
+                      ? otherLabel.trim().substring(0, 3)
+                      : otherLabel.trim());
               return Semantics(
                 button: true,
                 selected: isSelected,
                 label: '${agendaDayLabel(day, today)}, '
-                    '${owner == null ? "sin turno" : owner ? "turno tuyo" : "turno del otro padre"}'
+                    '${owner == null ? "sin turno" : owner ? "turno tuyo" : "turno de $otherLabel"}'
+                    '${handover ? ", día de entrega" : ""}'
                     '${hasEvents(day) ? ", con eventos" : ""}',
                 excludeSemantics: true,
                 child: InkWell(
@@ -100,7 +112,7 @@ class WeekStrip extends StatelessWidget {
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 88),
                     margin: const EdgeInsets.symmetric(horizontal: 2),
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8, horizontal: 2),
                     decoration: BoxDecoration(
                       color: block?.withValues(alpha: isDark ? 0.22 : 0.14),
                       borderRadius: AppRadius.br12,
@@ -117,43 +129,66 @@ class WeekStrip extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(
-                          _weekdayShort[i],
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.caption12,
-                            color: muted,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            _weekdayShort[i],
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              color: muted,
+                            ),
                           ),
                         ),
                         AppSpacing.v4,
-                        Text(
-                          '${day.day}',
-                          style: AppTypography.mono(
-                            fontSize: AppTypography.body16,
-                            fontWeight:
-                                isToday ? FontWeight.w700 : FontWeight.w500,
-                            color: isToday
-                                ? Theme.of(context).colorScheme.primary
-                                : strong,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${day.day}',
+                            style: AppTypography.mono(
+                              fontSize: AppTypography.body16,
+                              fontWeight:
+                                  isToday ? FontWeight.w700 : FontWeight.w500,
+                              color: isToday
+                                  ? Theme.of(context).colorScheme.primary
+                                  : strong,
+                            ),
                           ),
                         ),
                         AppSpacing.v4,
-                        Text(
-                          owner == null ? '–' : (owner ? 'Tú' : 'Otro'),
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.caption12,
-                            fontWeight: FontWeight.w600,
-                            color: muted,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            owner == null ? '–' : (owner ? 'Tú' : otherShort),
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              fontWeight: FontWeight.w600,
+                              color: muted,
+                            ),
                           ),
                         ),
-                        Container(
-                          width: 4,
-                          height: 4,
-                          margin: const EdgeInsets.only(top: AppSpacing.s4),
-                          decoration: BoxDecoration(
-                            color: hasEvents(day)
-                                ? Theme.of(context).colorScheme.primary
-                                : Colors.transparent,
-                            shape: BoxShape.circle,
+                        SizedBox(
+                          height: 12,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (hasEvents(day))
+                                Container(
+                                  width: 4,
+                                  height: 4,
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).colorScheme.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              if (hasEvents(day) && handover)
+                                const SizedBox(width: 2),
+                              if (handover)
+                                Icon(
+                                  PhosphorIconsRegular.arrowsLeftRight,
+                                  size: 10,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                            ],
                           ),
                         ),
                       ],

@@ -43,7 +43,19 @@ class AppEmptyState extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (illustration != null)
-            AppIllustration(illustration!, height: 128)
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.s12),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppTheme.surfaceElevatedDark
+                    : AppTheme.primarySoftLight.withValues(alpha: 0.45),
+                borderRadius: AppRadius.br24,
+                border: Border.all(
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                ),
+              ),
+              child: AppIllustration(illustration!, height: 112),
+            )
           else
             Container(
               width: 64,

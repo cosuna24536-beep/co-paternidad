@@ -14,6 +14,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import '../models/expense_logic.dart';
+import '../models/home_summary.dart';
 import '../services/notification_service.dart';
 import '../services/pdf_report_service.dart';
 import '../services/family_service.dart';
@@ -69,6 +70,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   List<Map<String, dynamic>> _children = [];
   String? _selectedChildId;
   Map<String, dynamic>? _balance;
+  String? _otherParentName;
   // Split % for party A from active custody arrangement (default 50)
   int _custodySplitPctA = 50;
   Timer? _autoRefreshTimer;
@@ -175,16 +177,23 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       familyService.fetchExpenses(),
       familyService.fetchChildren(),
       familyService.fetchCustody(),
+      familyService.fetchMembers(),
     ]);
     if (!mounted) return;
     _reloadDraft();
     final rawCustody = results[3] as Map<String, dynamic>?;
     final custody = (rawCustody?['arrangement'] as Map<String, dynamic>?) ?? rawCustody;
     final pctA = custody?['expenseSplitPctA'] ?? custody?['expense_split_pct_a'];
+    final members = results[4] as List<Map<String, dynamic>>? ?? [];
+    final otherName = otherParentFirstName(
+      myUserId: familyService.currentUserId,
+      members: members,
+    );
     setState(() {
       _balance = results[0] as Map<String, dynamic>?;
       _expenses = results[1] as List<dynamic>? ?? [];
       _children = results[2] as List<Map<String, dynamic>>? ?? [];
+      _otherParentName = otherName;
       if (pctA != null) {
         _custodySplitPctA = (pctA as num).toInt();
       }
@@ -1442,33 +1451,71 @@ ${report['legalNotice']}
                           builder: (ctx) {
                             final bigText =
                                 MediaQuery.textScalerOf(ctx).scale(1.0) > 1.15;
+                            final palette = AppTheme.of(ctx);
+                            final net = theyOwe - iOwe;
+                            final isEven = net.abs() < 0.01;
+                            final inFavor = net > 0;
+                            final pillLabel = isEven
+                                ? 'Al corriente'
+                                : (inFavor ? 'Saldo a tu favor' : 'Por liquidar');
+                            final pillBg = isEven
+                                ? palette.surfaceMuted
+                                : (inFavor ? palette.primarySoft : palette.coralSoft);
+                            final pillFg = isEven
+                                ? palette.onSurfaceVariant
+                                : (inFavor ? palette.primary : palette.coral);
                             final statusColumn = Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'ESTADO DE CUENTA',
-                                  style: AppTypography.sans(
-                                    fontSize: AppTypography.caption12,
-                                    color: isDark
-                                        ? AppTheme.onSurfaceVariantDark
-                                        : AppTheme.onSurfaceVariantLight,
-                                    letterSpacing: 1.2,
-                                    fontWeight: FontWeight.w400,
-                                  ),
+                                Wrap(
+                                  spacing: AppSpacing.s8,
+                                  runSpacing: AppSpacing.s4,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    Text(
+                                      'ESTADO DE CUENTA',
+                                      style: AppTypography.sans(
+                                        fontSize: AppTypography.caption12,
+                                        color: palette.onSurfaceVariant,
+                                        letterSpacing: 1.2,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.s8,
+                                        vertical: 2,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: pillBg,
+                                        borderRadius: AppRadius.br12,
+                                      ),
+                                      child: Text(
+                                        pillLabel,
+                                        style: AppTypography.sans(
+                                          fontSize: AppTypography.caption12,
+                                          fontWeight: FontWeight.w700,
+                                          color: pillFg,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 AppSpacing.v8,
                                 Text(
-                                  (theyOwe - iOwe).abs() < 0.01
+                                  isEven
                                       ? 'Estás al corriente'
-                                      : (theyOwe >= iOwe
-                                          ? 'Balance del mes: te deben'
-                                          : 'Balance del mes: tú debes'),
+                                      : (inFavor
+                                          ? (_otherParentName != null
+                                              ? 'Balance del mes: $_otherParentName te debe'
+                                              : 'Balance del mes: te deben')
+                                          : (_otherParentName != null
+                                              ? 'Balance del mes: le debes a $_otherParentName'
+                                              : 'Balance del mes: tú debes')),
                                   style: AppTypography.sans(
                                     fontSize: AppTypography.label14,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? AppTheme.onSurfaceDark
-                                        : AppTheme.onSurfaceLight,
+                                    color: palette.onSurface,
                                   ),
                                 ),
                               ],
@@ -1547,7 +1594,9 @@ ${report['legalNotice']}
                             Expanded(
                               child: _buildBalanceCard(
                                 context,
-                                'Te deben',
+                                _otherParentName != null
+                                    ? '$_otherParentName te debe'
+                                    : 'Te deben',
                                 _isBalanceVisible
                                     ? fmtMoney(theyOwe, 2)
                                     : '***',
@@ -1559,7 +1608,9 @@ ${report['legalNotice']}
                             Expanded(
                               child: _buildBalanceCard(
                                 context,
-                                'Tú debes',
+                                _otherParentName != null
+                                    ? 'Le debes a $_otherParentName'
+                                    : 'Tú debes',
                                 _isBalanceVisible
                                     ? fmtMoney(iOwe, 2)
                                     : '***',
@@ -1600,6 +1651,9 @@ ${report['legalNotice']}
                             final totalSpent = totalMine + totalOther;
                             if (totalSpent <= 0) return const SizedBox.shrink();
                             final pctM = ((totalMine / totalSpent) * 100).round();
+                            final otherLabel = _otherParentName ?? 'Otro padre/madre';
+                            final palette = AppTheme.of(context);
+                            final pctO = 100 - pctM;
                             return Container(
                               margin: const EdgeInsets.only(top: AppSpacing.s12),
                               padding: const EdgeInsets.all(AppSpacing.s12),
@@ -1623,11 +1677,72 @@ ${report['legalNotice']}
                                         : 'Gasto por categoría: ${fmtMoney(totalSpent, 0)}',
                                     style: AppTypography.sans(
                                       fontSize: AppTypography.caption12,
-                                      color: isDark
-                                          ? AppTheme.onSurfaceVariantDark
-                                          : AppTheme.onSurfaceVariantLight,
+                                      fontWeight: FontWeight.w600,
+                                      color: palette.onSurfaceVariant,
                                     ),
                                   ),
+                                  if (_view == ExpenseView.balance) ...[
+                                    AppSpacing.v8,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            'Tú $pctM%',
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.sans(
+                                              fontSize: AppTypography.caption12,
+                                              fontWeight: FontWeight.w700,
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                          ),
+                                        ),
+                                        AppSpacing.h8,
+                                        Flexible(
+                                          child: Text(
+                                            '$otherLabel $pctO%',
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.sans(
+                                              fontSize: AppTypography.caption12,
+                                              fontWeight: FontWeight.w700,
+                                              color: palette.secondary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    AppSpacing.v4,
+                                    Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        ClipRRect(
+                                          borderRadius: AppRadius.br12,
+                                          child: SizedBox(
+                                            height: 8,
+                                            child: Row(
+                                              children: [
+                                                if (pctM > 0)
+                                                  Expanded(
+                                                    flex: pctM,
+                                                    child: Container(color: theme.colorScheme.primary),
+                                                  ),
+                                                if (pctO > 0)
+                                                  Expanded(
+                                                    flex: pctO,
+                                                    child: Container(color: palette.secondary),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Container(
+                                          width: 2,
+                                          height: 12,
+                                          color: palette.onSurface.withValues(alpha: 0.45),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                   AppSpacing.v8,
                                   _view == ExpenseView.category
                                       ? _buildCategoryDonut()
@@ -1636,7 +1751,7 @@ ${report['legalNotice']}
                                     segments: [
                                       DonutSegment('Tú', totalMine, theme.colorScheme.primary),
                                       DonutSegment(
-                                        'Otro padre/madre',
+                                        otherLabel,
                                         totalOther,
                                         isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                                       ),
@@ -2135,6 +2250,16 @@ ${report['legalNotice']}
     ];
   }
 
+  IconData _categoryIcon(String key) => switch (key) {
+        'colegiatura' => PhosphorIconsRegular.graduationCap,
+        'salud' => PhosphorIconsRegular.heartbeat,
+        'alimentacion' => PhosphorIconsRegular.forkKnife,
+        'ropa' => PhosphorIconsRegular.tShirt,
+        'transporte' => PhosphorIconsRegular.car,
+        'actividades' => PhosphorIconsRegular.soccerBall,
+        _ => PhosphorIconsRegular.receipt,
+      };
+
   Widget _expenseTile(BuildContext context, dynamic expense, String? myUserId) {
     final theme = Theme.of(context);
     final isMine =
@@ -2144,13 +2269,15 @@ ${report['legalNotice']}
           (expense['amountMXN'] ?? expense['amount_mxn'] ?? '0').toString(),
         ) ??
         0.0;
+    final catKey = expenseCategoryKey(expense as Map);
+    final otherLabel = _otherParentName ?? 'Otro';
     return _buildExpenseItem(
       context,
       expense: expense as Map<String, dynamic>,
       title: expense['description'] ?? 'Gasto',
-      subtitle: isMine ? 'Tú pagaste' : 'Otro pagó',
+      subtitle: isMine ? 'Tú pagaste' : '$otherLabel pagó',
       amount: fmtMoney(amount, 2),
-      icon: PhosphorIconsRegular.receipt,
+      icon: _categoryIcon(catKey),
       color: isMine ? theme.colorScheme.primary : theme.colorScheme.secondary,
       evidenceFileName:
           expense['evidenceFileName'] ??
@@ -2391,25 +2518,24 @@ ${report['legalNotice']}
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final palette = AppTheme.of(context);
     final bool isMine = subtitle.startsWith('Tú');
     final String rawStatus = (expense['status'] as String? ?? 'pending').toLowerCase();
     final bool isSettled = rawStatus == 'settled';
+    final int splitPct = expenseSplitPctA(expense);
+    final bool hasReceipt = evidenceFileId != null;
 
     final String statusLabel = isSettled
         ? 'Liquidado'
         : (isMine ? 'Tú pagaste' : 'Pendiente');
 
     final Color statusColor = isSettled
-        ? (isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight)
-        : (isMine
-            ? (isDark ? AppTheme.primaryDark : AppTheme.primaryLight)
-            : (isDark ? const Color(0xFFFB923C) : const Color(0xFFEA580C)));
+        ? palette.secondary
+        : (isMine ? palette.primary : palette.amber);
 
     final Color statusBg = isSettled
-        ? (isDark ? const Color(0xFF064E3B).withValues(alpha: 0.45) : AppTheme.secondaryLight.withValues(alpha: 0.14))
-        : (isMine
-            ? (isDark ? AppTheme.primaryLight.withValues(alpha: 0.45) : AppTheme.primaryLight.withValues(alpha: 0.12))
-            : (isDark ? const Color(0xFF7C2D12).withValues(alpha: 0.45) : AppTheme.tertiaryLight.withValues(alpha: 0.14)));
+        ? palette.secondary.withValues(alpha: isDark ? 0.22 : 0.14)
+        : (isMine ? palette.primarySoft : palette.amberSoft);
 
     return Padding(
       key: ValueKey('expense-${expense['id']}'),
@@ -2445,13 +2571,13 @@ ${report['legalNotice']}
         closedBuilder: (_, openDetail) => Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: isDark ? AppTheme.surfaceDark : Colors.white,
+      color: isDark ? AppTheme.surfaceDark : palette.surface,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.br24,
         side: BorderSide(
           color: isSettled
-              ? (isDark ? const Color(0xFF065F46) : AppTheme.secondaryLight.withValues(alpha: 0.14))
-              : (isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight),
+              ? palette.secondary.withValues(alpha: isDark ? 0.45 : 0.22)
+              : palette.outline,
         ),
       ),
       child: InkWell(
@@ -2460,13 +2586,21 @@ ${report['legalNotice']}
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 10,
-                height: 10,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: isSettled ? AppTheme.secondaryLight : color,
-                  shape: BoxShape.circle,
+                  color: (isSettled ? palette.secondary : color)
+                      .withValues(alpha: isDark ? 0.18 : 0.12),
+                  borderRadius: AppRadius.br12,
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  icon,
+                  size: 20,
+                  color: isSettled ? palette.secondary : color,
                 ),
               ),
               const SizedBox(width: 12),
@@ -2484,36 +2618,64 @@ ${report['legalNotice']}
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Row(
+                    Wrap(
+                      spacing: AppSpacing.s8,
+                      runSpacing: AppSpacing.s4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            _itemSubtitleLine(expense, subtitle),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-                            ),
+                        Text(
+                          _itemSubtitleLine(expense, subtitle),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: palette.onSurfaceVariant,
                           ),
                         ),
-                        if (evidenceFileId != null) ...[
-                          const SizedBox(width: 8),
-                          AppCustomIcon(
-                            AppCustomIconId.comprobante,
-                            size: 14,
-                            color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                        if (!expenseIsPrivate(expense))
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: palette.surfaceMuted,
+                              borderRadius: AppRadius.br12,
+                            ),
+                            child: Text(
+                              '$splitPct/${100 - splitPct}',
+                              style: AppTypography.mono(
+                                fontSize: AppTypography.caption12,
+                                fontWeight: FontWeight.w600,
+                                color: palette.onSurfaceVariant,
+                              ),
+                            ),
                           ),
-                        ],
+                        if (hasReceipt)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppCustomIcon(
+                                AppCustomIconId.comprobante,
+                                size: 14,
+                                color: palette.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                'Recibo',
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.caption12,
+                                  fontWeight: FontWeight.w600,
+                                  color: palette.primary,
+                                ),
+                              ),
+                            ],
+                          ),
                         if (expense['settlementEvidenceFileId'] != null ||
-                            expense['settlement_evidence_file_id'] != null) ...[
-                          const SizedBox(width: 8),
+                            expense['settlement_evidence_file_id'] != null)
                           Icon(
                             PhosphorIconsRegular.checkCircle,
-                            size: 13,
-                            color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+                            size: 14,
+                            color: palette.secondary,
                           ),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -2527,11 +2689,7 @@ ${report['legalNotice']}
                       style: AppTypography.sans(
                         fontSize: AppTypography.caption12,
                         fontWeight: FontWeight.w600,
-                        color: isSettled
-                            ? statusColor
-                            : (isDark
-                                ? AppTheme.onSurfaceDark
-                                : AppTheme.onSurfaceLight),
+                        color: isSettled ? statusColor : palette.onSurface,
                       ),
                     ),
                   ],
