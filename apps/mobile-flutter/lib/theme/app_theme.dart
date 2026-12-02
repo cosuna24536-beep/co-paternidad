@@ -1,5 +1,6 @@
 import '../widgets/app_motion.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/theme_service.dart';
@@ -157,6 +158,15 @@ class AppTypography {
 }
 
 class AppTheme {
+  /// Estilo de barra de estado coherente con el fondo claro u oscuro.
+  static SystemUiOverlayStyle systemOverlayStyle(bool isDark) {
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+    );
+  }
+
   /// Texto sobre un relleno de color: blanco si contrasta >= 3:1, si no oscuro.
   /// La paleta de producción conserva siempre blanco para no alterar su contraste.
   static Color onColor(Color bg) {
@@ -339,6 +349,7 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: backgroundLight,
         foregroundColor: onSurfaceLight,
+        systemOverlayStyle: systemOverlayStyle(false),
         titleTextStyle: AppTypography.display(
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -491,6 +502,7 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: backgroundDark,
         foregroundColor: onSurfaceDark,
+        systemOverlayStyle: systemOverlayStyle(true),
         titleTextStyle: AppTypography.display(
           fontSize: 20,
           fontWeight: FontWeight.w700,

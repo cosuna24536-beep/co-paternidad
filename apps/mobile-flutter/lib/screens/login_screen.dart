@@ -337,7 +337,14 @@ class _LoginScreenState extends State<LoginScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.systemOverlayStyle(isDark),
+      child: PopScope(
+        canPop: !_isWaitingDeviceApproval,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && _isWaitingDeviceApproval) _cancelChallenge();
+        },
+        child: Scaffold(
       backgroundColor: isDark ? theme.scaffoldBackgroundColor : AppTheme.backgroundLight,
       body: Container(
         decoration: BoxDecoration(
@@ -461,6 +468,8 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
+        ),
+      ),
         ),
       ),
     );

@@ -69,6 +69,7 @@ class ReceiptHero extends StatelessWidget {
                       appBar: AppBar(
                         backgroundColor: Colors.transparent,
                         foregroundColor: Colors.white,
+                        systemOverlayStyle: SystemUiOverlayStyle.light,
                       ),
                       body: Center(
                         child: Hero(

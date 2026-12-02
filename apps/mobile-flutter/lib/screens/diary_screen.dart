@@ -713,6 +713,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                   appBar: AppBar(
                     backgroundColor: Colors.transparent,
                     foregroundColor: Colors.white,
+                    systemOverlayStyle: SystemUiOverlayStyle.light,
                   ),
                   body: Center(
                     child: Hero(

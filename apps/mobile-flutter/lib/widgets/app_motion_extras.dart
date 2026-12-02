@@ -201,56 +201,59 @@ class _ProgressToastState extends State<_ProgressToast>
               child: child,
             ),
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: cs.outlineVariant),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-                  child: Row(
-                    children: [
-                      Icon(widget.icon, color: cs.primary, size: 22),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: Text(
-                            widget.message,
-                            style: TextStyle(
-                              color: cs.onSurface,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
+          child: Semantics(
+            liveRegion: true,
+            child: Container(
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: cs.outlineVariant),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+                    child: Row(
+                      children: [
+                        Icon(widget.icon, color: cs.primary, size: 22),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Text(
+                              widget.message,
+                              style: TextStyle(
+                                color: cs.onSurface,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      if (widget.actionLabel != null)
-                        TextButton(
-                          style: TextButton.styleFrom(
-                            minimumSize: const Size(48, 44),
+                        if (widget.actionLabel != null)
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 44),
+                            ),
+                            onPressed: widget.onAction,
+                            child: Text(widget.actionLabel!),
                           ),
-                          onPressed: widget.onAction,
-                          child: Text(widget.actionLabel!),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                AnimatedBuilder(
-                  animation: _c,
-                  builder: (_, _) => LinearProgressIndicator(
-                    value: widget.staticProgress ?? (1 - _c.value),
-                    minHeight: 4,
-                    color: cs.primary,
-                    backgroundColor: cs.primary.withValues(alpha: 0.12),
+                  AnimatedBuilder(
+                    animation: _c,
+                    builder: (_, _) => LinearProgressIndicator(
+                      value: widget.staticProgress ?? (1 - _c.value),
+                      minHeight: 4,
+                      color: cs.primary,
+                      backgroundColor: cs.primary.withValues(alpha: 0.12),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -1,9 +1,12 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Prueba Fase 2 onboarding/login/registro en A55, local sin push). Antes: 2026-12-02 · AG (Diseño Fase 2, commit 56bc5f5).
+Última actualización: 2026-12-02 · AG (Barra de estado + botón atrás verificados en A55, local sin push). Antes: 2026-12-02 · AG (Prueba Fase 2 onboarding/login/registro en A55, commit 265e2e7).
 
 ## Locks
 - (ninguno)
+
+## Correcciones Fase 2 — Barra de estado y botón atrás (2026-12-02, AG, autorizado por Cesar, local sin push)
+Corregido `SystemUiOverlayStyle` (`AppTheme.systemOverlayStyle(isDark)` + `AnnotatedRegion` en `OnboardingScreen`, `LoginScreen` y `RegisterScreen`; `SystemUiOverlayStyle.light` en visores oscuros de `diary_screen.dart` y `receipt_hero.dart`) y navegación atrás del sistema (`PopScope` en `MainScreen` con retorno por historial de pestañas hacia Inicio + doble toque dentro de 2 s con toast `'Pulsa de nuevo para salir'` y `Semantics(liveRegion: true)`; `PopScope` en `OnboardingScreen` y `LoginScreen`). `flutter analyze` 0 issues, `flutter test` 189/189 (`test/back_navigation_and_status_bar_test.dart` 6/6). Verificado en Galaxy A55 (`RZCXB1WK7MR` vía `adb-RZCXB1WK7MR-wLGKgW._adb-tls-connect._tcp`, sesión `reviewer@coparentingmx.test` intacta): barra de estado con contraste correcto en claro/oscuro en Onboarding, Login y Registro; `keyevent 4` verificado en detalle→Gastos, Gastos→Inicio, Inicio 1 toque (aviso sin salir), Inicio doble toque <2 s (sale), reapertura en Inicio y Onboarding lámina 2→1. `0` crashes/excepciones/overflows en `logcat`. Capturas y reporte en `docs/diseno-fase2-correcciones-atras/`. Sin push, sin AAB, sin Play Console.
 
 ## Prueba Fase 2 — Onboarding, login y registro en A55 (2026-12-02, AG, autorizado por Cesar, local sin push)
 Verificado el commit `56bc5f5` en Galaxy A55 USB (`RZCXB1WK7MR`, tema claro, `font_scale 0.8`, TalkBack apagado) cerrando sesión desde Mi Perfil (`¿Cerrar sesión?` → `Salir` → `LoginScreen`), reiniciando en frío para recorrer las 5 láminas de `OnboardingScreen` + `LoginScreen` + `RegisterScreen`, y volviendo a iniciar sesión con `reviewer@coparentingmx.test` por ADB. Todas las ilustraciones e iconos Phosphor (`gift`, `arrowRight`, `at`, `lock`, `eye`, `user`, `envelope`) se ven sin cortes ni desbordes (nota menor en `RegisterScreen`: iconos de barra de estado del sistema en blanco sobre fondo crema). Sesión restaurada (`Hola, Reviewer`, `Saldo a tu favor $1,275`), `0` crashes/excepciones/`RenderFlex overflowed` en `logcat`. Capturas y detalle en `docs/diseno-fase2-onboarding-test/`. Sin push, sin AAB, sin Play Console.
