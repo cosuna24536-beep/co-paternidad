@@ -1,9 +1,16 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Diseño Fase 5: quitada paleta de colores y modo Sistema; corregido scroll de Mi Perfil y verificado en A55, local sin push). Antes: 2026-12-02 · AG (Diseño Fase 4, commit 24d42a7).
+Última actualización: 2026-12-02 · AG (Fase 6: AAB 1.2.5+59 compilado, firmado y subido directo a producción en Play Store vía API; capturas nuevas pendientes por A55 desconectado, local sin push). Antes: 2026-12-02 · AG (Diseño Fase 5, commit 8a477aa).
 
 ## Locks
 - (ninguno)
+
+## Fase 6 — Release AAB 1.2.5+59 y subida a producción Play Store (2026-12-02, AG, autorizado por Cesar, local sin push)
+- **Calidad y versión**: `flutter analyze` 0 issues (`No issues found!`), `flutter test` 200/200 en verde. `apps/mobile-flutter/pubspec.yaml` actualizado a `1.2.5+59` (`versionName 1.2.5`, `versionCode 59`).
+- **Artefactos y firma**: AAB release en `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab` (`86,756,514` bytes / `82.74 MB`, SHA-1 `B49781CC5A6993BFE37A48A1F99F242314F1913F`, SHA-256 `B00203DB3C07D4F54B5D2086A429B5082E86DC79ABFB0F60385AECED079777B0`); firma verificada con `jarsigner -verify -verbose -certs` (`jar verified.`, `CN=CoParenting MX, OU=Mobile, O=CA Solutions, L=CDMX, ST=CDMX, C=MX`, `SHA256withRSA`). APK release compilado en `apps/mobile-flutter/build/app/outputs/flutter-apk/app-release.apk` (`88,660,077` bytes / `84.55 MB`).
+- **Subida Play Store (vía API)**: ejecutado `scripts/upload_to_play_console.py` con cuenta de servicio `play-console-mcp-co-paternidad.json` (sin imprimir credenciales). `Edit ID 04031597720668701150` confirmado en track `production` (`1.2.5 (59)`, `versionCode 59`, `status: completed`, notas `es-419` guardadas en `docs/playstore/notas-v1.2.5.md`); verificado con `scripts/check_play_status.py`.
+- **Capturas (`docs/playstore/`)**: pendientes — Galaxy A55 (`RZCXB1WK7MR`) no respondió por USB (`adb devices -l` vacío) ni por Wi-Fi `192.168.1.64:5555` (conexión rechazada 10061, `mdns` vacío). Las 6 `phoneScreenshots` vigentes de la ficha permanecen intactas y el APK release está listo para capturarlas al reconectar.
+- **Pendientes NO tocados**: declaración de estado de comerciante, asociación de dominios web, y revisión R8 / borde a borde. Sin `git push`.
 
 ## Diseño Fase 5 — Quitar paleta de colores y desplazamiento de Mi Perfil (2026-12-02, AG, autorizado por Cesar, local sin push)
 - **Apariencia simplificada (`profile_screen.dart`, `theme_service.dart`, `app_palettes.dart`, `app_theme.dart`)**: eliminada la sección `'Paleta de colores'` (`_PaletteTile`, `_Swatch`), las 5 paletas alternativas (`produccion`, `menosAzul`, `verdeAzulado`, `coralCalido`, `azulSuave`, `all`, `byId`, `setPalette`) y la opción `'Sistema'` del `SegmentedButton<ThemeMode>`, dejando únicamente **Claro** y **Oscuro** sobre la paleta fija `AppPalettes.oceano`. `ThemeService.init()` migra `user_theme_mode: 'system'` a `'light'` y elimina `user_palette_id`.

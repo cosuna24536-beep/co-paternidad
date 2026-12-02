@@ -54,17 +54,17 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.4 (58)",
+                "name": "1.2.5 (59)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Sistema de Diseño Armonizado: Escala precisa de radios (12/16/24/32px), espaciados uniformes y jerarquía visual limpia.\n"
-                            "• Tipografía Numérica Tabular: Saldos financieros, curvas OMS y códigos 2FA en fuente monoespaciada de alta legibilidad.\n"
-                            "• Ficha Médica y Salud: Acceso directo desde el perfil de cada hijo/a y mejoras en vacunas y mediciones.\n"
-                            "• Estabilidad en Custodia y Tareas: Sincronización optimizada de turnos y pendientes familiares."
+                            "• Mejoras visuales en Inicio, Calendario, Gastos, Mensajes y planes.\n"
+                            "• Apariencia simplificada: elige entre tema claro y oscuro.\n"
+                            "• Desplazamiento más fluido y estable en Mi Perfil.\n"
+                            "• Corrección en balances: los gastos privados ya no afectan los saldos compartidos."
                         )
                     }
                 ]
