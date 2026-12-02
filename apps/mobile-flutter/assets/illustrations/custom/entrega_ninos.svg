@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <!-- Fondo suave parque / punto de encuentro -->
+  <ellipse cx="160" cy="152" rx="136" ry="16" fill="#EFF6FF"/>
+  <path d="M52 146 C52 126, 268 126, 268 146 Z" fill="#DBEAFE"/>
+  <!-- Arbol estilizado de fondo -->
+  <rect x="48" y="90" width="6" height="54" rx="3" fill="#3F3D56"/>
+  <circle cx="51" cy="76" r="22" fill="#D1FAE5"/>
+  <circle cx="38" cy="84" r="14" fill="#34D399" opacity="0.45"/>
+  <circle cx="64" cy="84" r="13" fill="#059669" opacity="0.25"/>
+  <!-- Banca de parque -->
+  <rect x="218" y="122" width="54" height="6" rx="3" fill="#E6E6E6"/>
+  <rect x="224" y="128" width="5" height="18" rx="2" fill="#3F3D56"/>
+  <rect x="261" y="128" width="5" height="18" rx="2" fill="#3F3D56"/>
+  <!-- Arco de conexion serena entre ambos padres -->
+  <path d="M98 44 C132 18, 188 18, 222 44" fill="none" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/>
+  <circle cx="160" cy="24" r="10" fill="#DBEAFE"/>
+  <path d="M155 24 L159 28 L166 20" fill="none" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Padre / Madre izquierda (sueter azul marca) -->
+  <circle cx="94" cy="60" r="12" fill="#D99B78"/>
+  <path d="M82 58 C82 46, 106 46, 106 58 C102 52, 86 52, 82 58 Z" fill="#2F2E41"/>
+  <path d="M77 104 C77 82, 111 82, 111 104 L108 114 L80 114 Z" fill="#1D4ED8"/>
+  <path d="M107 88 L128 100" fill="none" stroke="#D99B78" stroke-width="6" stroke-linecap="round"/>
+  <rect x="83" y="112" width="9" height="34" rx="4.5" fill="#2F2E41"/>
+  <rect x="96" y="112" width="9" height="34" rx="4.5" fill="#2F2E41"/>
+  <!-- Padre / Madre derecha (chamarra azul claro) -->
+  <circle cx="226" cy="60" r="12" fill="#C6865C"/>
+  <path d="M214 59 C213 44, 239 44, 238 59 C235 51, 217 51, 214 59 Z" fill="#2F2E41"/>
+  <path d="M238 54 C243 60, 243 70, 237 74" fill="none" stroke="#2F2E41" stroke-width="5" stroke-linecap="round"/>
+  <path d="M209 104 C209 82, 243 82, 243 104 L240 114 L212 114 Z" fill="#60A5FA"/>
+  <path d="M213 88 L192 100" fill="none" stroke="#C6865C" stroke-width="6" stroke-linecap="round"/>
+  <rect x="215" y="112" width="9" height="34" rx="4.5" fill="#3F3D56"/>
+  <rect x="228" y="112" width="9" height="34" rx="4.5" fill="#3F3D56"/>
+  <!-- Nino/a al centro con mochila ambar -->
+  <rect x="148" y="96" width="24" height="22" rx="7" fill="#F59E0B"/>
+  <circle cx="160" cy="84" r="10.5" fill="#E8B898"/>
+  <path d="M149 82 C150 71, 170 71, 171 82 C166 77, 154 77, 149 82 Z" fill="#2F2E41"/>
+  <path d="M146 118 C146 101, 174 101, 174 118 L171 124 L149 124 Z" fill="#059669"/>
+  <path d="M148 104 L131 101" fill="none" stroke="#E8B898" stroke-width="5" stroke-linecap="round"/>
+  <path d="M172 104 L189 101" fill="none" stroke="#E8B898" stroke-width="5" stroke-linecap="round"/>
+  <rect x="151" y="122" width="7" height="24" rx="3.5" fill="#2F2E41"/>
+  <rect x="162" y="122" width="7" height="24" rx="3.5" fill="#2F2E41"/>
+  <!-- Sonrisa suave -->
+  <path d="M156 87 Q160 90 164 87" fill="none" stroke="#2F2E41" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

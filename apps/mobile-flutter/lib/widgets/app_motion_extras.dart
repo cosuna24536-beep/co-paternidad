@@ -1,5 +1,6 @@
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import 'app_motion.dart';
 
@@ -69,7 +70,7 @@ class _MorphingButtonState extends State<MorphingButton> {
                   duration: d,
                   child: _done
                       ? Icon(
-                          Icons.check_rounded,
+                          PhosphorIconsBold.check,
                           key: const ValueKey('ok'),
                           color: cs.onPrimary,
                         )
@@ -101,7 +102,7 @@ VoidCallback showProgressToast(
   Duration duration = const Duration(seconds: 5),
   String? actionLabel,
   VoidCallback? onAction,
-  IconData icon = Icons.check_circle_rounded,
+  IconData icon = PhosphorIconsFill.checkCircle,
   double? staticProgress,
 }) {
   final overlay = Overlay.of(context, rootOverlay: true);

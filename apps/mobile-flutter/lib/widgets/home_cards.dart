@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../models/home_summary.dart';
 import '../theme/app_theme.dart';
 import '../utils/money.dart';
+import 'app_custom_icon.dart';
 import 'app_motion.dart';
 import 'app_motion_extras.dart';
 
@@ -127,7 +128,12 @@ class HomePriorityCard extends StatelessWidget {
                     color: heroChipBg,
                     borderRadius: AppRadius.br16,
                   ),
-                  child: Icon(PhosphorIconsRegular.arrowsLeftRight, color: heroIconColor),
+                  alignment: Alignment.center,
+                  child: AppCustomIcon(
+                    AppCustomIconId.intercambio,
+                    size: 24,
+                    color: heroIconColor,
+                  ),
                 ),
                 AppSpacing.h12,
                 Expanded(
@@ -179,12 +185,14 @@ class HomePriorityCard extends StatelessWidget {
 
 class HomeMetric {
   final IconData icon;
+  final AppCustomIconId? customIcon;
   final String label;
   final String value;
   final String detail;
   final VoidCallback onTap;
   const HomeMetric({
     required this.icon,
+    this.customIcon,
     required this.label,
     required this.value,
     required this.detail,
@@ -237,11 +245,18 @@ class HomeMetricsRow extends StatelessWidget {
                                 ? CrossAxisAlignment.start
                                 : CrossAxisAlignment.center,
                             children: [
-                              Icon(
-                                metrics[i].icon,
-                                size: 16,
-                                color: cs.primary,
-                              ),
+                              if (metrics[i].customIcon != null)
+                                AppCustomIcon(
+                                  metrics[i].customIcon!,
+                                  size: 16,
+                                  color: cs.primary,
+                                )
+                              else
+                                Icon(
+                                  metrics[i].icon,
+                                  size: 16,
+                                  color: cs.primary,
+                                ),
                               AppSpacing.h4,
                               Flexible(
                                 fit: bigText ? FlexFit.loose : FlexFit.tight,

@@ -23,6 +23,16 @@ abstract final class AppIllustrations {
   static const devices = 'devices';
   static const notifications = 'notifications';
 
+  // Escenas a medida de Fase 2
+  static const customHandover = 'custom/entrega_ninos';
+  static const customTwoHomes = 'custom/dos_casas_calendario';
+  static const customSplitExpenses = 'custom/gastos_50_50';
+  static const customSettlement = 'custom/liquidacion';
+  static const customCalmChat = 'custom/chat_sin_conflicto';
+  static const customMedicalRecord = 'custom/expediente_medico';
+  static const customGrowthLog = 'custom/bitacora_crecimiento';
+  static const customPaywall = 'custom/paywall_planes';
+
   static const all = [
     expenses,
     search,
@@ -44,6 +54,17 @@ abstract final class AppIllustrations {
     notifications,
   ];
 
+  static const custom = [
+    customHandover,
+    customTwoHomes,
+    customSplitExpenses,
+    customSettlement,
+    customCalmChat,
+    customMedicalRecord,
+    customGrowthLog,
+    customPaywall,
+  ];
+
   static const onboarding = [
     'onboarding/bienvenida',
     'onboarding/calendario_compartido',
@@ -58,21 +79,29 @@ abstract final class AppIllustrations {
 class AppIllustration extends StatelessWidget {
   final String name;
   final double height;
+  final double? width;
 
-  const AppIllustration(this.name, {super.key, this.height = 128});
+  const AppIllustration(
+    this.name, {
+    super.key,
+    this.height = 128,
+    this.width,
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return SvgPicture(
-      SvgAssetLoader(
-        AppIllustrations.path(name),
-        colorMapper: isDark ? const DarkIllustrationMapper() : null,
+    return ExcludeSemantics(
+      child: SvgPicture(
+        SvgAssetLoader(
+          AppIllustrations.path(name),
+          colorMapper: isDark ? const DarkIllustrationMapper() : null,
+        ),
+        height: height,
+        width: width ?? double.infinity,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
       ),
-      height: height,
-      width: double.infinity,
-      fit: BoxFit.contain,
-      excludeFromSemantics: true,
     );
   }
 }

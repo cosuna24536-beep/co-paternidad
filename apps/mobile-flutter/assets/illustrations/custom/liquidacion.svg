@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <ellipse cx="160" cy="152" rx="130" ry="15" fill="#EFF6FF"/>
+  <!-- Tarjetas ordenadas de cuentas cerradas -->
+  <rect x="44" y="54" width="84" height="58" rx="12" fill="#DBEAFE"/>
+  <rect x="56" y="68" width="42" height="6" rx="3" fill="#1D4ED8"/>
+  <rect x="56" y="80" width="58" height="5" rx="2.5" fill="#93C5FD"/>
+  <rect x="56" y="91" width="36" height="5" rx="2.5" fill="#93C5FD"/>
+  <rect x="192" y="54" width="84" height="58" rx="12" fill="#D1FAE5"/>
+  <rect x="204" y="68" width="42" height="6" rx="3" fill="#059669"/>
+  <rect x="204" y="80" width="58" height="5" rx="2.5" fill="#34D399"/>
+  <rect x="204" y="91" width="36" height="5" rx="2.5" fill="#34D399"/>
+  <!-- Arco de conexion -->
+  <path d="M128 83 L192 83" stroke="#1D4ED8" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
+  <!-- Sello central verde de acuerdo / liquidacion completada -->
+  <circle cx="160" cy="83" r="32" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="3"/>
+  <circle cx="160" cy="83" r="24" fill="#059669"/>
+  <path d="M149 83 L157 91 L172 75" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Dos figuras pequenas en calma abajo -->
+  <circle cx="114" cy="128" r="9" fill="#D99B78"/>
+  <path d="M100 148 C100 138, 128 138, 128 148 Z" fill="#1D4ED8"/>
+  <circle cx="206" cy="128" r="9" fill="#C6865C"/>
+  <path d="M192 148 C192 138, 220 138, 220 148 Z" fill="#60A5FA"/>
+  <!-- Destellos suaves ambar -->
+  <circle cx="160" cy="34" r="4" fill="#F59E0B"/>
+  <circle cx="140" cy="40" r="2.5" fill="#FCD34D"/>
+  <circle cx="180" cy="40" r="2.5" fill="#FCD34D"/>
+</svg>

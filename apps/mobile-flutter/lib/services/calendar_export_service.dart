@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import '../models/custody_calendar.dart';
 import 'dart:io';
@@ -280,7 +281,7 @@ class CalendarExportService {
           SnackBar(
             content: Row(
               children: [
-                Icon(Icons.check_circle_rounded, color: Colors.greenAccent),
+                Icon(PhosphorIconsFill.checkCircle, color: Colors.greenAccent),
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(

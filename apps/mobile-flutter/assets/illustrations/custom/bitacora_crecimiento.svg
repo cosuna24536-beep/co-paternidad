@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <ellipse cx="160" cy="154" rx="134" ry="14" fill="#EFF6FF"/>
+  <!-- Regla vertical de crecimiento a la izquierda -->
+  <rect x="48" y="34" width="22" height="114" rx="6" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
+  <line x1="48" y1="54" x2="58" y2="54" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="48" y1="72" x2="62" y2="72" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="48" y1="90" x2="58" y2="90" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="48" y1="108" x2="62" y2="108" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+  <line x1="48" y1="126" x2="58" y2="126" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Linea de tiempo ascendente de hitos -->
+  <path d="M88 130 C124 126, 146 98, 184 90 C214 84, 236 58, 266 50" fill="none" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+  <!-- Nodos de hitos -->
+  <circle cx="96" cy="128" r="10" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <circle cx="96" cy="128" r="4" fill="#059669"/>
+  <circle cx="158" cy="100" r="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3"/>
+  <circle cx="158" cy="100" r="5" fill="#1D4ED8"/>
+  <circle cx="222" cy="72" r="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="3"/>
+  <polygon points="222,63 224.8,69 231,69.8 226.4,74 227.6,80 222,77 216.4,80 217.6,74 213,69.8 219.2,69" fill="#F59E0B"/>
+  <!-- Tarjetas de recuerdos -->
+  <rect x="116" y="34" width="66" height="44" rx="10" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="2"/>
+  <rect x="124" y="42" width="50" height="20" rx="5" fill="#D1FAE5"/>
+  <circle cx="136" cy="52" r="5" fill="#059669"/>
+  <line x1="126" y1="69" x2="164" y2="69" stroke="#93C5FD" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Globo / celebracion suave arriba derecha -->
+  <ellipse cx="266" cy="48" rx="14" ry="17" fill="#FF6B4A" opacity="0.88"/>
+  <path d="M266 65 Q263 76 268 84" fill="none" stroke="#3F3D56" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Estrellitas -->
+  <circle cx="102" cy="54" r="3.5" fill="#FCD34D"/>
+  <circle cx="242" cy="122" r="4" fill="#60A5FA"/>
+</svg>

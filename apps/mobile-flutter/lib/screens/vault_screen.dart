@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -30,7 +31,7 @@ class VaultScreen extends StatelessWidget {
         children: [
           _buildVaultCard(
             context,
-            Icons.medical_services,
+            PhosphorIconsRegular.firstAidKit,
             'Registros médicos',
             'Vacunas, recetas y seguimiento clínico',
             theme.colorScheme.primary,
@@ -45,7 +46,7 @@ class VaultScreen extends StatelessWidget {
           ),
           _buildVaultCard(
             context,
-            Icons.school,
+            PhosphorIconsRegular.graduationCap,
             'Control escolar',
             'Avisos, pagos y seguimiento academico',
             theme.colorScheme.secondary,
@@ -58,7 +59,7 @@ class VaultScreen extends StatelessWidget {
           ),
           _buildVaultCard(
             context,
-            Icons.insert_drive_file,
+            PhosphorIconsRegular.file,
             'Documentos legales',
             'Fechas, referencias y control documental',
             theme.colorScheme.tertiary,
@@ -73,7 +74,7 @@ class VaultScreen extends StatelessWidget {
           ),
           _buildVaultCard(
             context,
-            Icons.photo_library,
+            PhosphorIconsRegular.image,
             'Diario familiar',
             'Fotos, videos y recuerdos compartidos',
             theme.colorScheme.primary,

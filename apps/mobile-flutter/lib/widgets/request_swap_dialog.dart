@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -167,7 +168,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                       color: AppTheme.primaryLight.withValues(alpha: 0.12),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.swap_horiz_rounded, color: AppTheme.primaryDark, size: 24),
+                    child: Icon(PhosphorIconsRegular.arrowsLeftRight, color: AppTheme.primaryDark, size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -219,7 +220,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_today_rounded, size: 18, color: AppTheme.primaryDark),
+                      Icon(PhosphorIconsRegular.calendar, size: 18, color: AppTheme.primaryDark),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -227,7 +228,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+                      const Icon(PhosphorIconsRegular.caretRight, size: 20, color: Colors.grey),
                     ],
                   ),
                 ),
@@ -257,7 +258,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.swap_calls_rounded, size: 18, color: AppTheme.secondaryDark),
+                      Icon(PhosphorIconsRegular.arrowsLeftRight, size: 18, color: AppTheme.secondaryDark),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -271,13 +272,13 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                       ),
                       if (_proposedDate != null)
                         IconButton(
-                          icon: const Icon(Icons.close, size: 16, color: Colors.grey),
+                          icon: const Icon(PhosphorIconsRegular.x, size: 16, color: Colors.grey),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           onPressed: () => setState(() => _proposedDate = null),
                         )
                       else
-                        const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.grey),
+                        const Icon(PhosphorIconsRegular.caretRight, size: 20, color: Colors.grey),
                     ],
                   ),
                 ),
@@ -313,7 +314,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                                   height: 12,
                                   child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFF7C3AED)),
                                 )
-                              : const Icon(Icons.auto_awesome, size: 13, color: Color(0xFF7C3AED)),
+                              : const Icon(PhosphorIconsRegular.sparkle, size: 13, color: Color(0xFF7C3AED)),
                           const SizedBox(width: 4),
                           Text(
                             _isAiPolishing ? 'Mejorando...' : 'Pulir con IA',
@@ -356,7 +357,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_outline, size: 14, color: Color(0xFF7C3AED)),
+                      const Icon(PhosphorIconsRegular.checkCircle, size: 14, color: Color(0xFF7C3AED)),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -380,7 +381,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                 ),
                 child: const Row(
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: Colors.amber),
+                    Icon(PhosphorIconsRegular.info, size: 16, color: Colors.amber),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(

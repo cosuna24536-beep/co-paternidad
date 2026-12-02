@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="60" fill="#DBEAFE"/>
+  <!-- Hombros / playera azul marca -->
+  <path d="M22 114 C24 88, 96 88, 98 114 Z" fill="#1D4ED8"/>
+  <path d="M48 90 Q60 98 72 90" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <!-- Cuello -->
+  <rect x="52" y="72" width="16" height="18" rx="7" fill="#D99B78"/>
+  <!-- Rostro -->
+  <circle cx="60" cy="52" r="24" fill="#D99B78"/>
+  <!-- Cabello corto calido -->
+  <path d="M36 49 C36 28, 84 28, 84 49 C78 39, 42 39, 36 49 Z" fill="#2F2E41"/>
+  <!-- Ojos y sonrisa serena -->
+  <circle cx="51" cy="53" r="2.6" fill="#2F2E41"/>
+  <circle cx="69" cy="53" r="2.6" fill="#2F2E41"/>
+  <path d="M53 63 Q60 68 67 63" fill="none" stroke="#2F2E41" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

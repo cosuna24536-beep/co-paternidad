@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:coparenting_flutter/widgets/app_motion_extras.dart';
 
 Widget _wrap(Widget c, {bool reduce = false}) => MaterialApp(
@@ -37,7 +38,7 @@ void main() {
     valid = true;
     await t.tap(find.text('Guardar gasto'));
     await t.pump(const Duration(milliseconds: 400));
-    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byIcon(PhosphorIconsBold.check), findsOneWidget);
     await t.pump(const Duration(milliseconds: 400));
     expect(completed, 1);
   });

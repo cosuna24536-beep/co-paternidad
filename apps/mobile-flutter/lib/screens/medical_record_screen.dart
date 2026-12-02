@@ -1,3 +1,4 @@
+import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
@@ -49,10 +50,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   };
 
   static const _recordTypeIcons = {
-    'receta': (Icons.receipt_long, Colors.blue),
-    'cita': (Icons.event, Colors.purple),
-    'diagnostico': (Icons.local_hospital, Colors.red),
-    'otro': (Icons.folder_open, Colors.grey),
+    'receta': (PhosphorIconsRegular.receipt, Colors.blue),
+    'cita': (PhosphorIconsRegular.calendar, Colors.purple),
+    'diagnostico': (PhosphorIconsRegular.firstAid, Colors.red),
+    'otro': (PhosphorIconsRegular.folderOpen, Colors.grey),
   };
 
   @override
@@ -363,7 +364,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       setS(() => attachment = picked);
                     }
                   },
-                  icon: const Icon(Icons.attach_file),
+                  icon: const Icon(PhosphorIconsRegular.paperclip),
                   label: Text(
                     attachment == null
                         ? 'Adjuntar archivo'
@@ -483,7 +484,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   child: InputDecorator(
                     decoration: const InputDecoration(
                       labelText: 'Fecha de Medición',
-                      suffixIcon: Icon(Icons.calendar_today, size: 18),
+                      suffixIcon: Icon(PhosphorIconsRegular.calendar, size: 18),
                     ),
                     child: Text(_formatDate(measurementDate)),
                   ),
@@ -619,7 +620,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       color: AppTheme.errorColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.emergency_rounded, color: AppTheme.errorColor, size: 26),
+                    child: Icon(PhosphorIconsRegular.siren, color: AppTheme.errorColor, size: 26),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -661,7 +662,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.warning_amber_rounded, size: 18, color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight),
+                                Icon(PhosphorIconsRegular.warning, size: 18, color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight),
                                 const SizedBox(width: 8),
                                 Text(
                                   'Alergias Conocidas',
@@ -695,7 +696,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           children: [
                             Row(
                               children: [
-                                Icon(Icons.vaccines, size: 18, color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
+                                Icon(PhosphorIconsRegular.syringe, size: 18, color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
                                 const SizedBox(width: 8),
                                 Text(
                                   'Historial de Vacunación',
@@ -760,7 +761,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ),
               const SizedBox(height: 16),
               ElevatedButton.icon(
-                icon: const Icon(Icons.share, size: 18),
+                icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 18),
                 label: const Text('Compartir Ficha con Pediatra / Escuela'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
@@ -814,7 +815,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
     if (_noFamily) {
       return _buildEmptyState(
-        icon: Icons.family_restroom,
+        icon: PhosphorIconsRegular.usersThree,
         title: 'Sin familia registrada',
         body:
             'Crea o únete a una familia en Ajustes de Familia para usar este módulo.',
@@ -827,7 +828,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
     if (_noChild) {
       return _buildEmptyState(
-        icon: Icons.child_care,
+        icon: PhosphorIconsRegular.baby,
         title: 'Sin hijos registrados',
         body: 'Agrega a tu hijo/a para poder registrar su expediente médico.',
         actionLabel: 'Agregar hijo/a',
@@ -866,30 +867,30 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           tabAlignment: TabAlignment.start,
           dividerColor: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
           tabs: const [
-            Tab(icon: Icon(Icons.dashboard_outlined, size: 18), text: 'Resumen'),
+            Tab(icon: Icon(PhosphorIconsRegular.squaresFour, size: 18), text: 'Resumen'),
             Tab(
-              icon: Icon(Icons.warning_amber_rounded, size: 18),
+              icon: Icon(PhosphorIconsRegular.warning, size: 18),
               text: 'Alergias',
             ),
-            Tab(icon: Icon(Icons.vaccines, size: 18), text: 'Vacunas'),
-            Tab(icon: Icon(Icons.receipt_long, size: 18), text: 'Registros'),
-            Tab(icon: Icon(Icons.straighten_rounded, size: 18), text: 'Crecimiento'),
+            Tab(icon: Icon(PhosphorIconsRegular.syringe, size: 18), text: 'Vacunas'),
+            Tab(icon: Icon(PhosphorIconsRegular.receipt, size: 18), text: 'Registros'),
+            Tab(icon: Icon(PhosphorIconsRegular.ruler, size: 18), text: 'Crecimiento'),
           ],
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.medical_services_outlined, color: AppTheme.errorColor),
+            icon: Icon(PhosphorIconsRegular.firstAidKit, color: AppTheme.errorColor),
             tooltip: 'Ficha de Emergencia',
             onPressed: _showEmergencyMedicalCard,
           ),
           IconButton(
-            icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
+            icon: Icon(PhosphorIconsRegular.arrowsClockwise, color: theme.colorScheme.onSurface),
             tooltip: 'Actualizar',
             onPressed: _loadMedical,
           ),
           IconButton(
             icon: Icon(
-              Icons.notifications_outlined,
+              PhosphorIconsRegular.bell,
               color: theme.colorScheme.onSurface,
             ),
             onPressed: () => openActivityCenter(context),
@@ -900,7 +901,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               child: DropdownButton<String>(
                 value: _selectedChildId,
                 underline: const SizedBox.shrink(),
-                icon: const Icon(Icons.arrow_drop_down),
+                icon: const Icon(PhosphorIconsRegular.caretDown),
                 items: _children.map((c) {
                   return DropdownMenuItem<String>(
                     value: c['id'] as String,
@@ -958,7 +959,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           }
         },
         backgroundColor: theme.colorScheme.primary,
-        child: Icon(Icons.add, color: theme.colorScheme.onPrimary),
+        child: Icon(PhosphorIconsRegular.plus, color: theme.colorScheme.onPrimary),
       ),
     );
   }
@@ -1087,6 +1088,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: AppIllustration(
+                    AppIllustrations.customMedicalRecord,
+                    height: 92,
+                  ),
+                ),
                 Row(
                   children: [
                     Container(
@@ -1095,10 +1103,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                         color: theme.colorScheme.primary.withValues(alpha: 0.1),
                         borderRadius: AppRadius.br12,
                       ),
-                      child: Icon(
-                        Icons.medical_information_outlined,
+                      child: AppCustomIcon(
+                        AppCustomIconId.hitoMedico,
                         color: theme.colorScheme.primary,
-                        size: 18,
+                        size: 20,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1173,7 +1181,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             children: [
               Expanded(
                 child: _buildQuickTile(
-                  Icons.contacts_outlined,
+                  PhosphorIconsRegular.addressBook,
                   'Contactos',
                   'Registros',
                   isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
@@ -1185,7 +1193,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               const SizedBox(width: 8),
               Expanded(
                 child: _buildQuickTile(
-                  Icons.description_outlined,
+                  PhosphorIconsRegular.fileText,
                   'Legales',
                   'Registros',
                   const Color(0xFF006C49),
@@ -1202,7 +1210,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               const SizedBox(width: 8),
               Expanded(
                 child: _buildQuickTile(
-                  Icons.event_available_outlined,
+                  PhosphorIconsRegular.calendarCheck,
                   'Calendario',
                   'Citas',
                   const Color(0xFF825100),
@@ -1315,7 +1323,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildTabEmpty(
         'Sin alergias registradas',
         'Registra alergias conocidas para mantener al co-padre/madre informado/a.',
-        icon: Icons.warning_amber_rounded,
+        icon: PhosphorIconsRegular.warning,
         actionLabel: 'Registrar alergia',
         onActionPressed: _showAddAllergyDialog,
       );
@@ -1342,7 +1350,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             child: ListTile(
               leading: CircleAvatar(
                 backgroundColor: color.withValues(alpha: 0.1),
-                child: Icon(Icons.warning_amber_rounded, color: color),
+                child: Icon(PhosphorIconsRegular.warning, color: color),
               ),
               title: Text(
                 a['name'] as String? ?? '',
@@ -1386,7 +1394,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               isThreeLine: true,
               trailing: IconButton(
                 icon: Icon(
-                  Icons.delete_outline,
+                  PhosphorIconsRegular.trash,
                   color: isDark ? Colors.grey.shade400 : Colors.grey,
                 ),
                 onPressed: () => _deleteEntry('allergies', a['id'] as String),
@@ -1404,7 +1412,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildTabEmpty(
         'Sin vacunas registradas',
         'Lleva el registro de la cartilla de vacunación de tu hijo/a.',
-        icon: Icons.vaccines_outlined,
+        icon: PhosphorIconsRegular.syringe,
         actionLabel: 'Registrar vacuna',
         onActionPressed: _showAddVaccineDialog,
       );
@@ -1431,7 +1439,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             child: ListTile(
               leading: CircleAvatar(
                 backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
-                child: Icon(Icons.vaccines, color: theme.colorScheme.primary),
+                child: Icon(PhosphorIconsRegular.syringe, color: theme.colorScheme.primary),
               ),
               title: Text(
                 v['vaccine_name'] as String? ?? '',
@@ -1448,7 +1456,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     Row(
                       children: [
                         const Icon(
-                          Icons.check_circle_outline,
+                          PhosphorIconsRegular.checkCircle,
                           size: 14,
                           color: Colors.green,
                         ),
@@ -1466,7 +1474,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     Row(
                       children: [
                         const Icon(
-                          Icons.schedule,
+                          PhosphorIconsRegular.clock,
                           size: 14,
                           color: Colors.orange,
                         ),
@@ -1493,7 +1501,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               isThreeLine: true,
               trailing: IconButton(
                 icon: Icon(
-                  Icons.delete_outline,
+                  PhosphorIconsRegular.trash,
                   color: isDark ? Colors.grey.shade400 : Colors.grey,
                 ),
                 onPressed: () => _deleteEntry('vaccines', v['id'] as String),
@@ -1511,7 +1519,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildTabEmpty(
         'Sin registros médicos',
         'Agrega citas, recetas o diagnósticos para compartirlos con el co-padre/madre.',
-        icon: Icons.medical_information_outlined,
+        icon: PhosphorIconsRegular.firstAidKit,
         actionLabel: 'Agregar registro médico',
         onActionPressed: _showAddRecordDialog,
       );
@@ -1525,7 +1533,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         final r = _records[i] as Map<String, dynamic>;
         final type = r['record_type'] as String? ?? 'otro';
         final (icon, color) =
-            _recordTypeIcons[type] ?? (Icons.folder_open, Colors.grey);
+            _recordTypeIcons[type] ?? (PhosphorIconsRegular.folderOpen, Colors.grey);
         final date = _formatDate(r['record_date'] as String?);
         return Card(
           margin: const EdgeInsets.only(bottom: AppSpacing.s16),
@@ -1556,7 +1564,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 Row(
                   children: [
                     Icon(
-                      Icons.calendar_today,
+                      PhosphorIconsRegular.calendar,
                       size: 13,
                       color: isDark ? AppTheme.onSurfaceVariantDark : Colors.grey,
                     ),
@@ -1574,7 +1582,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   Row(
                     children: [
                       Icon(
-                        Icons.person_outline,
+                        PhosphorIconsRegular.user,
                         size: 13,
                         color: isDark ? AppTheme.onSurfaceVariantDark : Colors.grey,
                       ),
@@ -1605,7 +1613,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     child: Row(
                       children: [
                         Icon(
-                          Icons.attach_file,
+                          PhosphorIconsRegular.paperclip,
                           size: 13,
                           color: isDark ? theme.colorScheme.primary : AppTheme.primaryLight,
                         ),
@@ -1631,7 +1639,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             isThreeLine: true,
             trailing: IconButton(
               icon: Icon(
-                Icons.delete_outline,
+                PhosphorIconsRegular.trash,
                 color: isDark ? Colors.grey.shade400 : Colors.grey,
               ),
               onPressed: () => _deleteEntry('records', r['id'] as String),
@@ -1673,7 +1681,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       return _buildTabEmpty(
         'Sin registros de crecimiento',
         'Registra la estatura y peso de tu hijo/a en cada consulta médica para visualizar su evolución.',
-        icon: Icons.straighten_outlined,
+        icon: PhosphorIconsRegular.ruler,
         actionLabel: 'Registrar medición',
         onActionPressed: _showAddGrowthDialog,
       );
@@ -1831,7 +1839,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                     color: AppTheme.secondaryDark.withValues(alpha: 0.12),
                                     borderRadius: AppRadius.br12,
                                   ),
-                                  child: Icon(Icons.show_chart_rounded, color: AppTheme.secondaryDark, size: 18),
+                                  child: Icon(PhosphorIconsRegular.chartLineUp, color: AppTheme.secondaryDark, size: 18),
                                 ),
                                 const SizedBox(width: 8),
                                 Flexible(
@@ -1993,7 +2001,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: (isDark ? AppTheme.primaryDark : AppTheme.primaryLight).withValues(alpha: 0.12),
-                  child: Icon(Icons.straighten_rounded, color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight, size: 20),
+                  child: Icon(PhosphorIconsRegular.ruler, color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight, size: 20),
                 ),
                 title: Text(
                   [h, w].where((s) => s != null).join(' · '),
@@ -2022,7 +2030,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   ],
                 ),
                 trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline, size: 20, color: Colors.grey),
+                  icon: const Icon(PhosphorIconsRegular.trash, size: 20, color: Colors.grey),
                   onPressed: () => _deleteEntry('growth', item['id'] as String),
                 ),
               ),
@@ -2036,7 +2044,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   Widget _buildTabEmpty(
     String title,
     String body, {
-    IconData icon = Icons.folder_open_outlined,
+    IconData icon = PhosphorIconsRegular.folderOpen,
     String? actionLabel,
     VoidCallback? onActionPressed,
   }) {
@@ -2089,7 +2097,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         child: SingleChildScrollView(
           child: EmptyStateCard(
             icon: icon,
-            illustration: icon == Icons.family_restroom
+            illustration: icon == PhosphorIconsRegular.usersThree
                 ? AppIllustrations.family
                 : AppIllustrations.children,
             title: title,

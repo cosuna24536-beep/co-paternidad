@@ -7,6 +7,7 @@ import '../services/haptic_feedback_service.dart';
 import 'package:image_picker/image_picker.dart';
 import '../models/expense_logic.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_custom_icon.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
 
@@ -535,7 +536,19 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     onChanged: (v) => setState(() => _childId = v),
                   ),
                 AppSpacing.v24,
-                label(sug ? 'Foto del producto' : 'Comprobante'),
+                Row(
+                  children: [
+                    AppCustomIcon(
+                      AppCustomIconId.comprobante,
+                      size: 18,
+                      color: theme.colorScheme.primary,
+                    ),
+                    AppSpacing.h8,
+                    Expanded(
+                      child: label(sug ? 'Foto del producto' : 'Comprobante'),
+                    ),
+                  ],
+                ),
                 _ReceiptStep(
                   suggestion: sug,
                   fileName: _fileName,

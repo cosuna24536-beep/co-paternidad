@@ -1,4 +1,6 @@
+import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
+import '../widgets/family_avatar.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
 import 'dart:io';
@@ -218,7 +220,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                       actions: [
                         IconButton(
                           icon: Icon(
-                            Icons.refresh,
+                            PhosphorIconsRegular.arrowsClockwise,
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                           tooltip: 'Actualizar',
@@ -226,24 +228,19 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         ),
                         IconButton(
                           icon: Icon(
-                            Icons.search,
+                            PhosphorIconsRegular.magnifyingGlass,
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
                           onPressed: _showSearchDialog,
                         ),
                         Padding(
                           padding: const EdgeInsets.only(right: 16),
-                          child: CircleAvatar(
-                            radius: 16,
-                            backgroundColor: theme.colorScheme.primaryContainer,
-                            child: Text(
-                              userInitial,
-                              style: TextStyle(
-                                color: theme.colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
+                          child: FamilyAvatar(
+                            variant: FamilyAvatarVariant.forAdult(
+                              seed: authService.currentUser?.id ?? userInitial,
                             ),
+                            radius: 16,
+                            photoUrl: authService.currentUser?.photoUrl,
                           ),
                         ),
                       ],
@@ -264,6 +261,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: AppSpacing.s12),
+                              child: AppIllustration(
+                                AppIllustrations.customGrowthLog,
+                                height: 108,
+                              ),
+                            ),
                             Row(
                               children: [
                                 Container(
@@ -273,9 +277,10 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                     color: theme.colorScheme.primary.withValues(alpha: 0.12),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(
-                                    Icons.auto_stories_rounded,
-                                    size: 20,
+                                  alignment: Alignment.center,
+                                  child: AppCustomIcon(
+                                    AppCustomIconId.hitoCrecimiento,
+                                    size: 22,
                                     color: theme.colorScheme.primary,
                                   ),
                                 ),
@@ -325,7 +330,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                               ElevatedButton.icon(
                                 onPressed: _showAddPostBottomSheet,
                                 icon: const Icon(
-                                  Icons.add_a_photo_outlined,
+                                  PhosphorIconsRegular.camera,
                                   size: 20,
                                   color: Colors.white,
                                 ),
@@ -387,7 +392,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   visiblePosts.isEmpty
                       ? SliverToBoxAdapter(
                           child: EmptyStateCard(
-                            icon: Icons.photo_library_outlined,
+                            icon: PhosphorIconsRegular.image,
                             illustration: _searchQuery.isEmpty ? AppIllustrations.diary : AppIllustrations.search,
                             title: _searchQuery.isEmpty
                                 ? 'No hay recuerdos aún'
@@ -669,8 +674,8 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                   child: IconButton(
                     icon: Icon(
                       _videoController!.value.isPlaying
-                          ? Icons.pause_circle_filled
-                          : Icons.play_circle_filled,
+                          ? PhosphorIconsFill.pauseCircle
+                          : PhosphorIconsFill.playCircle,
                       color: Colors.white.withAlpha(204),
                       size: 50,
                     ),
@@ -747,7 +752,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
             top: 12,
             right: 12,
             child: Icon(
-              Icons.format_quote_rounded,
+              PhosphorIconsRegular.quotes,
               size: 48,
               color: theme.colorScheme.secondary.withAlpha(25),
             ),
@@ -902,8 +907,8 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                                   curve: Curves.easeOutBack,
                                   child: Icon(
                                     _isLiked
-                                        ? Icons.favorite_rounded
-                                        : Icons.favorite_border_rounded,
+                                        ? PhosphorIconsFill.heart
+                                        : PhosphorIconsRegular.heart,
                                     size: 20,
                                     color: _isLiked
                                         ? AppTheme.errorColor
@@ -940,7 +945,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                               vertical: 4,
                             ),
                             child: Icon(
-                              Icons.share_outlined,
+                              PhosphorIconsRegular.shareNetwork,
                               size: 20,
                               color: theme.colorScheme.outline,
                             ),
@@ -1084,8 +1089,8 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           children: [
                             Icon(
                               _isLiked
-                                  ? Icons.favorite
-                                  : Icons.favorite_border_rounded,
+                                  ? PhosphorIconsFill.heart
+                                  : PhosphorIconsRegular.heart,
                               size: 20,
                               color: _isLiked
                                   ? AppTheme.errorColor
@@ -1121,7 +1126,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                           vertical: 4,
                         ),
                         child: Icon(
-                          Icons.share_outlined,
+                          PhosphorIconsRegular.shareNetwork,
                           size: 20,
                           color: theme.colorScheme.outline,
                         ),
@@ -1345,7 +1350,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.attach_file),
+                  const Icon(PhosphorIconsRegular.paperclip),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -1355,7 +1360,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(PhosphorIconsRegular.x),
                     onPressed: () => setState(() => _selectedMedia = null),
                   ),
                 ],
@@ -1369,7 +1374,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               IconButton(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.camera_alt_outlined,
+                  PhosphorIconsRegular.camera,
                   size: 20,
                   color: Theme.of(context).colorScheme.primary,
                 ),
@@ -1381,7 +1386,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               IconButton(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.videocam_outlined,
+                  PhosphorIconsRegular.videoCamera,
                   size: 20,
                   color: Theme.of(context).colorScheme.primary,
                 ),
@@ -1393,7 +1398,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               IconButton(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.photo_library_outlined,
+                  PhosphorIconsRegular.image,
                   size: 20,
                   color: Theme.of(context).colorScheme.primary,
                 ),
@@ -1405,7 +1410,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               IconButton(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  Icons.video_library_outlined,
+                  PhosphorIconsRegular.filmSlate,
                   size: 20,
                   color: Theme.of(context).colorScheme.primary,
                 ),

@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_illustration.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -89,7 +90,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                     color: AppTheme.tertiaryDark.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.beach_access_rounded, color: AppTheme.tertiaryDark, size: 20),
+                  child: Icon(PhosphorIconsRegular.umbrella, color: AppTheme.tertiaryDark, size: 20),
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -319,7 +320,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
         actions: [
           IconButton(
             tooltip: 'Actualizar',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(PhosphorIconsRegular.arrowsClockwise),
             onPressed: _loadHolidays,
           ),
         ],
@@ -340,7 +341,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
                     child: EmptyStateCard(
-                      icon: Icons.beach_access_rounded,
+                      icon: PhosphorIconsRegular.umbrella,
                       illustration: AppIllustrations.holidays,
                       title: 'Sin períodos vacacionales',
                       description: 'Agrega temporadas de vacaciones, Semana Santa o Navidad para definir turnos prioritarios de convivencia.',
@@ -385,7 +386,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                                   color: AppTheme.tertiaryDark.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: Icon(Icons.beach_access_rounded, size: 18, color: AppTheme.tertiaryDark),
+                                child: Icon(PhosphorIconsRegular.umbrella, size: 18, color: AppTheme.tertiaryDark),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -408,7 +409,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Colors.grey),
+                                icon: const Icon(PhosphorIconsRegular.trash, size: 20, color: Colors.grey),
                                 onPressed: () => _deleteHoliday(item['id']),
                               ),
                             ],
@@ -422,7 +423,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                             ),
                             child: Row(
                               children: [
-                                Icon(Icons.person_pin_circle_rounded, size: 15, color: AppTheme.tertiaryLight),
+                                Icon(PhosphorIconsRegular.userCircle, size: 15, color: AppTheme.tertiaryLight),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
@@ -449,7 +450,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
         onPressed: _showAddHolidayDialog,
         backgroundColor: AppTheme.primaryLight,
         foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
+        icon: const Icon(PhosphorIconsRegular.plus),
         label: Text(
           'Nuevo Período',
           style: AppTypography.sans(fontWeight: FontWeight.bold),

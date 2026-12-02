@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <ellipse cx="160" cy="154" rx="126" ry="13" fill="#EFF6FF"/>
+  <!-- Balanza equilibrada de fondo -->
+  <rect x="157" y="42" width="6" height="104" rx="3" fill="#3F3D56"/>
+  <rect x="124" y="140" width="72" height="8" rx="4" fill="#2F2E41"/>
+  <line x1="82" y1="54" x2="238" y2="54" stroke="#1D4ED8" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="160" cy="54" r="7" fill="#F59E0B"/>
+  <!-- Plato izquierdo: mitad azul 50% -->
+  <line x1="88" y1="54" x2="72" y2="96" stroke="#93C5FD" stroke-width="2"/>
+  <line x1="88" y1="54" x2="104" y2="96" stroke="#93C5FD" stroke-width="2"/>
+  <path d="M62 96 L114 96 C110 110, 66 110, 62 96 Z" fill="#1D4ED8"/>
+  <circle cx="88" cy="84" r="10" fill="#DBEAFE"/>
+  <!-- Plato derecho: mitad verde 50% -->
+  <line x1="232" y1="54" x2="216" y2="96" stroke="#93C5FD" stroke-width="2"/>
+  <line x1="232" y1="54" x2="248" y2="96" stroke="#93C5FD" stroke-width="2"/>
+  <path d="M206 96 L258 96 C254 110, 210 110, 206 96 Z" fill="#059669"/>
+  <circle cx="232" cy="84" r="10" fill="#D1FAE5"/>
+  <!-- Pastel central 50/50 -->
+  <circle cx="160" cy="96" r="28" fill="#FFFFFF" stroke="#E6E6E6" stroke-width="2"/>
+  <path d="M160 68 A28 28 0 0 0 160 124 Z" fill="#1D4ED8"/>
+  <path d="M160 68 A28 28 0 0 1 160 124 Z" fill="#34D399"/>
+  <circle cx="160" cy="96" r="10" fill="#FFFFFF"/>
+  <!-- Comprobante flotante con palomita -->
+  <rect x="220" y="106" width="52" height="44" rx="8" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="2"/>
+  <line x1="230" y1="120" x2="262" y2="120" stroke="#93C5FD" stroke-width="3" stroke-linecap="round"/>
+  <line x1="230" y1="130" x2="254" y2="130" stroke="#E6E6E6" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="266" cy="112" r="9" fill="#059669"/>
+  <path d="M262 112 L265 115 L271 109" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

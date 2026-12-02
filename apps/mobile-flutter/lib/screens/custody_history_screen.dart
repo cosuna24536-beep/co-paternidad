@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_illustration.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -132,7 +133,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         actions: [
           IconButton(
             tooltip: 'Actualizar',
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(PhosphorIconsRegular.arrowsClockwise),
             onPressed: _loadHistory,
           ),
         ],
@@ -141,8 +142,8 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
           labelStyle: AppTypography.sans(fontWeight: FontWeight.bold, fontSize: 14),
           indicatorColor: theme.colorScheme.primary,
           tabs: const [
-            Tab(icon: Icon(Icons.swap_horiz_rounded, size: 20), text: 'Intercambios'),
-            Tab(icon: Icon(Icons.pin_drop_rounded, size: 20), text: 'Entregas'),
+            Tab(icon: Icon(PhosphorIconsRegular.arrowsLeftRight, size: 20), text: 'Intercambios'),
+            Tab(icon: Icon(PhosphorIconsRegular.mapPin, size: 20), text: 'Entregas'),
           ],
         ),
       ),
@@ -177,7 +178,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
         onPressed: _isExporting ? null : _exportPdfReport,
         backgroundColor: AppTheme.primaryLight,
         foregroundColor: Colors.white,
-        icon: const Icon(Icons.description_rounded, size: 20),
+        icon: const Icon(PhosphorIconsRegular.fileText, size: 20),
         label: Text(
           _isExporting ? 'Generando...' : 'Exportar Expediente PDF',
           style: AppTypography.sans(fontWeight: FontWeight.bold),
@@ -269,7 +270,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 96),
                     child: EmptyStateCard(
-                      icon: Icons.swap_horiz_rounded,
+                      icon: PhosphorIconsRegular.arrowsLeftRight,
                       illustration: AppIllustrations.swaps,
                       title: 'Sin intercambios registrados',
                       description: 'No hay solicitudes de intercambio que coincidan con el filtro seleccionado.',
@@ -311,7 +312,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                   child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 96),
                     child: EmptyStateCard(
-                      icon: Icons.pin_drop_rounded,
+                      icon: PhosphorIconsRegular.mapPin,
                       illustration: AppIllustrations.checkins,
                       title: 'Sin registros de entrega',
                       description: 'No hay marcas de llegada o recepción registradas con el filtro actual.',
@@ -443,14 +444,14 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.verified_outlined, size: 12, color: AppTheme.secondaryDark),
+                    Icon(PhosphorIconsRegular.sealCheck, size: 12, color: AppTheme.secondaryDark),
                     const SizedBox(width: 4),
                     Text(
                       'Firma SHA-256: ${hash.substring(0, 14)}...',
                       style: GoogleFonts.jetBrainsMono(fontSize: 12, color: (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
                     ),
                     const SizedBox(width: 4),
-                    Icon(Icons.copy_outlined, size: 11, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+                    Icon(PhosphorIconsRegular.copy, size: 11, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                   ],
                 ),
               ),
@@ -517,7 +518,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(Icons.pin_drop_rounded, size: 16, color: AppTheme.primaryLight),
+              Icon(PhosphorIconsRegular.mapPin, size: 16, color: AppTheme.primaryLight),
               const SizedBox(width: 8),
               Text('Llegada: ${formatDt(checkinTime)}', style: AppTypography.sans(fontSize: 12, fontWeight: FontWeight.w600)),
             ],
@@ -526,7 +527,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
           Row(
             children: [
               Icon(
-                isConfirmed ? Icons.check_circle_rounded : Icons.schedule_rounded,
+                isConfirmed ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.clock,
                 size: 16,
                 color: isConfirmed ? AppTheme.secondaryDark : Colors.grey,
               ),

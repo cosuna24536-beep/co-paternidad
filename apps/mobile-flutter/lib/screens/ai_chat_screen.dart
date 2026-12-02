@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../widgets/typing_indicator.dart';
 import 'package:flutter/services.dart';
@@ -56,9 +57,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
     ),
   ];
   static const _healthShortcuts = [
-    ('Registrar síntoma', 'symptom', Icons.thermostat_outlined),
-    ('Registrar cita', 'appointment', Icons.event_available_outlined),
-    ('Registrar medicamento', 'medication', Icons.medication_outlined),
+    ('Registrar síntoma', 'symptom', PhosphorIconsRegular.thermometer),
+    ('Registrar cita', 'appointment', PhosphorIconsRegular.calendarCheck),
+    ('Registrar medicamento', 'medication', PhosphorIconsRegular.pill),
   ];
 
   Future<void> _registerHealth(String kind) async {
@@ -154,7 +155,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     );
                   } catch (_) {}
                 },
-                icon: const Icon(Icons.privacy_tip_outlined),
+                icon: const Icon(PhosphorIconsRegular.shieldCheck),
                 label: const Text('Leer aviso de privacidad'),
               ),
             ],
@@ -311,7 +312,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                Icons.auto_awesome,
+                PhosphorIconsRegular.sparkle,
                 color: AppTheme.primaryLight,
                 size: 24,
               ),
@@ -348,7 +349,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.workspace_premium,
+                    PhosphorIconsRegular.crown,
                     color: AppTheme.primaryLight,
                     size: 20,
                   ),
@@ -568,7 +569,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
         actions: [
           IconButton(
             icon: Icon(
-              isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
+              isDark ? PhosphorIconsRegular.sun : PhosphorIconsRegular.moon,
               color: isDark ? Colors.amber : AppTheme.onSurfaceVariantLight,
             ),
             tooltip: 'Cambiar tema claro/oscuro',
@@ -580,7 +581,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
           if (_messages.length > 1)
             IconButton(
               icon: Icon(
-                Icons.restart_alt_rounded,
+                PhosphorIconsRegular.arrowCounterClockwise,
                 color: isDark
                     ? AppTheme.onSurfaceVariantDark
                     : AppTheme.onSurfaceVariantLight,
@@ -595,7 +596,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
             ),
           IconButton(
             icon: Icon(
-              Icons.notifications_outlined,
+              PhosphorIconsRegular.bell,
               color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
             tooltip: 'Centro de actividad',
@@ -623,7 +624,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.auto_awesome,
+                    PhosphorIconsRegular.sparkle,
                     size: 15,
                     color: (_remainingTrialCalls ?? 0) > 2
                         ? (isDark
@@ -874,7 +875,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                           backgroundColor: theme.colorScheme.primary,
                           radius: 22,
                           child: Icon(
-                            Icons.send_rounded,
+                            PhosphorIconsRegular.paperPlaneRight,
                             color: theme.colorScheme.onPrimary,
                             size: 20,
                           ),
@@ -913,7 +914,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
           Row(
             children: [
               Icon(
-                Icons.event_available,
+                PhosphorIconsRegular.calendarCheck,
                 color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                 size: 18,
               ),
@@ -929,17 +930,17 @@ class _AiChatScreenState extends State<AiChatScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          _proposalRow(Icons.title, proposal['title'] as String? ?? '', isDark),
+          _proposalRow(PhosphorIconsRegular.textT, proposal['title'] as String? ?? '', isDark),
           _proposalRow(
-            Icons.calendar_today,
+            PhosphorIconsRegular.calendar,
             _formatDate(proposal['date'] as String? ?? ''),
             isDark,
           ),
           if (proposal['time'] != null)
-            _proposalRow(Icons.access_time, proposal['time'] as String, isDark),
+            _proposalRow(PhosphorIconsRegular.clock, proposal['time'] as String, isDark),
           if (proposal['location'] != null)
             _proposalRow(
-              Icons.location_on,
+              PhosphorIconsRegular.mapPin,
               proposal['location'] as String,
               isDark,
             ),
@@ -947,7 +948,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              icon: const Icon(Icons.check_circle, size: 18),
+              icon: const Icon(PhosphorIconsFill.checkCircle, size: 18),
               label: const Text('Confirmar y Agendar'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.secondaryLight,
@@ -1123,7 +1124,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.send_rounded,
+                            PhosphorIconsRegular.paperPlaneRight,
                             size: 13,
                             color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                           ),
@@ -1165,7 +1166,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.copy_rounded,
+                            PhosphorIconsRegular.copy,
                             size: 13,
                             color: isDark
                                 ? AppTheme.onSurfaceVariantDark

@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../models/expense_logic.dart';
 import '../services/family_service.dart';
 import '../theme/app_theme.dart';
+import 'app_custom_icon.dart';
 
 Future<({String name, Uint8List bytes})?> _pickReceipt(String source) async {
   if (source == 'file') {
@@ -86,7 +87,11 @@ Future<Map<String, dynamic>?> pickExpenseWithoutReceipt(
           for (final e in candidates)
             ListTile(
               minTileHeight: 56,
-              leading: const Icon(PhosphorIconsRegular.receipt),
+              leading: AppCustomIcon(
+                AppCustomIconId.comprobante,
+                size: 22,
+                color: Theme.of(ctx).colorScheme.primary,
+              ),
               title: Text((e['description'] ?? 'Gasto').toString()),
               subtitle: Text(fmtMoney(expenseAmount(e), 2)),
               onTap: () => Navigator.pop(ctx, Map<String, dynamic>.from(e)),

@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_illustration.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_card.dart';
@@ -125,7 +126,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.security_rounded,
+                          PhosphorIconsRegular.shield,
                           color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                           size: 24,
                         ),
@@ -146,7 +147,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                   const SizedBox(height: 16),
                   if (_devices.isEmpty)
                     EmptyStateCard(
-                      icon: Icons.security_rounded,
+                      icon: PhosphorIconsRegular.shield,
                       illustration: AppIllustrations.devices,
                       title: 'Sin dispositivos registrados',
                       description:
@@ -197,8 +198,8 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                                 child: Icon(
                                   platform.toString().toLowerCase().contains('ios') ||
                                           platform.toString().toLowerCase().contains('android')
-                                      ? Icons.smartphone_rounded
-                                      : Icons.laptop_rounded,
+                                      ? PhosphorIconsRegular.deviceMobile
+                                      : PhosphorIconsRegular.laptop,
                                   color: isCurrent
                                       ? AppTheme.primaryLight
                                       : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
@@ -258,7 +259,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                               ),
                               if (!isCurrent)
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: AppTheme.errorColor),
+                                  icon: const Icon(PhosphorIconsRegular.trash, color: AppTheme.errorColor),
                                   tooltip: 'Eliminar dispositivo',
                                   onPressed: () => _revokeDevice(d),
                                 ),

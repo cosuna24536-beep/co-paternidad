@@ -98,6 +98,9 @@ flutter:
     - assets/google_fonts/
     - assets/illustrations/
     - assets/illustrations/onboarding/
+    - assets/illustrations/custom/
+    - assets/illustrations/avatars/
+    - assets/icons/
     - assets/animations/
   #   - images/a_dot_ham.jpeg
 

@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_illustration.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -79,15 +80,15 @@ class _TasksScreenState extends State<TasksScreen> {
   IconData _categoryIcon(String? category) {
     switch (category) {
       case 'tramites':
-        return Icons.badge_outlined;
+        return PhosphorIconsRegular.identificationCard;
       case 'escuela':
-        return Icons.school_outlined;
+        return PhosphorIconsRegular.graduationCap;
       case 'salud':
-        return Icons.medical_services_outlined;
+        return PhosphorIconsRegular.firstAidKit;
       case 'compras':
-        return Icons.shopping_bag_outlined;
+        return PhosphorIconsRegular.bag;
       default:
-        return Icons.task_alt_outlined;
+        return PhosphorIconsRegular.checkCircle;
     }
   }
 
@@ -182,7 +183,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         style: AppTypography.sans(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close),
+                        icon: const Icon(PhosphorIconsRegular.x),
                         onPressed: () => Navigator.pop(modalCtx),
                       ),
                     ],
@@ -312,7 +313,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.calendar_today_outlined, size: 18, color: theme.colorScheme.primary),
+                          Icon(PhosphorIconsRegular.calendar, size: 18, color: theme.colorScheme.primary),
                           const SizedBox(width: 8),
                           Text(
                             dueDate != null ? 'Fecha límite: $dueDate' : 'Sin fecha límite (Toca para fijar)',
@@ -321,7 +322,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           if (dueDate != null) ...[
                             const Spacer(),
                             IconButton(
-                              icon: const Icon(Icons.close, size: 16),
+                              icon: const Icon(PhosphorIconsRegular.x, size: 16),
                               onPressed: () => setModalState(() => dueDate = null),
                             ),
                           ],
@@ -345,7 +346,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         ),
                         Expanded(child: Text(item['item'] as String? ?? '')),
                         IconButton(
-                          icon: const Icon(Icons.remove_circle_outline, size: 18, color: AppTheme.errorColor),
+                          icon: const Icon(PhosphorIconsRegular.minusCircle, size: 18, color: AppTheme.errorColor),
                           onPressed: () {
                             setModalState(() => checklist.removeAt(idx));
                           },
@@ -366,7 +367,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: Icon(Icons.add_circle, color: AppTheme.primaryLight),
+                        icon: Icon(PhosphorIconsFill.plusCircle, color: AppTheme.primaryLight),
                         onPressed: () {
                           final text = checkItemController.text.trim();
                           if (text.isNotEmpty) {
@@ -464,7 +465,7 @@ class _TasksScreenState extends State<TasksScreen> {
         elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(PhosphorIconsRegular.arrowsClockwise),
             onPressed: _loadData,
             tooltip: 'Actualizar',
           ),
@@ -504,7 +505,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       ? SingleChildScrollView(
                           padding: const EdgeInsets.fromLTRB(24, 24, 24, 104),
                           child: EmptyStateCard(
-                            icon: Icons.task_alt_outlined,
+                            icon: PhosphorIconsRegular.checkCircle,
                             illustration: AppIllustrations.tasks,
                             title: 'Sin tareas en esta vista',
                             description: 'Organiza compras de útiles, trámites de pasaporte, uniformes o revisiones médicas sin confusiones.',
@@ -525,7 +526,7 @@ class _TasksScreenState extends State<TasksScreen> {
         backgroundColor: AppTheme.primaryLight,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-        icon: const Icon(Icons.add_task_rounded),
+        icon: const Icon(PhosphorIconsRegular.listChecks),
         label: const Text('Nueva Tarea', style: TextStyle(fontWeight: FontWeight.bold)),
         onPressed: () => _showAddTaskDialog(),
       ),
@@ -628,7 +629,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                         ),
                         child: isCompleted
-                            ? const Icon(Icons.check, size: 16, color: Colors.white)
+                            ? const Icon(PhosphorIconsRegular.check, size: 16, color: Colors.white)
                             : null,
                       ),
                     ),
@@ -664,7 +665,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                 ),
                 PopupMenuButton<String>(
-                  icon: Icon(Icons.more_vert, size: 18, color: isDark ? Colors.grey : Colors.grey.shade600),
+                  icon: Icon(PhosphorIconsRegular.dotsThreeVertical, size: 18, color: isDark ? Colors.grey : Colors.grey.shade600),
                   onSelected: (action) async {
                     if (action == 'edit') {
                       _showAddTaskDialog(task);
@@ -751,7 +752,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.child_care_outlined,
+                          PhosphorIconsRegular.baby,
                           size: 14,
                           color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                         ),
@@ -777,7 +778,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.person_outline,
+                          PhosphorIconsRegular.user,
                           size: 14,
                           color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                         ),
@@ -801,7 +802,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.schedule, size: 11, color: AppTheme.onSurfaceVariantLight),
+                        Icon(PhosphorIconsRegular.clock, size: 11, color: AppTheme.onSurfaceVariantLight),
                         const SizedBox(width: 4),
                         Text(
                           dueDate,

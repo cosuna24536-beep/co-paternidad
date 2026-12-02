@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <ellipse cx="160" cy="152" rx="128" ry="14" fill="#EFF6FF"/>
+  <!-- Burbuja izquierda (azul de marca) -->
+  <rect x="44" y="42" width="112" height="58" rx="18" fill="#1D4ED8"/>
+  <polygon points="62,100 54,116 80,100" fill="#1D4ED8"/>
+  <line x1="62" y1="62" x2="132" y2="62" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <line x1="62" y1="76" x2="112" y2="76" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+  <!-- Burbuja derecha (azul claro suave) -->
+  <rect x="164" y="70" width="112" height="58" rx="18" fill="#DBEAFE" stroke="#60A5FA" stroke-width="2"/>
+  <polygon points="258,128 266,144 240,128" fill="#DBEAFE"/>
+  <line x1="184" y1="90" x2="254" y2="90" stroke="#1D4ED8" stroke-width="5" stroke-linecap="round"/>
+  <line x1="184" y1="104" x2="232" y2="104" stroke="#60A5FA" stroke-width="5" stroke-linecap="round"/>
+  <!-- Escudo central de tono amable / calma -->
+  <path d="M160 32 L182 40 L182 58 C182 72, 172 82, 160 88 C148 82, 138 72, 138 58 L138 40 Z" fill="#FFFFFF" stroke="#059669" stroke-width="3"/>
+  <path d="M160 51 C157 46, 150 47, 151 53 C152 57, 160 63, 160 63 C160 63, 168 57, 169 53 C170 47, 163 46, 160 51 Z" fill="#059669"/>
+  <!-- Ondas de armonia -->
+  <circle cx="114" cy="36" r="4" fill="#F59E0B"/>
+  <circle cx="206" cy="48" r="3.5" fill="#34D399"/>
+  <circle cx="160" cy="134" r="4" fill="#93C5FD"/>
+</svg>

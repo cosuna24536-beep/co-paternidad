@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -75,7 +76,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(Icons.check_circle_rounded, color: Colors.greenAccent),
+                  const Icon(PhosphorIconsFill.checkCircle, color: Colors.greenAccent),
                   const SizedBox(width: 8),
                   Text('Código $extracted detectado y pegado'),
                 ],
@@ -174,7 +175,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         SnackBar(
           content: Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.white),
+              Icon(PhosphorIconsFill.checkCircle, color: Colors.white),
               SizedBox(width: 8),
               Text('¡Te has vinculado exitosamente a tu familia!'),
             ],
@@ -303,7 +304,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.family_restroom_rounded,
+              PhosphorIconsRegular.usersThree,
               size: 48,
               color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
             ),
@@ -437,7 +438,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.error_outline, color: AppTheme.errorColor, size: 20),
+                const Icon(PhosphorIconsRegular.warningCircle, color: AppTheme.errorColor, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -475,7 +476,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           controller: _familyNameController,
           decoration: InputDecoration(
             hintText: 'Ej. Familia Pérez González',
-            prefixIcon: const Icon(Icons.home_outlined),
+            prefixIcon: const Icon(PhosphorIconsRegular.house),
             filled: true,
             fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             border: OutlineInputBorder(
@@ -501,7 +502,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           controller: _childNameController,
           decoration: InputDecoration(
             hintText: 'Ej. Mateo',
-            prefixIcon: const Icon(Icons.child_care_rounded),
+            prefixIcon: const Icon(PhosphorIconsRegular.baby),
             filled: true,
             fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             border: OutlineInputBorder(
@@ -549,7 +550,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             child: Row(
               children: [
                 Icon(
-                  Icons.cake_outlined,
+                  PhosphorIconsRegular.cake,
                   color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                 ),
                 const SizedBox(width: 12),
@@ -620,7 +621,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             filled: true,
             fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
             suffixIcon: IconButton(
-              icon: const Icon(Icons.content_paste_rounded),
+              icon: const Icon(PhosphorIconsRegular.clipboardText),
               tooltip: 'Pegar código o enlace',
               onPressed: _pasteFromClipboard,
             ),
@@ -638,7 +639,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             style: TextButton.styleFrom(
               minimumSize: const Size(44, 48),
             ),
-            icon: const Icon(Icons.paste_rounded, size: 18),
+            icon: const Icon(PhosphorIconsRegular.clipboardText, size: 18),
             label: const Text('Pegar código o enlace del portapapeles'),
             onPressed: _pasteFromClipboard,
           ),
@@ -694,7 +695,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.check_circle_rounded,
+              PhosphorIconsFill.checkCircle,
               size: 56,
               color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
             ),
@@ -774,7 +775,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
             elevation: 0,
           ),
-          icon: const Icon(Icons.share, size: 20),
+          icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 20),
           label: Text(
             'Invitar por WhatsApp (Enlace + Código)',
             style: AppTypography.sans(
@@ -799,7 +800,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
             shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
           ),
-          icon: const Icon(Icons.link_rounded, size: 20),
+          icon: const Icon(PhosphorIconsRegular.link, size: 20),
           label: const Text('Copiar Enlace Directo (Un Toque)'),
           onPressed: () async {
             analyticsService.logInviteShared(method: 'direct_link');
@@ -811,7 +812,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                 const SnackBar(
                   content: Row(
                     children: [
-                      Icon(Icons.link_rounded, color: Colors.greenAccent),
+                      Icon(PhosphorIconsRegular.link, color: Colors.greenAccent),
                       SizedBox(width: 8),
                       Text('¡Enlace directo copiado! Tu co-padre entrará en 1 toque.'),
                     ],
@@ -831,7 +832,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             padding: const EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
           ),
-          icon: const Icon(Icons.copy, size: 18),
+          icon: const Icon(PhosphorIconsRegular.copy, size: 18),
           label: const Text('Copiar Solo Código'),
           onPressed: () async {
             analyticsService.logInviteShared(method: 'manual_code');

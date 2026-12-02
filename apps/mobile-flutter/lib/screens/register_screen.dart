@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -219,7 +220,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       fontSize: 14,
                     ),
                     prefixIcon: Icon(
-                      Icons.person_outline,
+                      PhosphorIconsRegular.user,
                       color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                     filled: true,
@@ -263,7 +264,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       fontSize: 14,
                     ),
                     prefixIcon: Icon(
-                      Icons.email_outlined,
+                      PhosphorIconsRegular.envelope,
                       color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                     filled: true,
@@ -306,15 +307,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       fontSize: 14,
                     ),
                     prefixIcon: Icon(
-                      Icons.lock_outline,
+                      PhosphorIconsRegular.lock,
                       color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                     suffixIcon: IconButton(
                       tooltip: _obscurePassword ? 'Mostrar contraseña' : 'Ocultar contraseña',
                       icon: Icon(
                         _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                            ? PhosphorIconsRegular.eye
+                            : PhosphorIconsRegular.eyeSlash,
                         color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                       ),
                       onPressed: () {

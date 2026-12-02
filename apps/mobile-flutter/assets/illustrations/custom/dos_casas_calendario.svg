@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <ellipse cx="160" cy="154" rx="134" ry="14" fill="#EFF6FF"/>
+  <!-- Casa izquierda (hogar A - azul marca) -->
+  <polygon points="34,84 74,50 114,84" fill="#1D4ED8"/>
+  <rect x="42" y="84" width="64" height="58" rx="6" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="2"/>
+  <rect x="65" y="110" width="18" height="32" rx="4" fill="#DBEAFE"/>
+  <rect x="51" y="92" width="14" height="12" rx="3" fill="#FEF3C7"/>
+  <rect x="83" y="92" width="14" height="12" rx="3" fill="#DBEAFE"/>
+  <!-- Casa derecha (hogar B - azul cielo + calidez) -->
+  <polygon points="206,84 246,50 286,84" fill="#60A5FA"/>
+  <rect x="214" y="84" width="64" height="58" rx="6" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="2"/>
+  <rect x="237" y="110" width="18" height="32" rx="4" fill="#D1FAE5"/>
+  <rect x="223" y="92" width="14" height="12" rx="3" fill="#FEF3C7"/>
+  <rect x="255" y="92" width="14" height="12" rx="3" fill="#FEF3C7"/>
+  <!-- Lineas de union hacia calendario central -->
+  <path d="M108 110 C120 110, 118 96, 128 96" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M212 110 C200 110, 202 96, 192 96" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Calendario central compartido -->
+  <rect x="122" y="42" width="76" height="88" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5"/>
+  <path d="M122 54 C122 47, 127 42, 134 42 L186 42 C193 42, 198 47, 198 54 L198 64 L122 64 Z" fill="#1D4ED8"/>
+  <rect x="140" y="34" width="6" height="14" rx="3" fill="#3F3D56"/>
+  <rect x="174" y="34" width="6" height="14" rx="3" fill="#3F3D56"/>
+  <!-- Cuadricula de dias (dos hogares) -->
+  <rect x="132" y="74" width="12" height="10" rx="3" fill="#1D4ED8"/>
+  <rect x="148" y="74" width="12" height="10" rx="3" fill="#1D4ED8"/>
+  <rect x="164" y="74" width="12" height="10" rx="3" fill="#60A5FA"/>
+  <rect x="180" y="74" width="10" height="10" rx="3" fill="#60A5FA"/>
+  <rect x="132" y="90" width="12" height="10" rx="3" fill="#60A5FA"/>
+  <rect x="148" y="90" width="12" height="10" rx="3" fill="#059669"/>
+  <rect x="164" y="90" width="12" height="10" rx="3" fill="#1D4ED8"/>
+  <rect x="180" y="90" width="10" height="10" rx="3" fill="#1D4ED8"/>
+  <rect x="132" y="106" width="12" height="10" rx="3" fill="#F59E0B"/>
+  <rect x="148" y="106" width="12" height="10" rx="3" fill="#60A5FA"/>
+  <rect x="164" y="106" width="12" height="10" rx="3" fill="#60A5FA"/>
+  <rect x="180" y="106" width="10" height="10" rx="3" fill="#E6E6E6"/>
+  <!-- Corazon pequeno arriba indicando bienestar comun -->
+  <path d="M160 28 C157 22, 148 23, 149 30 C150 34, 160 39, 160 39 C160 39, 170 34, 171 30 C172 23, 163 22, 160 28 Z" fill="#FF6B4A" opacity="0.9"/>
+</svg>

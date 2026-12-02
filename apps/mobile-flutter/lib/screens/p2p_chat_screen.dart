@@ -2,6 +2,7 @@ import '../widgets/app_illustration.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
 import '../services/pdf_report_service.dart';
@@ -131,7 +132,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
               AppSpacing.v16,
               Row(
                 children: [
-                  Icon(Icons.description_outlined, color: sheetTheme.colorScheme.primary, size: 24),
+                  Icon(PhosphorIconsRegular.fileText, color: sheetTheme.colorScheme.primary, size: 24),
                   AppSpacing.h8,
                   Expanded(
                     child: Text(
@@ -163,7 +164,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                     color: sheetTheme.colorScheme.primary.withValues(alpha: 0.1),
                     borderRadius: AppRadius.br12,
                   ),
-                  child: Icon(Icons.download_rounded, color: sheetTheme.colorScheme.primary, size: 20),
+                  child: Icon(PhosphorIconsRegular.downloadSimple, color: sheetTheme.colorScheme.primary, size: 20),
                 ),
                 title: Text(
                   'Descargar en el dispositivo',
@@ -224,7 +225,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                     color: sheetTheme.colorScheme.primary.withValues(alpha: 0.1),
                     borderRadius: AppRadius.br12,
                   ),
-                  child: Icon(Icons.share_rounded, color: sheetTheme.colorScheme.primary, size: 20),
+                  child: Icon(PhosphorIconsRegular.shareNetwork, color: sheetTheme.colorScheme.primary, size: 20),
                 ),
                 title: Text(
                   'Compartir PDF / Imprimir',
@@ -455,7 +456,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                 foregroundColor: AppTheme.errorColor,
               ),
               onPressed: _isSending ? null : () => _retryFailed(msg),
-              icon: const Icon(Icons.error_outline_rounded, size: 20),
+              icon: const Icon(PhosphorIconsRegular.warningCircle, size: 20),
               label: const Text('No enviado · Reintentar'),
             ),
           ],
@@ -476,7 +477,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
           child: SingleChildScrollView(
             padding: EdgeInsets.all(AppSpacing.s16),
             child: EmptyStateCard(
-              icon: Icons.family_restroom_outlined,
+              icon: PhosphorIconsRegular.usersThree,
               illustration: AppIllustrations.family,
               title: 'Primero, su espacio familiar',
               description: 'Cuando configures tu familia en Ajustes, aquí podrán hablar con calma y sin perder nada de vista.',
@@ -501,12 +502,12 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.picture_as_pdf_outlined, size: 20),
+                : const Icon(PhosphorIconsRegular.filePdf, size: 20),
             tooltip: 'Exportar historial legal a PDF',
             onPressed: _isExporting ? null : _exportChatPdf,
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, size: 20),
+            icon: const Icon(PhosphorIconsRegular.arrowsClockwise, size: 20),
             onPressed: () {
               setState(() => _isLoading = true);
               _loadMessages();
@@ -528,7 +529,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.all(AppSpacing.s16),
                           child: EmptyStateCard(
-                            icon: Icons.chat_bubble_outline_rounded,
+                            icon: PhosphorIconsRegular.chatCircle,
                             illustration: AppIllustrations.firstMessage,
                             title: 'Un buen primer mensaje',
                             description: 'Nadie ha escrito todavía. Un saludo breve y amable es suficiente para empezar; el análisis de tono te acompaña.',

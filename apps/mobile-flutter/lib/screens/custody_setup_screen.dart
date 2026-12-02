@@ -1,8 +1,11 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
 import '../models/custody_calendar.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_custom_icon.dart';
+import '../widgets/app_illustration.dart';
 
 class CustodySetupScreen extends StatefulWidget {
   final bool isChangeRequest;
@@ -39,21 +42,21 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   final _descriptionController = TextEditingController();
 
   static const _templateIcons = <String, IconData>{
-    'alternating_weeks': Icons.swap_horiz_rounded,
-    '2_2_3': Icons.view_week_rounded,
-    '3_4_4_3': Icons.view_week_rounded,
-    '5_2_2_5': Icons.repeat_rounded,
-    'eow': Icons.weekend_rounded,
-    'fixed_days': Icons.calendar_today_rounded,
-    'custom_cycle': Icons.tune_rounded,
+    'alternating_weeks': PhosphorIconsRegular.arrowsLeftRight,
+    '2_2_3': PhosphorIconsRegular.columns,
+    '3_4_4_3': PhosphorIconsRegular.columns,
+    '5_2_2_5': PhosphorIconsRegular.repeat,
+    'eow': PhosphorIconsRegular.sunHorizon,
+    'fixed_days': PhosphorIconsRegular.calendar,
+    'custom_cycle': PhosphorIconsRegular.sliders,
   };
 
   late final List<Map<String, dynamic>> _types = [
     for (final t in custodyTemplates)
-      {'value': t.id, 'label': t.label, 'icon': _templateIcons[t.id] ?? Icons.repeat_rounded, 'desc': t.description},
+      {'value': t.id, 'label': t.label, 'icon': _templateIcons[t.id] ?? PhosphorIconsRegular.repeat, 'desc': t.description},
     if (widget.childId == null) ...[
-    {'value': 'custom', 'label': 'Acuerdo libre', 'icon': Icons.edit_note_rounded, 'desc': 'Se describe con palabras; no marca turnos en el calendario'},
-    {'value': 'flexible', 'label': 'Sin Régimen Fijo', 'icon': Icons.all_inclusive_rounded, 'desc': 'Flexible según necesidades del momento'},
+    {'value': 'custom', 'label': 'Acuerdo libre', 'icon': PhosphorIconsRegular.notePencil, 'desc': 'Se describe con palabras; no marca turnos en el calendario'},
+    {'value': 'flexible', 'label': 'Sin Régimen Fijo', 'icon': PhosphorIconsRegular.infinity, 'desc': 'Flexible según necesidades del momento'},
     ],
   ];
 
@@ -188,9 +191,27 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.childId != null
-            ? 'Régimen de ${widget.childName ?? 'hijo/a'}'
-            : widget.isChangeRequest ? 'Solicitar cambio de régimen' : 'Régimen de Custodia'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppCustomIcon(
+              AppCustomIconId.custodia,
+              size: 20,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                widget.childId != null
+                    ? 'Régimen de ${widget.childName ?? 'hijo/a'}'
+                    : widget.isChangeRequest
+                        ? 'Solicitar cambio de régimen'
+                        : 'Régimen de Custodia',
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -219,7 +240,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.verified_rounded,
+                  PhosphorIconsFill.sealCheck,
                   color: theme.colorScheme.primary,
                   size: 56,
                 ),
@@ -249,7 +270,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                   minimumSize: const Size(200, 48),
                   shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
                 ),
-                icon: const Icon(Icons.home_outlined),
+                icon: const Icon(PhosphorIconsRegular.house),
                 label: const Text('Volver al inicio'),
               ),
             ],
@@ -320,7 +341,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, size: 18, color: theme.colorScheme.error),
+                  Icon(PhosphorIconsRegular.info, size: 18, color: theme.colorScheme.error),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -364,7 +385,15 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
 
   Widget _buildTypeSelector(ThemeData theme) {
     return Column(
-      children: _types.map((t) {
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: 12),
+          child: AppIllustration(
+            AppIllustrations.customTwoHomes,
+            height: 92,
+          ),
+        ),
+        ..._types.map((t) {
         final val = t['value'] as String;
         final isSelected = _selectedType == val;
         return Padding(
@@ -444,7 +473,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
                     ),
                     const SizedBox(width: 8),
                     Icon(
-                      isSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                      isSelected ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.circle,
                       color: isSelected ? theme.colorScheme.primary : theme.colorScheme.outlineVariant,
                       size: 22,
                     ),
@@ -454,7 +483,8 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
             ),
           ),
         );
-      }).toList(),
+      }),
+      ],
     );
   }
 
@@ -506,7 +536,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
             );
             if (picked != null) setState(() => _referenceDate = picked);
           },
-          icon: const Icon(Icons.calendar_today_rounded, size: 18),
+          icon: const Icon(PhosphorIconsRegular.calendar, size: 18),
           label: Text(ymd(_referenceDate)),
         ),
         const SizedBox(height: 16),
@@ -770,7 +800,7 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.shield_outlined, size: 18, color: theme.colorScheme.primary),
+              Icon(PhosphorIconsRegular.shield, size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

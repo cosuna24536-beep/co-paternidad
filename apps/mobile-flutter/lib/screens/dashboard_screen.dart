@@ -1,4 +1,6 @@
 import '../widgets/hero_transitions.dart';
+import '../widgets/app_custom_icon.dart';
+import '../widgets/family_avatar.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../utils/money.dart';
 import 'dart:async';
@@ -657,45 +659,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AppTheme.primaryLight,
-                borderRadius: BorderRadius.circular(12),
+                shape: BoxShape.circle,
                 border: Border.all(
                   color: isDark
                       ? AppTheme.outlineDark
                       : AppTheme.outlineLight,
                 ),
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child:
-                    (authService.currentUser?.photoUrl != null &&
-                        authService.currentUser!.photoUrl!.isNotEmpty)
-                    ? Image.network(
-                        authService.currentUser!.photoUrl!,
-                        width: 36,
-                        height: 36,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Center(
-                          child: Text(
-                            initial,
-                            style: AppTypography.sans(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      )
-                    : Center(
-                        child: Text(
-                          initial,
-                          style: AppTypography.sans(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
+              child: FamilyAvatar(
+                variant: FamilyAvatarVariant.forAdult(
+                  seed: authService.currentUser?.id ?? initial,
+                ),
+                radius: 17,
+                photoUrl: authService.currentUser?.photoUrl,
               ),
             ),
           ),
@@ -800,8 +776,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             label: name,
             subtitle: subtitle,
             accent: accentColors[index % accentColors.length],
+            avatarVariant: FamilyAvatarVariant.forChild(
+              name: name,
+              index: index,
+            ),
             heroTag: _childHeroTag(child),
-            onTap: () => _showChildDetailsSheet(child),
+            onTap: () => _showChildDetailsSheet(child, index: index),
           );
         },
       ),
@@ -811,7 +791,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String _childHeroTag(Map<String, dynamic> child) =>
       'child-${child['id'] ?? child['displayName']}';
 
-  void _showChildDetailsSheet(Map<String, dynamic> child) {
+  void _showChildDetailsSheet(Map<String, dynamic> child, {int index = 0}) {
     HapticFeedback.lightImpact();
     final name = child['displayName'] as String? ?? 'Hijo/a';
     final birthDate = child['birthDate'] as String? ?? 'No registrada';
@@ -847,21 +827,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       tag: _childHeroTag(child),
                       child: Material(
                         type: MaterialType.transparency,
-                        child: CircleAvatar(
-                          radius: 28,
-                          backgroundColor: isSheetDark
-                              ? AppTheme.primaryLight.withValues(alpha: 0.4)
-                              : AppTheme.primaryLight.withValues(alpha: 0.12),
-                          child: Text(
-                            name.isNotEmpty ? name[0].toUpperCase() : 'H',
-                            style: AppTypography.sans(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: isSheetDark
-                                  ? AppTheme.primaryDark
-                                  : AppTheme.primaryLight,
-                            ),
+                        child: FamilyAvatar(
+                          variant: FamilyAvatarVariant.forChild(
+                            name: name,
+                            index: index,
                           ),
+                          radius: 28,
                         ),
                       ),
                     ),
@@ -978,6 +949,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     required String subtitle,
     required Color accent,
     IconData? icon,
+    FamilyAvatarVariant? avatarVariant,
     String? heroTag,
     VoidCallback? onTap,
   }) {
@@ -1002,30 +974,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
           children: [
             _maybeHero(
               heroTag,
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: isDark ? accent.withValues(alpha: 0.25) : accent,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: icon != null
-                    ? Icon(
-                        icon,
-                        color: isDark
-                            ? AppTheme.primaryDark
-                            : AppTheme.primaryLight,
-                        size: 20,
-                      )
-                    : Text(
-                        initial,
-                        style: AppTypography.sans(
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
-                        ),
+              avatarVariant != null
+                  ? FamilyAvatar(
+                      variant: avatarVariant,
+                      radius: 20,
+                    )
+                  : Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: isDark ? accent.withValues(alpha: 0.25) : accent,
+                        shape: BoxShape.circle,
                       ),
-              ),
+                      alignment: Alignment.center,
+                      child: icon != null
+                          ? Icon(
+                              icon,
+                              color: isDark
+                                  ? AppTheme.primaryDark
+                                  : AppTheme.primaryLight,
+                              size: 20,
+                            )
+                          : Text(
+                              initial,
+                              style: AppTypography.sans(
+                                fontWeight: FontWeight.w700,
+                                color: theme.colorScheme.onSurface,
+                              ),
+                            ),
+                    ),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -1190,6 +1167,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         metrics: [
           HomeMetric(
             icon: PhosphorIconsRegular.calendarCheck,
+            customIcon: AppCustomIconId.custodia,
             label: 'Días contigo este mes',
             value: days == null ? '-' : '${days.mine} de ${days.assigned}',
             detail: days == null ? 'Sin turnos fijos' : 'hasta hoy',

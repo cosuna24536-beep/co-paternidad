@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="60" fill="#FFF0EB"/>
+  <!-- Coletas laterales con monos coral calido -->
+  <circle cx="31" cy="50" r="9" fill="#2F2E41"/>
+  <circle cx="89" cy="50" r="9" fill="#2F2E41"/>
+  <circle cx="37" cy="46" r="4" fill="#FF6B4A"/>
+  <circle cx="83" cy="46" r="4" fill="#FF6B4A"/>
+  <!-- Blusa azul -->
+  <path d="M26 114 C28 90, 92 90, 94 114 Z" fill="#2563EB"/>
+  <path d="M49 92 Q60 99 71 92" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <!-- Cuello y rostro -->
+  <rect x="53" y="74" width="14" height="16" rx="6" fill="#E8B898"/>
+  <circle cx="60" cy="56" r="22" fill="#E8B898"/>
+  <!-- Cabello -->
+  <path d="M38 52 C39 32, 81 32, 82 52 C74 42, 46 42, 38 52 Z" fill="#2F2E41"/>
+  <!-- Ojos, chapitas y sonrisa -->
+  <circle cx="52" cy="57" r="2.5" fill="#2F2E41"/>
+  <circle cx="68" cy="57" r="2.5" fill="#2F2E41"/>
+  <circle cx="46" cy="62" r="3" fill="#FF6B4A" opacity="0.35"/>
+  <circle cx="74" cy="62" r="3" fill="#FF6B4A" opacity="0.35"/>
+  <path d="M53 66 Q60 72 67 66" fill="none" stroke="#2F2E41" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

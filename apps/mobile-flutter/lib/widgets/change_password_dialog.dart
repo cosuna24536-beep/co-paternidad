@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -97,7 +98,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       suffixIcon: IconButton(
         icon: Icon(
-          obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          obscure ? PhosphorIconsRegular.eyeSlash : PhosphorIconsRegular.eye,
           color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
           size: 20,
         ),
@@ -148,7 +149,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
-                      Icons.lock_reset_rounded,
+                      PhosphorIconsRegular.lockKey,
                       color: AppTheme.primaryLight,
                       size: 24,
                     ),
@@ -191,7 +192,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: Color(0xFFE11D48), size: 18),
+                      const Icon(PhosphorIconsRegular.warningCircle, color: Color(0xFFE11D48), size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(

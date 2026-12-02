@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../models/subscription.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../services/purchases_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_illustration.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
@@ -219,7 +221,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
+            icon: const Icon(PhosphorIconsRegular.arrowLeft),
             onPressed: _handleBack,
             tooltip: 'Volver',
           ),
@@ -307,7 +309,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 AppSpacing.v16,
                 _buildNote(
                   cs,
-                  Icons.shield_outlined,
+                  PhosphorIconsRegular.shield,
                   'Google Play mostrará tu método de pago y la fecha del primer cobro si la oferta está disponible para tu cuenta. Se renueva al precio y periodo del plan elegido, salvo que canceles antes desde Google Play.',
                 ),
                 AppSpacing.v24,
@@ -419,14 +421,18 @@ class _PaywallScreenState extends State<PaywallScreen> {
               ],
             ),
           ),
-          SizedBox(
-            height: 220,
+          Container(
             width: double.infinity,
-            child: Image.asset(
-              'assets/images/paywall_hero.png',
-              fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
-              semanticLabel: 'Pantalla de revisión de tono de la app',
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.s16,
+              vertical: AppSpacing.s12,
+            ),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? AppTheme.surfaceElevatedDark
+                : AppTheme.primarySoftLight,
+            child: const AppIllustration(
+              AppIllustrations.customPaywall,
+              height: 168,
             ),
           ),
         ],
@@ -527,40 +533,47 @@ class _PaywallScreenState extends State<PaywallScreen> {
             children: [
               Row(
                 children: [
-                  Text(
-                    title,
-                    style: AppTypography.sans(
-                      fontSize: AppTypography.body16,
-                      fontWeight: FontWeight.w800,
-                      color: cs.onSurface,
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.s8,
+                      runSpacing: AppSpacing.s4,
+                      children: [
+                        Text(
+                          title,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.body16,
+                            fontWeight: FontWeight.w800,
+                            color: cs.onSurface,
+                          ),
+                        ),
+                        if (badgeText != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.s8,
+                              vertical: AppSpacing.s4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: cs.primary,
+                              borderRadius: AppRadius.br12,
+                            ),
+                            child: Text(
+                              badgeText,
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.caption12,
+                                fontWeight: FontWeight.w800,
+                                color: cs.onPrimary,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                  if (badgeText != null) ...[
-                    AppSpacing.h8,
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.s8,
-                        vertical: AppSpacing.s4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.primary,
-                        borderRadius: AppRadius.br12,
-                      ),
-                      child: Text(
-                        badgeText,
-                        style: AppTypography.sans(
-                          fontSize: AppTypography.caption12,
-                          fontWeight: FontWeight.w800,
-                          color: cs.onPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
-                  const Spacer(),
+                  AppSpacing.h8,
                   Icon(
                     isSelected
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_off,
+                        ? PhosphorIconsFill.radioButton
+                        : PhosphorIconsRegular.circle,
                     color: isSelected ? cs.primary : cs.onSurfaceVariant,
                   ),
                 ],
@@ -608,7 +621,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(Icons.check_circle_outline,
+                      Icon(PhosphorIconsRegular.checkCircle,
                           size: 16, color: cs.secondary),
                       AppSpacing.h8,
                       Expanded(
@@ -642,7 +655,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       ),
       child: Row(
         children: [
-          Icon(Icons.card_giftcard_outlined, color: cs.onSurfaceVariant),
+          Icon(PhosphorIconsRegular.gift, color: cs.onSurfaceVariant),
           AppSpacing.h12,
           Expanded(
             child: Column(

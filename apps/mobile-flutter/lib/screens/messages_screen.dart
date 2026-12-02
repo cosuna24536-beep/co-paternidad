@@ -112,26 +112,64 @@ class _MessagesScreenState extends State<MessagesScreen> {
           children: staggerAll([
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Hablemos con calma',
-                    style: AppTypography.display(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.onSurface,
+              child: Builder(
+                builder: (context) {
+                  final isDark = theme.brightness == Brightness.dark;
+                  final bigText =
+                      MediaQuery.textScalerOf(context).scale(1.0) > 1.15;
+                  final copy = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hablemos con calma',
+                        style: AppTypography.display(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Cada mensaje cuenta. Aquí es fácil decir lo importante con respeto.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  );
+                  const art = AppIllustration(
+                    AppIllustrations.customCalmChat,
+                    height: 88,
+                    width: 132,
+                  );
+                  return Container(
+                    padding: const EdgeInsets.all(AppSpacing.s16),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+                      borderRadius: AppRadius.br24,
+                      border: Border.all(
+                        color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Cada mensaje cuenta. Aquí es fácil decir lo importante con respeto.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                    child: bigText
+                        ? Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Center(child: art),
+                              AppSpacing.v12,
+                              copy,
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              Expanded(child: copy),
+                              AppSpacing.h12,
+                              art,
+                            ],
+                          ),
+                  );
+                },
               ),
             ),
             if (aiFeatureEnabled)

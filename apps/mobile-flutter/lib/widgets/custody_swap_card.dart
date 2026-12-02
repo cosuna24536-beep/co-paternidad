@@ -6,6 +6,7 @@ import '../services/analytics_service.dart';
 import '../services/play_services.dart';
 import '../theme/app_theme.dart';
 import '../models/custody_calendar.dart';
+import 'app_custom_icon.dart';
 
 class CustodySwapCard extends StatefulWidget {
   final Map<String, dynamic> swap;
@@ -286,7 +287,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                 ),
                 child: Row(
                   children: [
-                    Icon(PhosphorIconsRegular.arrowsLeftRight, size: 14, color: statusColor),
+                    AppCustomIcon(AppCustomIconId.intercambio, size: 14, color: statusColor),
                     const SizedBox(width: 4),
                     Text(
                       statusLabel,

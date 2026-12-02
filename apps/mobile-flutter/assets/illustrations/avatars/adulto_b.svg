@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <circle cx="60" cy="60" r="60" fill="#D1FAE5"/>
+  <!-- Cabello medio por detras -->
+  <path d="M32 54 C30 24, 90 24, 88 54 L90 78 C86 84, 78 82, 76 74 L44 74 C42 82, 34 84, 30 78 Z" fill="#3F3D56"/>
+  <!-- Blusa / sueter azul medio + cuello ambar -->
+  <path d="M22 114 C24 88, 96 88, 98 114 Z" fill="#2563EB"/>
+  <path d="M48 90 Q60 99 72 90" fill="none" stroke="#FCD34D" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Cuello y rostro -->
+  <rect x="52" y="72" width="16" height="18" rx="7" fill="#C6865C"/>
+  <circle cx="60" cy="53" r="23" fill="#C6865C"/>
+  <!-- Flequillo suave -->
+  <path d="M37 49 C39 30, 81 30, 83 49 C74 40, 48 40, 37 49 Z" fill="#3F3D56"/>
+  <!-- Ojos y sonrisa -->
+  <circle cx="51" cy="54" r="2.5" fill="#2F2E41"/>
+  <circle cx="69" cy="54" r="2.5" fill="#2F2E41"/>
+  <path d="M53 64 Q60 69 67 64" fill="none" stroke="#2F2E41" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

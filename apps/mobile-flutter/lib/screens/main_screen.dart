@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:animations/animations.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import '../services/family_service.dart';
 import '../services/notification_service.dart';
@@ -102,7 +103,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         context,
         message:
             'Prueba gratis: día $day de 7. Te avisamos 2 días antes del cobro.',
-        icon: Icons.hourglass_top_rounded,
+        icon: PhosphorIconsRegular.hourglass,
         duration: const Duration(seconds: 6),
         staticProgress: day / 7,
       );
@@ -224,28 +225,28 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           heroTag: null,
           tooltip: 'Registrar gasto, evento o mensaje',
           onPressed: _openQuickActions,
-          child: const Icon(Icons.receipt_long_rounded),
+          child: const Icon(PhosphorIconsRegular.receipt),
         ),
       ),
       destinations: [
         const NavigationRailDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home_rounded),
+          icon: Icon(PhosphorIconsRegular.house),
+          selectedIcon: Icon(PhosphorIconsFill.house),
           label: Text('Inicio'),
         ),
         const NavigationRailDestination(
-          icon: Icon(Icons.calendar_month_outlined),
-          selectedIcon: Icon(Icons.calendar_month_rounded),
+          icon: Icon(PhosphorIconsRegular.calendarDots),
+          selectedIcon: Icon(PhosphorIconsFill.calendarDots),
           label: Text('Calendario'),
         ),
         const NavigationRailDestination(
-          icon: Icon(Icons.account_balance_wallet_outlined),
-          selectedIcon: Icon(Icons.account_balance_wallet_rounded),
+          icon: Icon(PhosphorIconsRegular.wallet),
+          selectedIcon: Icon(PhosphorIconsFill.wallet),
           label: Text('Gastos'),
         ),
         const NavigationRailDestination(
-          icon: Icon(Icons.chat_bubble_outline_rounded),
-          selectedIcon: Icon(Icons.chat_bubble_rounded),
+          icon: Icon(PhosphorIconsRegular.chatCircle),
+          selectedIcon: Icon(PhosphorIconsFill.chatCircle),
           label: Text('Mensajes'),
         ),
       ],

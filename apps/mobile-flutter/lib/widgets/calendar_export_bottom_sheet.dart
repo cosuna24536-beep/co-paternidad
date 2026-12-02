@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../services/analytics_service.dart';
@@ -159,7 +160,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
-                  isUpdate ? Icons.sync_rounded : Icons.phone_android_rounded,
+                  isUpdate ? PhosphorIconsRegular.arrowsClockwise : PhosphorIconsRegular.deviceMobile,
                   color: primaryColor,
                   size: 26,
                 ),
@@ -217,10 +218,10 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
               children: [
                 Icon(
                   isUpdate
-                      ? Icons.notifications_active_rounded
+                      ? PhosphorIconsRegular.bellRinging
                       : isFirstTime
-                          ? Icons.info_outline_rounded
-                          : Icons.check_circle_rounded,
+                          ? PhosphorIconsRegular.info
+                          : PhosphorIconsFill.checkCircle,
                   size: 20,
                   color: isUpdate
                       ? AppTheme.tertiaryLight
@@ -299,7 +300,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                       valueColor: AlwaysStoppedAnimation(Colors.white),
                     ),
                   )
-                : Icon(isUpdate ? Icons.sync_rounded : Icons.download_rounded),
+                : Icon(isUpdate ? PhosphorIconsRegular.arrowsClockwise : PhosphorIconsRegular.downloadSimple),
             label: Text(
               _isExporting
                   ? 'Preparando agenda...'

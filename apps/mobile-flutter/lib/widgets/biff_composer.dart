@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/biff_analyzer.dart';
 import '../theme/app_theme.dart';
+import 'app_custom_icon.dart';
 import 'biff_review_sheet.dart';
 import 'status_badge.dart';
 
@@ -144,6 +146,12 @@ class BiffComposerState extends State<BiffComposer> {
                     ),
                   ),
                 const Spacer(),
+                AppCustomIcon(
+                  AppCustomIconId.tonoMensaje,
+                  size: 16,
+                  color: muted,
+                ),
+                AppSpacing.h4,
                 Text(
                   'Revisar tono',
                   style: AppTypography.sans(
@@ -218,8 +226,8 @@ class BiffComposerState extends State<BiffComposer> {
                             minWidth: 44,
                             minHeight: 44,
                           ),
-                          icon: Icon(
-                            Icons.auto_awesome_outlined,
+                          icon: AppCustomIcon(
+                            AppCustomIconId.tonoMensaje,
                             color: theme.colorScheme.primary,
                             size: 22,
                           ),
@@ -246,7 +254,7 @@ class BiffComposerState extends State<BiffComposer> {
                               strokeWidth: 2,
                             ),
                           )
-                        : const Icon(Icons.send_rounded, size: 22),
+                        : const Icon(PhosphorIconsRegular.paperPlaneRight, size: 22),
                   ),
                 ),
               ],

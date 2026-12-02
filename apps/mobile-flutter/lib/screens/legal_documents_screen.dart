@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_illustration.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,15 +24,15 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
   List<Map<String, dynamic>> _children = [];
 
   static const _docTypeIconByType = {
-    'acta_nacimiento': Icons.child_care,
-    'pasaporte': Icons.flight_takeoff,
-    'seguro': Icons.health_and_safety,
-    'convenio': Icons.gavel,
-    'otro': Icons.insert_drive_file,
+    'acta_nacimiento': PhosphorIconsRegular.baby,
+    'pasaporte': PhosphorIconsRegular.airplaneTakeoff,
+    'seguro': PhosphorIconsRegular.firstAidKit,
+    'convenio': PhosphorIconsRegular.scales,
+    'otro': PhosphorIconsRegular.file,
   };
 
   (IconData, Color) _docTypeVisual(String type, bool isDark) {
-    final icon = _docTypeIconByType[type] ?? Icons.insert_drive_file;
+    final icon = _docTypeIconByType[type] ?? PhosphorIconsRegular.file;
     final color = switch (type) {
       'acta_nacimiento' => isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
       'pasaporte' => isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
@@ -176,7 +177,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                   decoration: const InputDecoration(
                     labelText: 'Fecha de vencimiento',
                     hintText: 'Seleccionar fecha',
-                    suffixIcon: Icon(Icons.event, size: 20),
+                    suffixIcon: Icon(PhosphorIconsRegular.calendar, size: 20),
                     border: OutlineInputBorder(),
                   ),
                   onTap: () async {
@@ -202,7 +203,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                       setS(() => attachment = picked);
                     }
                   },
-                  icon: const Icon(Icons.attach_file),
+                  icon: const Icon(PhosphorIconsRegular.paperclip),
                   label: Text(
                     attachment == null
                         ? 'Adjuntar archivo'
@@ -301,7 +302,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.s32),
             child: EmptyStateCard(
-              icon: Icons.gavel_outlined,
+              icon: PhosphorIconsRegular.scales,
               illustration: AppIllustrations.family,
               title: 'Sin familia registrada',
               description: 'Configura tu familia en Ajustes primero.',
@@ -336,7 +337,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                   bottomInset + 96,
                 ),
                 child: EmptyStateCard(
-                  icon: Icons.insert_drive_file_outlined,
+                  icon: PhosphorIconsRegular.file,
                   illustration: AppIllustrations.documents,
                   title: 'Sin registros legales',
                   description:
@@ -406,7 +407,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                           Row(
                             children: [
                               Icon(
-                                Icons.warning_amber_rounded,
+                                PhosphorIconsRegular.warning,
                                 size: 14,
                                 color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
                               ),
@@ -428,7 +429,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                           Row(
                             children: [
                               Icon(
-                                Icons.attach_file,
+                                PhosphorIconsRegular.paperclip,
                                 size: 13,
                                 color: AppTheme.primaryLight,
                               ),
@@ -454,7 +455,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                     isThreeLine: true,
                     trailing: IconButton(
                       icon: const Icon(
-                        Icons.delete_outline,
+                        PhosphorIconsRegular.trash,
                         color: Colors.grey,
                       ),
                       onPressed: () => _delete(doc['id'] as String),
@@ -497,7 +498,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
               child: FloatingActionButton(
                 heroTag: null,
                 onPressed: _showAddDialog,
-                child: const Icon(Icons.add),
+                child: const Icon(PhosphorIconsRegular.plus),
               ),
             ),
     );

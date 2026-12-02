@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../screens/custody_setup_screen.dart';
 import '../services/family_service.dart';
+import 'app_custom_icon.dart';
 import 'tactile_3d_button.dart';
 import '../theme/app_theme.dart';
 
@@ -68,7 +69,12 @@ class CustodyBanner extends StatelessWidget {
                 color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
                 borderRadius: AppRadius.br12,
               ),
-              child: Icon(PhosphorIconsRegular.scales, color: theme.colorScheme.primary, size: 26),
+              alignment: Alignment.center,
+              child: AppCustomIcon(
+                AppCustomIconId.custodia,
+                color: theme.colorScheme.primary,
+                size: 24,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -148,8 +154,9 @@ class CustodyBanner extends StatelessWidget {
                   color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight,
                 ),
               ),
-              child: Icon(
-                PhosphorIconsRegular.calendarDots,
+              alignment: Alignment.center,
+              child: AppCustomIcon(
+                AppCustomIconId.custodia,
                 color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                 size: 20,
               ),

@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -501,7 +502,7 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Icon(
-                  Icons.error_outline,
+                  PhosphorIconsRegular.warningCircle,
                   color: AppTheme.errorColor,
                   size: 18,
                 ),
@@ -533,7 +534,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           decoration: _inputDecoration(
             hintText: 'Correo electrónico',
-            icon: Icons.alternate_email_rounded,
+            icon: PhosphorIconsRegular.at,
             isDark: isDark,
           ),
         ),
@@ -551,15 +552,15 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           decoration: _inputDecoration(
             hintText: 'Contraseña',
-            icon: Icons.lock_outline_rounded,
+            icon: PhosphorIconsRegular.lock,
             isDark: isDark,
           ).copyWith(
             suffixIcon: IconButton(
               tooltip: _obscurePassword ? 'Mostrar contraseña' : 'Ocultar contraseña',
               icon: Icon(
                 _obscurePassword
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
+                    ? PhosphorIconsRegular.eye
+                    : PhosphorIconsRegular.eyeSlash,
                 color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
               ),
               onPressed: () {
@@ -698,7 +699,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _isLoading ? null : _handleBiometricAuth,
-                    icon: const Icon(Icons.fingerprint_rounded, size: 20),
+                    icon: const Icon(PhosphorIconsRegular.fingerprint, size: 20),
                     label: Text(
                       'Huella / Rostro',
                       style: AppTypography.sans(
@@ -722,7 +723,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _isLoading ? null : _handlePinAuth,
-                    icon: const Icon(Icons.pin_outlined, size: 19),
+                    icon: const Icon(PhosphorIconsRegular.key, size: 19),
                     label: Text(
                       'PIN (4 dígitos)',
                       style: AppTypography.sans(
@@ -841,7 +842,7 @@ class _LoginScreenState extends State<LoginScreen> {
             shape: BoxShape.circle,
           ),
           child: Icon(
-            Icons.phonelink_lock_rounded,
+            PhosphorIconsRegular.lockKey,
             size: 34,
             color: theme.colorScheme.primary,
           ),

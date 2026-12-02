@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
@@ -144,7 +145,7 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
                         minWidth: 48,
                         minHeight: 48,
                       ),
-                      icon: const Icon(Icons.arrow_back),
+                      icon: const Icon(PhosphorIconsRegular.arrowLeft),
                       onPressed: () => setState(() => _step--),
                     ),
                   Expanded(
@@ -284,7 +285,7 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
               borderRadius: AppRadius.br16,
               side: BorderSide(color: theme.colorScheme.primary),
             ),
-            leading: Icon(Icons.check_circle, color: theme.colorScheme.primary),
+            leading: Icon(PhosphorIconsFill.checkCircle, color: theme.colorScheme.primary),
             title: Text('$_childName ya está registrado/a'),
           )
         else ...[
@@ -300,7 +301,7 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
             child: InputDecorator(
               decoration: const InputDecoration(
                 labelText: 'Fecha de nacimiento (opcional)',
-                suffixIcon: Icon(Icons.event_outlined),
+                suffixIcon: Icon(PhosphorIconsRegular.calendar),
               ),
               child: Text(
                 _birthDate == null ? 'Sin fecha' : _ymd(_birthDate!),
@@ -328,7 +329,7 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
           ),
           onPressed: _openCustody,
           icon: Icon(
-            _custodyDone ? Icons.check_circle : Icons.calendar_month_outlined,
+            _custodyDone ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.calendarDots,
           ),
           label: Text(
             _custodyDone ? 'Propuesta enviada' : 'Configurar custodia',

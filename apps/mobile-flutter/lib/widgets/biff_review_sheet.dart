@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/biff_analyzer.dart';
 import '../theme/app_theme.dart';
+import 'app_custom_icon.dart';
 import 'status_badge.dart';
 
 BadgeTone toneBadgeFor(ToneLabel t) => switch (t) {
@@ -133,6 +135,12 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
             ),
             child: Row(
               children: [
+                AppCustomIcon(
+                  AppCustomIconId.tonoMensaje,
+                  size: 22,
+                  color: theme.colorScheme.primary,
+                ),
+                AppSpacing.h8,
                 Expanded(
                   child: Text(
                     'Revisar mensaje',
@@ -149,7 +157,7 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
                     minHeight: 44,
                   ),
                   tooltip: 'Cerrar',
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(PhosphorIconsRegular.x),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -226,7 +234,7 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
             onPressed: _paste,
-            icon: const Icon(Icons.content_paste_rounded, size: 20),
+            icon: const Icon(PhosphorIconsRegular.clipboardText, size: 20),
             label: const Text('Pegar'),
           ),
         ),
@@ -421,7 +429,7 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
                     minimumSize: const Size(0, 44),
                   ),
                   onPressed: _nextStyle,
-                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  icon: const Icon(PhosphorIconsRegular.arrowsClockwise, size: 20),
                   label: const Text('Volver a generar'),
                 ),
                 OutlinedButton.icon(
@@ -432,8 +440,8 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
                       setState(() => _showOriginal = !_showOriginal),
                   icon: Icon(
                     _showOriginal
-                        ? Icons.auto_awesome_outlined
-                        : Icons.history_rounded,
+                        ? PhosphorIconsRegular.sparkle
+                        : PhosphorIconsRegular.clockCounterClockwise,
                     size: 20,
                   ),
                   label: Text(
@@ -461,8 +469,8 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
                   tooltip: 'Me sirvió',
                   icon: Icon(
                     _thumbUp == true
-                        ? Icons.thumb_up_alt_rounded
-                        : Icons.thumb_up_alt_outlined,
+                        ? PhosphorIconsFill.thumbsUp
+                        : PhosphorIconsRegular.thumbsUp,
                     size: 22,
                   ),
                   onPressed: () {
@@ -478,8 +486,8 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
                   tooltip: 'No me sirvió',
                   icon: Icon(
                     _thumbUp == false
-                        ? Icons.thumb_down_alt_rounded
-                        : Icons.thumb_down_alt_outlined,
+                        ? PhosphorIconsFill.thumbsDown
+                        : PhosphorIconsRegular.thumbsDown,
                     size: 22,
                   ),
                   onPressed: () {

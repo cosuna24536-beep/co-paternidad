@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_illustration.dart';
 import '../widgets/empty_state_card.dart';
 import '../theme/app_theme.dart';
@@ -93,7 +94,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
     switch (action) {
       case 'expense.created':
         return (
-          icon: Icons.receipt_long,
+          icon: PhosphorIconsRegular.receipt,
           color: AppTheme.primaryLight,
           title: 'Nuevo gasto registrado',
           body: _childName == null
@@ -104,7 +105,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'expense.settled':
       case 'expenses.settled_all':
         return (
-          icon: Icons.verified,
+          icon: PhosphorIconsFill.sealCheck,
           color: AppTheme.secondaryLight,
           title: 'Gastos liquidados',
           body: '$actor registró la liquidación de cuentas compartidas.',
@@ -112,7 +113,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'event.created':
         return (
-          icon: Icons.event_available,
+          icon: PhosphorIconsRegular.calendarCheck,
           color: const Color(0xFF825100),
           title: 'Evento en agenda',
           body: '$actor agendó una actividad en el calendario familiar.',
@@ -121,7 +122,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'diary.post.created':
       case 'diary.created':
         return (
-          icon: Icons.auto_stories,
+          icon: PhosphorIconsRegular.bookOpen,
           color: const Color(0xFFC2185B),
           title: 'Nuevo recuerdo en el diario',
           body: '$actor compartió un recuerdo especial.',
@@ -130,7 +131,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'chat.message.created':
       case 'message.created':
         return (
-          icon: Icons.chat_bubble_outline,
+          icon: PhosphorIconsRegular.chatCircle,
           color: AppTheme.primaryLight,
           title: 'Mensaje familiar',
           body: '$actor envió un nuevo mensaje en el chat.',
@@ -138,7 +139,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'invite.created':
         return (
-          icon: Icons.person_add_alt_1,
+          icon: PhosphorIconsRegular.userPlus,
           color: const Color(0xFF006C49),
           title: 'Invitación creada',
           body: '$actor generó un código para vincular a otro adulto.',
@@ -146,7 +147,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'invite.accepted':
         return (
-          icon: Icons.handshake,
+          icon: PhosphorIconsRegular.handshake,
           color: const Color(0xFF006C49),
           title: 'Invitación aceptada',
           body: '$actor se unió al equipo familiar.',
@@ -154,7 +155,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'child.created':
         return (
-          icon: Icons.child_care,
+          icon: PhosphorIconsRegular.baby,
           color: const Color(0xFF7C3AED),
           title: 'Perfil infantil registrado',
           body: '$actor vinculó el perfil del hijo/a.',
@@ -162,7 +163,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'medical.record.created':
         return (
-          icon: Icons.medical_information,
+          icon: PhosphorIconsRegular.firstAidKit,
           color: const Color(0xFFB3261E),
           title: 'Expediente médico',
           body: '${metadata['title'] ?? 'Registro de salud'} guardado por $actor.',
@@ -170,7 +171,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'medical.vaccine.created':
         return (
-          icon: Icons.vaccines,
+          icon: PhosphorIconsRegular.syringe,
           color: const Color(0xFFB3261E),
           title: 'Vacuna aplicada',
           body: '${metadata['vaccineName'] ?? 'Vacuna'} registrada por $actor.',
@@ -178,7 +179,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'medical.allergy.created':
         return (
-          icon: Icons.warning_amber_rounded,
+          icon: PhosphorIconsRegular.warning,
           color: const Color(0xFFB3261E),
           title: 'Alergia registrada',
           body: '${metadata['name'] ?? 'Alergia'} registrada por $actor.',
@@ -186,7 +187,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'school.item.created':
         return (
-          icon: Icons.school,
+          icon: PhosphorIconsRegular.graduationCap,
           color: AppTheme.primaryLight,
           title: 'Aviso escolar',
           body: '${metadata['title'] ?? 'Aviso escolar'} registrado por $actor.',
@@ -194,7 +195,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'school.item.status_updated':
         return (
-          icon: Icons.task_alt,
+          icon: PhosphorIconsRegular.checkCircle,
           color: AppTheme.primaryLight,
           title: 'Estado escolar',
           body: '$actor actualizó la tarea escolar a ${metadata['status'] ?? 'al día'}.',
@@ -202,7 +203,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'legal.document.created':
         return (
-          icon: Icons.gavel,
+          icon: PhosphorIconsRegular.scales,
           color: const Color(0xFF7C3AED),
           title: 'Convenio o documento legal',
           body: '${metadata['title'] ?? 'Documento'} registrado por $actor.',
@@ -210,7 +211,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       case 'file.uploaded':
         return (
-          icon: Icons.attach_file,
+          icon: PhosphorIconsRegular.paperclip,
           color: AppTheme.primaryLight,
           title: 'Archivo adjunto',
           body: '$actor subió un archivo al expediente familiar.',
@@ -218,7 +219,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         );
       default:
         return (
-          icon: Icons.notifications,
+          icon: PhosphorIconsRegular.bell,
           color: AppTheme.onSurfaceVariantLight,
           title: 'Novedad familiar',
           body: '$actor realizó una actualización familiar.',
@@ -252,7 +253,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(PhosphorIconsRegular.arrowsClockwise),
             tooltip: 'Actualizar',
             onPressed: _load,
           ),
@@ -308,7 +309,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                     ? Center(
                         child: SingleChildScrollView(
                           child: EmptyStateCard(
-                            icon: Icons.notifications_none,
+                            icon: PhosphorIconsRegular.bell,
                             illustration: AppIllustrations.notifications,
                             title: _selectedCategory == 'Todos'
                                 ? 'Sin actividad todavía'

@@ -1,4 +1,5 @@
 import '../widgets/hero_transitions.dart';
+import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
@@ -727,16 +728,83 @@ class _CalendarScreenState extends State<CalendarScreen> {
         isDark,
         child: Column(
           children: [
+            Builder(
+              builder: (ctx) {
+                final bigText = MediaQuery.textScalerOf(ctx).scale(1.0) > 1.15;
+                final headerCopy = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppCustomIcon(
+                          AppCustomIconId.custodia,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'Dos hogares, un calendario',
+                            style: AppTypography.display(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: theme.colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hasArrangement
+                          ? 'Régimen: ${arrangementLabel(_custody)}'
+                          : 'Sin régimen configurado',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: muted,
+                      ),
+                    ),
+                  ],
+                );
+                const art = AppIllustration(
+                  AppIllustrations.customTwoHomes,
+                  height: 76,
+                  width: 128,
+                );
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s8,
+                    AppSpacing.s8,
+                    AppSpacing.s8,
+                    AppSpacing.s4,
+                  ),
+                  child: bigText
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Center(child: art),
+                            AppSpacing.v8,
+                            headerCopy,
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            Expanded(child: headerCopy),
+                            AppSpacing.h8,
+                            art,
+                          ],
+                        ),
+                );
+              },
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(
-                    hasArrangement ? 'Régimen: ${arrangementLabel(_custody)}' : 'Sin régimen configurado',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: muted),
-                  ),
                   TextButton(
                     style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
                     onPressed: () {
@@ -860,7 +928,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     AppHaptics.selection();
                     setState(() => _showHandoverProtocol = !_showHandoverProtocol);
                   },
-                  icon: const Icon(PhosphorIconsRegular.backpack, size: 18),
+                  icon: AppCustomIcon(
+                    AppCustomIconId.intercambio,
+                    size: 18,
+                    color: theme.colorScheme.primary,
+                  ),
                   label: const Text('Mochila e intercambio'),
                 ),
               ],
@@ -1030,12 +1102,32 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: AppSpacing.s12),
+              padding: const EdgeInsets.all(AppSpacing.s12),
+              decoration: BoxDecoration(
+                color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+                borderRadius: AppRadius.br24,
+                border: Border.all(
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                ),
+              ),
+              child: const AppIllustration(
+                AppIllustrations.customHandover,
+                height: 108,
+              ),
+            ),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size(44, 48)),
                 onPressed: _openRequestSwapDialog,
-                icon: const Icon(PhosphorIconsRegular.arrowsLeftRight),
+                icon: AppCustomIcon(
+                  AppCustomIconId.intercambio,
+                  size: 18,
+                  color: theme.colorScheme.onPrimary,
+                ),
                 label: const Text('Solicitar cambio de día'),
               ),
             ),
@@ -1151,7 +1243,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(PhosphorIconsRegular.backpack, color: AppTheme.secondaryDark, size: 20),
+                              AppCustomIcon(
+                                AppCustomIconId.intercambio,
+                                size: 20,
+                                color: AppTheme.secondaryDark,
+                              ),
                               AppSpacing.h8,
                               Expanded(
                                 child: Text(
@@ -1178,6 +1274,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               ),
                             ],
                           ),
+                          AppSpacing.v8,
+                          const AppIllustration(
+                            AppIllustrations.customHandover,
+                            height: 104,
+                          ),
+                          AppSpacing.v8,
                           AppSpacing.v4,
                           ..._handoverItems.entries.map((entry) {
                             return InkWell(

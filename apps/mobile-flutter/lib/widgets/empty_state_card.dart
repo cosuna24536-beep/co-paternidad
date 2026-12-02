@@ -1,6 +1,7 @@
 import 'app_illustration.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 /// Tarjeta ilustrada y accionable para estados vacíos amigables en la app.
 class EmptyStateCard extends StatelessWidget {
@@ -100,7 +101,7 @@ class EmptyStateCard extends StatelessWidget {
             SizedBox(height: isCompact ? 12 : 16),
             ElevatedButton.icon(
               onPressed: onActionPressed,
-              icon: const Icon(Icons.add_rounded, size: 19),
+              icon: const Icon(PhosphorIconsRegular.plus, size: 19),
               label: Text(actionLabel!),
               style: ElevatedButton.styleFrom(
                 backgroundColor: color,

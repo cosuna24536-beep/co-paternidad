@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
@@ -16,6 +17,7 @@ import '../services/deep_link_service.dart';
 import '../services/analytics_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_motion.dart';
+import '../widgets/family_avatar.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -251,7 +253,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: Row(
               children: [
                 Icon(
-                  Icons.mark_email_read_outlined,
+                  PhosphorIconsRegular.envelopeOpen,
                   color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                 ),
                 SizedBox(width: 8),
@@ -345,7 +347,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     );
                   }
                 },
-                icon: const Icon(Icons.share, size: 20),
+                icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 20),
                 label: const Text('WhatsApp'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF25D366),
@@ -368,7 +370,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       content: Row(
                         children: [
                           Icon(
-                            Icons.link_rounded,
+                            PhosphorIconsRegular.link,
                             color: Colors.greenAccent,
                             size: 20,
                           ),
@@ -381,7 +383,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   );
                 },
-                icon: const Icon(Icons.link_rounded, size: 20),
+                icon: const Icon(PhosphorIconsRegular.link, size: 20),
                 label: const Text('Enlace'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(44, 48),
@@ -401,7 +403,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       content: Row(
                         children: [
                           Icon(
-                            Icons.check_circle,
+                            PhosphorIconsFill.checkCircle,
                             color: Colors.white,
                             size: 20,
                           ),
@@ -414,7 +416,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   );
                 },
-                icon: const Icon(Icons.copy, size: 20),
+                icon: const Icon(PhosphorIconsRegular.copy, size: 20),
                 label: const Text('Copiar'),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(44, 48),
@@ -502,7 +504,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           IconButton(
             icon: Icon(
-              Icons.notifications_outlined,
+              PhosphorIconsRegular.bell,
               color: theme.colorScheme.onSurface,
             ),
             tooltip: 'Centro de actividad',
@@ -526,7 +528,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: _splitSubscriptionCost,
-                icon: const Icon(Icons.call_split_rounded, size: 18),
+                icon: const Icon(PhosphorIconsRegular.gitBranch, size: 18),
                 label: const Text('Dividir el costo 50/50 con el otro adulto'),
               ),
             ),
@@ -568,7 +570,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.warning_amber_rounded,
+                          PhosphorIconsRegular.warning,
                           color: isDark
                               ? AppTheme.tertiaryDark
                               : AppTheme.tertiaryLight,
@@ -619,7 +621,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         _loadFamilyData();
                       }
                     },
-                    icon: const Icon(Icons.family_restroom_rounded, size: 20),
+                    icon: const Icon(PhosphorIconsRegular.usersThree, size: 20),
                     label: const Text('Configurar o Unirme a una Familia'),
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 48),
@@ -645,14 +647,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Card(
             child: ListTile(
               leading: Icon(
-                Icons.description_outlined,
+                PhosphorIconsRegular.fileText,
                 color: AppTheme.primaryLight,
               ),
               title: const Text('Exportar Reporte de Gastos (PDF)'),
               subtitle: const Text(
                 'Genera un documento claro y ordenado para apoyo y transparencia entre progenitores',
               ),
-              trailing: const Icon(Icons.download_rounded),
+              trailing: const Icon(PhosphorIconsRegular.downloadSimple),
               onTap: _exportCertifiedReport,
             ),
           ),
@@ -660,14 +662,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Card(
             child: ListTile(
               leading: Icon(
-                Icons.history_edu_rounded,
+                PhosphorIconsRegular.clockCounterClockwise,
                 color: AppTheme.secondaryDark,
               ),
               title: const Text('Expediente de Custodia y Turnos (PDF)'),
               subtitle: const Text(
                 'Bitácora oficial de puntualidad, entregas y acuerdos mutuos con sellos de tiempo y hashes SHA-256',
               ),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const Icon(PhosphorIconsRegular.caretRight),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -681,14 +683,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Card(
             child: ListTile(
               leading: Icon(
-                Icons.beach_access_rounded,
+                PhosphorIconsRegular.umbrella,
                 color: AppTheme.tertiaryDark,
               ),
               title: const Text('Vacaciones y Días Festivos'),
               subtitle: const Text(
                 'Define turnos especiales para Navidad, Año Nuevo, Semana Santa o vacaciones escolares',
               ),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              trailing: const Icon(PhosphorIconsRegular.caretRight),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -718,7 +720,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: AppRadius.br12,
                 ),
                 child: Icon(
-                  Icons.pin_drop_rounded,
+                  PhosphorIconsRegular.mapPin,
                   color: AppTheme.secondaryDark,
                 ),
               ),
@@ -809,8 +811,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       child: Icon(
                         (isPlus || isTrial)
-                            ? Icons.auto_awesome
-                            : Icons.workspace_premium,
+                            ? PhosphorIconsRegular.sparkle
+                            : PhosphorIconsRegular.crown,
                         color: (isPlus || isTrial)
                             ? planAccent
                             : AppTheme.primaryLight,
@@ -855,7 +857,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right, color: AppTheme.onSurfaceVariantLight),
+                    Icon(PhosphorIconsRegular.caretRight, color: AppTheme.onSurfaceVariantLight),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -931,7 +933,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Row(
                   children: [
                     Icon(
-                      Icons.assessment_outlined,
+                      PhosphorIconsRegular.chartBar,
                       color: isSheetDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                       size: 24,
                     ),
@@ -969,7 +971,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       borderRadius: AppRadius.br12,
                     ),
                     child: Icon(
-                      Icons.download_rounded,
+                      PhosphorIconsRegular.downloadSimple,
                       color: isSheetDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                     ),
                   ),
@@ -1066,7 +1068,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       borderRadius: AppRadius.br12,
                     ),
                     child: Icon(
-                      Icons.share_rounded,
+                      PhosphorIconsRegular.shareNetwork,
                       color: isSheetDark ? AppTheme.primaryDark : Colors.blue,
                     ),
                   ),
@@ -1136,7 +1138,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     borderRadius: AppRadius.br12,
                   ),
                   child: Icon(
-                    Icons.gavel_rounded,
+                    PhosphorIconsRegular.scales,
                     color: isSheetDark ? const Color(0xFFA5B4FC) : Colors.indigo,
                   ),
                 ),
@@ -1250,7 +1252,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   border: Border.all(color: borderCol),
                 ),
                 child: Icon(
-                  Icons.family_restroom_rounded,
+                  PhosphorIconsRegular.usersThree,
                   color: AppTheme.primaryDark,
                   size: 24,
                 ),
@@ -1324,7 +1326,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               TextButton.icon(
                 onPressed: _showAddChildDialog,
-                icon: const Icon(Icons.add_rounded, size: 16),
+                icon: const Icon(PhosphorIconsRegular.plus, size: 16),
                 label: const Text('Agregar hijo', style: TextStyle(fontSize: 12)),
                 style: TextButton.styleFrom(
                   padding:
@@ -1358,7 +1360,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Row(
                 children: [
                   const Icon(
-                    Icons.info_outline_rounded,
+                    PhosphorIconsRegular.info,
                     size: 18,
                     color: Colors.grey,
                   ),
@@ -1386,7 +1388,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: _children.map((child) {
+              children: _children.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final child = entry.value;
                 final name =
                     (child['displayName'] ?? child['name'] ?? 'Hijo').toString();
                 return Container(
@@ -1400,10 +1404,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.child_care_rounded,
-                        size: 16,
-                        color: AppTheme.primaryDark,
+                      FamilyAvatar(
+                        variant: FamilyAvatarVariant.forChild(
+                          name: name,
+                          index: idx,
+                        ),
+                        radius: 14,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -1436,6 +1442,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 8),
+          if (_members.isNotEmpty) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _members.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final m = entry.value;
+                final memberName = (m['displayName'] ??
+                        m['display_name'] ??
+                        m['email'] ??
+                        'Progenitor')
+                    .toString();
+                final seed =
+                    (m['userId'] ?? m['user_id'] ?? memberName).toString();
+                final photo = (m['photoUrl'] ?? m['photo_url'])?.toString();
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: surfaceElevated,
+                    borderRadius: AppRadius.br12,
+                    border: Border.all(color: borderCol),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FamilyAvatar(
+                        variant: FamilyAvatarVariant.forAdult(
+                          seed: seed,
+                          index: idx,
+                        ),
+                        radius: 14,
+                        photoUrl: photo,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        memberName,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 12),
+          ],
 
           // Estado del co-padre si falta
           if (!hasCoParent)
@@ -1456,7 +1512,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.person_add_alt_1_rounded,
+                    PhosphorIconsRegular.userPlus,
                     color: isDark
                         ? AppTheme.tertiaryDark
                         : AppTheme.tertiaryLight,
@@ -1514,7 +1570,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         borderRadius: AppRadius.br12,
                       ),
                       child: Icon(
-                        Icons.share_rounded,
+                        PhosphorIconsRegular.shareNetwork,
                         color: AppTheme.primaryDark,
                         size: 18,
                       ),
@@ -1546,7 +1602,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      PhosphorIconsRegular.caretRight,
                       color: isDark
                           ? AppTheme.onSurfaceVariantDark
                           : AppTheme.onSurfaceVariantLight,
@@ -1586,7 +1642,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         borderRadius: AppRadius.br12,
                       ),
                       child: Icon(
-                        Icons.calendar_month_rounded,
+                        PhosphorIconsRegular.calendarDots,
                         color: AppTheme.secondaryLight,
                         size: 18,
                       ),
@@ -1618,7 +1674,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right_rounded,
+                      PhosphorIconsRegular.caretRight,
                       color: isDark
                           ? AppTheme.onSurfaceVariantDark
                           : AppTheme.onSurfaceVariantLight,
@@ -1672,7 +1728,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 20),
+                        icon: const Icon(PhosphorIconsRegular.x, size: 20),
                         onPressed: () =>
                             setState(() => _showSwitchFamilyInput = false),
                         constraints: const BoxConstraints(

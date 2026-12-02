@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import 'app_custom_icon.dart';
 import 'app_motion.dart';
 
 class QuickAction {
   final IconData icon;
+  final AppCustomIconId? customIcon;
   final String label;
   final VoidCallback onTap;
   const QuickAction({
     required this.icon,
+    this.customIcon,
     required this.label,
     required this.onTap,
   });
@@ -55,9 +58,16 @@ class QuickActionsRow extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          actions[i].icon,
-                          size: 24,
+                        if (actions[i].customIcon != null)
+                          AppCustomIcon(
+                            actions[i].customIcon!,
+                            size: 24,
+                            color: theme.colorScheme.primary,
+                          )
+                        else
+                          Icon(
+                            actions[i].icon,
+                            size: 24,
                           color: theme.colorScheme.primary,
                         ),
                         AppSpacing.v4,

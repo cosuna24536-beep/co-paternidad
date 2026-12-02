@@ -23,3 +23,19 @@ Color de acento cambiado de #6c63ff a #1d4ed8.
 - onboarding/calendario_compartido.svg: calendar_8r6s
 - onboarding/gastos_50_50.svg: receipt_oemh
 - onboarding/chat_sin_conflicto.svg: casual-chat_4byz
+
+## Fase 2 — Arte vectorial a medida (propio)
+Paleta de marca `#1D4ED8` + acentos cálidos, dibujado en SVG plano vectorial para CoParenting MX:
+- Escenas (`assets/illustrations/custom/`):
+  - `entrega_ninos.svg`: entrega / intercambio de custodia
+  - `dos_casas_calendario.svg`: dos casas, un calendario
+  - `gastos_50_50.svg`: gastos 50/50
+  - `liquidacion.svg`: liquidación en calma
+  - `chat_sin_conflicto.svg`: chat sin conflicto
+  - `expediente_medico.svg`: expediente médico pediátrico
+  - `bitacora_crecimiento.svg`: bitácora de crecimiento
+  - `paywall_planes.svg`: planes / desbloqueo
+- Avatares modulares de familia (`assets/illustrations/avatars/`):
+  - `adulto_a.svg`, `adulto_b.svg`, `nino.svg`, `nina.svg`
+- Iconos propios (`assets/icons/`):
+  - `custodia.svg`, `intercambio.svg`, `liquidacion.svg`, `comprobante.svg`, `hito_medico.svg`, `hito_crecimiento.svg`, `tono_mensaje.svg`

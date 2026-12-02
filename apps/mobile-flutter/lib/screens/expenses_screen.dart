@@ -1,6 +1,7 @@
 import 'package:animations/animations.dart';
 import '../widgets/hero_transitions.dart';
 import '../widgets/success_check.dart';
+import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../utils/money.dart';
@@ -1437,31 +1438,65 @@ ${report['legalNotice']}
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'ESTADO DE CUENTA',
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.caption12,
-                            color: isDark
-                                ? AppTheme.onSurfaceVariantDark
-                                : AppTheme.onSurfaceVariantLight,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                        AppSpacing.v8,
-                        Text(
-                          (theyOwe - iOwe).abs() < 0.01
-                              ? 'Estás al corriente'
-                              : (theyOwe >= iOwe
-                                  ? 'Balance del mes: te deben'
-                                  : 'Balance del mes: tú debes'),
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.label14,
-                            fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? AppTheme.onSurfaceDark
-                                : AppTheme.onSurfaceLight,
-                          ),
+                        Builder(
+                          builder: (ctx) {
+                            final bigText =
+                                MediaQuery.textScalerOf(ctx).scale(1.0) > 1.15;
+                            final statusColumn = Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'ESTADO DE CUENTA',
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.caption12,
+                                    color: isDark
+                                        ? AppTheme.onSurfaceVariantDark
+                                        : AppTheme.onSurfaceVariantLight,
+                                    letterSpacing: 1.2,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                                AppSpacing.v8,
+                                Text(
+                                  (theyOwe - iOwe).abs() < 0.01
+                                      ? 'Estás al corriente'
+                                      : (theyOwe >= iOwe
+                                          ? 'Balance del mes: te deben'
+                                          : 'Balance del mes: tú debes'),
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.label14,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? AppTheme.onSurfaceDark
+                                        : AppTheme.onSurfaceLight,
+                                  ),
+                                ),
+                              ],
+                            );
+                            const art = AppIllustration(
+                              AppIllustrations.customSplitExpenses,
+                              height: 76,
+                              width: 120,
+                            );
+                            if (bigText) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Center(child: art),
+                                  AppSpacing.v8,
+                                  statusColumn,
+                                ],
+                              );
+                            }
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(child: statusColumn),
+                                AppSpacing.h8,
+                                art,
+                              ],
+                            );
+                          },
                         ),
                         AppSpacing.v4,
                         Row(
@@ -1833,6 +1868,7 @@ ${report['legalNotice']}
                             ),
                             QuickAction(
                               icon: PhosphorIconsRegular.uploadSimple,
+                              customIcon: AppCustomIconId.comprobante,
                               label: 'Subir comprobante',
                               onTap: () async {
                                 final target = await pickExpenseWithoutReceipt(
@@ -1949,19 +1985,24 @@ ${report['legalNotice']}
   }
 
   Widget _buildSettleButton(num iOwe, bool isDark) {
+    final fgColor = AppTheme.onColor(
+      isDark ? AppTheme.accentDark : AppTheme.accentLight,
+    );
     return SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
-                              icon: const Icon(PhosphorIconsRegular.qrCode, size: 20),
+                              icon: AppCustomIcon(
+                                AppCustomIconId.liquidacion,
+                                size: 20,
+                                color: fgColor,
+                              ),
                               label: Text(
                                 'Saldar ${fmtMoney(iOwe, 2)} MXN vía SPEI / CoDi',
                                 style: AppTypography.display(
                                   fontWeight: FontWeight.w700,
                                   fontSize: AppTypography.label14,
-                                  color: AppTheme.onColor(
-                                    isDark ? AppTheme.accentDark : AppTheme.accentLight,
-                                  ),
+                                  color: fgColor,
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
@@ -2003,6 +2044,50 @@ ${report['legalNotice']}
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.s16),
+              decoration: BoxDecoration(
+                color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+                borderRadius: AppRadius.br24,
+                border: Border.all(
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                ),
+              ),
+              child: Column(
+                children: [
+                  const AppIllustration(
+                    AppIllustrations.customSettlement,
+                    height: 108,
+                  ),
+                  AppSpacing.v8,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AppCustomIcon(
+                        AppCustomIconId.liquidacion,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      AppSpacing.h8,
+                      Flexible(
+                        child: Text(
+                          iOwe > 0
+                              ? 'Salda en paz y conserva tu comprobante'
+                              : 'Cuentas claras y en calma',
+                          textAlign: TextAlign.center,
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.label14,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            AppSpacing.v12,
             _buildBalanceCard(
               context,
               'Por liquidar',
@@ -2414,9 +2499,9 @@ ${report['legalNotice']}
                         ),
                         if (evidenceFileId != null) ...[
                           const SizedBox(width: 8),
-                          Icon(
-                            PhosphorIconsRegular.paperclip,
-                            size: 13,
+                          AppCustomIcon(
+                            AppCustomIconId.comprobante,
+                            size: 14,
                             color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                           ),
                         ],
@@ -2713,13 +2798,18 @@ ${report['legalNotice']}
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        evidenceFileId != null ? PhosphorIconsRegular.paperclip : PhosphorIconsRegular.warning,
-                        size: 16,
-                        color: evidenceFileId != null
-                            ? (isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight)
-                            : const Color(0xFFEA580C),
-                      ),
+                      if (evidenceFileId != null)
+                        AppCustomIcon(
+                          AppCustomIconId.comprobante,
+                          size: 16,
+                          color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+                        )
+                      else
+                        const Icon(
+                          PhosphorIconsRegular.warning,
+                          size: 16,
+                          color: Color(0xFFEA580C),
+                        ),
                       AppSpacing.h4,
                       Text(
                         evidenceFileId != null ? 'Adjunto' : 'Falta',

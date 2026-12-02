@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <ellipse cx="160" cy="154" rx="130" ry="14" fill="#EFF6FF"/>
+  <!-- Carpeta medica pediatrica -->
+  <rect x="116" y="42" width="128" height="96" rx="14" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="2.5"/>
+  <rect x="132" y="34" width="44" height="14" rx="5" fill="#1D4ED8"/>
+  <!-- Cruz pediatrica en azul -->
+  <rect x="134" y="60" width="34" height="34" rx="9" fill="#EFF6FF"/>
+  <rect x="148" y="67" width="6" height="20" rx="3" fill="#1D4ED8"/>
+  <rect x="141" y="74" width="20" height="6" rx="3" fill="#1D4ED8"/>
+  <!-- Lineas de historia clinica -->
+  <line x1="180" y1="68" x2="228" y2="68" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/>
+  <line x1="180" y1="80" x2="218" y2="80" stroke="#93C5FD" stroke-width="4" stroke-linecap="round"/>
+  <!-- Tarjeta amable de nota / alergias (ambar suave) -->
+  <rect x="134" y="104" width="94" height="22" rx="7" fill="#FEF3C7"/>
+  <circle cx="147" cy="115" r="4" fill="#F59E0B"/>
+  <line x1="158" y1="115" x2="216" y2="115" stroke="#2F2E41" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+  <!-- Nino tranquilo a la izquierda -->
+  <circle cx="76" cy="78" r="13" fill="#D99B78"/>
+  <path d="M63 76 C64 64, 88 64, 89 76 C84 70, 68 70, 63 76 Z" fill="#2F2E41"/>
+  <path d="M58 122 C58 98, 94 98, 94 122 L90 142 L62 142 Z" fill="#1D4ED8"/>
+  <path d="M71 81 Q76 85 81 81" fill="none" stroke="#2F2E41" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Estetoscopio simple -->
+  <path d="M68 96 C68 110, 84 110, 84 96" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="76" cy="111" r="3.5" fill="#34D399"/>
+  <!-- Escudo de vacuna verde -->
+  <path d="M254 66 L272 72 L272 86 C272 98, 263 106, 254 110 C245 106, 236 98, 236 86 L236 72 Z" fill="#D1FAE5" stroke="#059669" stroke-width="2.5"/>
+  <path d="M247 88 L252 93 L262 82" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

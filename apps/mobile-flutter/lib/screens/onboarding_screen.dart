@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -21,7 +22,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     {
       'title': 'Bienvenido a\nCoParenting MX',
       'description': 'Crianza compartida con claridad y sin conflictos.',
-      'icon': Icons.family_restroom,
+      'icon': PhosphorIconsRegular.usersThree,
       'color': (isDark ? AppTheme.primaryDark : AppTheme.primaryLight)
           .withValues(alpha: isDark ? 0.22 : 0.12),
       'iconColor': isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
@@ -30,7 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'title': 'Organización\nTotal',
       'description':
           'Sincroniza eventos, clases y citas médicas de tus hijos en un solo lugar. Ambos estarán siempre informados.',
-      'icon': Icons.calendar_month_rounded,
+      'icon': PhosphorIconsRegular.calendarDots,
       'image': 'assets/images/onboarding_calendar.png',
       'color': isDark ? const Color(0xFF1B3A1F) : const Color(0xFFE8F5E9),
       'iconColor': isDark ? const Color(0xFF66BB6A) : const Color(0xFF2E7D32),
@@ -39,7 +40,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'title': 'Gastos\nTransparentes',
       'description':
           'Registra gastos y consulta el balance de forma discreta. Sin sorpresas, solo cuentas claras por el bienestar de tus hijos.',
-      'icon': Icons.account_balance_wallet_rounded,
+      'icon': PhosphorIconsRegular.wallet,
       'image': 'assets/images/onboarding_expenses.png',
       'color': isDark ? const Color(0xFF3A2C14) : const Color(0xFFFFF3E0),
       'iconColor': isDark ? const Color(0xFFFFB74D) : const Color(0xFFE65100),
@@ -49,7 +50,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         'title': 'Mediación\nInteligente',
         'description':
             'Nuestro asistente IA te ayuda a negociar cambios de horario con empatía, automatizando los ajustes en el calendario.',
-        'icon': Icons.smart_toy_rounded,
+        'icon': PhosphorIconsRegular.robot,
         'image': 'assets/images/onboarding_ai.png',
         'color': isDark ? const Color(0xFF32263A) : const Color(0xFFF3E5F5),
         'iconColor': isDark ? const Color(0xFFBA68C8) : const Color(0xFF6A1B9A),
@@ -58,7 +59,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       'title': 'Comienza gratis\npara tu familia',
       'description':
           'Prueba todas las funciones de pago sin compromisos. Sin necesidad de tarjeta de crédito para iniciar.',
-      'icon': Icons.card_giftcard_rounded,
+      'icon': PhosphorIconsRegular.gift,
       'color': isDark ? const Color(0xFF1B3A1F) : const Color(0xFFE8F5E9),
       'iconColor': isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
     },
@@ -290,7 +291,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward, size: 20),
+                          const Icon(PhosphorIconsRegular.arrowRight, size: 20),
                         ],
                       ),
                     ),

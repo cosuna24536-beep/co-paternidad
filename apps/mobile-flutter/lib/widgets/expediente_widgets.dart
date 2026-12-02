@@ -3,11 +3,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../models/expediente.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../theme/app_theme.dart';
+import 'app_custom_icon.dart';
+import 'family_avatar.dart';
 import 'status_badge.dart';
 
 Color _muted(bool dark) =>
@@ -529,7 +532,7 @@ class _AppointmentSheetState extends State<_AppointmentSheet> {
           width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: _pickDate,
-            icon: const Icon(Icons.event_outlined),
+            icon: const Icon(PhosphorIconsRegular.calendar),
             label: Text('Fecha: $label'),
             style: OutlinedButton.styleFrom(
               shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
@@ -675,7 +678,7 @@ class _DailyLogSheetState extends State<_DailyLogSheet> {
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: _toggle,
-              icon: Icon(_running ? Icons.pause : Icons.play_arrow),
+              icon: Icon(_running ? PhosphorIconsRegular.pause : PhosphorIconsRegular.play),
               label: Text(_running ? 'Pausar' : (_watch.elapsed.inSeconds > 0 ? 'Reanudar' : 'Iniciar')),
               style: OutlinedButton.styleFrom(
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
@@ -859,17 +862,9 @@ class ChildHealthCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
+              FamilyAvatar(
+                variant: FamilyAvatarVariant.forChild(name: childName),
                 radius: 22,
-                backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
-                child: Text(
-                  childName.isEmpty ? '?' : childName[0].toUpperCase(),
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.body16,
-                    fontWeight: FontWeight.w700,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
               ),
               AppSpacing.h12,
               Expanded(
@@ -886,12 +881,23 @@ class ChildHealthCard extends StatelessWidget {
                         color: onSurface,
                       ),
                     ),
-                    Text(
-                      'Tarjeta de salud',
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.caption12,
-                        color: _muted(dark),
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppCustomIcon(
+                          AppCustomIconId.hitoMedico,
+                          size: 13,
+                          color: _muted(dark),
+                        ),
+                        AppSpacing.h4,
+                        Text(
+                          'Tarjeta de salud',
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.caption12,
+                            color: _muted(dark),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -908,7 +914,7 @@ class ChildHealthCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _HealthStat(
-                  icon: Icons.warning_amber_rounded,
+                  icon: PhosphorIconsRegular.warning,
                   label: 'Alergias',
                   value: allergies.isEmpty ? 'Sin registrar' : '${allergies.length}',
                   onTap: onTapAllergies,
@@ -917,7 +923,7 @@ class ChildHealthCard extends StatelessWidget {
               AppSpacing.h8,
               Expanded(
                 child: _HealthStat(
-                  icon: Icons.vaccines_outlined,
+                  icon: PhosphorIconsRegular.syringe,
                   label: 'Vacunas',
                   value: vaccines.isEmpty
                       ? 'Sin registrar'
@@ -931,7 +937,7 @@ class ChildHealthCard extends StatelessWidget {
           ),
           AppSpacing.v8,
           _HealthStat(
-            icon: Icons.event_outlined,
+            icon: PhosphorIconsRegular.calendar,
             label: 'Próxima cita',
             value: appt == null
                 ? 'Sin citas próximas'
@@ -1033,9 +1039,9 @@ class HealthQuickActions extends StatelessWidget {
       spacing: AppSpacing.s8,
       runSpacing: AppSpacing.s8,
       children: [
-        chip(Icons.thermostat_outlined, 'Registrar síntoma', onSymptom),
-        chip(Icons.event_available_outlined, 'Registrar cita', onAppointment),
-        chip(Icons.medication_outlined, 'Registrar medicamento', onMedication),
+        chip(PhosphorIconsRegular.thermometer, 'Registrar síntoma', onSymptom),
+        chip(PhosphorIconsRegular.calendarCheck, 'Registrar cita', onAppointment),
+        chip(PhosphorIconsRegular.pill, 'Registrar medicamento', onMedication),
       ],
     );
   }
@@ -1048,12 +1054,12 @@ class HealthHistory extends StatelessWidget {
   const HealthHistory({super.key, required this.records});
 
   static IconData iconFor(HealthKind k) => switch (k) {
-    HealthKind.symptom => Icons.thermostat_outlined,
-    HealthKind.medication => Icons.medication_outlined,
-    HealthKind.appointment => Icons.event_outlined,
-    HealthKind.prescription => Icons.receipt_long_outlined,
-    HealthKind.diagnosis => Icons.local_hospital_outlined,
-    HealthKind.other => Icons.folder_open_outlined,
+    HealthKind.symptom => PhosphorIconsRegular.thermometer,
+    HealthKind.medication => PhosphorIconsRegular.pill,
+    HealthKind.appointment => PhosphorIconsRegular.calendar,
+    HealthKind.prescription => PhosphorIconsRegular.receipt,
+    HealthKind.diagnosis => PhosphorIconsRegular.firstAid,
+    HealthKind.other => PhosphorIconsRegular.folderOpen,
   };
 
   @override
@@ -1241,8 +1247,8 @@ class DailySummaryCard extends StatelessWidget {
                 ActionChip(
                   avatar: Icon(
                     summary.done.contains(c.key)
-                        ? Icons.check_circle
-                        : Icons.add_circle_outline,
+                        ? PhosphorIconsFill.checkCircle
+                        : PhosphorIconsRegular.plusCircle,
                     size: 18,
                     color: summary.done.contains(c.key)
                         ? (dark ? AppTheme.secondaryDark : AppTheme.secondaryLight)
@@ -1256,7 +1262,11 @@ class DailySummaryCard extends StatelessWidget {
                   },
                 ),
               ActionChip(
-                avatar: const Icon(Icons.flag_outlined, size: 18),
+                avatar: AppCustomIcon(
+                  AppCustomIconId.hitoCrecimiento,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
                 label: const Text('Hito'),
                 materialTapTargetSize: MaterialTapTargetSize.padded,
                 onPressed: () {
@@ -1292,13 +1302,25 @@ class GrowthTimeline extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Crecimiento de $childName',
-            style: AppTypography.sans(
-              fontSize: AppTypography.body16,
-              fontWeight: FontWeight.w700,
-              color: onSurface,
-            ),
+          Row(
+            children: [
+              AppCustomIcon(
+                AppCustomIconId.hitoCrecimiento,
+                size: 20,
+                color: primary,
+              ),
+              AppSpacing.h8,
+              Expanded(
+                child: Text(
+                  'Crecimiento de $childName',
+                  style: AppTypography.sans(
+                    fontSize: AppTypography.body16,
+                    fontWeight: FontWeight.w700,
+                    color: onSurface,
+                  ),
+                ),
+              ),
+            ],
           ),
           AppSpacing.v12,
           if (events.isEmpty)

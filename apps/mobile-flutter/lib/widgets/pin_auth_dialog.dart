@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/biometric_auth_service.dart';
@@ -114,7 +115,7 @@ class _PinAuthDialogState extends State<PinAuthDialog> {
                 color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.pin_rounded, color: theme.colorScheme.primary, size: 28),
+              child: Icon(PhosphorIconsRegular.pushPin, color: theme.colorScheme.primary, size: 28),
             ),
             const SizedBox(height: 16),
             Text(
@@ -193,7 +194,7 @@ class _PinAuthDialogState extends State<PinAuthDialog> {
               height: 56,
               child: IconButton(
                 onPressed: _onBackspace,
-                icon: const Icon(Icons.backspace_outlined),
+                icon: const Icon(PhosphorIconsRegular.backspace),
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),

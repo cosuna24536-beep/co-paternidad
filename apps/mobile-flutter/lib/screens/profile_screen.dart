@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -11,6 +12,7 @@ import '../services/theme_service.dart';
 import '../theme/app_palettes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/change_password_dialog.dart';
+import '../widgets/family_avatar.dart';
 import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/pin_auth_dialog.dart';
 import 'login_screen.dart';
@@ -263,42 +265,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: Row(
               children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppTheme.primaryLight,
+                FamilyAvatar(
+                  variant: FamilyAvatarVariant.forAdult(
+                    seed: user?.id ?? user?.email ?? initial,
                   ),
-                  child: ClipOval(
-                    child: (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
-                        ? Image.network(
-                            user.photoUrl!,
-                            width: 56,
-                            height: 56,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Center(
-                              child: Text(
-                                initial,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 20,
-                                ),
-                              ),
-                            ),
-                          )
-                        : Center(
-                            child: Text(
-                              initial,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 20,
-                              ),
-                            ),
-                          ),
-                  ),
+                  radius: 28,
+                  photoUrl: user?.photoUrl,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -351,7 +323,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       borderRadius: AppRadius.br12,
                     ),
                     child: Icon(
-                      Icons.fingerprint_rounded,
+                      PhosphorIconsRegular.fingerprint,
                       color: AppTheme.primaryLight,
                     ),
                   ),
@@ -379,7 +351,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(
-                      Icons.pin_outlined,
+                      PhosphorIconsRegular.key,
                       color: Color(0xFF0D9488),
                     ),
                   ),
@@ -403,7 +375,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       if (_hasPin)
                         IconButton(
                           icon: const Icon(
-                            Icons.delete_outline,
+                            PhosphorIconsRegular.trash,
                             color: AppTheme.errorColor,
                             size: 20,
                           ),
@@ -422,7 +394,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       borderRadius: AppRadius.br12,
                     ),
                     child: Icon(
-                      Icons.password_rounded,
+                      PhosphorIconsRegular.key,
                       color: AppTheme.primaryLight,
                     ),
                   ),
@@ -434,7 +406,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     'Actualiza tu clave de acceso en este dispositivo',
                     style: TextStyle(fontSize: 12),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(PhosphorIconsRegular.caretRight),
                   onTap: () async {
                     final updated = await ChangePasswordDialog.show(context);
                     if (updated == true && context.mounted) {
@@ -457,7 +429,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(
-                      Icons.devices_rounded,
+                      PhosphorIconsRegular.devices,
                       color: Color(0xFF8B5CF6),
                     ),
                   ),
@@ -469,7 +441,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     'Administra qué teléfonos o equipos pueden entrar a tu cuenta',
                     style: TextStyle(fontSize: 12),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(PhosphorIconsRegular.caretRight),
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -487,7 +459,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       borderRadius: AppRadius.br12,
                     ),
                     child: const Icon(
-                      Icons.calendar_today_rounded,
+                      PhosphorIconsRegular.calendar,
                       color: Color(0xFFEA580C),
                     ),
                   ),
@@ -521,8 +493,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Icon(
                         themeService.isDarkMode
-                            ? Icons.dark_mode_rounded
-                            : Icons.light_mode_rounded,
+                            ? PhosphorIconsRegular.moon
+                            : PhosphorIconsRegular.sun,
                         color: themeService.isDarkMode
                             ? Colors.amber
                             : AppTheme.primaryLight,
@@ -546,17 +518,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       segments: const [
                         ButtonSegment(
                           value: ThemeMode.light,
-                          icon: Icon(Icons.wb_sunny_outlined, size: 16),
+                          icon: Icon(PhosphorIconsRegular.sun, size: 16),
                           label: Text('Claro', style: TextStyle(fontSize: 12)),
                         ),
                         ButtonSegment(
                           value: ThemeMode.dark,
-                          icon: Icon(Icons.nightlight_round, size: 16),
+                          icon: Icon(PhosphorIconsRegular.moon, size: 16),
                           label: Text('Oscuro', style: TextStyle(fontSize: 12)),
                         ),
                         ButtonSegment(
                           value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto, size: 16),
+                          icon: Icon(PhosphorIconsRegular.sunHorizon, size: 16),
                           label: Text('Sistema', style: TextStyle(fontSize: 12)),
                         ),
                       ],
@@ -597,48 +569,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 12),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.privacy_tip_outlined),
+              leading: const Icon(PhosphorIconsRegular.shieldCheck),
               title: const Text('Aviso de privacidad'),
               subtitle: const Text(
                 'Datos, proveedores, IA, conservación y derechos',
               ),
-              trailing: const Icon(Icons.open_in_new),
+              trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
               onTap: _openPrivacyPolicy,
             ),
           ),
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.description_outlined),
+              leading: const Icon(PhosphorIconsRegular.fileText),
               title: const Text('Términos de uso'),
-              trailing: const Icon(Icons.open_in_new),
+              trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
               onTap: () => _openExternalPage(_termsUri),
             ),
           ),
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.support_agent_outlined),
+              leading: const Icon(PhosphorIconsRegular.headset),
               title: const Text('Soporte'),
               subtitle: const Text('Ayuda con la cuenta y las suscripciones'),
-              trailing: const Icon(Icons.open_in_new),
+              trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
               onTap: () => _openExternalPage(_supportUri),
             ),
           ),
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: Icon(Icons.logout, color: AppTheme.primaryLight),
+              leading: Icon(PhosphorIconsRegular.signOut, color: AppTheme.primaryLight),
               title: const Text('Cerrar sesión'),
               subtitle: const Text('Salir de tu cuenta en este dispositivo'),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(PhosphorIconsRegular.caretRight),
               onTap: () => showLogoutConfirmationDialog(context),
             ),
           ),
           const SizedBox(height: 8),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.delete_forever, color: AppTheme.errorColor),
+              leading: const Icon(PhosphorIconsRegular.trash, color: AppTheme.errorColor),
               title: const Text(
                 'Eliminar cuenta',
                 style: TextStyle(color: AppTheme.errorColor),
@@ -646,7 +618,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               subtitle: const Text(
                 'Solicita la eliminación de tu cuenta y de tus datos',
               ),
-              trailing: const Icon(Icons.chevron_right, color: AppTheme.errorColor),
+              trailing: const Icon(PhosphorIconsRegular.caretRight, color: AppTheme.errorColor),
               onTap: _deleteAccount,
             ),
           ),
@@ -717,7 +689,7 @@ class _PaletteTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (selected) Icon(Icons.check_circle, color: scheme.primary),
+              if (selected) Icon(PhosphorIconsFill.checkCircle, color: scheme.primary),
             ],
           ),
         ),

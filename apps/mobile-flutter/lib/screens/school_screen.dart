@@ -35,10 +35,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
   Timer? _autoRefreshTimer;
 
   static const _categoryIcons = {
-    'circular': (Icons.campaign, Colors.blue),
-    'calificacion': (Icons.grade, Colors.orange),
-    'pago': (Icons.attach_money, Colors.green),
-    'otro': (Icons.folder, Colors.grey),
+    'circular': (PhosphorIconsRegular.megaphone, Colors.blue),
+    'calificacion': (PhosphorIconsRegular.star, Colors.orange),
+    'pago': (PhosphorIconsRegular.currencyDollar, Colors.green),
+    'otro': (PhosphorIconsRegular.folder, Colors.grey),
   };
 
   @override
@@ -137,7 +137,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
       builder: (c) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.call_split, color: scheme.primary),
+            Icon(PhosphorIconsRegular.gitBranch, color: scheme.primary),
             SizedBox(width: 8),
             Text('Dividir Gasto al 50%'),
           ],
@@ -295,7 +295,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                   decoration: const InputDecoration(
                     labelText: 'Fecha del evento',
                     hintText: 'Seleccionar fecha',
-                    suffixIcon: Icon(Icons.calendar_today, size: 20),
+                    suffixIcon: Icon(PhosphorIconsRegular.calendar, size: 20),
                     border: OutlineInputBorder(),
                   ),
                   onTap: () async {
@@ -332,7 +332,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                       setS(() => attachment = picked);
                     }
                   },
-                  icon: const Icon(Icons.attach_file),
+                  icon: const Icon(PhosphorIconsRegular.paperclip),
                   label: Text(
                     attachment == null
                         ? 'Adjuntar archivo'
@@ -483,12 +483,12 @@ class _SchoolScreenState extends State<SchoolScreen> {
   @override
   Widget build(BuildContext context) {
     if (_noFamily) {
-      return _buildEmptyScaffold('Sin familia', Icons.family_restroom);
+      return _buildEmptyScaffold('Sin familia', PhosphorIconsRegular.usersThree);
     }
     if (_noChild) {
       return _buildEmptyScaffold(
         'Sin hijos registrados',
-        Icons.child_care,
+        PhosphorIconsRegular.baby,
         body: 'Registra al menos un hijo para usar escuela, pagos y avisos.',
         actionLabel: 'Registrar hijo/a',
         onAction: _createChildFromSchool,
@@ -518,7 +518,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh, color: theme.colorScheme.onSurface),
+            icon: Icon(PhosphorIconsRegular.arrowsClockwise, color: theme.colorScheme.onSurface),
             tooltip: 'Actualizar avisos',
             onPressed: () async {
               await _loadItems();
@@ -554,7 +554,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
             ),
           IconButton(
             icon: Icon(
-              Icons.notifications_outlined,
+              PhosphorIconsRegular.bell,
               color: theme.colorScheme.onSurfaceVariant,
             ),
             onPressed: () => openActivityCenter(context),
@@ -580,7 +580,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 final item = _items[i] as Map<String, dynamic>;
                 final cat = item['category'] as String? ?? 'otro';
                 final (icon, color) =
-                    _categoryIcons[cat] ?? (Icons.folder, Theme.of(context).colorScheme.onSurfaceVariant);
+                    _categoryIcons[cat] ?? (PhosphorIconsRegular.folder, Theme.of(context).colorScheme.onSurfaceVariant);
                 final isPago = cat == 'pago';
                 final status = item['status'] as String? ?? 'pendiente';
                 final isAcknowledged = status == 'visto' || status == 'pagado';
@@ -630,7 +630,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     children: [
                                       if (item['event_date'] != null) ...[
                                         Icon(
-                                          Icons.event,
+                                          PhosphorIconsRegular.calendar,
                                           size: 13,
                                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                                         ),
@@ -659,7 +659,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                             ),
                             IconButton(
                               icon: Icon(
-                                Icons.delete_outline,
+                                PhosphorIconsRegular.trash,
                                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                                 size: 20,
                               ),
@@ -726,7 +726,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    Icons.attach_file,
+                                    PhosphorIconsRegular.paperclip,
                                     size: 14,
                                     color: theme.colorScheme.primary,
                                   ),
@@ -784,10 +784,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 children: [
                                   Icon(
                                     isExpenseSplit
-                                        ? Icons.check_circle
+                                        ? PhosphorIconsFill.checkCircle
                                         : isAcknowledged
-                                        ? Icons.done_all
-                                        : Icons.access_time,
+                                        ? PhosphorIconsRegular.checks
+                                        : PhosphorIconsRegular.clock,
                                     size: 13,
                                     color: isExpenseSplit
                                         ? theme.colorScheme.primary
@@ -828,8 +828,8 @@ class _SchoolScreenState extends State<SchoolScreen> {
                               onPressed: () => _markAcknowledged(item),
                               icon: Icon(
                                 isAcknowledged
-                                    ? Icons.undo
-                                    : Icons.check,
+                                    ? PhosphorIconsRegular.arrowUUpLeft
+                                    : PhosphorIconsRegular.check,
                                 size: 14,
                                 color: isAcknowledged
                                     ? theme.colorScheme.onSurfaceVariant
@@ -868,7 +868,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 onPressed: isExpenseSplit
                                     ? null
                                     : () => _splitSchoolExpense(item),
-                                icon: const Icon(Icons.call_split, size: 14),
+                                icon: const Icon(PhosphorIconsRegular.gitBranch, size: 14),
                                 label: Text(
                                   'Dividir al 50% (${fmtMoney(double.tryParse(item['amount_mxn'].toString()) ?? 0.0, 2)} MXN)',
                                   style: const TextStyle(
@@ -889,7 +889,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
       floatingActionButton: FloatingActionButton(
         heroTag: null,
         onPressed: _showAddDialog,
-        child: const Icon(Icons.add),
+        child: const Icon(PhosphorIconsRegular.plus),
       ),
     );
   }
@@ -899,7 +899,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 32, 16, 96),
         child: AppEmptyState(
-          icon: Icons.school_outlined,
+          icon: PhosphorIconsRegular.graduationCap,
           illustration: AppIllustrations.school,
           title: title,
           message: body,

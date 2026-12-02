@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -106,7 +107,7 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  Icons.security_rounded,
+                  PhosphorIconsRegular.shield,
                   size: 32,
                   color: AppTheme.primaryLight,
                 ),
@@ -182,7 +183,7 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                       height: 48,
                       child: ElevatedButton.icon(
                         onPressed: () => _respond(true),
-                        icon: const Icon(Icons.check_circle_outline, size: 20),
+                        icon: const Icon(PhosphorIconsRegular.checkCircle, size: 20),
                         label: Text(
                           'Sí, autorizar acceso',
                           style: GoogleFonts.inter(
@@ -205,7 +206,7 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                       height: 46,
                       child: OutlinedButton.icon(
                         onPressed: () => _respond(false),
-                        icon: const Icon(Icons.close_rounded, size: 20),
+                        icon: const Icon(PhosphorIconsRegular.x, size: 20),
                         label: Text(
                           'No soy yo, bloquear',
                           style: GoogleFonts.inter(
