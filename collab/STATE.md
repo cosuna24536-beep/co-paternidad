@@ -1,9 +1,12 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Diseño Fase 2: ilustraciones e iconos SVG a medida + Phosphor completo, local sin push). Antes: 2026-12-02 · AG (despliegue API prod, commit 85d6a58).
+Última actualización: 2026-12-02 · AG (Prueba Fase 2 onboarding/login/registro en A55, local sin push). Antes: 2026-12-02 · AG (Diseño Fase 2, commit 56bc5f5).
 
 ## Locks
 - (ninguno)
+
+## Prueba Fase 2 — Onboarding, login y registro en A55 (2026-12-02, AG, autorizado por Cesar, local sin push)
+Verificado el commit `56bc5f5` en Galaxy A55 USB (`RZCXB1WK7MR`, tema claro, `font_scale 0.8`, TalkBack apagado) cerrando sesión desde Mi Perfil (`¿Cerrar sesión?` → `Salir` → `LoginScreen`), reiniciando en frío para recorrer las 5 láminas de `OnboardingScreen` + `LoginScreen` + `RegisterScreen`, y volviendo a iniciar sesión con `reviewer@coparentingmx.test` por ADB. Todas las ilustraciones e iconos Phosphor (`gift`, `arrowRight`, `at`, `lock`, `eye`, `user`, `envelope`) se ven sin cortes ni desbordes (nota menor en `RegisterScreen`: iconos de barra de estado del sistema en blanco sobre fondo crema). Sesión restaurada (`Hola, Reviewer`, `Saldo a tu favor $1,275`), `0` crashes/excepciones/`RenderFlex overflowed` en `logcat`. Capturas y detalle en `docs/diseno-fase2-onboarding-test/`. Sin push, sin AAB, sin Play Console.
 
 ## Diseño Fase 2 — Ilustraciones e iconos SVG a medida + Phosphor (2026-12-02, AG, autorizado por Cesar, local sin push)
 Creadas 9 ilustraciones SVG vectoriales a medida en azul `#1D4ED8` + acentos cálidos (8 escenas en `assets/illustrations/custom/` + set modular de 4 avatares en `assets/illustrations/avatars/` con `FamilyAvatar`) y 7 iconos SVG propios (`assets/icons/` con `AppCustomIcon`: `custodia`, `intercambio`, `liquidacion`, `comprobante`, `hito_medico`, `hito_crecimiento`, `tono_mensaje`). Atenuación automática en oscuro en `DarkIllustrationMapper` y arte decorativo excluido de semántica (`ExcludeSemantics`). Migrados todos los `Icons.*` restantes en `apps/mobile-flutter/lib/` a Phosphor (`0` ocurrencias restantes, incluido Chat Familiar). Fix en `PaywallScreen` (Wrap responsivo para escala 1.3 en 360dp). `flutter analyze` 0 issues, `flutter test` 183/183 (incluye 5 nuevos en `test/design_phase2_test.dart`). APK debug arm64 instalado por USB en Galaxy A55 (`RZCXB1WK7MR`, sesión `reviewer@coparentingmx.test` intacta); verificadas pantallas en claro (`0.8`), oscuro, escala `1.3` (`0` overflows/excepciones en `logcat`) y a11y (`uiautomator`). Capturas y detalle en `docs/diseno-fase2/`. Sin push, sin AAB, sin Play Console.
