@@ -3,7 +3,6 @@ import 'package:coparenting_flutter/screens/main_screen.dart';
 import 'package:coparenting_flutter/screens/onboarding_screen.dart';
 import 'package:coparenting_flutter/screens/register_screen.dart';
 import 'package:coparenting_flutter/services/theme_service.dart';
-import 'package:coparenting_flutter/theme/app_palettes.dart';
 import 'package:coparenting_flutter/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,7 +16,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await themeService.setPalette(AppPalettes.oceano);
+    await themeService.setThemeMode(ThemeMode.light);
   });
 
   List<Widget> fakeTabs(BuildContext Function() contextRef, ValueSetter<BuildContext> onBuild) =>

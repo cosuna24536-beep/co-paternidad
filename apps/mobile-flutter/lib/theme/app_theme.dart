@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../services/theme_service.dart';
 import 'app_palettes.dart';
 
 class AppSpacing {
@@ -168,17 +167,13 @@ class AppTheme {
   }
 
   /// Texto sobre un relleno de color: blanco si contrasta >= 3:1, si no oscuro.
-  /// La paleta de producción conserva siempre blanco para no alterar su contraste.
   static Color onColor(Color bg) {
-    if (themeService.palette.id == AppPalettes.produccion.id) {
-      return Colors.white;
-    }
     final contrastWithWhite = 1.05 / (bg.computeLuminance() + 0.05);
     return contrastWithWhite >= 3.0 ? Colors.white : const Color(0xFF0B1526);
   }
 
-  static PaletteColors get _l => themeService.palette.light;
-  static PaletteColors get _d => themeService.palette.dark;
+  static PaletteColors get _l => AppPalettes.oceano.light;
+  static PaletteColors get _d => AppPalettes.oceano.dark;
 
   static PaletteColors of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? _d : _l;
@@ -187,7 +182,7 @@ class AppTheme {
   static Color get accentLight => _l.accent;
   static Color get accentDark => _d.accent;
 
-  // Paleta activa (ver app_palettes.dart). Océano es el valor por defecto.
+  // Paleta fija Océano (ver app_palettes.dart).
   static Color get primaryDeepLight => _l.primaryDeep;
   static Color get primaryDeepDark => _d.primaryDeep;
   static Color get primarySoftLight => _l.primarySoft;

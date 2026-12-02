@@ -8,68 +8,49 @@ class ThemeService extends ChangeNotifier {
   ThemeService._internal();
 
   static const String _themePrefKey = 'user_theme_mode';
-  static const String _palettePrefKey = 'user_palette_id';
-  ThemeMode _themeMode = ThemeMode.system;
-  AppPalette _palette = AppPalettes.oceano;
+  static const String _legacyPalettePrefKey = 'user_palette_id';
+  ThemeMode _themeMode = ThemeMode.light;
 
-  AppPalette get palette => _palette;
+  AppPalette get palette => AppPalettes.oceano;
 
   ThemeMode get themeMode => _themeMode;
   bool get isDarkMode => _themeMode == ThemeMode.dark;
 
-  bool isDark(BuildContext context) {
-    if (_themeMode == ThemeMode.dark) return true;
-    if (_themeMode == ThemeMode.light) return false;
-    return MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-  }
+  bool isDark(BuildContext context) => _themeMode == ThemeMode.dark;
 
   Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _palette = AppPalettes.byId(prefs.getString(_palettePrefKey));
       final savedMode = prefs.getString(_themePrefKey);
-      if (savedMode == 'dark') {
-        _themeMode = ThemeMode.dark;
-      } else if (savedMode == 'light') {
-        _themeMode = ThemeMode.light;
-      } else {
-        _themeMode = ThemeMode.system;
+      _themeMode = savedMode == 'dark' ? ThemeMode.dark : ThemeMode.light;
+      // Migra preferencias heredadas de modo sistema y elimina la selección de paleta.
+      if (savedMode == 'system') {
+        await prefs.setString(_themePrefKey, 'light');
+      }
+      if (prefs.containsKey(_legacyPalettePrefKey)) {
+        await prefs.remove(_legacyPalettePrefKey);
       }
       notifyListeners();
     } catch (_) {}
   }
 
-  Future<void> setPalette(AppPalette palette) async {
-    _palette = palette;
-    notifyListeners();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_palettePrefKey, palette.id);
-    } catch (_) {}
-  }
-
   Future<void> setThemeMode(ThemeMode mode) async {
-    _themeMode = mode;
+    final normalized = mode == ThemeMode.dark ? ThemeMode.dark : ThemeMode.light;
+    _themeMode = normalized;
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
-      String val = 'system';
-      if (mode == ThemeMode.dark) val = 'dark';
-      if (mode == ThemeMode.light) val = 'light';
-      await prefs.setString(_themePrefKey, val);
+      await prefs.setString(
+        _themePrefKey,
+        normalized == ThemeMode.dark ? 'dark' : 'light',
+      );
     } catch (_) {}
   }
 
   Future<void> toggleTheme([BuildContext? context]) async {
-    bool currentDark = _themeMode == ThemeMode.dark;
-    if (context != null && _themeMode == ThemeMode.system) {
-      currentDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    }
-    if (currentDark) {
-      await setThemeMode(ThemeMode.light);
-    } else {
-      await setThemeMode(ThemeMode.dark);
-    }
+    await setThemeMode(
+      _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+    );
   }
 }
 

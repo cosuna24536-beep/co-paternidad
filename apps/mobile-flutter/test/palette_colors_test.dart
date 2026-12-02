@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:coparenting_flutter/services/theme_service.dart';
-import 'package:coparenting_flutter/theme/app_palettes.dart';
 import 'package:coparenting_flutter/theme/app_theme.dart';
 
 void main() {
@@ -13,7 +12,7 @@ void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await themeService.setPalette(AppPalettes.oceano);
+    await themeService.setThemeMode(ThemeMode.light);
   });
 
   test('Oscuro oceano tiene los valores exactos', () {
@@ -23,26 +22,6 @@ void main() {
     expect(AppTheme.primaryDark, const Color(0xFF93C5FD));
     expect(AppTheme.coralDark, const Color(0xFFFFA28B));
     expect(AppTheme.amberDark, const Color(0xFFFCD34D));
-  });
-
-  test('Produccion oscuro conserva los valores exactos', () async {
-    await themeService.setPalette(AppPalettes.produccion);
-    expect(AppTheme.backgroundDark, const Color(0xFF121316));
-    expect(AppTheme.surfaceDark, const Color(0xFF1C1E22));
-    expect(AppTheme.surfaceElevatedDark, const Color(0xFF252830));
-    expect(AppTheme.primaryDark, const Color(0xFF3B82F6));
-    expect(AppTheme.primaryDeepDark, const Color(0xFF1D4ED8));
-    expect(AppTheme.secondaryDark, const Color(0xFF22C55E));
-    expect(AppTheme.tertiaryDark, const Color(0xFFD97706));
-    expect(AppTheme.onSurfaceDark, const Color(0xFFF9FAFB));
-    expect(AppTheme.onSurfaceVariantDark, const Color(0xFF9CA3AF));
-  });
-
-  test('los roles de pantalla siguen el tema elegido', () async {
-    await themeService.setPalette(AppPalettes.coralCalido);
-    expect(AppTheme.primaryLight, const Color(0xFFE85D3D));
-    expect(AppTheme.onSurfaceVariantDark, AppPalettes.coralCalido.dark.onSurfaceVariant);
-    expect(AppTheme.categoryPalette.first, const Color(0xFFE85D3D));
   });
 
   test('pantallas y widgets no escriben neutros ni azules a mano', () {

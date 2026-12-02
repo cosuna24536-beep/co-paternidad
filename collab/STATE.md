@@ -1,9 +1,14 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Diseño Fase 4 aplicado por pantalla según tablero visual y verificado en A55, local sin push). Antes: 2026-12-02 · AG (Rediseño Fase 3 de Inicio verificado en A55, commit 05c7db0).
+Última actualización: 2026-12-02 · AG (Diseño Fase 5: quitada paleta de colores y modo Sistema; corregido scroll de Mi Perfil y verificado en A55, local sin push). Antes: 2026-12-02 · AG (Diseño Fase 4, commit 24d42a7).
 
 ## Locks
 - (ninguno)
+
+## Diseño Fase 5 — Quitar paleta de colores y desplazamiento de Mi Perfil (2026-12-02, AG, autorizado por Cesar, local sin push)
+- **Apariencia simplificada (`profile_screen.dart`, `theme_service.dart`, `app_palettes.dart`, `app_theme.dart`)**: eliminada la sección `'Paleta de colores'` (`_PaletteTile`, `_Swatch`), las 5 paletas alternativas (`produccion`, `menosAzul`, `verdeAzulado`, `coralCalido`, `azulSuave`, `all`, `byId`, `setPalette`) y la opción `'Sistema'` del `SegmentedButton<ThemeMode>`, dejando únicamente **Claro** y **Oscuro** sobre la paleta fija `AppPalettes.oceano`. `ThemeService.init()` migra `user_theme_mode: 'system'` a `'light'` y elimina `user_palette_id`.
+- **Desplazamiento de Mi Perfil (`profile_screen.dart`)**: reproducido en Galaxy A55 el defecto real (hueco en blanco y tarjetas fantasma al deslizar, causado por `ListView` con reciclaje perezoso combinado con `staggerAll`/`StaggeredEntry` sin keep-alive que iniciaban en `opacity: 0` con retraso de hasta 480 ms + 360 ms). Reemplazado por `SingleChildScrollView` + `Column` sin `staggerAll`, carga paralela en `_loadSecurityState` (`Future.wait`), `MediaQuery.paddingOf`, `ListenableBuilder` acotado a la tarjeta de Apariencia y `clipBehavior: Clip.antiAlias` en `Card`.
+- **Verificación**: `flutter analyze` 0 issues, `flutter test` 200/200 (incluye `test/profile_phase5_test.dart` y suites actualizadas en `palette_test.dart`, `palette_colors_test.dart`, `back_navigation_and_status_bar_test.dart`). APK debug arm64 instalado por USB en Galaxy A55 (`RZCXB1WK7MR`): verificado Mi Perfil y Apariencia en claro (`0.8`), oscuro (`0.8`) y texto `1.3` arriba–abajo–arriba con `0` desbordes y `0` errores/`FlutterError` en `logcat`; restaurado a Inicio, claro, `0.8`, TalkBack apagado y sesión `reviewer@coparentingmx.test` intacta. Evidencia antes/después en `docs/diseno-fase5/`. Sin push, sin AAB, sin Play Console.
 
 ## Diseño Fase 4 — Lo mejor de cada diseño por pantalla (2026-12-02, AG, autorizado por Cesar, local sin push)
 Mapeados los 22 diseños del tablero visual (18 Dribbble + 4 casos web + UX Pilot) en `docs/diseno-fase4/README.md` y aplicados por pantalla manteniendo un solo sistema visual (`AppTheme` crema/océano, azul `#1D4ED8`/`#3B82F6`, `AppTypography >= 12 sp`, barra flotante pill intacta y orden por urgencia de Inicio Fase 3):

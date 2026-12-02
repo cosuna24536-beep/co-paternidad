@@ -9,7 +9,6 @@ import '../services/biometric_auth_service.dart';
 import '../services/family_service.dart';
 import '../services/notification_service.dart';
 import '../services/theme_service.dart';
-import '../theme/app_palettes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/change_password_dialog.dart';
 import '../widgets/family_avatar.dart';
@@ -17,7 +16,6 @@ import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/pin_auth_dialog.dart';
 import 'login_screen.dart';
 import 'trusted_devices_screen.dart';
-import '../widgets/app_motion.dart';
 
 /// Ajustes estrictamente personales: foto, tema, seguridad de acceso y
 /// cuenta. Los ajustes de familia (invitación, hijos, 50/50, reportes)
@@ -53,16 +51,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadSecurityState() async {
     try {
-      final canBio = await biometricAuthService.canCheckBiometrics();
-      final bioOn = await biometricAuthService.isBiometricEnabled();
-      final pinOn = await biometricAuthService.hasConfiguredPin();
-      final custodyRemOn = await notificationService.isCustodyReminderEnabled();
+      final results = await Future.wait([
+        biometricAuthService.canCheckBiometrics().catchError((_) => false),
+        biometricAuthService.isBiometricEnabled().catchError((_) => false),
+        biometricAuthService.hasConfiguredPin().catchError((_) => false),
+        notificationService.isCustodyReminderEnabled().catchError((_) => true),
+      ]);
       if (mounted) {
         setState(() {
-          _canBiometrics = canBio;
-          _biometricEnabled = bioOn;
-          _hasPin = pinOn;
-          _custodyReminderEnabled = custodyRemOn;
+          _canBiometrics = results[0];
+          _biometricEnabled = results[1];
+          _hasPin = results[2];
+          _custodyReminderEnabled = results[3];
         });
       }
     } catch (_) {}
@@ -240,20 +240,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final initial = user?.displayName.isNotEmpty == true
         ? user!.displayName[0].toUpperCase()
         : 'U';
-    final bottomInset = MediaQuery.of(context).padding.bottom;
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Mi Perfil'),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16,
           16,
           16,
           bottomInset > 0 ? bottomInset + 48 : 48,
         ),
-        children: staggerAll([
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -310,6 +312,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 12),
           Card(
+            clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: AppRadius.br16,
             ),
@@ -483,83 +486,69 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+          ListenableBuilder(
+            listenable: themeService,
+            builder: (context, _) {
+              final darkSelected = themeService.isDarkMode;
+              return Card(
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        themeService.isDarkMode
-                            ? PhosphorIconsRegular.moon
-                            : PhosphorIconsRegular.sun,
-                        color: themeService.isDarkMode
-                            ? Colors.amber
-                            : AppTheme.primaryLight,
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Text(
-                          'Tema de la aplicación',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                      Row(
+                        children: [
+                          Icon(
+                            darkSelected
+                                ? PhosphorIconsRegular.moon
+                                : PhosphorIconsRegular.sun,
+                            color: darkSelected
+                                ? Colors.amber
+                                : AppTheme.primaryLight,
                           ),
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Text(
+                              'Tema de la aplicación',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          segments: const [
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              icon: Icon(PhosphorIconsRegular.sun, size: 16),
+                              label: Text('Claro', style: TextStyle(fontSize: 12)),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              icon: Icon(PhosphorIconsRegular.moon, size: 16),
+                              label: Text('Oscuro', style: TextStyle(fontSize: 12)),
+                            ),
+                          ],
+                          selected: {
+                            darkSelected ? ThemeMode.dark : ThemeMode.light,
+                          },
+                          onSelectionChanged: (newSelection) {
+                            HapticFeedback.lightImpact();
+                            themeService.setThemeMode(newSelection.first);
+                          },
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: SegmentedButton<ThemeMode>(
-                      segments: const [
-                        ButtonSegment(
-                          value: ThemeMode.light,
-                          icon: Icon(PhosphorIconsRegular.sun, size: 16),
-                          label: Text('Claro', style: TextStyle(fontSize: 12)),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.dark,
-                          icon: Icon(PhosphorIconsRegular.moon, size: 16),
-                          label: Text('Oscuro', style: TextStyle(fontSize: 12)),
-                        ),
-                        ButtonSegment(
-                          value: ThemeMode.system,
-                          icon: Icon(PhosphorIconsRegular.sunHorizon, size: 16),
-                          label: Text('Sistema', style: TextStyle(fontSize: 12)),
-                        ),
-                      ],
-                      selected: {themeService.themeMode},
-                      onSelectionChanged: (newSelection) {
-                        HapticFeedback.lightImpact();
-                        themeService.setThemeMode(newSelection.first);
-                        setState(() {});
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Paleta de colores',
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                  ),
-                  const SizedBox(height: 8),
-                  for (final p in AppPalettes.all)
-                    _PaletteTile(
-                      palette: p,
-                      selected: themeService.palette.id == p.id,
-                      dark: themeService.isDark(context),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        themeService.setPalette(p);
-                        setState(() {});
-                      },
-                    ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 24),
           const Text(
@@ -568,6 +557,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 12),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: const Icon(PhosphorIconsRegular.shieldCheck),
               title: const Text('Aviso de privacidad'),
@@ -580,6 +570,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 8),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: const Icon(PhosphorIconsRegular.fileText),
               title: const Text('Términos de uso'),
@@ -589,6 +580,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 8),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: const Icon(PhosphorIconsRegular.headset),
               title: const Text('Soporte'),
@@ -599,6 +591,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 8),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: Icon(PhosphorIconsRegular.signOut, color: AppTheme.primaryLight),
               title: const Text('Cerrar sesión'),
@@ -609,6 +602,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 8),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               leading: const Icon(PhosphorIconsRegular.trash, color: AppTheme.errorColor),
               title: const Text(
@@ -622,96 +616,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: _deleteAccount,
             ),
           ),
-        ]),
-      ),
-    );
-  }
-}
-
-
-class _PaletteTile extends StatelessWidget {
-  final AppPalette palette;
-  final bool selected;
-  final bool dark;
-  final VoidCallback onTap;
-
-  const _PaletteTile({
-    required this.palette,
-    required this.selected,
-    required this.dark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = palette.of(dark ? Brightness.dark : Brightness.light);
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: 'Tema ${palette.name}',
-      child: InkWell(
-        key: Key('palette_${palette.id}'),
-        borderRadius: AppRadius.br16,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.br16,
-            border: Border.all(
-              color: selected ? scheme.primary : scheme.outline,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              _Swatch(c.background, c.outline),
-              _Swatch(c.accent, c.outline),
-              _Swatch(c.secondary, c.outline),
-              _Swatch(c.tertiary, c.outline),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      palette.name,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 14),
-                    ),
-                    Text(
-                      palette.description,
-                      style: TextStyle(
-                          fontSize: 12, color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              if (selected) Icon(PhosphorIconsFill.checkCircle, color: scheme.primary),
-            ],
-          ),
+          ],
         ),
       ),
     );
   }
-}
-
-class _Swatch extends StatelessWidget {
-  final Color color;
-  final Color border;
-  const _Swatch(this.color, this.border);
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 20,
-        height: 20,
-        margin: const EdgeInsets.only(right: 4),
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(color: border),
-        ),
-      );
 }

@@ -3,18 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:coparenting_flutter/services/theme_service.dart';
-import 'package:coparenting_flutter/theme/app_palettes.dart';
 import 'package:coparenting_flutter/theme/app_theme.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    await themeService.setPalette(AppPalettes.oceano);
+    await themeService.setThemeMode(ThemeMode.light);
   });
 
-  test('por defecto es Oceano con crema claro y Oscuro oceano', () {
+  test('la paleta fija es Oceano con crema claro y Oscuro oceano', () {
     expect(themeService.palette.id, 'oceano');
     expect(AppTheme.backgroundLight, const Color(0xFFFFF8F0));
     expect(AppTheme.surfaceLight, const Color(0xFFFFFFFF));
@@ -34,39 +34,45 @@ void main() {
     expect(AppTheme.darkTheme.colorScheme.primary, const Color(0xFF93C5FD));
   });
 
-  test('cambiar de tema cambia ThemeData y notifica', () async {
-    var n = 0;
-    themeService.addListener(() => n++);
-    await themeService.setPalette(AppPalettes.coralCalido);
-    expect(n, 1);
-    expect(AppTheme.lightTheme.colorScheme.primary, const Color(0xFFE85D3D));
-    expect(AppTheme.darkTheme.colorScheme.primary, const Color(0xFFF97066));
-    expect(AppTheme.lightTheme.scaffoldBackgroundColor,
-        const Color(0xFFFFF7ED));
-  });
+  test('init migra ThemeMode.system a Claro y limpia user_palette_id', () async {
+    SharedPreferences.setMockInitialValues({
+      'user_theme_mode': 'system',
+      'user_palette_id': 'coral_calido',
+    });
 
-  test('Menos azul: azul solo en boton principal', () async {
-    await themeService.setPalette(AppPalettes.menosAzul);
-    expect(AppTheme.lightTheme.scaffoldBackgroundColor,
-        const Color(0xFFFAF4E8));
-    expect(AppTheme.accentLight, const Color(0xFF2563EB));
-    expect(AppTheme.lightTheme.colorScheme.primary,
-        isNot(const Color(0xFF2563EB)));
-  });
-
-  test('la eleccion persiste y se restaura con init', () async {
-    await themeService.setPalette(AppPalettes.verdeAzulado);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('user_palette_id'), 'verde_azulado');
-    await themeService.setPalette(AppPalettes.oceano);
-    await prefs.setString('user_palette_id', 'azul_suave');
     await themeService.init();
-    expect(themeService.palette.id, 'azul_suave');
-    expect(AppTheme.lightTheme.colorScheme.primary, const Color(0xFF2563EB));
+
+    expect(themeService.themeMode, ThemeMode.light);
+    expect(themeService.palette.id, 'oceano');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('user_theme_mode'), 'light');
+    expect(prefs.containsKey('user_palette_id'), isFalse);
   });
 
-  test('id desconocido cae en Oceano', () {
-    expect(AppPalettes.byId('x').id, 'oceano');
-    expect(AppPalettes.all.length, 6);
+  test('setThemeMode alterna entre Claro y Oscuro y normaliza system a Claro', () async {
+    var notifications = 0;
+    void listener() => notifications++;
+    themeService.addListener(listener);
+    addTearDown(() => themeService.removeListener(listener));
+
+    await themeService.setThemeMode(ThemeMode.dark);
+    expect(themeService.themeMode, ThemeMode.dark);
+    expect(themeService.isDarkMode, isTrue);
+
+    await themeService.setThemeMode(ThemeMode.system);
+    expect(themeService.themeMode, ThemeMode.light);
+    expect(themeService.isDarkMode, isFalse);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('user_theme_mode'), 'light');
+    expect(notifications, 2);
+  });
+
+  test('toggleTheme alterna solo entre Claro y Oscuro', () async {
+    await themeService.setThemeMode(ThemeMode.light);
+    await themeService.toggleTheme();
+    expect(themeService.themeMode, ThemeMode.dark);
+    await themeService.toggleTheme();
+    expect(themeService.themeMode, ThemeMode.light);
   });
 }
