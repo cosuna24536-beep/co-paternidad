@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -126,7 +127,7 @@ class HomePriorityCard extends StatelessWidget {
                     color: heroChipBg,
                     borderRadius: AppRadius.br16,
                   ),
-                  child: Icon(Icons.swap_horiz_rounded, color: heroIconColor),
+                  child: Icon(PhosphorIconsRegular.arrowsLeftRight, color: heroIconColor),
                 ),
                 AppSpacing.h12,
                 Expanded(
@@ -166,7 +167,7 @@ class HomePriorityCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right_rounded, color: heroSubColor),
+                Icon(PhosphorIconsRegular.caretRight, color: heroSubColor),
               ],
             ),
           ),
@@ -308,9 +309,9 @@ class TodayPlanCard extends StatelessWidget {
   });
 
   static IconData _milestoneIcon(String kind) => switch (kind) {
-    'entrega' => Icons.swap_horiz_rounded,
-    'gasto' => Icons.receipt_long_outlined,
-    _ => Icons.event_rounded,
+    'entrega' => PhosphorIconsRegular.arrowsLeftRight,
+    'gasto' => PhosphorIconsRegular.receipt,
+    _ => PhosphorIconsRegular.calendar,
   };
 
   @override
@@ -349,7 +350,7 @@ class TodayPlanCard extends StatelessWidget {
           if (items.isEmpty)
             Row(
               children: [
-                Icon(Icons.check_circle_outline_rounded, color: cs.secondary),
+                Icon(PhosphorIconsRegular.checkCircle, color: cs.secondary),
                 AppSpacing.h12,
                 Expanded(
                   child: Text(
@@ -542,19 +543,19 @@ class HomeBalanceCard extends StatelessWidget {
       amountText = fmtMoney(0, 0);
       badgeBg = palette.primarySoft;
       badgeFg = palette.primary;
-      badgeIcon = Icons.check_circle_outline_rounded;
+      badgeIcon = PhosphorIconsRegular.checkCircle;
     } else if (inMyFavor) {
       statusLabel = 'Saldo a tu favor';
       amountText = fmtMoney(net.abs(), 0);
       badgeBg = palette.primarySoft;
       badgeFg = palette.primary;
-      badgeIcon = Icons.south_west_rounded;
+      badgeIcon = PhosphorIconsRegular.arrowDownLeft;
     } else {
       statusLabel = 'Pendiente por liquidar';
       amountText = fmtMoney(net.abs(), 0);
       badgeBg = palette.coralSoft;
       badgeFg = palette.coral;
-      badgeIcon = Icons.north_east_rounded;
+      badgeIcon = PhosphorIconsRegular.arrowUpRight;
     }
 
     return Semantics(

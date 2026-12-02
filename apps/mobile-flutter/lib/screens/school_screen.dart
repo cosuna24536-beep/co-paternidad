@@ -1,3 +1,6 @@
+import '../widgets/empty_state_card.dart';
+import '../widgets/app_illustration.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../utils/money.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_empty_state.dart';
@@ -497,7 +500,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            ModuleHeroIcon(tag: 'modulo-escuela', icon: Icons.school_rounded, size: 26, iconSize: 14),
+            ModuleHeroIcon(tag: 'modulo-escuela', icon: PhosphorIconsRegular.graduationCap, size: 26, iconSize: 14),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -897,6 +900,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
         padding: const EdgeInsets.fromLTRB(16, 32, 16, 96),
         child: AppEmptyState(
           icon: Icons.school_outlined,
+          illustration: AppIllustrations.school,
           title: title,
           message: body,
           actionLabel: 'Agregar registro',
@@ -916,35 +920,14 @@ class _SchoolScreenState extends State<SchoolScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Escuela')),
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 60, color: Theme.of(context).colorScheme.onSurfaceVariant),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                body,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 14),
-              ),
-              if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: onAction,
-                  icon: const Icon(Icons.person_add),
-                  label: Text(actionLabel),
-                ),
-              ],
-            ],
+        child: SingleChildScrollView(
+          child: EmptyStateCard(
+            icon: icon,
+            illustration: AppIllustrations.family,
+            title: title,
+            description: body,
+            actionLabel: actionLabel,
+            onActionPressed: onAction,
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../models/custody_calendar.dart';
 import '../theme/app_theme.dart';
@@ -10,10 +11,10 @@ Color activityColor(ActivityKind k, bool isDark) => switch (k) {
     };
 
 IconData activityIcon(ActivityKind k) => switch (k) {
-      ActivityKind.custodia => Icons.home_rounded,
-      ActivityKind.visita => Icons.favorite_rounded,
-      ActivityKind.entrega => Icons.swap_horiz_rounded,
-      ActivityKind.evento => Icons.event_rounded,
+      ActivityKind.custodia => PhosphorIconsRegular.house,
+      ActivityKind.visita => PhosphorIconsRegular.heart,
+      ActivityKind.entrega => PhosphorIconsRegular.arrowsLeftRight,
+      ActivityKind.evento => PhosphorIconsRegular.calendar,
     };
 
 /// Pildora suave por tipo de actividad: icono + etiqueta de texto + tinte.

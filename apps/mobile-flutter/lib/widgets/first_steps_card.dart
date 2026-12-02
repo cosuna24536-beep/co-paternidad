@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'app_motion.dart';
@@ -87,8 +88,8 @@ class FirstStepsCard extends StatelessWidget {
                           : const Duration(milliseconds: 260),
                       child: Icon(
                         s.done
-                            ? Icons.check_circle_rounded
-                            : Icons.radio_button_unchecked_rounded,
+                            ? PhosphorIconsRegular.checkCircle
+                            : PhosphorIconsRegular.circle,
                         key: ValueKey(s.done),
                         size: 22,
                         color: s.done

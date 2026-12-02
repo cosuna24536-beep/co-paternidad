@@ -1,9 +1,13 @@
+import 'app_illustration.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 /// Estado vacío plano: icono neutro en círculo, una frase y CTA primario.
 class AppEmptyState extends StatelessWidget {
   final IconData icon;
+
+  /// Escena de [AppIllustrations]; si se da, reemplaza al icono.
+  final String? illustration;
   final String title;
   final String message;
   final String actionLabel;
@@ -12,6 +16,7 @@ class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
     required this.icon,
+    this.illustration,
     required this.title,
     required this.message,
     required this.actionLabel,
@@ -37,17 +42,20 @@ class AppEmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isDark
-                  ? AppTheme.surfaceElevatedDark
-                  : AppTheme.backgroundLight,
+          if (illustration != null)
+            AppIllustration(illustration!, height: 128)
+          else
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isDark
+                    ? AppTheme.surfaceElevatedDark
+                    : AppTheme.backgroundLight,
+              ),
+              child: Icon(icon, size: 28, color: muted),
             ),
-            child: Icon(icon, size: 28, color: muted),
-          ),
           AppSpacing.v16,
           Text(
             title,

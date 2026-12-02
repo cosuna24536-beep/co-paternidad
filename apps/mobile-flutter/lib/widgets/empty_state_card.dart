@@ -1,9 +1,13 @@
+import 'app_illustration.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Tarjeta ilustrada y accionable para estados vacíos amigables en la app.
 class EmptyStateCard extends StatelessWidget {
   final IconData icon;
+
+  /// Escena de [AppIllustrations]; si se da, reemplaza al icono.
+  final String? illustration;
   final String title;
   final String description;
   final String? actionLabel;
@@ -14,6 +18,7 @@ class EmptyStateCard extends StatelessWidget {
   const EmptyStateCard({
     super.key,
     required this.icon,
+    this.illustration,
     required this.title,
     required this.description,
     this.actionLabel,
@@ -55,19 +60,22 @@ class EmptyStateCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: isCompact ? 44 : 68,
-            height: isCompact ? 44 : 68,
-            decoration: BoxDecoration(
-              color: color.withAlpha(isDark ? 45 : 25),
-              shape: BoxShape.circle,
+          if (illustration != null)
+            AppIllustration(illustration!, height: isCompact ? 80 : 128)
+          else
+            Container(
+              width: isCompact ? 44 : 68,
+              height: isCompact ? 44 : 68,
+              decoration: BoxDecoration(
+                color: color.withAlpha(isDark ? 45 : 25),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                size: isCompact ? 22 : 34,
+                color: color,
+              ),
             ),
-            child: Icon(
-              icon,
-              size: isCompact ? 22 : 34,
-              color: color,
-            ),
-          ),
           SizedBox(height: isCompact ? 8 : 16),
           Text(
             title,

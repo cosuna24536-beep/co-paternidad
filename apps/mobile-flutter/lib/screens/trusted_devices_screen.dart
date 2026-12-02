@@ -1,3 +1,4 @@
+import '../widgets/app_illustration.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
@@ -146,6 +147,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
                   if (_devices.isEmpty)
                     EmptyStateCard(
                       icon: Icons.security_rounded,
+                      illustration: AppIllustrations.devices,
                       title: 'Sin dispositivos registrados',
                       description:
                           'Cuando inicies sesión desde un nuevo teléfono o computadora, aparecerá aquí para que lo autorices.',

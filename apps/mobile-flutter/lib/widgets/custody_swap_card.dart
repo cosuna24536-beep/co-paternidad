@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
@@ -132,7 +133,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.calendar_today_rounded, size: 16, color: AppTheme.primaryDark),
+                      Icon(PhosphorIconsRegular.calendarBlank, size: 16, color: AppTheme.primaryDark),
                       const SizedBox(width: 8),
                       Text(
                         '${pickedDate.day}/${pickedDate.month}/${pickedDate.year}',
@@ -285,7 +286,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.swap_horiz_rounded, size: 14, color: statusColor),
+                    Icon(PhosphorIconsRegular.arrowsLeftRight, size: 14, color: statusColor),
                     const SizedBox(width: 4),
                     Text(
                       statusLabel,
@@ -333,7 +334,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 8),
-                child: Icon(Icons.arrow_forward_rounded, color: Colors.grey, size: 18),
+                child: Icon(PhosphorIconsRegular.arrowRight, color: Colors.grey, size: 18),
               ),
               Expanded(
                 child: Container(
@@ -382,7 +383,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.event_repeat,
+                    PhosphorIconsRegular.repeat,
                     size: 16,
                     color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
                   ),
@@ -408,7 +409,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
             if (swapDeadline(widget.swap) != null)
               Row(
                 children: [
-                  Icon(Icons.schedule_rounded, size: 16, color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight),
+                  Icon(PhosphorIconsRegular.clock, size: 16, color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -464,7 +465,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: _showCounterProposeDialog,
-                        icon: const Icon(Icons.edit_calendar_rounded, size: 18),
+                        icon: const Icon(PhosphorIconsRegular.calendarPlus, size: 18),
                         label: const Text('Proponer un cambio', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,

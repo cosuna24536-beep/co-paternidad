@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../utils/money.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -303,7 +304,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                   child: Center(
                     child: k == '⌫'
                         ? Icon(
-                            Icons.backspace_outlined,
+                            PhosphorIconsRegular.backspace,
                             size: 20,
                             color: palette.onSurface,
                           )
@@ -499,7 +500,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       [
                 if (_children.isEmpty)
                   OutlinedButton.icon(
-                    icon: const Icon(Icons.person_add_outlined),
+                    icon: const Icon(PhosphorIconsRegular.userPlus),
                     label: const Text('Agregar hijo/a para asociar gasto'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(44, 48),
@@ -723,13 +724,13 @@ _summaryCard(theme),
           children: [
             ListTile(
               minTileHeight: 56,
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(PhosphorIconsRegular.images),
               title: const Text('Galería'),
               onTap: () => Navigator.pop(ctx, 'gallery'),
             ),
             ListTile(
               minTileHeight: 56,
-              leading: const Icon(Icons.picture_as_pdf_outlined),
+              leading: const Icon(PhosphorIconsRegular.filePdf),
               title: const Text('Archivo (PDF o imagen)'),
               onTap: () => Navigator.pop(ctx, 'file'),
             ),
@@ -771,12 +772,12 @@ class _DateField extends StatelessWidget {
           labelText: label,
           suffixIcon: (value != null && onClear != null)
               ? IconButton(
-                  icon: const Icon(Icons.close),
+                  icon: const Icon(PhosphorIconsRegular.x),
                   tooltip: 'Quitar fecha',
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   onPressed: onClear,
                 )
-              : const Icon(Icons.event_outlined),
+              : const Icon(PhosphorIconsRegular.calendar),
         ),
         child: Text(value == null ? emptyText : format(value!)),
       ),
@@ -831,7 +832,7 @@ class _ReceiptStep extends StatelessWidget {
             else
               Row(
                 children: [
-                  Icon(Icons.picture_as_pdf_outlined, color: primary),
+                  Icon(PhosphorIconsRegular.filePdf, color: primary),
                   AppSpacing.h8,
                   Expanded(
                     child: Text(
@@ -845,7 +846,7 @@ class _ReceiptStep extends StatelessWidget {
             AppSpacing.v8,
             Row(
               children: [
-                Icon(Icons.check_circle, size: 18, color: primary),
+                Icon(PhosphorIconsRegular.checkCircle, size: 18, color: primary),
                 AppSpacing.h4,
                 Expanded(
                   child: Text(
@@ -859,14 +860,14 @@ class _ReceiptStep extends StatelessWidget {
                 ),
                 TextButton.icon(
                   onPressed: onCamera,
-                  icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                  icon: const Icon(PhosphorIconsRegular.camera, size: 18),
                   label: const Text('Repetir'),
                   style: TextButton.styleFrom(minimumSize: const Size(44, 48)),
                 ),
                 IconButton(
                   onPressed: onRemove,
                   tooltip: 'Quitar comprobante',
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(PhosphorIconsRegular.trash),
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 ),
               ],
@@ -882,7 +883,7 @@ class _ReceiptStep extends StatelessWidget {
           width: double.infinity,
           child: FilledButton.icon(
             onPressed: onCamera,
-            icon: const Icon(Icons.camera_alt_outlined),
+            icon: const Icon(PhosphorIconsRegular.camera),
             label: Text(
               suggestion ? 'Tomar foto del producto' : 'Tomar foto del comprobante',
             ),
@@ -897,7 +898,7 @@ class _ReceiptStep extends StatelessWidget {
           width: double.infinity,
           child: OutlinedButton.icon(
             onPressed: onAttach,
-            icon: const Icon(Icons.attach_file),
+            icon: const Icon(PhosphorIconsRegular.paperclip),
             label: const Text('Escanear o adjuntar'),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(44, 48),

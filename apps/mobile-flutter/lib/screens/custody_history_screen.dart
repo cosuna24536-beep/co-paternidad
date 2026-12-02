@@ -1,3 +1,4 @@
+import '../widgets/app_illustration.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -269,6 +270,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 96),
                     child: EmptyStateCard(
                       icon: Icons.swap_horiz_rounded,
+                      illustration: AppIllustrations.swaps,
                       title: 'Sin intercambios registrados',
                       description: 'No hay solicitudes de intercambio que coincidan con el filtro seleccionado.',
                     ),
@@ -310,6 +312,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                     padding: EdgeInsets.fromLTRB(16, 16, 16, 96),
                     child: EmptyStateCard(
                       icon: Icons.pin_drop_rounded,
+                      illustration: AppIllustrations.checkins,
                       title: 'Sin registros de entrega',
                       description: 'No hay marcas de llegada o recepción registradas con el filtro actual.',
                     ),

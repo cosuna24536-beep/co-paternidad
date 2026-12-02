@@ -1,3 +1,4 @@
+import '../widgets/app_illustration.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -301,6 +302,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
             padding: const EdgeInsets.all(AppSpacing.s32),
             child: EmptyStateCard(
               icon: Icons.gavel_outlined,
+              illustration: AppIllustrations.family,
               title: 'Sin familia registrada',
               description: 'Configura tu familia en Ajustes primero.',
               actionLabel: 'Ir a Ajustes',
@@ -335,6 +337,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                 ),
                 child: EmptyStateCard(
                   icon: Icons.insert_drive_file_outlined,
+                  illustration: AppIllustrations.documents,
                   title: 'Sin registros legales',
                   description:
                       'Registra aquí referencias, notas y fechas de vencimiento de documentos importantes.',

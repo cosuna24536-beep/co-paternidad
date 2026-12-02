@@ -1,3 +1,5 @@
+import '../widgets/app_illustration.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../app_features.dart';
 import '../services/family_service.dart';
@@ -90,7 +92,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         actions: [
           IconButton(
             icon: Icon(
-              Icons.notifications_outlined,
+              PhosphorIconsRegular.bell,
               color: theme.colorScheme.onSurface,
             ),
             tooltip: 'Notificaciones',
@@ -159,7 +161,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   )
                 : _familyMessages.isEmpty
                 ? AppEmptyState(
-                    icon: Icons.chat_bubble_outline_rounded,
+                    icon: PhosphorIconsRegular.chatCircle,
+                    illustration: AppIllustrations.messages,
                     title: 'Aquí empieza su conversación',
                     message: 'Todavía no hay mensajes, y está bien. Invita al otro padre o madre para hablar con calma y con el bienestar de tu hijo/a al centro.',
                     actionLabel: 'Invitar al otro padre o madre',
@@ -219,7 +222,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                   ? theme.colorScheme.primary.withValues(alpha: 0.1)
                   : theme.colorScheme.secondary.withValues(alpha: 0.1),
               child: Icon(
-                isAI ? Icons.smart_toy : Icons.family_restroom,
+                isAI ? PhosphorIconsRegular.robot : PhosphorIconsRegular.usersThree,
                 color: isAI ? theme.colorScheme.primary : theme.colorScheme.secondary,
               ),
             ),
@@ -234,7 +237,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    Icons.bolt,
+                    PhosphorIconsRegular.lightning,
                     size: 12,
                     color: theme.colorScheme.primary,
                   ),
@@ -285,7 +288,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                             : AppTheme.onSurfaceVariantLight,
                       ),
                     ),
-                  const Icon(Icons.chevron_right),
+                  const Icon(PhosphorIconsRegular.caretRight),
                 ],
               ),
         onTap: onTap,

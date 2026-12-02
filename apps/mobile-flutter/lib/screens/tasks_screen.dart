@@ -1,3 +1,4 @@
+import '../widgets/app_illustration.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -503,6 +504,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           padding: const EdgeInsets.fromLTRB(24, 24, 24, 104),
                           child: EmptyStateCard(
                             icon: Icons.task_alt_outlined,
+                            illustration: AppIllustrations.tasks,
                             title: 'Sin tareas en esta vista',
                             description: 'Organiza compras de útiles, trámites de pasaporte, uniformes o revisiones médicas sin confusiones.',
                             actionLabel: 'Crear Primera Tarea',

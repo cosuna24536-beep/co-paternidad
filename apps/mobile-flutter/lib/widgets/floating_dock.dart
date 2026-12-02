@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'app_motion.dart';
@@ -25,23 +26,23 @@ class FloatingDock extends StatelessWidget {
 
   static const List<_NavItemData> _items = <_NavItemData>[
     _NavItemData(
-      icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
+      icon: PhosphorIconsRegular.house,
+      activeIcon: PhosphorIconsFill.house,
       label: 'Inicio',
     ),
     _NavItemData(
-      icon: Icons.calendar_month_outlined,
-      activeIcon: Icons.calendar_month_rounded,
+      icon: PhosphorIconsRegular.calendarDots,
+      activeIcon: PhosphorIconsFill.calendarDots,
       label: 'Calendario',
     ),
     _NavItemData(
-      icon: Icons.account_balance_wallet_outlined,
-      activeIcon: Icons.account_balance_wallet_rounded,
+      icon: PhosphorIconsRegular.wallet,
+      activeIcon: PhosphorIconsFill.wallet,
       label: 'Gastos',
     ),
     _NavItemData(
-      icon: Icons.chat_bubble_outline_rounded,
-      activeIcon: Icons.chat_bubble_rounded,
+      icon: PhosphorIconsRegular.chatCircle,
+      activeIcon: PhosphorIconsFill.chatCircle,
       label: 'Mensajes',
     ),
   ];
@@ -267,7 +268,7 @@ class FloatingDock extends StatelessWidget {
                           ],
                         ),
                         child: Icon(
-                          Icons.receipt_long_rounded,
+                          PhosphorIconsRegular.receipt,
                           size: 28,
                           color: AppTheme.onColor(accent),
                         ),

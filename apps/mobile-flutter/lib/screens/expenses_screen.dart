@@ -1,3 +1,8 @@
+import 'package:animations/animations.dart';
+import '../widgets/hero_transitions.dart';
+import '../widgets/success_check.dart';
+import '../widgets/app_illustration.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../utils/money.dart';
 import 'dart:async';
 import 'dart:io';
@@ -36,7 +41,6 @@ import 'paywall_screen.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
 import '../widgets/app_tabs.dart';
-import 'main_screen.dart';
 
 enum ExpenseTab { all, pending, settled }
 
@@ -301,6 +305,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
     _sendingDraft = null;
     if (ok) {
+      if (mounted) {
+        showSuccessCheck(
+          context,
+          asset: kExpenseSuccessAnimation,
+          label: suggested ? 'Sugerencia enviada' : 'Gasto registrado',
+        );
+      }
       final familyId = familyService.familyId;
       if (familyId != null) {
         final stored = await ExpenseDraftStore.load(familyId);
@@ -412,7 +423,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                       color: AppTheme.primaryLight.withValues(alpha: 0.1),
                       borderRadius: AppRadius.br12,
                     ),
-                    child: Icon(Icons.description, color: AppTheme.primaryLight),
+                    child: Icon(PhosphorIconsRegular.fileText, color: AppTheme.primaryLight),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -447,7 +458,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.fingerprint, size: 18, color: rcs.onSurface),
+                            Icon(PhosphorIconsRegular.fingerprint, size: 18, color: rcs.onSurface),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -569,7 +580,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           child: Row(
                             children: [
                               Icon(
-                                isSettled ? Icons.check_circle_outline : Icons.schedule_outlined,
+                                isSettled ? PhosphorIconsRegular.checkCircle : PhosphorIconsRegular.clock,
                                 size: 16,
                                 color: isSettled ? rcs.secondary : rcs.tertiary,
                               ),
@@ -634,7 +645,7 @@ ${report['legalNotice']}
                       ),
                     );
                   },
-                  icon: const Icon(Icons.copy, size: 16),
+                  icon: const Icon(PhosphorIconsRegular.copy, size: 16),
                   label: const Text('Copiar'),
                 ),
                 FilledButton.icon(
@@ -642,7 +653,7 @@ ${report['legalNotice']}
                     backgroundColor: AppTheme.primaryLight,
                   ),
                   onPressed: () => _exportLegalReportDocument(context, report),
-                  icon: const Icon(Icons.file_download_outlined, size: 16),
+                  icon: const Icon(PhosphorIconsRegular.downloadSimple, size: 16),
                   label: const Text('Compartir / Descargar'),
                 ),
                 TextButton(
@@ -701,7 +712,7 @@ ${report['legalNotice']}
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
-                        Icons.description_outlined,
+                        PhosphorIconsRegular.fileText,
                         color: isSheetDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                         size: 24,
                       ),
@@ -745,7 +756,7 @@ ${report['legalNotice']}
                         ? AppTheme.primaryLight.withValues(alpha: 0.4)
                         : AppTheme.primaryLight.withValues(alpha: 0.12),
                     child: Icon(
-                      Icons.download_rounded,
+                      PhosphorIconsRegular.downloadSimple,
                       color: isSheetDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                     ),
                   ),
@@ -764,7 +775,7 @@ ${report['legalNotice']}
                       color: isSheetDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
-                  trailing: Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.onSurfaceVariantLight),
+                  trailing: Icon(PhosphorIconsRegular.caretRight, size: 14, color: AppTheme.onSurfaceVariantLight),
                   onTap: () async {
                     AppHaptics.selection();
                     Navigator.pop(sheetCtx);
@@ -853,7 +864,7 @@ ${report['legalNotice']}
                       color: isSheetDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
-                  trailing: Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.onSurfaceVariantLight),
+                  trailing: Icon(PhosphorIconsRegular.caretRight, size: 14, color: AppTheme.onSurfaceVariantLight),
                   onTap: () async {
                     AppHaptics.success();
                     Navigator.pop(sheetCtx);
@@ -900,7 +911,7 @@ ${report['legalNotice']}
                   leading: CircleAvatar(
                     backgroundColor: isSheetDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
                     child: Icon(
-                      Icons.print_rounded,
+                      PhosphorIconsRegular.printer,
                       color: isSheetDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
@@ -919,7 +930,7 @@ ${report['legalNotice']}
                       color: isSheetDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                     ),
                   ),
-                  trailing: Icon(Icons.arrow_forward_ios, size: 14, color: AppTheme.onSurfaceVariantLight),
+                  trailing: Icon(PhosphorIconsRegular.caretRight, size: 14, color: AppTheme.onSurfaceVariantLight),
                   onTap: () async {
                     AppHaptics.selection();
                     Navigator.pop(sheetCtx);
@@ -1026,7 +1037,7 @@ ${report['legalNotice']}
                       color: AppTheme.secondaryLight.withValues(alpha: 0.1),
                       borderRadius: AppRadius.br12,
                     ),
-                    child: Icon(Icons.payments_outlined, color: AppTheme.secondaryLight),
+                    child: Icon(PhosphorIconsRegular.money, color: AppTheme.secondaryLight),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -1094,7 +1105,7 @@ ${report['legalNotice']}
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.check_circle, color: AppTheme.secondaryLight, size: 18),
+                            Icon(PhosphorIconsRegular.checkCircle, color: AppTheme.secondaryLight, size: 18),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
@@ -1108,7 +1119,7 @@ ${report['legalNotice']}
                               ),
                             ),
                             IconButton(
-                              icon: Icon(Icons.close, size: 18, color: Theme.of(context).colorScheme.secondary),
+                              icon: Icon(PhosphorIconsRegular.x, size: 18, color: Theme.of(context).colorScheme.secondary),
                               tooltip: 'Quitar archivo adjunto',
                               onPressed: () {
                                 setStateDialog(() {
@@ -1137,7 +1148,7 @@ ${report['legalNotice']}
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.camera_alt_outlined, size: 20, color: Theme.of(context).colorScheme.onSurface),
+                                    Icon(PhosphorIconsRegular.camera, size: 20, color: Theme.of(context).colorScheme.onSurface),
                                     SizedBox(height: 4),
                                     Text('Cámara', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                                   ],
@@ -1160,7 +1171,7 @@ ${report['legalNotice']}
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.photo_outlined, size: 20, color: Theme.of(context).colorScheme.onSurface),
+                                    Icon(PhosphorIconsRegular.image, size: 20, color: Theme.of(context).colorScheme.onSurface),
                                     SizedBox(height: 4),
                                     Text('Galería', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                                   ],
@@ -1183,7 +1194,7 @@ ${report['legalNotice']}
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.attach_file, size: 20, color: Theme.of(context).colorScheme.onSurface),
+                                    Icon(PhosphorIconsRegular.paperclip, size: 20, color: Theme.of(context).colorScheme.onSurface),
                                     SizedBox(height: 4),
                                     Text('Archivo', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                                   ],
@@ -1240,6 +1251,13 @@ ${report['legalNotice']}
                           if (context.mounted) Navigator.pop(context);
 
                           if (success) {
+                            if (mounted) {
+                              showSuccessCheck(
+                                this.context,
+                                asset: kSettleSuccessAnimation,
+                                label: 'Liquidación registrada',
+                              );
+                            }
                             analyticsService.logExpenseSettled(amountMXN: 0);
                             playServices.recordMilestoneAndRequestReview('expense_settled');
                             HapticFeedback.mediumImpact();
@@ -1331,13 +1349,13 @@ ${report['legalNotice']}
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+            icon: Icon(PhosphorIconsRegular.arrowClockwise, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
             tooltip: 'Actualizar',
             onPressed: _loadExpenses,
           ),
           IconButton(
             icon: Icon(
-              _isBalanceVisible ? Icons.visibility : Icons.visibility_off,
+              _isBalanceVisible ? PhosphorIconsRegular.eye : PhosphorIconsRegular.eyeSlash,
               color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
             tooltip: _isBalanceVisible ? 'Ocultar saldos' : 'Mostrar saldos',
@@ -1349,7 +1367,7 @@ ${report['legalNotice']}
           ),
           IconButton(
             icon: Icon(
-              Icons.notifications_outlined,
+              PhosphorIconsRegular.bell,
               color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
             ),
             tooltip: 'Centro de actividad',
@@ -1484,7 +1502,7 @@ ${report['legalNotice']}
                                     ? fmtMoney(theyOwe, 2)
                                     : '***',
                                 isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
-                                Icons.arrow_downward,
+                                PhosphorIconsRegular.arrowDown,
                               ),
                             ),
                             AppSpacing.h12,
@@ -1496,7 +1514,7 @@ ${report['legalNotice']}
                                     ? fmtMoney(iOwe, 2)
                                     : '***',
                                 isDark ? AppTheme.coralDark : AppTheme.coralLight,
-                                Icons.arrow_upward,
+                                PhosphorIconsRegular.arrowUp,
                               ),
                             ),
                           ],
@@ -1789,17 +1807,17 @@ ${report['legalNotice']}
                         QuickActionsRow(
                           actions: [
                             QuickAction(
-                              icon: Icons.add_circle_outline,
+                              icon: PhosphorIconsRegular.plusCircle,
                               label: 'Agregar gasto',
                               onTap: _showAddExpenseDialog,
                             ),
                             QuickAction(
-                              icon: Icons.add_a_photo_outlined,
+                              icon: PhosphorIconsRegular.camera,
                               label: 'Sugerir compra',
                               onTap: () => _showAddExpenseDialog(suggestion: true),
                             ),
                             QuickAction(
-                              icon: Icons.upload_file_outlined,
+                              icon: PhosphorIconsRegular.uploadSimple,
                               label: 'Subir comprobante',
                               onTap: () async {
                                 final target = await pickExpenseWithoutReceipt(
@@ -1817,7 +1835,7 @@ ${report['legalNotice']}
                               },
                             ),
                             QuickAction(
-                              icon: Icons.handshake_outlined,
+                              icon: PhosphorIconsRegular.handshake,
                               label: 'Liquidar',
                               onTap: () {
                                 if (iOwe > 0) {
@@ -1862,7 +1880,8 @@ ${report['legalNotice']}
                         if (_showDraftInList) _buildDraftItem(context),
                         if (_expenses.isEmpty && _draft == null)
                           AppEmptyState(
-                            icon: Icons.receipt_long_outlined,
+                            icon: PhosphorIconsRegular.receipt,
+                            illustration: AppIllustrations.expenses,
                             title: 'Aún no hay gastos',
                             message: 'Registren juntos lo que necesita su hijo/a y el reparto queda claro para ambos.',
                             actionLabel: 'Agrega tu primer gasto',
@@ -1870,7 +1889,8 @@ ${report['legalNotice']}
                           )
                         else if (_visibleExpenses.isEmpty && !_showDraftInList)
                           AppEmptyState(
-                            icon: Icons.filter_list_off,
+                            icon: PhosphorIconsRegular.funnelSimpleX,
+                            illustration: AppIllustrations.search,
                             title: 'Sin gastos con este filtro',
                             message: 'Cambia o limpia los filtros para ver el resto.',
                             actionLabel: 'Limpiar filtros',
@@ -1918,7 +1938,7 @@ ${report['legalNotice']}
                             width: double.infinity,
                             child: ElevatedButton.icon(
                               onPressed: () => _showSettleDialog(amount: iOwe.toDouble()),
-                              icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                              icon: const Icon(PhosphorIconsRegular.qrCode, size: 20),
                               label: Text(
                                 'Saldar ${fmtMoney(iOwe, 2)} MXN vía SPEI / CoDi',
                                 style: AppTypography.display(
@@ -1971,7 +1991,7 @@ ${report['legalNotice']}
               'Por liquidar',
               _isBalanceVisible ? fmtMoney(iOwe, 2) : '***',
               isDark ? AppTheme.coralDark : AppTheme.coralLight,
-              Icons.arrow_upward,
+              PhosphorIconsRegular.arrowUp,
             ),
             AppSpacing.v12,
             if (iOwe > 0)
@@ -1988,7 +2008,8 @@ ${report['legalNotice']}
             AppSpacing.v24,
             if (settled.isEmpty)
               AppEmptyState(
-                icon: Icons.handshake_outlined,
+                icon: PhosphorIconsRegular.handshake,
+                illustration: AppIllustrations.settlements,
                 title: 'Aún no hay liquidaciones',
                 message: 'Los gastos saldados aparecerán aquí.',
                 actionLabel: 'Actualizar',
@@ -2027,7 +2048,7 @@ ${report['legalNotice']}
       title: expense['description'] ?? 'Gasto',
       subtitle: isMine ? 'Tú pagaste' : 'Otro pagó',
       amount: fmtMoney(amount, 2),
-      icon: Icons.receipt,
+      icon: PhosphorIconsRegular.receipt,
       color: isMine ? theme.colorScheme.primary : theme.colorScheme.secondary,
       evidenceFileName:
           expense['evidenceFileName'] ??
@@ -2147,7 +2168,7 @@ ${report['legalNotice']}
               IconButton(
                 tooltip: 'Descartar borrador',
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(PhosphorIconsRegular.trash),
                 onPressed: () async {
                   final ok = await showDialog<bool>(
                     context: context,
@@ -2295,22 +2316,24 @@ ${report['legalNotice']}
             ? (isDark ? AppTheme.primaryLight.withValues(alpha: 0.45) : AppTheme.primaryLight.withValues(alpha: 0.12))
             : (isDark ? const Color(0xFF7C2D12).withValues(alpha: 0.45) : AppTheme.tertiaryLight.withValues(alpha: 0.14)));
 
-    return Card(
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: AppSpacing.s16),
-      color: isDark ? AppTheme.surfaceDark : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.br24,
-        side: BorderSide(
-          color: isSettled
-              ? (isDark ? const Color(0xFF065F46) : AppTheme.secondaryLight.withValues(alpha: 0.14))
-              : (isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight),
-        ),
-      ),
-      child: Builder(builder: (cardCtx) => InkWell(
-        borderRadius: AppRadius.br24,
-        onTap: () => _showExpenseDetail(
-          origin: cardCtx,
+    return Padding(
+      key: ValueKey('expense-${expense['id']}'),
+      padding: const EdgeInsets.only(bottom: AppSpacing.s16),
+      child: OpenContainer<void>(
+        transitionDuration: AppMotion.reduced(context)
+            ? Duration.zero
+            : kHeroDuration,
+        closedElevation: 0,
+        openElevation: 0,
+        closedColor: Colors.transparent,
+        middleColor: theme.scaffoldBackgroundColor,
+        openColor: theme.scaffoldBackgroundColor,
+        closedShape: RoundedRectangleBorder(borderRadius: AppRadius.br24),
+        tappable: false,
+        openBuilder: (_, close) => NestedHeroNavigator(
+          builder: (c) => _buildExpenseDetail(
+            c,
+            close,
           expense: expense,
           title: title,
           subtitle: subtitle,
@@ -2322,7 +2345,23 @@ ${report['legalNotice']}
           isMine: isMine,
           evidenceFileId: evidenceFileId,
           evidenceFileName: evidenceFileName,
+          ),
         ),
+        closedBuilder: (_, openDetail) => Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      color: isDark ? AppTheme.surfaceDark : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.br24,
+        side: BorderSide(
+          color: isSettled
+              ? (isDark ? const Color(0xFF065F46) : AppTheme.secondaryLight.withValues(alpha: 0.14))
+              : (isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight),
+        ),
+      ),
+      child: InkWell(
+        borderRadius: AppRadius.br24,
+        onTap: openDetail,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
@@ -2366,7 +2405,7 @@ ${report['legalNotice']}
                         if (evidenceFileId != null) ...[
                           const SizedBox(width: 8),
                           Icon(
-                            Icons.attach_file,
+                            PhosphorIconsRegular.paperclip,
                             size: 13,
                             color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
                           ),
@@ -2375,7 +2414,7 @@ ${report['legalNotice']}
                             expense['settlement_evidence_file_id'] != null) ...[
                           const SizedBox(width: 8),
                           Icon(
-                            Icons.check_circle,
+                            PhosphorIconsRegular.checkCircle,
                             size: 13,
                             color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
                           ),
@@ -2443,7 +2482,9 @@ ${report['legalNotice']}
             ],
           ),
         ),
-      )),
+      ),
+    ),
+      ),
     );
   }
 
@@ -2452,11 +2493,13 @@ ${report['legalNotice']}
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(ok ? done : 'No se pudo guardar la decisión.')),
     );
-    if (ok) _loadExpenses();
+    // Espera a que la pagina regrese a su tarjeta antes de rehacer la lista.
+    if (ok) Future<void>.delayed(kHeroDuration, _loadExpenses);
   }
 
-  void _showExpenseDetail({
-    BuildContext? origin,
+  Widget _buildExpenseDetail(
+    BuildContext c,
+    VoidCallback close, {
     required Map<String, dynamic> expense,
     required String title,
     required String subtitle,
@@ -2486,18 +2529,23 @@ ${report['legalNotice']}
         expenseId != null &&
         (state == ExpenseState.open || state == ExpenseState.suggested);
 
-    MainScreen.dockHidden.value = true;
-    showGrowDialog(
-      context: context,
-      origin: origin ?? context,
-      builder: (c) {
-        final theme = Theme.of(c);
-        final isDark = theme.brightness == Brightness.dark;
-        return AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+    final theme = Theme.of(c);
+    final isDark = theme.brightness == Brightness.dark;
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Cerrar',
+          icon: const Icon(PhosphorIconsRegular.x),
+          onPressed: close,
         ),
-        title: Row(
+        title: const Text('Detalle del gasto'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.s24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
@@ -2507,7 +2555,7 @@ ${report['legalNotice']}
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
-                isSettled ? Icons.check_circle : Icons.receipt_long,
+                isSettled ? PhosphorIconsRegular.checkCircle : PhosphorIconsRegular.receipt,
                 color: isSettled ? AppTheme.secondaryLight : AppTheme.primaryLight,
               ),
             ),
@@ -2523,11 +2571,9 @@ ${report['legalNotice']}
             ),
           ],
         ),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               const Divider(),
               const SizedBox(height: 8),
               Row(
@@ -2645,7 +2691,7 @@ ${report['legalNotice']}
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        evidenceFileId != null ? Icons.attach_file : Icons.warning_amber_rounded,
+                        evidenceFileId != null ? PhosphorIconsRegular.paperclip : PhosphorIconsRegular.warning,
                         size: 16,
                         color: evidenceFileId != null
                             ? (isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight)
@@ -2761,7 +2807,7 @@ ${report['legalNotice']}
                         );
                       }
                     },
-                    icon: const Icon(Icons.file_present),
+                    icon: const Icon(PhosphorIconsRegular.file),
                     label: Text('Ver comprobante de gasto (${evidenceFileName ?? "archivo"})'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppTheme.primaryLight,
@@ -2779,14 +2825,14 @@ ${report['legalNotice']}
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () async {
-                      Navigator.pop(c);
+                      close();
                       final ok = isMine
                           ? await attachReceiptToExpense(context, expense)
                           : await requestReceiptFromOtherParent(context, expense);
                       if (ok && isMine) _loadExpenses();
                     },
                     icon: Icon(
-                      isMine ? Icons.upload_file_outlined : Icons.mark_email_unread_outlined,
+                      isMine ? PhosphorIconsRegular.uploadSimple : PhosphorIconsRegular.envelope,
                     ),
                     label: Text(
                       isMine ? 'Adjuntar comprobante' : 'Solicitar comprobante',
@@ -2823,7 +2869,7 @@ ${report['legalNotice']}
                         );
                       }
                     },
-                    icon: Icon(Icons.verified, color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
+                    icon: Icon(PhosphorIconsRegular.sealCheck, color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
                     label: Text(
                       'Ver comprobante de pago / transferencia',
                       style: TextStyle(color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
@@ -2857,7 +2903,7 @@ ${report['legalNotice']}
                             reason: reason,
                           );
                           if (!c.mounted) return;
-                          Navigator.pop(c);
+                          close();
                           _afterReview(ok, 'Gasto rechazado.');
                         },
                         style: OutlinedButton.styleFrom(
@@ -2878,7 +2924,7 @@ ${report['legalNotice']}
                             approve: true,
                           );
                           if (!c.mounted) return;
-                          Navigator.pop(c);
+                          close();
                           if (ok) AppHaptics.success();
                           _afterReview(ok, 'Gasto aprobado.');
                         },
@@ -2900,13 +2946,13 @@ ${report['legalNotice']}
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      Navigator.pop(c);
+                      close();
                       _showSettleDialog(
                         expenseId: expenseId,
                         amount: halfAmount,
                       );
                     },
-                    icon: const Icon(Icons.payments_outlined, color: Colors.white),
+                    icon: const Icon(PhosphorIconsRegular.money, color: Colors.white),
                     label: Text('Liquidar mi parte (${fmtMoney(halfAmount, 2)} MXN)'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
@@ -2919,10 +2965,18 @@ ${report['legalNotice']}
                   ),
                 ),
               ],
-            ],
-          ),
+              ],
+            ),
+          ],
         ),
-        actions: [
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s12),
+          child: OverflowBar(
+            alignment: MainAxisAlignment.end,
+            spacing: AppSpacing.s8,
+            children: [
           if (canDelete)
             TextButton(
               onPressed: () async {
@@ -2954,11 +3008,11 @@ ${report['legalNotice']}
                 try {
                   final ok = await familyService.deleteExpense(expenseId);
                   if (!c.mounted) return;
-                  Navigator.pop(c);
+                  close();
                   _afterReview(ok, 'Gasto borrado.');
                 } catch (e) {
                   if (!c.mounted) return;
-                  Navigator.pop(c);
+                  close();
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('No se pudo borrar: $e')),
@@ -2971,13 +3025,14 @@ ${report['legalNotice']}
               child: const Text('Borrar'),
             ),
           TextButton(
-            onPressed: () => Navigator.pop(c),
+            onPressed: close,
             child: const Text('Cerrar'),
           ),
-        ],
-        );
-      },
-    ).whenComplete(() => MainScreen.dockHidden.value = false);
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

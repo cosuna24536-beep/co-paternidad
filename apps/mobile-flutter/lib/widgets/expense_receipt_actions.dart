@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../utils/money.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +86,7 @@ Future<Map<String, dynamic>?> pickExpenseWithoutReceipt(
           for (final e in candidates)
             ListTile(
               minTileHeight: 56,
-              leading: const Icon(Icons.receipt_long_outlined),
+              leading: const Icon(PhosphorIconsRegular.receipt),
               title: Text((e['description'] ?? 'Gasto').toString()),
               subtitle: Text(fmtMoney(expenseAmount(e), 2)),
               onTap: () => Navigator.pop(ctx, Map<String, dynamic>.from(e)),
@@ -112,19 +113,19 @@ Future<bool> attachReceiptToExpense(
         children: [
           _sheetTile(
             ctx,
-            Icons.camera_alt_outlined,
+            PhosphorIconsRegular.camera,
             'Cámara',
             () => Navigator.pop(ctx, 'camera'),
           ),
           _sheetTile(
             ctx,
-            Icons.photo_library_outlined,
+            PhosphorIconsRegular.images,
             'Galería',
             () => Navigator.pop(ctx, 'gallery'),
           ),
           _sheetTile(
             ctx,
-            Icons.picture_as_pdf_outlined,
+            PhosphorIconsRegular.filePdf,
             'Archivo (PDF o imagen)',
             () => Navigator.pop(ctx, 'file'),
           ),

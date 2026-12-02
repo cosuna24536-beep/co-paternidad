@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../models/expense_logic.dart';
 import '../theme/app_theme.dart';
@@ -12,9 +13,9 @@ String alertActionLabel(AlertAction a) => switch (a) {
 };
 
 IconData _alertIcon(AlertKind k) => switch (k) {
-  AlertKind.pendingOver7Days => Icons.schedule_outlined,
-  AlertKind.swapTomorrow => Icons.swap_horiz_rounded,
-  AlertKind.missingReceipt => Icons.receipt_long_outlined,
+  AlertKind.pendingOver7Days => PhosphorIconsRegular.clock,
+  AlertKind.swapTomorrow => PhosphorIconsRegular.arrowsLeftRight,
+  AlertKind.missingReceipt => PhosphorIconsRegular.receipt,
 };
 
 /// Tarjeta plana de alerta derivada; toca para ver comparacion y acciones.
@@ -82,7 +83,7 @@ class FamilyAlertCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right),
+                  const Icon(PhosphorIconsRegular.caretRight),
                 ],
               ),
             ),

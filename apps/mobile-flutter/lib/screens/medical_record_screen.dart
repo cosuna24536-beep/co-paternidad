@@ -1,3 +1,5 @@
+import '../widgets/app_illustration.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -839,7 +841,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       appBar: AppBar(
         title: Row(
           children: [
-            ModuleHeroIcon(tag: 'modulo-salud', icon: Icons.medical_services_rounded, size: 26, iconSize: 14),
+            ModuleHeroIcon(tag: 'modulo-salud', icon: PhosphorIconsRegular.firstAidKit, size: 26, iconSize: 14),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -2043,6 +2045,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s16, AppSpacing.s16, 104),
         child: EmptyStateCard(
           icon: icon,
+          illustration: AppIllustrations.medical,
           title: title,
           description: body,
           actionLabel: actionLabel,
@@ -2060,7 +2063,6 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     VoidCallback? onAction,
   }) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
@@ -2084,38 +2086,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         ),
       ),
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 64, color: isDark ? Colors.grey.shade700 : Colors.grey.shade300),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                body,
-                style: TextStyle(
-                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: 24),
-                ElevatedButton.icon(
-                  onPressed: onAction,
-                  icon: const Icon(Icons.add),
-                  label: Text(actionLabel),
-                ),
-              ],
-            ],
+        child: SingleChildScrollView(
+          child: EmptyStateCard(
+            icon: icon,
+            illustration: icon == Icons.family_restroom
+                ? AppIllustrations.family
+                : AppIllustrations.children,
+            title: title,
+            description: body,
+            actionLabel: actionLabel,
+            onActionPressed: onAction,
           ),
         ),
       ),

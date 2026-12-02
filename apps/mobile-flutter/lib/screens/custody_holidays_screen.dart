@@ -1,3 +1,4 @@
+import '../widgets/app_illustration.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
@@ -340,6 +341,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 104),
                     child: EmptyStateCard(
                       icon: Icons.beach_access_rounded,
+                      illustration: AppIllustrations.holidays,
                       title: 'Sin períodos vacacionales',
                       description: 'Agrega temporadas de vacaciones, Semana Santa o Navidad para definir turnos prioritarios de convivencia.',
                       actionLabel: 'Agregar Período Especial',

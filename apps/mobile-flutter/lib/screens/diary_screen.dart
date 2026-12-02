@@ -1,3 +1,5 @@
+import '../widgets/app_illustration.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
@@ -197,7 +199,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                       ),
                       title: Row(
                         children: [
-                          ModuleHeroIcon(tag: 'modulo-diario', icon: Icons.auto_stories_rounded, size: 26, iconSize: 14),
+                          ModuleHeroIcon(tag: 'modulo-diario', icon: PhosphorIconsRegular.bookOpen, size: 26, iconSize: 14),
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
@@ -386,6 +388,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                       ? SliverToBoxAdapter(
                           child: EmptyStateCard(
                             icon: Icons.photo_library_outlined,
+                            illustration: _searchQuery.isEmpty ? AppIllustrations.diary : AppIllustrations.search,
                             title: _searchQuery.isEmpty
                                 ? 'No hay recuerdos aún'
                                 : 'Sin coincidencias',

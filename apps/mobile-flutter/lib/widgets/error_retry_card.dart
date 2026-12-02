@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
@@ -22,7 +23,7 @@ class ErrorRetryCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off_rounded, size: 48, color: scheme.error),
+            Icon(PhosphorIconsRegular.cloudSlash, size: 48, color: scheme.error),
             AppSpacing.v16,
             Text(
               message,
@@ -36,7 +37,7 @@ class ErrorRetryCard extends StatelessWidget {
                 HapticFeedback.selectionClick();
                 onRetry();
               },
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(PhosphorIconsRegular.arrowClockwise),
               label: const Text('Reintentar'),
             ),
           ],

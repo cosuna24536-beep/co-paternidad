@@ -1,3 +1,5 @@
+import '../widgets/hero_transitions.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../utils/money.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -396,46 +398,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return HomeSectionsGrid(
       sections: [
         HomeSection(
-          icon: Icons.calendar_month_rounded,
+          icon: PhosphorIconsRegular.calendarDots,
           label: 'Calendario',
           onTap: () =>
               MainScreen.switchTab(context, MainScreen.calendarTab),
         ),
         HomeSection(
-          icon: Icons.account_balance_wallet_rounded,
+          icon: PhosphorIconsRegular.wallet,
           label: 'Gastos',
           onTap: () =>
               MainScreen.switchTab(context, MainScreen.expensesTab),
         ),
         if (aiFeatureEnabled)
           HomeSection(
-            icon: Icons.smart_toy_rounded,
+            icon: PhosphorIconsRegular.robot,
             label: 'IA',
             onTap: () => MainScreen.openAi(context),
           ),
         HomeSection(
-          icon: Icons.chat_bubble_rounded,
+          icon: PhosphorIconsRegular.chatCircle,
           label: 'Mensajes',
           onTap: () =>
               MainScreen.switchTab(context, MainScreen.messagesTab),
         ),
         HomeSection(
-          icon: Icons.task_alt_rounded,
+          icon: PhosphorIconsRegular.checkCircle,
           label: 'Tareas',
           onTap: () => open(const TasksScreen()),
         ),
         HomeSection(
-          icon: Icons.description_rounded,
+          icon: PhosphorIconsRegular.fileText,
           label: 'Documentos',
           onTap: () => open(const LegalDocumentsScreen()),
         ),
         HomeSection(
-          icon: Icons.history_edu_rounded,
+          icon: PhosphorIconsRegular.scroll,
           label: 'Bitácora',
           onTap: () => open(const CustodyHistoryScreen()),
         ),
         HomeSection(
-          icon: Icons.family_restroom_rounded,
+          icon: PhosphorIconsRegular.usersThree,
           label: 'Familia',
           onTap: () => open(const SettingsScreen()),
         ),
@@ -595,7 +597,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             themeService.toggleTheme(context);
           },
           icon: Icon(
-            isDark ? Icons.light_mode_rounded : Icons.dark_mode_outlined,
+            isDark ? PhosphorIconsRegular.sun : PhosphorIconsRegular.moon,
             color: isDark ? Colors.amber : AppTheme.onSurfaceVariantLight,
             size: 20,
           ),
@@ -605,7 +607,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           padding: const EdgeInsets.all(AppSpacing.s8),
           tooltip: 'Ajustes de familia',
           icon: Icon(
-            Icons.more_vert_rounded,
+            PhosphorIconsRegular.dotsThreeVertical,
             color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceVariantLight,
             size: 20,
           ),
@@ -627,7 +629,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             PopupMenuItem(
               value: 'family_settings',
               child: ListTile(
-                leading: Icon(Icons.family_restroom_rounded),
+                leading: Icon(PhosphorIconsRegular.usersThree),
                 title: Text('Ajustes de Familia'),
                 contentPadding: EdgeInsets.zero,
               ),
@@ -635,7 +637,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             PopupMenuItem(
               value: 'add_child',
               child: ListTile(
-                leading: Icon(Icons.child_care_rounded),
+                leading: Icon(PhosphorIconsRegular.baby),
                 title: Text('Registrar hijo/a'),
                 contentPadding: EdgeInsets.zero,
               ),
@@ -769,7 +771,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               label: 'Sin perfiles',
               subtitle: 'Toca para añadir',
               accent: AppTheme.primaryLight.withValues(alpha: 0.12),
-              icon: Icons.add,
+              icon: PhosphorIconsRegular.plus,
               onTap: _promptAddChild,
             );
           }
@@ -779,7 +781,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               label: 'Agregar',
               subtitle: 'Nuevo perfil',
               accent: AppTheme.primaryLight.withValues(alpha: 0.12),
-              icon: Icons.add,
+              icon: PhosphorIconsRegular.plus,
               onTap: _promptAddChild,
             );
           }
@@ -798,6 +800,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             label: name,
             subtitle: subtitle,
             accent: accentColors[index % accentColors.length],
+            heroTag: _childHeroTag(child),
             onTap: () => _showChildDetailsSheet(child),
           );
         },
@@ -805,16 +808,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  String _childHeroTag(Map<String, dynamic> child) =>
+      'child-${child['id'] ?? child['displayName']}';
+
   void _showChildDetailsSheet(Map<String, dynamic> child) {
     HapticFeedback.lightImpact();
     final name = child['displayName'] as String? ?? 'Hijo/a';
     final birthDate = child['birthDate'] as String? ?? 'No registrada';
 
-    showModalBottomSheet(
+    showHeroSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) {
         final sheetTheme = Theme.of(ctx);
         final isSheetDark = sheetTheme.brightness == Brightness.dark;
@@ -840,19 +843,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: isSheetDark
-                          ? AppTheme.primaryLight.withValues(alpha: 0.4)
-                          : AppTheme.primaryLight.withValues(alpha: 0.12),
-                      child: Text(
-                        name.isNotEmpty ? name[0].toUpperCase() : 'H',
-                        style: AppTypography.sans(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: isSheetDark
-                              ? AppTheme.primaryDark
-                              : AppTheme.primaryLight,
+                    Hero(
+                      tag: _childHeroTag(child),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: CircleAvatar(
+                          radius: 28,
+                          backgroundColor: isSheetDark
+                              ? AppTheme.primaryLight.withValues(alpha: 0.4)
+                              : AppTheme.primaryLight.withValues(alpha: 0.12),
+                          child: Text(
+                            name.isNotEmpty ? name[0].toUpperCase() : 'H',
+                            style: AppTypography.sans(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: isSheetDark
+                                  ? AppTheme.primaryDark
+                                  : AppTheme.primaryLight,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -889,7 +898,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
-                    Icons.receipt_long_rounded,
+                    PhosphorIconsRegular.receipt,
                     color: isSheetDark
                         ? AppTheme.secondaryDark
                         : AppTheme.secondaryLight,
@@ -899,7 +908,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text('Crear gasto para $name'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(PhosphorIconsRegular.caretRight),
                   onTap: () {
                     Navigator.pop(ctx);
                     MainScreen.switchTab(context, MainScreen.expensesTab);
@@ -908,7 +917,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
-                    Icons.medical_services_rounded,
+                    PhosphorIconsRegular.firstAidKit,
                     color: isSheetDark
                         ? AppTheme.tertiaryDark
                         : AppTheme.tertiaryLight,
@@ -918,7 +927,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text('Alergias, vacunas y seguro de $name'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(PhosphorIconsRegular.caretRight),
                   onTap: () {
                     Navigator.pop(ctx);
                     // Salud ya no es pestaña del dock: abrir siempre como pantalla propia
@@ -933,7 +942,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(
-                    Icons.event_rounded,
+                    PhosphorIconsRegular.calendar,
                     color: isSheetDark
                         ? AppTheme.primaryDark
                         : AppTheme.primaryLight,
@@ -943,7 +952,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text('Ver eventos de $name en el calendario'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(PhosphorIconsRegular.caretRight),
                   onTap: () {
                     Navigator.pop(ctx);
                     MainScreen.switchTab(context, MainScreen.calendarTab);
@@ -957,11 +966,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _maybeHero(String? tag, Widget child) => tag == null
+      ? child
+      : Hero(
+          tag: tag,
+          child: Material(type: MaterialType.transparency, child: child),
+        );
+
   Widget _buildChildPill({
     required String label,
     required String subtitle,
     required Color accent,
     IconData? icon,
+    String? heroTag,
     VoidCallback? onTap,
   }) {
     final theme = Theme.of(context);
@@ -983,29 +1000,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: isDark ? accent.withValues(alpha: 0.25) : accent,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: icon != null
-                  ? Icon(
-                      icon,
-                      color: isDark
-                          ? AppTheme.primaryDark
-                          : AppTheme.primaryLight,
-                      size: 20,
-                    )
-                  : Text(
-                      initial,
-                      style: AppTypography.sans(
-                        fontWeight: FontWeight.w700,
-                        color: theme.colorScheme.onSurface,
+            _maybeHero(
+              heroTag,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: isDark ? accent.withValues(alpha: 0.25) : accent,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: icon != null
+                    ? Icon(
+                        icon,
+                        color: isDark
+                            ? AppTheme.primaryDark
+                            : AppTheme.primaryLight,
+                        size: 20,
+                      )
+                    : Text(
+                        initial,
+                        style: AppTypography.sans(
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                        ),
                       ),
-                    ),
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -1168,14 +1188,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       HomeMetricsRow(
         metrics: [
           HomeMetric(
-            icon: Icons.event_available_rounded,
+            icon: PhosphorIconsRegular.calendarCheck,
             label: 'Días contigo este mes',
             value: days == null ? '-' : '${days.mine} de ${days.assigned}',
             detail: days == null ? 'Sin turnos fijos' : 'hasta hoy',
             onTap: openCalendar,
           ),
           HomeMetric(
-            icon: Icons.receipt_long_outlined,
+            icon: PhosphorIconsRegular.receipt,
             label: 'Gastos pendientes',
             value: open.isEmpty ? '\$0' : money(pendingAmount),
             detail: open.isEmpty
@@ -1184,7 +1204,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onTap: goToExpenses,
           ),
           HomeMetric(
-            icon: Icons.mark_chat_unread_outlined,
+            icon: PhosphorIconsRegular.chatCircleDots,
             label: 'Mensajes sin leer',
             value: _unread == null ? '-' : '${_unread!.count}',
             detail: _unread == null
@@ -1215,7 +1235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final mine = run.holderId == authService.currentUser?.id;
       items.add(
         PlanItem(
-          Icons.swap_horiz_rounded,
+          PhosphorIconsRegular.arrowsLeftRight,
           mine ? 'Custodia: contigo' : 'Custodia: ${_nameOf(run.holderId)}',
           run.handoffDay == today ? 'Hay entrega hoy' : '',
         ),
@@ -1227,7 +1247,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final loc = (e['location'] ?? '').toString();
       items.add(
         PlanItem(
-          Icons.event_rounded,
+          PhosphorIconsRegular.calendar,
           (e['title'] ?? 'Evento').toString(),
           [if (time.isNotEmpty) time, if (loc.isNotEmpty) loc].join(' · '),
         ),
@@ -1240,7 +1260,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (!isToday && t['priority'] != 'high') continue;
       items.add(
         PlanItem(
-          Icons.task_alt_rounded,
+          PhosphorIconsRegular.checkCircle,
           (t['title'] ?? 'Tarea').toString(),
           t['priority'] == 'high' ? 'Urgente' : 'Tarea familiar',
         ),
@@ -1327,7 +1347,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Row(
       children: [
         buildPill(
-          icon: Icons.add_card_rounded,
+          icon: PhosphorIconsRegular.creditCard,
           label: 'Gasto',
           iconColor: Theme.of(context).colorScheme.tertiary,
           onTap: () {
@@ -1336,7 +1356,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(width: 8),
         buildPill(
-          icon: Icons.add_task_rounded,
+          icon: PhosphorIconsRegular.listPlus,
           label: 'Tarea',
           iconColor: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
           onTap: () {
@@ -1348,7 +1368,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(width: 8),
         buildPill(
-          icon: Icons.swap_horiz_rounded,
+          icon: PhosphorIconsRegular.arrowsLeftRight,
           label: 'Turno',
           iconColor: isDark ? const Color(0xFFFBBF24) : const Color(0xFFEAB308),
           onTap: () {
@@ -1392,7 +1412,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       children: [
         _buildActionCard(
           heroTag: 'modulo-salud',
-          icon: Icons.medical_services_rounded,
+          icon: PhosphorIconsRegular.firstAidKit,
           title: 'Salud Infantil',
           subtitle: 'Curvas OMS, vacunas y recetas.',
           accent: isDark ? const Color(0xFF450A0A) : const Color(0xFFFEE2E2),
@@ -1406,7 +1426,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         _buildActionCard(
           heroTag: 'modulo-escuela',
-          icon: Icons.school_rounded,
+          icon: PhosphorIconsRegular.graduationCap,
           title: 'Escuela',
           subtitle: 'Circulares, eventos y tareas.',
           accent: isDark ? const Color(0xFF0C2A3A) : const Color(0xFFE0F2FE),
@@ -1419,7 +1439,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           },
         ),
         _buildActionCard(
-          icon: Icons.folder_open_rounded,
+          icon: PhosphorIconsRegular.folderOpen,
           title: 'Bóveda Legal',
           subtitle: 'CURP, actas y pólizas médicas.',
           accent: (isDark ? AppTheme.primaryDark : AppTheme.primaryLight).withValues(alpha: isDark ? 0.2 : 0.12),
@@ -1433,7 +1453,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         _buildActionCard(
           heroTag: 'modulo-diario',
-          icon: Icons.auto_stories_rounded,
+          icon: PhosphorIconsRegular.bookOpen,
           title: 'Diario Familiar',
           subtitle: 'Hitos, fotos y recuerdos.',
           accent: isDark ? const Color(0xFF2E1F4D) : const Color(0xFFF3EEFF),
@@ -1552,7 +1572,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
-                  Icons.info_outline_rounded,
+                  PhosphorIconsRegular.info,
                   color: theme.colorScheme.tertiary,
                 ),
               ),
@@ -1582,7 +1602,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               Icon(
-                Icons.chevron_right_rounded,
+                PhosphorIconsRegular.caretRight,
                 color: isDark
                     ? AppTheme.onSurfaceVariantDark
                     : AppTheme.onSurfaceVariantLight,
@@ -1620,7 +1640,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   borderRadius: AppRadius.br16,
                 ),
                 child: Icon(
-                  Icons.cloud_off_rounded,
+                  PhosphorIconsRegular.cloudSlash,
                   size: 20,
                   color: AppTheme.errorColor,
                 ),
@@ -1667,7 +1687,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 minimumSize: const Size(44, 48),
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
               ),
-              icon: const Icon(Icons.refresh_rounded, size: 20),
+              icon: const Icon(PhosphorIconsRegular.arrowClockwise, size: 20),
               label: Text(
                 'Reintentar',
                 style: AppTypography.sans(
@@ -1710,7 +1730,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   borderRadius: AppRadius.br16,
                 ),
                 child: Icon(
-                  Icons.event_available_rounded,
+                  PhosphorIconsRegular.calendarCheck,
                   size: 20,
                   color: theme.colorScheme.primary,
                 ),
@@ -1759,7 +1779,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 minimumSize: const Size(44, 48),
                 shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
               ),
-              icon: const Icon(Icons.calendar_today_outlined, size: 20),
+              icon: const Icon(PhosphorIconsRegular.calendarBlank, size: 20),
               label: Text(
                 'Ir al Calendario',
                 style: AppTypography.sans(
@@ -1827,7 +1847,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   borderRadius: AppRadius.br16,
                 ),
                 child: Icon(
-                  Icons.event_rounded,
+                  PhosphorIconsRegular.calendar,
                   color: isDark
                       ? AppTheme.primaryDark
                       : AppTheme.primaryLight,
@@ -1874,7 +1894,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.place_outlined,
+                    PhosphorIconsRegular.mapPin,
                     size: 18,
                     color: isDark
                         ? AppTheme.onSurfaceVariantDark
@@ -1909,7 +1929,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           : '${_children.length} activos',
       subtitle: 'Perfiles disponibles en familia',
       accent: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.12),
-      icon: Icons.favorite_border_rounded,
+      icon: PhosphorIconsRegular.heart,
       iconColor: Theme.of(context).colorScheme.tertiary,
       onTap: () => Navigator.push(
         context,

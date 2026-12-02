@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../services/family_service.dart';
@@ -150,7 +151,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(color: AppTheme.secondaryDark, shape: BoxShape.circle),
-              child: const Icon(Icons.check_rounded, color: Colors.white, size: 20),
+              child: const Icon(PhosphorIconsRegular.check, color: Colors.white, size: 20),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -206,7 +207,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.location_on_rounded, color: AppTheme.secondaryDark, size: 22),
+                Icon(PhosphorIconsRegular.mapPin, color: AppTheme.secondaryDark, size: 22),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -221,7 +222,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: _isActionLoading ? null : () => _confirmReception(checkin['id']),
-                icon: const Icon(Icons.check_circle_outline_rounded, size: 18),
+                icon: const Icon(PhosphorIconsRegular.checkCircle, size: 18),
                 label: _isActionLoading
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                     : const Text('Confirmar Recepción de los Niños', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -251,7 +252,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
         ),
         child: Row(
           children: [
-            Icon(Icons.timer_outlined, color: AppTheme.primaryDark, size: 22),
+            Icon(PhosphorIconsRegular.timer, color: AppTheme.primaryDark, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -294,7 +295,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
               color: AppTheme.primaryDark.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.pin_drop_rounded, color: AppTheme.primaryDark, size: 20),
+            child: Icon(PhosphorIconsRegular.mapPin, color: AppTheme.primaryDark, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(

@@ -1,3 +1,6 @@
+import '../widgets/hero_transitions.dart';
+import '../widgets/app_illustration.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -194,7 +197,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const Icon(PhosphorIconsRegular.caretLeft),
                     tooltip: 'Año anterior',
                     onPressed: () => setDialogState(() => tempYear--),
                   ),
@@ -207,7 +210,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const Icon(PhosphorIconsRegular.caretRight),
                     tooltip: 'Año siguiente',
                     onPressed: () => setDialogState(() => tempYear++),
                   ),
@@ -330,7 +333,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     const SizedBox(height: 16),
                     if (children.isEmpty)
                       OutlinedButton.icon(
-                        icon: const Icon(Icons.person_add_outlined),
+                        icon: const Icon(PhosphorIconsRegular.userPlus),
                         label: const Text('Agregar hijo/a para asociar'),
                         onPressed: () async {
                           final name = await showTextInputDialog(
@@ -369,7 +372,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     const SizedBox(height: 16),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.calendar_today, color: Theme.of(context).colorScheme.primary),
+                      leading: Icon(PhosphorIconsRegular.calendarBlank, color: Theme.of(context).colorScheme.primary),
                       title: Text('Fecha', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       subtitle: Text(dateDisplayStr, style: const TextStyle(fontWeight: FontWeight.bold)),
                       trailing: TextButton(
@@ -389,7 +392,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ),
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.access_time, color: Theme.of(context).colorScheme.tertiary),
+                      leading: Icon(PhosphorIconsRegular.clock, color: Theme.of(context).colorScheme.tertiary),
                       title: Text('Hora (opcional)', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                       subtitle: Text(timeStr, style: const TextStyle(fontWeight: FontWeight.bold)),
                       trailing: TextButton(
@@ -608,7 +611,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               children: [
                 IconButton(
                   constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const Icon(PhosphorIconsRegular.caretLeft),
                   tooltip: 'Semana anterior',
                   onPressed: () => _selectDay(shift(-7)),
                 ),
@@ -625,7 +628,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 IconButton(
                   constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const Icon(PhosphorIconsRegular.caretRight),
                   tooltip: 'Semana siguiente',
                   onPressed: () => _selectDay(shift(7)),
                 ),
@@ -681,7 +684,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 },
               ),
           FilterChip(
-            avatar: const Icon(Icons.person_pin_circle_outlined, size: 18),
+            avatar: const Icon(PhosphorIconsRegular.mapPinArea, size: 18),
             label: const Text('Conmigo'),
             selected: _onlyMine,
             onSelected: (v) {
@@ -772,7 +775,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               children: [
                 IconButton(
                   constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const Icon(PhosphorIconsRegular.caretLeft),
                   tooltip: 'Mes anterior',
                   onPressed: _prevMonth,
                 ),
@@ -798,7 +801,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 color: theme.colorScheme.onSurface,
                               ),
                             ),
-                            Icon(Icons.arrow_drop_down, color: muted),
+                            Icon(PhosphorIconsRegular.caretDown, color: muted),
                           ],
                         ),
                       ),
@@ -807,7 +810,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 IconButton(
                   constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const Icon(PhosphorIconsRegular.caretRight),
                   tooltip: 'Mes siguiente',
                   onPressed: _nextMonth,
                 ),
@@ -843,8 +846,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   },
                   icon: Icon(
                     _exportStatus.state == CalendarSyncState.hasPendingUpdates
-                        ? Icons.sync_rounded
-                        : Icons.phone_android_rounded,
+                        ? PhosphorIconsRegular.arrowsClockwise
+                        : PhosphorIconsRegular.deviceMobile,
                     size: 18,
                   ),
                   label: Text(
@@ -859,7 +862,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     AppHaptics.selection();
                     setState(() => _showHandoverProtocol = !_showHandoverProtocol);
                   },
-                  icon: const Icon(Icons.backpack_outlined, size: 18),
+                  icon: const Icon(PhosphorIconsRegular.backpack, size: 18),
                   label: const Text('Mochila e intercambio'),
                 ),
               ],
@@ -922,7 +925,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 : TextButton.icon(
                     style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
                     onPressed: _goToToday,
-                    icon: const Icon(Icons.today, size: 18),
+                    icon: const Icon(PhosphorIconsRegular.calendarStar, size: 18),
                     label: const Text('Ir a hoy'),
                   ),
           ),
@@ -950,7 +953,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
           if (events.isEmpty)
             EmptyStateCard(
               isCompact: true,
-              icon: Icons.event_available_outlined,
+              icon: PhosphorIconsRegular.calendarCheck,
+              illustration: AppIllustrations.calendar,
               title: 'Día libre de actividades',
               description:
                   'Sin eventos el ${sel.day} de ${_monthNames[sel.month - 1]}. Puedes programar una visita, cita médica o evento escolar.',
@@ -978,7 +982,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.s12),
                 child: AppEmptyState(
-                  icon: Icons.event_outlined,
+                  icon: PhosphorIconsRegular.calendar,
+                  illustration: AppIllustrations.calendar,
                   title: 'Sin visitas ni eventos en 14 días',
                   message: 'Programa una visita, cita médica o evento escolar y aparecerá aquí.',
                   actionLabel: 'Programar evento',
@@ -1032,7 +1037,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(minimumSize: const Size(44, 48)),
                 onPressed: _openRequestSwapDialog,
-                icon: const Icon(Icons.swap_horiz_rounded),
+                icon: const Icon(PhosphorIconsRegular.arrowsLeftRight),
                 label: const Text('Solicitar cambio de día'),
               ),
             ),
@@ -1148,7 +1153,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.backpack_outlined, color: AppTheme.secondaryDark, size: 20),
+                              Icon(PhosphorIconsRegular.backpack, color: AppTheme.secondaryDark, size: 20),
                               AppSpacing.h8,
                               Expanded(
                                 child: Text(
@@ -1166,7 +1171,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                 tooltip: 'Cerrar protocolo',
                                 onPressed: () => setState(() => _showHandoverProtocol = false),
                                 icon: Icon(
-                                  Icons.close_rounded,
+                                  PhosphorIconsRegular.x,
                                   size: 20,
                                   color: isDark
                                       ? AppTheme.onSurfaceVariantDark
@@ -1282,8 +1287,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
               smallSize: 8,
               child: Icon(
                 _exportStatus.state == CalendarSyncState.hasPendingUpdates
-                    ? Icons.sync_rounded
-                    : Icons.phone_android_rounded,
+                    ? PhosphorIconsRegular.arrowsClockwise
+                    : PhosphorIconsRegular.deviceMobile,
                 color: _exportStatus.state == CalendarSyncState.hasPendingUpdates
                     ? AppTheme.tertiaryDark
                     : theme.colorScheme.primary,
@@ -1298,12 +1303,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
             },
           ),
           IconButton(
-            icon: Icon(Icons.today, color: theme.colorScheme.onSurface),
+            icon: Icon(PhosphorIconsRegular.calendarStar, color: theme.colorScheme.onSurface),
             tooltip: 'Hoy',
             onPressed: _goToToday,
           ),
           PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert_rounded, color: theme.colorScheme.onSurface),
+            icon: Icon(PhosphorIconsRegular.dotsThreeVertical, color: theme.colorScheme.onSurface),
             tooltip: 'Más opciones',
             onSelected: (val) {
               AppHaptics.selection();
@@ -1331,7 +1336,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 value: 'holidays',
                 child: Row(
                   children: [
-                    Icon(Icons.beach_access_rounded, color: AppTheme.tertiaryDark, size: 20),
+                    Icon(PhosphorIconsRegular.umbrella, color: AppTheme.tertiaryDark, size: 20),
                     SizedBox(width: 12),
                     Text('Vacaciones y Festivos'),
                   ],
@@ -1341,7 +1346,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 value: 'history',
                 child: Row(
                   children: [
-                    Icon(Icons.history_edu_rounded, color: AppTheme.secondaryDark, size: 20),
+                    Icon(PhosphorIconsRegular.scroll, color: AppTheme.secondaryDark, size: 20),
                     SizedBox(width: 12),
                     Text('Bitácora y Reporte Legal'),
                   ],
@@ -1351,7 +1356,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 value: 'swap',
                 child: Row(
                   children: [
-                    Icon(Icons.swap_horiz_rounded, color: AppTheme.primaryDark, size: 20),
+                    Icon(PhosphorIconsRegular.arrowsLeftRight, color: AppTheme.primaryDark, size: 20),
                     SizedBox(width: 12),
                     Text('Solicitar cambio de día'),
                   ],
@@ -1362,7 +1367,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 value: 'refresh',
                 child: Row(
                   children: [
-                    Icon(Icons.refresh_rounded, size: 20),
+                    Icon(PhosphorIconsRegular.arrowClockwise, size: 20),
                     SizedBox(width: 12),
                     Text('Recargar agenda'),
                   ],
@@ -1432,7 +1437,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               color: AppTheme.tertiaryDark.withValues(alpha: 0.2),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(Icons.sync_rounded, size: 16, color: AppTheme.tertiaryLight),
+                            child: Icon(PhosphorIconsRegular.arrowsClockwise, size: 16, color: AppTheme.tertiaryLight),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -1488,7 +1493,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _buildEventCard(Map<String, dynamic> event, ThemeData theme, {DateTime? occurrence}) {
+  Widget _buildEventCard(Map<String, dynamic> event, ThemeData theme, {DateTime? occurrence}) =>
+      HeroDetailCard(
+        detailTitle: 'Detalle del evento',
+        detail: _eventCardBody(event, theme, occurrence: occurrence, detail: true),
+        child: _eventCardBody(event, theme, occurrence: occurrence),
+      );
+
+  Widget _eventCardBody(Map<String, dynamic> event, ThemeData theme, {DateTime? occurrence, bool detail = false}) {
     final isDark = theme.brightness == Brightness.dark;
     final cancelled = isEventCancelled(event);
     final title = event['title'] as String? ?? 'Evento';
@@ -1499,7 +1511,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final rec = eventRecurrence(event);
     final muted = isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight;
     final accent = cancelled ? AppTheme.errorColor : theme.colorScheme.primary;
-    final d = eventDate(event);
+    final d = detail ? (occurrence ?? eventDate(event)) : eventDate(event);
 
     Widget line(IconData icon, String text) => Padding(
           padding: const EdgeInsets.only(top: AppSpacing.s4),
@@ -1554,7 +1566,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.cancel_outlined, size: 16, color: AppTheme.errorColor),
+                          const Icon(PhosphorIconsRegular.xCircle, size: 16, color: AppTheme.errorColor),
                           AppSpacing.h4,
                           Text(
                             'CANCELADO',
@@ -1576,22 +1588,22 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       color: cancelled ? AppTheme.errorColor : theme.colorScheme.onSurface,
                     ).copyWith(decoration: cancelled ? TextDecoration.lineThrough : null),
                   ),
-                  if (cancelled && d != null)
-                    line(Icons.event_outlined, '${d.day} de ${_monthNames[d.month - 1]} ${d.year}'),
-                  if (time.isNotEmpty) line(Icons.access_time_outlined, time),
-                  if (location != null && location.isNotEmpty) line(Icons.location_on_outlined, location),
-                  if (rec != null) line(Icons.repeat_rounded, recurrenceLabel(rec)),
-                  if (notes != null && notes.isNotEmpty) line(Icons.notes_rounded, notes),
+                  if ((cancelled || detail) && d != null)
+                    line(PhosphorIconsRegular.calendar, '${d.day} de ${_monthNames[d.month - 1]} ${d.year}'),
+                  if (time.isNotEmpty) line(PhosphorIconsRegular.clock, time),
+                  if (location != null && location.isNotEmpty) line(PhosphorIconsRegular.mapPin, location),
+                  if (rec != null) line(PhosphorIconsRegular.repeat, recurrenceLabel(rec)),
+                  if (notes != null && notes.isNotEmpty) line(PhosphorIconsRegular.note, notes),
                   if (cancelled && cancelReason != null && cancelReason.isNotEmpty)
-                    line(Icons.info_outline_rounded, 'Motivo: $cancelReason'),
+                    line(PhosphorIconsRegular.info, 'Motivo: $cancelReason'),
                 ],
               ),
             ),
-            if (!cancelled)
+            if (!cancelled && !detail)
               PopupMenuButton<String>(
                 tooltip: 'Opciones del evento',
                 constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                icon: Icon(Icons.more_vert_rounded, color: muted),
+                icon: Icon(PhosphorIconsRegular.dotsThreeVertical, color: muted),
                 onSelected: (v) {
                   if (v == 'cancel') _cancelEvent(event, occurrence: occurrence);
                 },
@@ -1600,7 +1612,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     value: 'cancel',
                     child: Row(
                       children: [
-                        Icon(Icons.cancel_outlined, size: 20, color: AppTheme.errorColor),
+                        Icon(PhosphorIconsRegular.xCircle, size: 20, color: AppTheme.errorColor),
                         SizedBox(width: 12),
                         Text('Cancelar evento'),
                       ],

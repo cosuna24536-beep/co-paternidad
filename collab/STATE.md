@@ -1,6 +1,9 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-11-28 · CC (auditoría + fix UI/UX de las 28 pantallas contra app-design + flutter-uiux-polish, local sin push)
+Última actualización: 2026-12-02 · CC (diseno Fase 1). Antes: 2026-11-28 · CC (auditoría + fix UI/UX de las 28 pantallas contra app-design + flutter-uiux-polish, local sin push)
+
+## Diseno Fase 1 gratis (2026-12-02, CC, local sin push)
+unDraw (assets/illustrations, onboarding sin flujo), Lottie exito gasto/liquidacion, phosphoricons_flutter en pantallas principales y barra, Hero (avatar hijo, evento, comprobante) y container transform en gasto (detalle ahora es pagina). Evidencia y limites: docs/diseno-fase1/README.md. analyze 0, test 168/168. Gasto de prueba Prueba_diseno_f1 creado y borrado (soft-delete) en familia 8a7e. Sin AAB, Play, push ni API.
 
 ## Auditoría + fix UI/UX 28 pantallas (2026-11-28, CC, local sin push)
 Auditoria con 4 agentes en paralelo (app-design 20 reglas + flutter-uiux-polish) sobre las 28 pantallas de lib/screens; luego 4 agentes en paralelo corrigieron TODO (Alto/Medio/Bajo) con Edit. Hallazgos Alto reales (no solo estilo): (1) texto con `color.withValues(alpha: 0.12)` casi invisible en modo oscuro en p2p_chat_screen (burbuja rol), ai_chat_screen (chip "Comunicar gasto importante") y medical_record_screen (2 sitios) — corregido a color solido ramificado por isDark; (2) rol "Mama/Papa" detectado por substring de nombres reales hardcodeados (`'maria'`/`'carlos'`) en activity_center_screen y diary_screen — corregido para usar el campo/comparacion real de usuario en vez del nombre fijo; (3) ~8 pantallas con tokens `AppTheme.*Light` fijos sin ramificar `isDark` (activity_center, school, settings dialogo invitacion, dashboard _buildActionGrid, medical_record, expenses dialogo detalle, legal_documents, family_setup) — corregido a `isDark ? ...Dark : ...Light`; (4) login_screen y family_setup_screen usaban `GoogleFonts.inter()` directo en vez de `AppTypography` — corregido; (5) bug de copy en settings_screen ("X de 7 dias7 dias de prueba restantes") — corregido.

@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'app_motion.dart';
@@ -65,7 +66,7 @@ class QuickActionsSheet extends StatelessWidget {
               color: theme.colorScheme.onSurface,
             ),
           ),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: const Icon(PhosphorIconsRegular.caretRight),
           onTap: () => Navigator.of(context).pop(action),
         );
 
@@ -104,17 +105,17 @@ class QuickActionsSheet extends StatelessWidget {
                     AppSpacing.v12,
                     option(
                       MainQuickAction.expense,
-                      Icons.receipt_long_rounded,
+                      PhosphorIconsRegular.receipt,
                       'Registrar gasto',
                     ),
                     option(
                       MainQuickAction.event,
-                      Icons.event_rounded,
+                      PhosphorIconsRegular.calendar,
                       'Nuevo evento',
                     ),
                     option(
                       MainQuickAction.message,
-                      Icons.chat_bubble_rounded,
+                      PhosphorIconsRegular.chatCircle,
                       'Nuevo mensaje',
                     ),
                   ],

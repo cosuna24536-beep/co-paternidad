@@ -1,3 +1,4 @@
+import '../widgets/app_illustration.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -476,6 +477,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
             padding: EdgeInsets.all(AppSpacing.s16),
             child: EmptyStateCard(
               icon: Icons.family_restroom_outlined,
+              illustration: AppIllustrations.family,
               title: 'Primero, su espacio familiar',
               description: 'Cuando configures tu familia en Ajustes, aquí podrán hablar con calma y sin perder nada de vista.',
             ),
@@ -527,6 +529,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                           padding: const EdgeInsets.all(AppSpacing.s16),
                           child: EmptyStateCard(
                             icon: Icons.chat_bubble_outline_rounded,
+                            illustration: AppIllustrations.firstMessage,
                             title: 'Un buen primer mensaje',
                             description: 'Nadie ha escrito todavía. Un saludo breve y amable es suficiente para empezar; el análisis de tono te acompaña.',
                             actionLabel: 'Pedir ayuda para redactar',

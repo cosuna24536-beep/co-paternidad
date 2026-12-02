@@ -1,3 +1,5 @@
+import '../widgets/app_illustration.dart';
+import '../widgets/empty_state_card.dart';
 import '../theme/app_theme.dart';
 import '../widgets/shimmer_loader.dart';
 import 'dart:async';
@@ -304,34 +306,15 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
                 ? const ShimmerList()
                 : filteredItems.isEmpty
                     ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(32),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.notifications_none,
-                                size: 60,
-                                color: outline,
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                _selectedCategory == 'Todos'
-                                    ? 'Sin actividad todavía'
-                                    : 'Sin actividad en $_selectedCategory',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: onSurface,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
+                        child: SingleChildScrollView(
+                          child: EmptyStateCard(
+                            icon: Icons.notifications_none,
+                            illustration: AppIllustrations.notifications,
+                            title: _selectedCategory == 'Todos'
+                                ? 'Sin actividad todavía'
+                                : 'Sin actividad en $_selectedCategory',
+                            description:
                                 'Cuando alguien registre eventos, gastos o recuerdos en la familia, aparecerán aquí.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: onSurfaceVariant),
-                              ),
-                            ],
                           ),
                         ),
                       )

@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import '../models/custody_calendar.dart';
 import '../theme/app_theme.dart';
@@ -204,7 +205,7 @@ class _Cell extends StatelessWidget {
                     Positioned(
                       right: 1,
                       top: -2,
-                      child: Icon(Icons.flag_rounded, size: 12, color: amber),
+                      child: Icon(PhosphorIconsRegular.flag, size: 12, color: amber),
                     ),
                 ],
               ),
@@ -367,7 +368,7 @@ class CustodyLegend extends StatelessWidget {
           ),
           otherLabel,
         ),
-        item(Icon(Icons.flag_rounded, size: 14, color: amber), 'Festivo'),
+        item(Icon(PhosphorIconsRegular.flag, size: 14, color: amber), 'Festivo'),
         item(
           Container(
             width: 6,

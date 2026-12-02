@@ -1,3 +1,4 @@
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../services/haptic_feedback_service.dart';
 import '../models/custody_calendar.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +68,7 @@ class CustodyBanner extends StatelessWidget {
                 color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
                 borderRadius: AppRadius.br12,
               ),
-              child: Icon(Icons.balance, color: theme.colorScheme.primary, size: 26),
+              child: Icon(PhosphorIconsRegular.scales, color: theme.colorScheme.primary, size: 26),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -148,7 +149,7 @@ class CustodyBanner extends StatelessWidget {
                 ),
               ),
               child: Icon(
-                Icons.calendar_month_rounded,
+                PhosphorIconsRegular.calendarDots,
                 color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                 size: 20,
               ),
@@ -262,7 +263,7 @@ class CustodyBanner extends StatelessWidget {
                     color: theme.colorScheme.secondary.withValues(alpha: 0.15),
                     borderRadius: AppRadius.br12,
                   ),
-                  child: Icon(Icons.hourglass_top_rounded, color: theme.colorScheme.secondary, size: 20),
+                  child: Icon(PhosphorIconsRegular.hourglassHigh, color: theme.colorScheme.secondary, size: 20),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

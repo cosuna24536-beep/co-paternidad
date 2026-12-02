@@ -22,10 +22,6 @@ class MainScreen extends StatefulWidget {
   static const int expensesTab = 2;
   static const int messagesTab = 3;
 
-  /// Oculta la barra flotante mientras hay un detalle abierto sobre un destino
-  /// sin cambiar de ruta (p. ej. el detalle de gasto).
-  static final ValueNotifier<bool> dockHidden = ValueNotifier<bool>(false);
-
   static _MainScreenState? _current;
 
   /// Cambia a la pestaña indicada si `MainScreen` está montada. Desde una
@@ -186,20 +182,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           extendBody: true,
           backgroundColor: theme.scaffoldBackgroundColor,
           body: bodyContent,
-          bottomNavigationBar: ValueListenableBuilder<bool>(
-            valueListenable: MainScreen.dockHidden,
-            builder: (context, hidden, _) => Visibility(
-              visible: !hidden,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
-              child: FloatingDock(
-                selectedIndex: _selectedIndex,
-                unread: _unread,
-                onSelected: _onItemTapped,
-                onCenterTap: _openQuickActions,
-              ),
-            ),
+          bottomNavigationBar: FloatingDock(
+            selectedIndex: _selectedIndex,
+            unread: _unread,
+            onSelected: _onItemTapped,
+            onCenterTap: _openQuickActions,
           ),
         );
       },
