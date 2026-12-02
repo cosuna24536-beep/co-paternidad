@@ -114,7 +114,9 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
     final muted = isDark
         ? AppTheme.onSurfaceVariantDark
         : AppTheme.onSurfaceVariantLight;
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.systemOverlayStyle(isDark),
+      child: Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Padding(
@@ -228,6 +230,7 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

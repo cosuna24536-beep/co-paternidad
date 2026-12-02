@@ -278,7 +278,12 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    4,
+                    16,
+                    80 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   itemCount: list.length,
                   itemBuilder: (ctx, i) => _buildSwapHistoryItem(list[i] as Map<String, dynamic>, isDark),
                 ),
@@ -320,7 +325,12 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    4,
+                    16,
+                    80 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   itemCount: list.length,
                   itemBuilder: (ctx, i) => _buildCheckinHistoryItem(list[i] as Map<String, dynamic>, isDark),
                 ),

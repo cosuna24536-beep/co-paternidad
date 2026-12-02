@@ -54,17 +54,17 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.5 (59)",
+                "name": "1.2.6 (60)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Mejoras visuales en Inicio, Calendario, Gastos, Mensajes y planes.\n"
-                            "• Apariencia simplificada: elige entre tema claro y oscuro.\n"
-                            "• Desplazamiento más fluido y estable en Mi Perfil.\n"
-                            "• Corrección en balances: los gastos privados ya no afectan los saldos compartidos."
+                            "• Gestión de hijos: ahora puedes editar datos, registrar fecha de nacimiento y quitar un hijo/a.\n"
+                            "• Mi Perfil editable: cambia tu nombre, sube o toma tu foto, o elige tu avatar.\n"
+                            "• El expediente médico abre directamente en el hijo seleccionado y tu foto de Google ya aparece en Miembros de la familia.\n"
+                            "• Mejoras de rendimiento (optimización DEX) y visualización a pantalla completa de borde a borde."
                         )
                     }
                 ]

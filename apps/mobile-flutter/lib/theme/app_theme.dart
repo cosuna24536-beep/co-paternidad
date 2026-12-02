@@ -157,12 +157,17 @@ class AppTypography {
 }
 
 class AppTheme {
-  /// Estilo de barra de estado coherente con el fondo claro u oscuro.
+  /// Estilo de barras del sistema (estado y navegación) coherente con el fondo claro u oscuro.
   static SystemUiOverlayStyle systemOverlayStyle(bool isDark) {
     return SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness:
+          isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
     );
   }
 

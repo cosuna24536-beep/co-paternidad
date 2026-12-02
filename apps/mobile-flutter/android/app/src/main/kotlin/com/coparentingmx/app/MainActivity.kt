@@ -5,14 +5,23 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
+import android.os.Bundle
 import android.util.Log
-import io.flutter.embedding.android.FlutterActivity
+import androidx.activity.enableEdgeToEdge
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.util.concurrent.Executors
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Activa edge-to-edge nativo desde AndroidX para compatibilidad en API < 35
+        // y cumplimiento explícito con el análisis estático de Play Console.
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+    }
+
     private val splashAudioChannel = "coparentingmx/splash_audio"
     private val deepLinkChannel = "coparentingmx/deep_link"
     private var heartbeatPool: SoundPool? = null

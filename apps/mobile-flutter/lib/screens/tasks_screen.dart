@@ -161,7 +161,9 @@ class _TasksScreenState extends State<TasksScreen> {
 
           return Container(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(modalCtx).viewInsets.bottom + AppSpacing.s24,
+              bottom: MediaQuery.of(modalCtx).viewInsets.bottom +
+                  MediaQuery.paddingOf(modalCtx).bottom +
+                  AppSpacing.s24,
               top: AppSpacing.s24,
               left: AppSpacing.s24,
               right: AppSpacing.s24,
@@ -514,7 +516,12 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 104),
+                          padding: EdgeInsets.fromLTRB(
+                            16,
+                            8,
+                            16,
+                            104 + MediaQuery.paddingOf(context).bottom,
+                          ),
                           itemCount: _filteredTasks.length,
                           separatorBuilder: (_, _) => AppSpacing.v12,
                           itemBuilder: (ctx, idx) => _buildTaskCard(_filteredTasks[idx], isDark),

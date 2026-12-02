@@ -55,6 +55,17 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            optimization {
+                keepRules {
+                    ignoreFrom("com.revenuecat.purchases:purchases-store-amazon")
+                }
+            }
         }
     }
 
@@ -81,5 +92,6 @@ flutter {
 }
 
 dependencies {
+    implementation("androidx.activity:activity-ktx:1.12.4")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

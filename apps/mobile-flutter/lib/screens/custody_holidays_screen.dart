@@ -351,7 +351,12 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    80 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   itemCount: _holidays.length,
                   itemBuilder: (ctx, i) {
                     final item = _holidays[i];
