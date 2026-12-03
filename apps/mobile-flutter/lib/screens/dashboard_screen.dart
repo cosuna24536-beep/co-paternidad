@@ -13,6 +13,8 @@ import '../models/custody_calendar.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../services/notification_service.dart';
+import '../services/performance_service.dart';
+import '../services/remote_config_service.dart';
 import 'diary_screen.dart';
 import 'main_screen.dart';
 import '../widgets/home_sections.dart';
@@ -33,6 +35,7 @@ import '../widgets/expense_receipt_actions.dart';
 import '../widgets/family_alert_card.dart';
 import '../widgets/home_attention_section.dart';
 import '../widgets/home_cards.dart';
+import '../widgets/maintenance_banner.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
 import '../widgets/request_swap_dialog.dart';
@@ -76,6 +79,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _hasFamily = false;
   bool _isLoading = true;
   bool _loadError = false;
+  bool _initialLoadTraced = false;
   Subscription? _subscription;
   Timer? _autoRefreshTimer;
   StreamSubscription<void>? _chatPushSub;
@@ -172,73 +176,83 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _loadData() async {
-    final familyId = authService.activeFamilyId;
-    setState(() {
-      _hasFamily = familyId != null;
-      _isLoading = true;
-      _loadError = false;
-    });
-
-    if (familyId == null) {
-      setState(() {
-        _nextEvents = [];
-        _children = [];
-        _medicalByChild = {};
-        _balance = null;
-        _custodyData = null;
-        _custodySwaps = [];
-        _tasks = [];
-        _expenses = [];
-        _members = [];
-        _unread = null;
-        _checkinEnabled = false;
-        _isLoading = false;
-      });
-      return;
-    }
+    final shouldTrace = !_initialLoadTraced;
+    if (shouldTrace) _initialLoadTraced = true;
+    final loadTrace = shouldTrace
+        ? await performanceService.startTrace('home_initial_load')
+        : null;
 
     try {
-      final results = await Future.wait([
-        familyService.fetchEvents(),
-        familyService.fetchChildren(),
-        familyService.fetchExpensesBalance(),
-        familyService.fetchCustody(),
-        familyService.fetchCustodySwaps(),
-        familyService.fetchCheckinSettings(),
-        familyService.fetchTasks(),
-        familyService.fetchExpenses(),
-        familyService.fetchMembers(),
-        familyService.fetchChatUnread(),
-        familyService.fetchSubscription(),
-      ]);
-      final children = results[1] as List<Map<String, dynamic>>? ?? [];
-      final medicalByChild = await _fetchMedicalForChildren(children);
+      final familyId = authService.activeFamilyId;
+      setState(() {
+        _hasFamily = familyId != null;
+        _isLoading = true;
+        _loadError = false;
+      });
 
-      if (!mounted) return;
-      setState(() {
-        _nextEvents = results[0] as List<dynamic>? ?? [];
-        _children = children;
-        _medicalByChild = medicalByChild;
-        _balance = results[2] as Map<String, dynamic>?;
-        _custodyData = results[3] as Map<String, dynamic>?;
-        _custodySwaps = results[4] as List<dynamic>? ?? [];
-        _checkinEnabled = results[5] is bool
-            ? results[5] as bool
-            : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
-        _tasks = results[6] as List<Map<String, dynamic>>? ?? [];
-        _expenses = results[7] as List<dynamic>? ?? [];
-        _members = results[8] as List<Map<String, dynamic>>? ?? [];
-        _unread = results[9] as ({int count, String? senderName})?;
-        _subscription = results[10] as Subscription?;
-        _isLoading = false;
-      });
-    } catch (e) {
-      debugPrint('Error cargando datos del dashboard: $e');
-      if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _loadError = true;
-      });
+      if (familyId == null) {
+        setState(() {
+          _nextEvents = [];
+          _children = [];
+          _medicalByChild = {};
+          _balance = null;
+          _custodyData = null;
+          _custodySwaps = [];
+          _tasks = [];
+          _expenses = [];
+          _members = [];
+          _unread = null;
+          _checkinEnabled = false;
+          _isLoading = false;
+        });
+        return;
+      }
+
+      try {
+        final results = await Future.wait([
+          familyService.fetchEvents(),
+          familyService.fetchChildren(),
+          familyService.fetchExpensesBalance(),
+          familyService.fetchCustody(),
+          familyService.fetchCustodySwaps(),
+          familyService.fetchCheckinSettings(),
+          familyService.fetchTasks(),
+          familyService.fetchExpenses(),
+          familyService.fetchMembers(),
+          familyService.fetchChatUnread(),
+          familyService.fetchSubscription(),
+        ]);
+        final children = results[1] as List<Map<String, dynamic>>? ?? [];
+        final medicalByChild = await _fetchMedicalForChildren(children);
+
+        if (!mounted) return;
+        setState(() {
+          _nextEvents = results[0] as List<dynamic>? ?? [];
+          _children = children;
+          _medicalByChild = medicalByChild;
+          _balance = results[2] as Map<String, dynamic>?;
+          _custodyData = results[3] as Map<String, dynamic>?;
+          _custodySwaps = results[4] as List<dynamic>? ?? [];
+          _checkinEnabled = results[5] is bool
+              ? results[5] as bool
+              : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
+          _tasks = results[6] as List<Map<String, dynamic>>? ?? [];
+          _expenses = results[7] as List<dynamic>? ?? [];
+          _members = results[8] as List<Map<String, dynamic>>? ?? [];
+          _unread = results[9] as ({int count, String? senderName})?;
+          _subscription = results[10] as Subscription?;
+          _isLoading = false;
+        });
+      } catch (e) {
+        debugPrint('Error cargando datos del dashboard: $e');
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+          _loadError = true;
+        });
+      }
+    } finally {
+      await performanceService.stopTrace(loadTrace);
     }
   }
 
@@ -342,16 +356,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: staggerAll([
-                            if (_hasFamily && !_isLoading) ...[
-                              _buildFirstSteps(context),
-                              const SizedBox(height: 12),
-                            ],
-                            if (_hasFamily)
-                              ..._buildHomeOrderedSections(context, theyOwe, iOwe)
-                            else
-                              _buildNoFamilyCard(),
-                          ]),
+                          children: [
+                            ListenableBuilder(
+                              listenable: remoteConfigService,
+                              builder: (context, _) => MaintenanceBanner(
+                                visible: remoteConfigService.maintenanceMode,
+                                message: remoteConfigService.maintenanceMessage,
+                              ),
+                            ),
+                            ...staggerAll([
+                              if (_hasFamily && !_isLoading) ...[
+                                _buildFirstSteps(context),
+                                const SizedBox(height: 12),
+                              ],
+                              if (_hasFamily)
+                                ..._buildHomeOrderedSections(context, theyOwe, iOwe)
+                              else
+                                _buildNoFamilyCard(),
+                            ]),
+                          ],
                         ),
                       ),
                     ),

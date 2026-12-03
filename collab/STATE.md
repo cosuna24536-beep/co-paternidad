@@ -1,9 +1,14 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Fase 11 revisada: 6 capturas promocionales *_app.png verificadas y subidas a ficha Play Store es-419; A55 intacto; local sin push). Antes: 2026-12-02 · AG (Fase 10, commit `db8797b`).
+Última actualización: 2026-12-02 · AG (Firebase gratis: Remote Config `7.1.0`, Performance `0.12.2`, In-App Messaging `0.10.2`; analyze 0, flutter test 219/219, APK debug compilado, S22/Oppo A38 sin conexión y A55 intacto; local sin push). Antes: 2026-12-02 · AG (Fase 11 revisada).
 
 ## Locks
 - (ninguno)
+
+## Firebase gratis — Remote Config, Performance e In-App Messaging (2026-12-02, AG, autorizado por Cesar, local sin push)
+- **Plugins agregados (`apps/mobile-flutter/pubspec.yaml` / `pubspec.lock`)**: `firebase_remote_config: ^7.1.0` (`7.1.0`), `firebase_performance: ^0.12.2` (`0.12.2`), `firebase_in_app_messaging: ^0.10.2` (`0.10.2`), compatibles sin conflictos con `firebase_core: ^5.1.0` (`5.1.0`). No se añadió el plugin Gradle `firebase-perf` para preservar AGP 9.0.1 y R8/DEX.
+- **Servicios e integración**: `remote_config_service.dart` (`maintenance_mode = false`, `maintenance_message = ''`, `fetchTimeout` 5 s no bloqueante), `performance_service.dart` (recolección automática + única traza manual `home_initial_load` en `_loadData()` de `dashboard_screen.dart`), `in_app_messaging_service.dart` (listo para campañas de consola sin mensajes de prueba en código), `maintenance_banner.dart` (solo visible con `maintenance_mode == true`, tokens `AppTheme` y Phosphor) e `initFirebaseFreeServices()` en `main.dart` (App Check aislado en `try/catch`).
+- **Calidad, docs y verificación en dispositivo**: `flutter analyze` 0 issues; `flutter test` 219/219 (incluye `test/firebase_free_services_test.dart`); docs en `docs/firebase-gratis/README.md` y `docs/google-ecosystem-zero-cost-integration.md`. Compilado `apps/mobile-flutter/build/app/outputs/flutter-apk/app-debug.apk` (134,173,825 B); Galaxy S22 (`192.168.1.104:5555`) no respondió y Oppo A38 no estuvo conectado, Galaxy A55 (`RZCXB1WK7MR`) intacto sin tocar. Pendiente en consola: publicar parámetros iniciales de Remote Config y crear la primera campaña de In-App Messaging; pendiente verificación en vivo al conectar S22/Oppo A38.
 
 ## Fase 11 revisada — Subida de 6 capturas promocionales a ficha Play Store (2026-12-02, AG, autorizado por Cesar, local sin push)
 - **Verificación de capturas existentes (Fase 6c, `docs/playstore/*_app.png`)**: inspeccionadas las 6 imágenes (`1080×2114`, RGBA, recorte 100 px arriba / 126 px abajo app-only, modo claro, sin banner debug, nombres inventados `Hola, Mariana`, `Hoy están con Carlos`, `Mateo` y `Sofia`). Como todas estaban completas y vigentes, **no se retomó ninguna** y el **Galaxy A55 (`RZCXB1WK7MR`) junto con la sesión real de Cesar (Alina/Sofia) quedaron 100% intactos** (sin ejecutar `adb`). Nota menor observada en datos de prueba existentes: `store_01` muestra descripciones `Prueba_movimiento`/`Prueba_bal_50-50` y `store_04` muestra `Prueba_metrica_push` en la vista previa de chat.

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -9,10 +10,29 @@ import 'package:google_fonts/google_fonts.dart';
 import 'screens/splash_screen.dart';
 import 'screens/family_setup_screen.dart';
 import 'services/analytics_service.dart';
+import 'services/in_app_messaging_service.dart';
 import 'services/notification_service.dart';
+import 'services/performance_service.dart';
+import 'services/remote_config_service.dart';
 import 'services/theme_service.dart';
 import 'services/deep_link_service.dart';
 import 'theme/app_theme.dart';
+
+/// Inicializa de forma no bloqueante y tolerante a fallos los servicios gratuitos de Firebase.
+Future<void> initFirebaseFreeServices({
+  RemoteConfigService? remoteConfig,
+  PerformanceService? performance,
+  InAppMessagingService? inAppMessaging,
+}) async {
+  final rc = remoteConfig ?? remoteConfigService;
+  final perf = performance ?? performanceService;
+  final iam = inAppMessaging ?? inAppMessagingService;
+  await Future.wait([
+    perf.init(),
+    iam.init(),
+    rc.init(),
+  ]);
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,10 +44,14 @@ void main() async {
   // Inicializar Firebase Core y Crashlytics con manejo de errores no bloqueante
   try {
     await Firebase.initializeApp();
-    await FirebaseAppCheck.instance.activate(
-      providerAndroid: const AndroidPlayIntegrityProvider(),
-      providerApple: const AppleDeviceCheckProvider(),
-    );
+    try {
+      await FirebaseAppCheck.instance.activate(
+        providerAndroid: const AndroidPlayIntegrityProvider(),
+        providerApple: const AppleDeviceCheckProvider(),
+      );
+    } catch (e) {
+      debugPrint('[Firebase] App Check omitido o sin soporte en este entorno: $e');
+    }
     // Captura de excepciones en Crashlytics filtrando advertencias no fatales de UI/fuentes
     FlutterError.onError = (FlutterErrorDetails details) {
       final errorString = details.exception.toString();
@@ -68,6 +92,8 @@ void main() async {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
       return true;
     };
+
+    unawaited(initFirebaseFreeServices());
   } catch (e) {
     debugPrint(
       '[Firebase] Inicialización omitida o en entorno sin servicios: $e',
