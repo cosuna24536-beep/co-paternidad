@@ -54,17 +54,15 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.6 (60)",
+                "name": "1.2.7 (61)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Gestión de hijos: ahora puedes editar datos, registrar fecha de nacimiento y quitar un hijo/a.\n"
-                            "• Mi Perfil editable: cambia tu nombre, sube o toma tu foto, o elige tu avatar.\n"
-                            "• El expediente médico abre directamente en el hijo seleccionado y tu foto de Google ya aparece en Miembros de la familia.\n"
-                            "• Mejoras de rendimiento (optimización DEX) y visualización a pantalla completa de borde a borde."
+                            "• Corrección de la visualización a pantalla completa (borde a borde) en todos los dispositivos: "
+                            "la app ahora se muestra correctamente hasta los bordes de la pantalla, sin barras que tapen el contenido."
                         )
                     }
                 ]
