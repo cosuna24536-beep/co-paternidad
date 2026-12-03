@@ -1,9 +1,15 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-02 · AG (Firebase gratis: Remote Config `7.1.0`, Performance `0.12.2`, In-App Messaging `0.10.2`; analyze 0, flutter test 219/219, APK debug compilado, S22/Oppo A38 sin conexión y A55 intacto; local sin push). Antes: 2026-12-02 · AG (Fase 11 revisada).
+Última actualización: 2026-12-03 · AG (Release `1.2.8+62` compilado y subido a producción vía API Play; analyze 0, flutter test 219/219, AAB 89,287,145 B, Edit ID `07560933447421594898`, `check_play_status.py` `completed` con SHA-1 idéntico; local sin push). Antes: 2026-12-02 · AG (Firebase gratis).
 
 ## Locks
 - (ninguno)
+
+## Release 1.2.8+62 a producción (2026-12-03, AG, autorizado por Cesar, local sin push)
+- **Versión y calidad**: `apps/mobile-flutter/pubspec.yaml` actualizado a `1.2.8+62`; `flutter analyze` `0` avisos (`No issues found!`); `flutter test` `219/219` en verde.
+- **Artefacto AAB**: `apps/mobile-flutter/build/app/outputs/bundle/release/app-release.aab` (`89,287,145` bytes / `85.2 MB`), SHA-1 `3297D1FE365D8AD1CD705CD4BB8ABFD35D0B2EF9`.
+- **Subida y verificación vía API (`scripts/upload_to_play_console.py` / `scripts/check_play_status.py`)**: **Edit ID `07560933447421594898`**, track `production`, release `1.2.8 (62)`, `versionCode 62`, `status: completed` (revisión en Play Console tarda ~40 minutos según lo visto hoy), bundle SHA-1 `3297d1fe365d8ad1cd705cd4bb8abfd35d0b2ef9` coincidente; ficha `es-419`, `icon`, `featureGraphic` y 6 `phoneScreenshots` intactos; notas en `docs/playstore/notas-v1.2.8.md`. Sin tocar dispositivos ni push a GitHub.
+- **Pendiente**: verificación en vivo de las integraciones Firebase gratis (Crashlytics, Performance y fetch de Remote Config + In-App Messaging) tras el lanzamiento en Play Store.
 
 ## Firebase gratis — Remote Config, Performance e In-App Messaging (2026-12-02, AG, autorizado por Cesar, local sin push)
 - **Plugins agregados (`apps/mobile-flutter/pubspec.yaml` / `pubspec.lock`)**: `firebase_remote_config: ^7.1.0` (`7.1.0`), `firebase_performance: ^0.12.2` (`0.12.2`), `firebase_in_app_messaging: ^0.10.2` (`0.10.2`), compatibles sin conflictos con `firebase_core: ^5.1.0` (`5.1.0`). No se añadió el plugin Gradle `firebase-perf` para preservar AGP 9.0.1 y R8/DEX.

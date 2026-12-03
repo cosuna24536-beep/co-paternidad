@@ -54,15 +54,14 @@ try:
         "track": TRACK,
         "releases": [
             {
-                "name": "1.2.7 (61)",
+                "name": "1.2.8 (62)",
                 "versionCodes": [str(version_code)],
                 "status": "completed",
                 "releaseNotes": [
                     {
                         "language": "es-419",
                         "text": (
-                            "• Corrección de la visualización a pantalla completa (borde a borde) en todos los dispositivos: "
-                            "la app ahora se muestra correctamente hasta los bordes de la pantalla, sin barras que tapen el contenido."
+                            "Mejoras internas de estabilidad y rendimiento: la app ahora incluye nuevas herramientas que nos ayudan a detectar errores más rápido y a mostrar avisos importantes dentro de la app cuando sea necesario."
                         )
                     }
                 ]
