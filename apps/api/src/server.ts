@@ -18,6 +18,21 @@ import { z } from 'zod';
 import { GoogleAuth, OAuth2Client } from 'google-auth-library';
 
 import { env } from './config.js';
+import {
+  AiProviderError,
+  type AiProviderConfig,
+  executeAiChatWithFallback,
+  mapAiErrorToHttpResponse,
+  stripMarkdownJsonFences
+} from './aiClient.js';
+import {
+  aiChatGeminiResponseSchema,
+  aiChatResponseFormat,
+  biffSwapGeminiResponseSchema,
+  biffSwapResponseFormat,
+  toneCheckGeminiResponseSchema,
+  toneCheckResponseFormat
+} from './aiSchemas.js';
 import { pool, withTransaction } from './db.js';
 import type { AuthUser, FamilyRole } from './types.js';
 
@@ -2292,7 +2307,7 @@ const MAX_PLUS_TRIAL_CALLS = env.AI_PLUS_TRIAL_CALLS;
 app.post('/families/:familyId/ai/chat', {
   config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
   preHandler: requireAuth
-}, async (request) => {
+}, async (request, reply) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
   const input = aiChatSchema.parse(request.body);
@@ -2309,139 +2324,96 @@ app.post('/families/:familyId/ai/chat', {
 
   const reservation = await reserveAiCall(familyId, aiAccess);
 
+  const userMessages = input.messages.map((message) => ({
+    role: message.role,
+    content: message.content
+  }));
+
   const aiMessages = [
-    { role: 'system', content: buildAgreementAiSystemPrompt() },
-    ...input.messages.map((message) => ({
-      role: message.role,
-      content: message.content
-    }))
+    { role: 'system' as const, content: buildAgreementAiSystemPrompt() },
+    ...userMessages
   ];
 
-  // Intenta Groq primero; si devuelve 429 (rate limit) cae a Gemini automáticamente
-  let upstreamResponse: Response | null = null;
-  let usedProvider: 'groq' | 'gemini' = 'groq';
+  const geminiMessages = [
+    { role: 'system' as const, content: buildAgreementAiGeminiSystemPrompt() },
+    ...userMessages
+  ];
 
-  if (env.GROQ_API_KEY) {
-    try {
-      upstreamResponse = await fetch(
-        `${env.GROQ_BASE_URL.replace(/\/+$/, '')}/chat/completions`,
+  let aiResult;
+  try {
+    aiResult = await executeAiChatWithFallback({
+      endpoint: 'ai.chat',
+      messages: aiMessages,
+      geminiMessages,
+      temperature: 0.5,
+      maxTokens: 500,
+      geminiStructuredOutput: {
+        responseFormat: aiChatResponseFormat,
+        schema: aiChatGeminiResponseSchema,
+        correctionPrompt:
+          'Tu respuesta anterior no cumplió con el formato JSON requerido. Responde ÚNICAMENTE con un objeto JSON válido con las claves exactas {"message": string, "eventProposal": null | {"title": string, "date": "YYYY-MM-DD", "time": "HH:MM" | null, "location": string | null}}, sin texto adicional ni markdown.'
+      },
+      config: getAiProviderConfig(),
+      logger: request.log
+    });
+  } catch (error) {
+    await releaseAiCall(familyId, reservation);
+    if (error instanceof AiProviderError) {
+      request.log.error(
         {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${env.GROQ_API_KEY}`,
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            model: env.GROQ_MODEL,
-            messages: aiMessages,
-            temperature: 0.5,
-            max_tokens: 500
-          }),
-          signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
-        }
-      );
-      if (upstreamResponse.status === 429) {
-        request.log.warn('Groq rate limit (429); usando Gemini como fallback');
-        upstreamResponse = null; // señal para intentar Gemini
-      }
-    } catch (error) {
-      await releaseAiCall(familyId, reservation);
-      request.log.warn(
-        { errorName: error instanceof Error ? error.name : 'UnknownError' },
-        'Groq API request unavailable or timed out'
-      );
-      throw app.httpErrors.gatewayTimeout('groq_ai_timeout');
-    }
-  }
-
-  // Fallback a Gemini si Groq dio 429 o no está configurado
-  if (!upstreamResponse && env.GEMINI_API_KEY) {
-    usedProvider = 'gemini';
-    const geminiUrl =
-      `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions?key=${env.GEMINI_API_KEY}`;
-    try {
-      upstreamResponse = await fetch(geminiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
+          endpoint: 'ai.chat',
+          provider: error.provider,
+          reason: error.reason,
+          statusCode: error.statusCode,
+          attempts: error.attempts,
+          groqFailureReason: error.groqFailureReason
         },
-        body: JSON.stringify({
-          model: env.GEMINI_MODEL,
-          messages: aiMessages,
-          temperature: 0.5,
-          max_tokens: 500
-        }),
-        signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
-      });
-    } catch (error) {
-      await releaseAiCall(familyId, reservation);
-      request.log.warn(
-        { errorName: error instanceof Error ? error.name : 'UnknownError' },
-        'Gemini API request unavailable or timed out'
+        'Fallo controlado al consultar proveedores de IA en ai.chat'
       );
-      throw app.httpErrors.gatewayTimeout('ai_timeout');
+      const mapped = mapAiErrorToHttpResponse(error);
+      return reply.code(mapped.statusCode).send(mapped.body);
     }
+    throw error;
   }
 
-  if (!upstreamResponse || !upstreamResponse.ok) {
-    await releaseAiCall(familyId, reservation);
-    request.log.error(
-      { statusCode: upstreamResponse?.status, provider: usedProvider },
-      'AI provider request failed'
-    );
-    throw app.httpErrors.badGateway('ai_provider_error');
-  }
-
-  const upstreamBody = (await upstreamResponse.json()) as {
-    choices?: Array<{
-      message?: {
-        content?: string | Array<{ text?: string; type?: string }>;
-      };
-    }>;
-    model?: string;
-    usage?: {
-      completion_tokens?: number;
-      prompt_tokens?: number;
-      total_tokens?: number;
-    };
-  };
-
-  const rawAssistantMessage = normalizeAssistantContent(
-    upstreamBody.choices?.[0]?.message?.content
-  );
-
-  if (!rawAssistantMessage) {
-    await releaseAiCall(familyId, reservation);
-    throw app.httpErrors.badGateway('ai_empty_response');
-  }
-
-  // Extraer propuesta de evento si el AI incluyó el bloque [EVENTO:...]
+  // Extraer propuesta de evento manteniendo idéntico el contrato de salida al cliente
   let eventProposal: { title: string; date: string; time: string | null; location: string | null } | null = null;
-  let assistantMessage = rawAssistantMessage;
+  let assistantMessage = aiResult.content;
 
-  const eventoMatch = rawAssistantMessage.match(/\[EVENTO:(\{[^\]]+\})]/);
-  if (eventoMatch) {
-    try {
-      const parsed = JSON.parse(eventoMatch[1]);
-      if (parsed.titulo && parsed.fecha) {
-        eventProposal = {
-          title: String(parsed.titulo),
-          date: String(parsed.fecha),
-          time: parsed.hora && parsed.hora !== 'null' ? String(parsed.hora) : null,
-          location: parsed.lugar && parsed.lugar !== 'null' ? String(parsed.lugar) : null
-        };
-      }
-    } catch (_) { /* ignorar si el JSON es invalido */ }
-    // Limpiar el bloque de la respuesta visible
-    assistantMessage = rawAssistantMessage.replace(/\n?\[EVENTO:\{[^\]]+\}]/g, '').trim();
+  if (aiResult.provider === 'gemini' && aiResult.parsed) {
+    assistantMessage = aiResult.parsed.message.replace(/\n?\[EVENTO:\{[^\]]+\}]/g, '').trim();
+    if (aiResult.parsed.eventProposal) {
+      const proposal = aiResult.parsed.eventProposal;
+      eventProposal = {
+        title: String(proposal.title),
+        date: String(proposal.date),
+        time: proposal.time && proposal.time !== 'null' ? String(proposal.time) : null,
+        location: proposal.location && proposal.location !== 'null' ? String(proposal.location) : null
+      };
+    }
+  } else {
+    const eventoMatch = aiResult.content.match(/\[EVENTO:(\{[^\]]+\})]/);
+    if (eventoMatch) {
+      try {
+        const parsed = JSON.parse(eventoMatch[1]);
+        if (parsed.titulo && parsed.fecha) {
+          eventProposal = {
+            title: String(parsed.titulo),
+            date: String(parsed.fecha),
+            time: parsed.hora && parsed.hora !== 'null' ? String(parsed.hora) : null,
+            location: parsed.lugar && parsed.lugar !== 'null' ? String(parsed.lugar) : null
+          };
+        }
+      } catch (_) { /* ignorar si el JSON es invalido */ }
+      // Limpiar el bloque de la respuesta visible
+      assistantMessage = aiResult.content.replace(/\n?\[EVENTO:\{[^\]]+\}]/g, '').trim();
+    }
   }
 
   await writeAudit(pool, familyId, user.id, 'ai.chat.used', 'families', familyId, {
     childId: input.childId ?? null,
     messageCount: input.messages.length,
-    model: upstreamBody.model ?? env.GROQ_MODEL
+    model: aiResult.model
   });
 
   const newRemaining = aiAccess.isUnlimited
@@ -2458,11 +2430,11 @@ app.post('/families/:familyId/ai/chat', {
       plan: aiAccess.plan,
       isTrial: aiAccess.isTrial
     },
-    model: upstreamBody.model ?? env.GROQ_MODEL,
+    model: aiResult.model,
     usage: {
-      completionTokens: upstreamBody.usage?.completion_tokens ?? null,
-      promptTokens: upstreamBody.usage?.prompt_tokens ?? null,
-      totalTokens: upstreamBody.usage?.total_tokens ?? null
+      completionTokens: aiResult.usage?.completion_tokens ?? null,
+      promptTokens: aiResult.usage?.prompt_tokens ?? null,
+      totalTokens: aiResult.usage?.total_tokens ?? null
     }
   };
 });
@@ -2470,7 +2442,7 @@ app.post('/families/:familyId/ai/chat', {
 app.post('/families/:familyId/ai/tone-check', {
   config: { rateLimit: { max: 20, timeWindow: '1 minute' } },
   preHandler: requireAuth
-}, async (request) => {
+}, async (request, reply) => {
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
   await requireActiveMember(familyId, user.id);
@@ -2545,94 +2517,56 @@ app.post('/families/:familyId/ai/tone-check', {
   ].join('\n');
 
   const aiMessages = [
-    { role: 'system', content: toneSystemPrompt },
-    { role: 'user', content: `Analiza el tono de este mensaje:\n"${input.message}"` }
+    { role: 'system' as const, content: toneSystemPrompt },
+    { role: 'user' as const, content: `Analiza el tono de este mensaje:\n"${input.message}"` }
   ];
 
-  let upstreamResponse: Response | null = null;
-  let usedProvider: 'groq' | 'gemini' = 'groq';
-
-  if (env.GROQ_API_KEY) {
-    try {
-      upstreamResponse = await fetch(
-        `${env.GROQ_BASE_URL.replace(/\/+$/, '')}/chat/completions`,
+  let aiResult;
+  try {
+    aiResult = await executeAiChatWithFallback({
+      endpoint: 'ai.tone-check',
+      messages: aiMessages,
+      temperature: 0.1,
+      maxTokens: 150,
+      geminiStructuredOutput: {
+        responseFormat: toneCheckResponseFormat,
+        schema: toneCheckGeminiResponseSchema,
+        correctionPrompt:
+          'Tu respuesta anterior no cumplió el esquema JSON requerido. Responde ÚNICAMENTE con un objeto JSON válido: {"tone":"constructive"|"neutral"|"tense"|"aggressive","risk":"low"|"medium"|"high","suggestion":string|null}.'
+      },
+      config: getAiProviderConfig(),
+      logger: request.log
+    });
+  } catch (error) {
+    await releaseAiCall(familyId, reservation);
+    if (error instanceof AiProviderError) {
+      request.log.error(
         {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${env.GROQ_API_KEY}`,
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            model: env.GROQ_MODEL,
-            messages: aiMessages,
-            temperature: 0.1,
-            max_tokens: 150
-          }),
-          signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
-        }
-      );
-      if (upstreamResponse.status === 429) {
-        request.log.warn('Groq rate limit (429); usando Gemini como fallback para tone-check');
-        upstreamResponse = null;
-      }
-    } catch (error) {
-      await releaseAiCall(familyId, reservation);
-      request.log.warn(
-        { errorName: error instanceof Error ? error.name : 'UnknownError' },
-        'Groq API request unavailable or timed out (tone-check)'
-      );
-      throw app.httpErrors.gatewayTimeout('groq_ai_timeout');
-    }
-  }
-
-  if (!upstreamResponse && env.GEMINI_API_KEY) {
-    usedProvider = 'gemini';
-    const geminiUrl =
-      `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions?key=${env.GEMINI_API_KEY}`;
-    try {
-      upstreamResponse = await fetch(geminiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
+          endpoint: 'ai.tone-check',
+          provider: error.provider,
+          reason: error.reason,
+          statusCode: error.statusCode,
+          attempts: error.attempts,
+          groqFailureReason: error.groqFailureReason
         },
-        body: JSON.stringify({
-          model: env.GEMINI_MODEL,
-          messages: aiMessages,
-          temperature: 0.1,
-          max_tokens: 150
-        }),
-        signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
-      });
-    } catch (error) {
-      await releaseAiCall(familyId, reservation);
-      request.log.warn(
-        { errorName: error instanceof Error ? error.name : 'UnknownError' },
-        'Gemini API request unavailable or timed out (tone-check)'
+        'Fallo controlado al consultar proveedores de IA en tone-check'
       );
-      throw app.httpErrors.gatewayTimeout('ai_timeout');
+      const mapped = mapAiErrorToHttpResponse(error);
+      return reply.code(mapped.statusCode).send(mapped.body);
     }
+    throw error;
   }
 
-  if (!upstreamResponse || !upstreamResponse.ok) {
-    await releaseAiCall(familyId, reservation);
-    request.log.error(
-      { statusCode: upstreamResponse?.status, provider: usedProvider },
-      'AI provider request failed (tone-check)'
-    );
-    throw app.httpErrors.badGateway('ai_provider_error');
-  }
-
-  const upstreamBody = (await upstreamResponse.json()) as {
-    choices?: Array<{ message?: { content?: string | Array<{ text?: string; type?: string }> } }>;
-  };
-
-  const rawContent = normalizeAssistantContent(upstreamBody.choices?.[0]?.message?.content);
-
-  if (!rawContent) {
-    await releaseAiCall(familyId, reservation);
-    throw app.httpErrors.badGateway('ai_empty_response');
+  if (aiResult.provider === 'gemini' && aiResult.parsed) {
+    const suggestion =
+      typeof aiResult.parsed.suggestion === 'string' && aiResult.parsed.suggestion.trim().length > 0
+        ? aiResult.parsed.suggestion.trim().slice(0, 150)
+        : null;
+    return {
+      tone: aiResult.parsed.tone,
+      risk: aiResult.parsed.risk,
+      suggestion
+    };
   }
 
   let tone: 'constructive' | 'neutral' | 'tense' | 'aggressive' = 'neutral';
@@ -2640,7 +2574,7 @@ app.post('/families/:familyId/ai/tone-check', {
   let suggestion: string | null = null;
 
   try {
-    const jsonStr = rawContent.replace(/```json\s*|\s*```/g, '').trim();
+    const jsonStr = stripMarkdownJsonFences(aiResult.content);
     const parsed = JSON.parse(jsonStr);
     if (['constructive', 'neutral', 'tense', 'aggressive'].includes(parsed.tone)) {
       tone = parsed.tone;
@@ -2652,7 +2586,7 @@ app.post('/families/:familyId/ai/tone-check', {
       suggestion = parsed.suggestion.slice(0, 150);
     }
   } catch (_) {
-    request.log.warn({ rawContent }, 'tone-check: AI returned non-JSON; using neutral defaults');
+    request.log.warn({ endpoint: 'ai.tone-check' }, 'tone-check: AI returned non-JSON; using neutral defaults');
   }
 
   return { tone, risk, suggestion };
@@ -3895,73 +3829,65 @@ app.post('/families/:familyId/ai/biff-swap', {
   ].filter(Boolean).join('\n');
 
   const aiMessages = [
-    { role: 'system', content: biffSystemPrompt },
-    { role: 'user', content: userPrompt }
+    { role: 'system' as const, content: biffSystemPrompt },
+    { role: 'user' as const, content: userPrompt }
   ];
 
   try {
-    let rawContent: string | null = null;
+    const aiResult = await executeAiChatWithFallback({
+      endpoint: 'ai.biff-swap',
+      messages: aiMessages,
+      temperature: 0.2,
+      maxTokens: 300,
+      geminiStructuredOutput: {
+        responseFormat: biffSwapResponseFormat,
+        schema: biffSwapGeminiResponseSchema,
+        correctionPrompt:
+          'Tu respuesta anterior no cumplió el esquema JSON requerido. Responde ÚNICAMENTE con un objeto JSON válido: {"refined_message": string, "tone": string, "tips": string[]}, sin texto adicional ni markdown.'
+      },
+      config: getAiProviderConfig(),
+      logger: request.log
+    });
 
-    if (env.GROQ_API_KEY) {
-      try {
-        const resp = await fetch(`${env.GROQ_BASE_URL.replace(/\/+$/, '')}/chat/completions`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${env.GROQ_API_KEY}`,
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            model: env.GROQ_MODEL,
-            messages: aiMessages,
-            temperature: 0.2,
-            max_tokens: 300
-          }),
-          signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
-        });
-
-        if (resp.ok) {
-          const data = await resp.json() as any;
-          rawContent = data.choices?.[0]?.message?.content;
-        }
-      } catch {}
+    if (aiResult.provider === 'gemini' && aiResult.parsed) {
+      return reply.send({
+        refined_message: aiResult.parsed.refined_message,
+        tone: aiResult.parsed.tone || 'constructive',
+        tips:
+          aiResult.parsed.tips.length > 0
+            ? aiResult.parsed.tips
+            : ['Redacción neutral y sin reproches']
+      });
     }
 
-    if (!rawContent && env.GEMINI_API_KEY) {
-      try {
-        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions?key=${env.GEMINI_API_KEY}`;
-        const resp = await fetch(geminiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            model: env.GEMINI_MODEL,
-            messages: aiMessages,
-            temperature: 0.2,
-            max_tokens: 300
-          }),
-          signal: AbortSignal.timeout(env.GROQ_REQUEST_TIMEOUT_MS)
-        });
-        if (resp.ok) {
-          const data = await resp.json() as any;
-          rawContent = data.choices?.[0]?.message?.content;
-        }
-      } catch {}
-    }
-
-    if (rawContent) {
-      // Limpiar posibles bloques markdown ```json ... ```
-      const cleaned = rawContent.replace(/```json/g, '').replace(/```/g, '').trim();
-      const parsed = JSON.parse(cleaned);
-      if (parsed.refined_message) {
-        return reply.send({
-          refined_message: parsed.refined_message,
-          tone: parsed.tone ?? 'constructive',
-          tips: Array.isArray(parsed.tips) ? parsed.tips : ['Redacción neutral y sin reproches']
-        });
-      }
+    const cleaned = stripMarkdownJsonFences(aiResult.content);
+    const parsed = JSON.parse(cleaned);
+    if (parsed.refined_message) {
+      return reply.send({
+        refined_message: parsed.refined_message,
+        tone: parsed.tone ?? 'constructive',
+        tips: Array.isArray(parsed.tips) ? parsed.tips : ['Redacción neutral y sin reproches']
+      });
     }
   } catch (err) {
-    request.log.warn({ err }, 'Error en AI BIFF mediator, devolviendo fallback estructurado');
+    if (err instanceof AiProviderError) {
+      request.log.warn(
+        {
+          endpoint: 'ai.biff-swap',
+          provider: err.provider,
+          reason: err.reason,
+          statusCode: err.statusCode,
+          attempts: err.attempts,
+          groqFailureReason: err.groqFailureReason
+        },
+        'Error controlado en AI BIFF mediator, devolviendo fallback estructurado'
+      );
+    } else {
+      request.log.warn(
+        { endpoint: 'ai.biff-swap', errorName: err instanceof Error ? err.name : 'UnknownError' },
+        'Error al parsear respuesta en AI BIFF mediator, devolviendo fallback estructurado'
+      );
+    }
   }
 
   return reply.send({
@@ -4845,6 +4771,23 @@ const revenueCatWebhookSchema = z.object({
   })
 });
 
+function getAiProviderConfig(): AiProviderConfig {
+  return {
+    groqBaseUrl: env.GROQ_BASE_URL,
+    groqApiKey: env.GROQ_API_KEY,
+    groqModel: env.GROQ_MODEL,
+    groqTimeoutMs: env.GROQ_REQUEST_TIMEOUT_MS,
+    geminiBaseUrl: env.GEMINI_BASE_URL,
+    geminiApiKey: env.GEMINI_API_KEY,
+    geminiModel: env.GEMINI_MODEL,
+    geminiRequestTimeoutMs: env.GEMINI_REQUEST_TIMEOUT_MS,
+    geminiMaxAttempts: env.GEMINI_MAX_ATTEMPTS,
+    geminiRetryInitialDelayMs: env.GEMINI_RETRY_INITIAL_DELAY_MS,
+    geminiRetryMaxDelayMs: env.GEMINI_RETRY_MAX_DELAY_MS,
+    geminiTotalTimeoutMs: env.GEMINI_TOTAL_TIMEOUT_MS
+  };
+}
+
 function buildAgreementAiSystemPrompt() {
   return [
     'Eres el asistente IA de CoParenting MX.',
@@ -4859,22 +4802,16 @@ function buildAgreementAiSystemPrompt() {
   ].filter(Boolean).join(' ');
 }
 
-function normalizeAssistantContent(
-  content: string | Array<{ text?: string; type?: string }> | undefined
-) {
-  if (typeof content === 'string') {
-    return content.trim();
-  }
-
-  if (Array.isArray(content)) {
-    return content
-      .map((item) => item?.text?.trim() ?? '')
-      .filter(Boolean)
-      .join('\n')
-      .trim();
-  }
-
-  return '';
+function buildAgreementAiGeminiSystemPrompt() {
+  return [
+    'Eres el asistente IA de CoParenting MX.',
+    'Tu funcion es ayudar a redactar mensajes neutrales, claros y accionables para coordinacion de crianza compartida.',
+    'Responde siempre en espanol claro para Mexico.',
+    'No des asesoria legal, no diagnostiques salud mental o dinamicas familiares, y no suplantes a un abogado, medico o terapeuta.',
+    'Prioriza comunicacion no confrontativa, hechos verificables, propuestas concretas, y opciones de acuerdo.',
+    'FORMATO DE RESPUESTA JSON OBLIGATORIO: Devuelve siempre un objeto JSON valido con exactamente las claves "message" (string con tu respuesta clara para el usuario, sin etiquetas [EVENTO:...]) y "eventProposal" (null por defecto).',
+    'REGLA ESPECIAL - AGENDAR EVENTOS: Solo llena "eventProposal" como {"title":"Nombre del evento","date":"YYYY-MM-DD","time":"HH:MM" o null,"location":"Lugar opcional" o null} cuando el usuario exprese claramente la intencion de agendar una actividad o evento con fecha, hora y descripcion Y haya confirmado explicitamente que quiere proceder (por ejemplo: "si agenda", "ok agenda", "confirmo", "si procede"). Si solo pregunta o propone, deja "eventProposal": null.'
+  ].join(' ');
 }
 
 // ─── CUSTODY SCHEMAS ──────────────────────────────────────────────────────────
