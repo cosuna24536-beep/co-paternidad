@@ -480,7 +480,10 @@ class HomeMetric {
 /// Fila de 3 metricas tocables.
 class HomeMetricsRow extends StatelessWidget {
   final List<HomeMetric> metrics;
-  const HomeMetricsRow({super.key, required this.metrics});
+
+  /// Sin caja propia: para ir dentro de otra tarjeta (Región Común).
+  final bool flat;
+  const HomeMetricsRow({super.key, required this.metrics, this.flat = false});
 
   @override
   Widget build(BuildContext context) {
@@ -507,11 +510,15 @@ class HomeMetricsRow extends StatelessWidget {
                       metrics[i].onTap();
                     },
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 96),
-                      padding: const EdgeInsets.all(AppSpacing.s12),
-                      decoration: _cardDecoration(
-                        context,
-                      ).copyWith(borderRadius: AppRadius.br16),
+                      constraints: BoxConstraints(minHeight: flat ? 72 : 96),
+                      padding: flat
+                          ? const EdgeInsets.symmetric(vertical: AppSpacing.s4)
+                          : const EdgeInsets.all(AppSpacing.s12),
+                      decoration: flat
+                          ? null
+                          : _cardDecoration(
+                              context,
+                            ).copyWith(borderRadius: AppRadius.br16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -821,6 +828,9 @@ class HomeBalanceCard extends StatelessWidget {
   final String? otherParentName;
   final VoidCallback onOpenExpenses;
 
+  /// Contenido dentro de la misma tarjeta (p. ej. métricas planas).
+  final Widget? footer;
+
   const HomeBalanceCard({
     super.key,
     required this.theyOwe,
@@ -828,6 +838,7 @@ class HomeBalanceCard extends StatelessWidget {
     required this.pendingCount,
     this.otherParentName,
     required this.onOpenExpenses,
+    this.footer,
   });
 
   @override
@@ -1048,6 +1059,12 @@ class HomeBalanceCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (footer != null) ...[
+                  AppSpacing.v12,
+                  Divider(height: 1, color: palette.outline),
+                  AppSpacing.v12,
+                  footer!,
+                ],
               ],
             ),
           ),

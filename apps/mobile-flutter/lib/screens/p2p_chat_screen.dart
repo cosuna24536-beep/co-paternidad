@@ -1,3 +1,4 @@
+import '../demo/demo_mode.dart';
 import '../widgets/app_illustration.dart';
 import '../widgets/family_avatar.dart';
 import 'dart:async';
@@ -107,6 +108,8 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   }
 
   Future<void> _exportChatPdf() async {
+    // Demo: exportar es accion real; pide crear cuenta.
+    if (DemoMode.instance.gate('export-chat')) return;
     if (_messages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Aún no hay mensajes para exportar. Cuando conversen, aquí tendrás tu historial.')),
@@ -350,14 +353,18 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
-              duration: Duration(seconds: 2),
-              content: Text('Mensaje enviado. Gracias por cuidar el tono.'),
+            SnackBar(
+              duration: const Duration(seconds: 2),
+              content: Text(
+                DemoMode.instance.active
+                    ? 'Mensaje guardado en el demo. No se envía a nadie.'
+                    : 'Mensaje enviado. Gracias por cuidar el tono.',
+              ),
             ),
           );
       }
       await _loadMessages();
-    } else if (mounted) {
+    } else if (mounted && !DemoMode.instance.active) {
       HapticFeedback.heavyImpact();
       _messageController.clear();
       setState(() {
@@ -603,6 +610,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                             description: 'Nadie ha escrito todavía. Un saludo breve y amable es suficiente para empezar; el análisis de tono te acompaña.',
                             actionLabel: 'Pedir ayuda para redactar',
                             onActionPressed: () async {
+                              if (DemoMode.instance.gate('ai')) return;
                               final result = await Navigator.of(context).push<String>(
                                 MaterialPageRoute(
                                   builder: (_) => AiChatScreen(initialDraft: _messageController.text),
@@ -775,7 +783,10 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                     if (isMe) ...[
                       const SizedBox(width: 4),
                       Icon(
-                        PhosphorIconsRegular.checks,
+                        // Demo: una sola palomita (guardado local, no entregado).
+                        DemoMode.instance.active
+                            ? PhosphorIconsRegular.check
+                            : PhosphorIconsRegular.checks,
                         size: 14,
                         color: Colors.white.withValues(alpha: 0.88),
                       ),

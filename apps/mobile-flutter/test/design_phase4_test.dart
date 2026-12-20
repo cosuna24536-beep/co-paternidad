@@ -186,7 +186,8 @@ void main() {
         ),
       );
       await t.pump();
-      expect(find.text('1 plan para ambos padres'), findsOneWidget);
+      expect(find.text('Cancela en Google Play'), findsOneWidget);
+      expect(find.text('1 plan para ambos padres'), findsNothing);
       expect(find.text('\$119 MXN'), findsOneWidget);
       expect(find.text('\$69 MXN'), findsOneWidget);
       expect(t.takeException(), isNull);

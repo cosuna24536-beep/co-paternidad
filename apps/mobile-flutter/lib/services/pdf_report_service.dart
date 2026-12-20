@@ -1,3 +1,4 @@
+import '../demo/demo_mode.dart';
 import '../models/expense_logic.dart';
 import 'dart:io';
 import 'package:flutter/services.dart';
@@ -75,6 +76,7 @@ class PdfReportService {
     required Map<String, dynamic>? balance,
     required String childName,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('generateAndShareExpensesReport');
     final doc = await _buildExpensesDocument(
       familyName: familyName,
       expenses: expenses,
@@ -100,6 +102,7 @@ class PdfReportService {
     required Map<String, dynamic>? balance,
     required String childName,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('downloadExpensesReportToDevice');
     final doc = await _buildExpensesDocument(
       familyName: familyName,
       expenses: expenses,
@@ -134,6 +137,7 @@ class PdfReportService {
     required String childName,
     String? customNote,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('generateAndShareWithFormalMessage');
     final doc = await _buildExpensesDocument(
       familyName: familyName,
       expenses: expenses,
@@ -166,6 +170,7 @@ class PdfReportService {
   /// Expediente cronológico (Plus) para abogado o mediador.
   /// [data] es la respuesta de GET /families/:id/reports/dossier.
   Future<void> generateAndShareDossier(Map<String, dynamic> data) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('generateAndShareDossier');
     final pdf = pw.Document();
     final folio = data['folio']?.toString() ?? 'CP-DOS';
     final generatedAt = DateTime.tryParse(data['generatedAt']?.toString() ?? '');
@@ -682,6 +687,7 @@ class PdfReportService {
     required List<dynamic> messages,
     String? childName,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('downloadChatReportToDevice');
     final doc = await _buildChatDocument(
       familyName: familyName,
       messages: messages,
@@ -713,6 +719,7 @@ class PdfReportService {
     required List<dynamic> messages,
     String? childName,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('generateAndShareChatReport');
     final doc = await _buildChatDocument(
       familyName: familyName,
       messages: messages,
@@ -1184,6 +1191,7 @@ class PdfReportService {
     required List<dynamic> checkins,
     required String childName,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('generateAndShareCustodyReport');
     final doc = await _buildCustodyDocument(
       familyName: familyName,
       custody: custody,

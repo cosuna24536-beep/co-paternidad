@@ -1,12 +1,12 @@
-import '../widgets/app_custom_icon.dart';
+import '../demo/demo_mode.dart';
 import '../widgets/app_illustration.dart';
 import '../widgets/family_avatar.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
+import '../widgets/coach_mark.dart';
 import '../app_features.dart';
 import '../models/home_summary.dart';
 import '../services/family_service.dart';
-import '../theme/app_palettes.dart';
 import '../theme/app_theme.dart';
 import 'main_screen.dart';
 import 'p2p_chat_screen.dart';
@@ -137,104 +137,15 @@ class _MessagesScreenState extends State<MessagesScreen> {
           children: staggerAll([
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.s16),
-              child: Builder(
-                builder: (context) {
-                  final isDark = theme.brightness == Brightness.dark;
-                  final bigText =
-                      MediaQuery.textScalerOf(context).scale(1.0) > 1.15;
-                  final palette = AppTheme.of(context);
-                  final copy = Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Hablemos con calma',
-                        style: AppTypography.display(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Cada mensaje cuenta. Aquí es fácil decir lo importante con respeto.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      AppSpacing.v8,
-                      Wrap(
-                        spacing: AppSpacing.s8,
-                        runSpacing: AppSpacing.s4,
-                        children: [
-                          _trustChip(
-                            palette,
-                            icon: AppCustomIcon(
-                              AppCustomIconId.tonoMensaje,
-                              size: 14,
-                              color: palette.primary,
-                            ),
-                            label: 'Tono BIFF activo',
-                          ),
-                          _trustChip(
-                            palette,
-                            icon: Icon(
-                              PhosphorIconsRegular.shieldCheck,
-                              size: 14,
-                              color: palette.secondary,
-                            ),
-                            label: 'Historial verificable',
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                  const art = AppIllustration(
-                    AppIllustrations.customCalmChat,
-                    height: 88,
-                    width: 132,
-                  );
-                  return Container(
-                    padding: const EdgeInsets.all(AppSpacing.s16),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-                      borderRadius: AppRadius.br24,
-                      border: Border.all(
-                        color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-                      ),
-                    ),
-                    child: bigText
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Center(child: art),
-                              AppSpacing.v12,
-                              copy,
-                            ],
-                          )
-                        : Row(
-                            children: [
-                              Expanded(child: copy),
-                              AppSpacing.h12,
-                              art,
-                            ],
-                          ),
-                  );
-                },
+              child: Text(
+                'Hablemos con calma',
+                style: AppTypography.display(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
             ),
-            if (aiFeatureEnabled)
-              _buildChatItem(
-                context,
-                name: 'Asistente de redacción',
-                lastMessage: '¿No sabes cómo decirlo? Te ayudo a encontrar las palabras.',
-                time: '',
-                unread: 0,
-                isAI: true,
-                onTap: () {
-                  MainScreen.openAi(context);
-                },
-              ),
             _isLoading
                 ? const ShimmerListCard()
                 : familyService.failedFetches.contains('chat') && _familyMessages.isEmpty
@@ -248,7 +159,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       },
                     ),
                   )
-                : _familyMessages.isEmpty
+                : CoachMarks.reportEmpty(CoachMarks.messages, _familyMessages.isEmpty)
                 ? AppEmptyState(
                     icon: PhosphorIconsRegular.chatCircle,
                     illustration: AppIllustrations.messages,
@@ -260,6 +171,9 @@ class _MessagesScreenState extends State<MessagesScreen> {
                         ? 'Escribir primer mensaje'
                         : 'Invitar al otro padre o madre',
                     onAction: () {
+                      if (!_hasCoParent && DemoMode.instance.gate('invite')) {
+                        return;
+                      }
                       Navigator.of(context)
                           .push(
                             MaterialPageRoute(
@@ -288,37 +202,21 @@ class _MessagesScreenState extends State<MessagesScreen> {
                           .then((_) => _loadMessages());
                     },
                   ),
+            if (aiFeatureEnabled)
+              _buildChatItem(
+                compact: true,
+                context,
+                name: 'Asistente de redacción',
+                lastMessage: '¿No sabes cómo decirlo? Te ayudo a encontrar las palabras.',
+                time: '',
+                unread: 0,
+                isAI: true,
+                onTap: () {
+                  MainScreen.openAi(context);
+                },
+              ),
           ]),
         ),
-      ),
-    );
-  }
-
-  Widget _trustChip(
-    PaletteColors palette, {
-    required Widget icon,
-    required String label,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8, vertical: 4),
-      decoration: BoxDecoration(
-        color: palette.surfaceMuted,
-        borderRadius: AppRadius.br12,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          icon,
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: AppTypography.sans(
-              fontSize: AppTypography.caption12,
-              fontWeight: FontWeight.w600,
-              color: palette.onSurfaceVariant,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -331,6 +229,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     required int unread,
     required VoidCallback onTap,
     bool isAI = false,
+    bool compact = false,
   }) {
     final theme = Theme.of(context);
 
@@ -345,12 +244,16 @@ class _MessagesScreenState extends State<MessagesScreen> {
         ),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        dense: compact,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: compact ? 2 : 14,
+        ),
         leading: Stack(
           children: [
             if (isAI)
               CircleAvatar(
-                radius: 26,
+                radius: compact ? 20 : 26,
                 backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
                 child: Icon(
                   PhosphorIconsRegular.robot,
@@ -366,7 +269,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       )
                     : (FamilyAvatarVariant.fromId(_otherParentAvatarId) ??
                         FamilyAvatarVariant.adultNeutral),
-                radius: 26,
+                radius: 30,
                 photoUrl: _otherParentPhotoUrl,
                 avatarId: _otherParentAvatarId,
                 displayName: _otherParentName,
@@ -403,39 +306,42 @@ class _MessagesScreenState extends State<MessagesScreen> {
             ),
           ),
         ),
-        trailing: unread > 0
-            ? Container(
-                padding: const EdgeInsets.all(8),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (time.isNotEmpty)
+              Text(
+                time,
+                style: AppTypography.mono(
+                  fontSize: AppTypography.caption12,
+                  color: theme.brightness == Brightness.dark
+                      ? AppTheme.onSurfaceVariantDark
+                      : AppTheme.onSurfaceVariantLight,
+                ),
+              ),
+            if (unread > 0)
+              Container(
+                key: const Key('messages-unread-badge'),
+                margin: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary,
-                  shape: BoxShape.circle,
+                  borderRadius: AppRadius.br12,
                 ),
                 child: Text(
                   unread.toString(),
                   style: AppTypography.mono(
-                    color: Colors.white,
+                    color: AppTheme.onColor(theme.colorScheme.primary),
                     fontSize: AppTypography.caption12,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               )
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (time.isNotEmpty)
-                    Text(
-                      time,
-                      style: AppTypography.mono(
-                        fontSize: AppTypography.caption12,
-                        color: theme.brightness == Brightness.dark
-                            ? AppTheme.onSurfaceVariantDark
-                            : AppTheme.onSurfaceVariantLight,
-                      ),
-                    ),
-                  const Icon(PhosphorIconsRegular.caretRight),
-                ],
-              ),
+            else
+              const Icon(PhosphorIconsRegular.caretRight),
+          ],
+        ),
         onTap: onTap,
       ),
     );

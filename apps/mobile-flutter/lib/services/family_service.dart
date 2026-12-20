@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../demo/demo_mode.dart';
 import 'api_client.dart';
 import 'auth_service.dart';
 import 'offline_cache_service.dart';
@@ -87,7 +88,9 @@ class FamilyService {
         final sub = Subscription.fromJson(
           Map<String, dynamic>.from(response['subscription']),
         );
-        await NotificationService().syncTrialReminder(sub);
+        if (!DemoMode.instance.active) {
+          await NotificationService().syncTrialReminder(sub);
+        }
         return sub;
       }
     } catch (e) {
@@ -198,6 +201,7 @@ class FamilyService {
       return response != null && response['expenseId'] != null;
     } catch (e) {
       debugPrint('Error creating expense: $e');
+      DemoMode.instance.noticeIfLimit(e);
       lastExpenseError = e.toString();
       return false;
     }
@@ -432,6 +436,7 @@ class FamilyService {
       return response != null && response['eventId'] != null;
     } catch (e) {
       debugPrint('Error creating event: $e');
+      DemoMode.instance.noticeIfLimit(e);
       return false;
     }
   }
@@ -584,6 +589,7 @@ class FamilyService {
       return response != null && response['postId'] != null;
     } catch (e) {
       debugPrint('Error creating diary post: $e');
+      DemoMode.instance.noticeIfLimit(e);
       return false;
     }
   }
@@ -1131,6 +1137,7 @@ class FamilyService {
       return response != null && response['messageId'] != null;
     } catch (e) {
       debugPrint('Error sending chat message: $e');
+      DemoMode.instance.noticeIfLimit(e);
       return false;
     }
   }

@@ -29,6 +29,7 @@ class BiffComposer extends StatefulWidget {
 class BiffComposerState extends State<BiffComposer> {
   BiffMode _mode = BiffMode.biff;
   bool _reviewOn = true;
+  bool _toneOpen = false;
   BiffAnalysis? _analysis;
 
   BiffMode get mode => _mode;
@@ -103,76 +104,93 @@ class BiffComposerState extends State<BiffComposer> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final m in BiffMode.values) ...[
-                    ChoiceChip(
-                      label: Text(m.label),
-                      selected: m == _mode,
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected: (_) {
-                        setState(() => _mode = m);
-                        _onText();
-                      },
-                    ),
-                    AppSpacing.h8,
-                  ],
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.s4),
-              child: Text(
-                _mode.description,
-                style: AppTypography.sans(
-                  fontSize: AppTypography.caption12,
-                  color: muted,
-                  height: 1.3,
-                ),
-              ),
-            ),
             Row(
               children: [
                 if (a != null)
                   StatusBadge(label: a.chipLabel, tone: toneBadgeFor(a.tone))
                 else
                   Text(
-                    _reviewOn ? 'Tono: escribe para analizar' : 'Revisión apagada',
+                    _reviewOn
+                        ? 'Tono: ${_mode.label}'
+                        : 'Revisión apagada',
                     style: AppTypography.sans(
                       fontSize: AppTypography.caption12,
                       color: muted,
                     ),
                   ),
                 const Spacer(),
-                AppCustomIcon(
-                  AppCustomIconId.tonoMensaje,
-                  size: 16,
-                  color: muted,
-                ),
-                AppSpacing.h4,
-                Text(
-                  'Revisar tono',
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.caption12,
-                    color: muted,
+                IconButton(
+                  key: const Key('biff-tone-toggle'),
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
                   ),
-                ),
-                Semantics(
-                  label: 'Activar revisión de tono',
-                  child: Switch(
-                    value: _reviewOn,
-                    materialTapTargetSize: MaterialTapTargetSize.padded,
-                    onChanged: (v) {
-                      setState(() => _reviewOn = v);
-                      widget.onReviewChanged?.call(v);
-                      _onText();
-                    },
+                  tooltip: _toneOpen ? 'Ocultar opciones de tono' : 'Tono',
+                  icon: AppCustomIcon(
+                    AppCustomIconId.tonoMensaje,
+                    size: 20,
+                    color: _toneOpen ? theme.colorScheme.primary : muted,
                   ),
+                  onPressed: () => setState(() => _toneOpen = !_toneOpen),
                 ),
               ],
             ),
+            if (_toneOpen) ...[
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final m in BiffMode.values) ...[
+                      ChoiceChip(
+                        label: Text(m.label),
+                        selected: m == _mode,
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        onSelected: (_) {
+                          setState(() => _mode = m);
+                          _onText();
+                        },
+                      ),
+                      AppSpacing.h8,
+                    ],
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.s4),
+                child: Text(
+                  _mode.description,
+                  style: AppTypography.sans(
+                    fontSize: AppTypography.caption12,
+                    color: muted,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Text(
+                    'Revisar tono',
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.caption12,
+                      color: muted,
+                    ),
+                  ),
+                  const Spacer(),
+                  Semantics(
+                    label: 'Activar revisión de tono',
+                    child: Switch(
+                      value: _reviewOn,
+                      materialTapTargetSize: MaterialTapTargetSize.padded,
+                      onChanged: (v) {
+                        setState(() => _reviewOn = v);
+                        widget.onReviewChanged?.call(v);
+                        _onText();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [

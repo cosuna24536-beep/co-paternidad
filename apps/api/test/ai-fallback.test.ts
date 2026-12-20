@@ -459,6 +459,7 @@ describe('Endpoints Fastify /ai/chat, /ai/tone-check y /ai/biff-swap con fallbac
       const text = typeof q === 'string' ? q : (q as { text: string }).text;
       queries.push(text.replace(/\s+/g, ' '));
       const rows = (r: unknown[]) => ({ rows: r, rowCount: r.length }) as any;
+      if (text.includes('select auth_version from users')) return rows([{ auth_version: 0 }]);
 
       if (text.includes('from family_members') && text.includes('select role')) {
         return rows([{ role: 'coParent' }]);

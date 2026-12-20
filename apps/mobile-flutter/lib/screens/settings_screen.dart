@@ -7,7 +7,9 @@ import '../widgets/child_form_sheet.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'paywall_screen.dart';
+import '../models/plan_pricing.dart';
 import '../models/subscription.dart';
+import '../services/purchases_service.dart';
 import '../services/pdf_report_service.dart';
 import 'package:open_filex/open_filex.dart';
 import 'family_setup_screen.dart';
@@ -29,6 +31,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final _codeController = TextEditingController();
   Subscription? _subscription;
+  Map<String, ResolvedPlanPrice> _storePrices = const {};
   bool _isLoadingSub = true;
   bool _checkinEnabled = false;
 
@@ -265,9 +268,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _loadSubscription() async {
     try {
       final sub = await familyService.fetchSubscription();
+      Map<String, ResolvedPlanPrice> storePrices = const {};
+      try {
+        storePrices = await purchasesService.loadResolvedPlanPrices();
+      } catch (_) {}
       if (mounted) {
         setState(() {
           _subscription = sub;
+          if (storePrices.isNotEmpty) {
+            _storePrices = storePrices;
+          }
           _isLoadingSub = false;
         });
       }
@@ -278,15 +288,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  /// Precio de lista (MXN) del plan activo; null si no se puede determinar.
+  /// Precio del plan activo desde la tienda (o fallback MXN si no respondió).
   double? _currentPlanPrice() {
     final id = (_subscription?.planId ?? '').toLowerCase();
     final yearly = id.contains('year') || id.contains('annual');
-    if (id.contains('plus')) return yearly ? 899 : 119;
-    if (id.contains('essential') || id.contains('esencial')) {
-      return yearly ? 599 : 69;
+    String? planKey;
+    if (id.contains('plus')) {
+      planKey = yearly ? 'plus_yearly' : 'plus_monthly';
+    } else if (id.contains('essential') || id.contains('esencial')) {
+      planKey = yearly ? 'essential_yearly' : 'essential';
     }
-    return null;
+    if (planKey == null) return null;
+    return _storePrices[planKey]?.numericPrice ??
+        ResolvedPlanPrice.fromPackageOrFallback(planKey, null).numericPrice;
   }
 
   /// Registra el costo de la suscripción como gasto compartido para que el
@@ -656,25 +670,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           bottomInset > 0 ? bottomInset + 48 : 48,
         ),
         children: staggerAll([
-          // Tarjeta de Plan y Suscripción Inteligente
-          _buildSubscriptionCard(theme, isDark),
-          if (_subscription?.status == 'active') ...[
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: _splitSubscriptionCost,
-                icon: const Icon(PhosphorIconsRegular.gitBranch, size: 18),
-                label: const Text('Dividir el costo 50/50 con el otro adulto'),
-              ),
-            ),
-          ],
-          const SizedBox(height: 16),
           const Text(
             'Administración de Familia',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
           if (familyService.familyId == null) ...[
             Container(
               padding: const EdgeInsets.all(AppSpacing.s16),
@@ -773,13 +773,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _buildActiveFamilyManagementCard(theme, isDark),
           ],
           const SizedBox(height: 24),
+          const Text(
+            'Suscripción',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          _buildSubscriptionCard(theme, isDark),
+          const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 8),
           const Text(
             'Reportes y Documentación de Apoyo',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Card(
             child: ListTile(
               leading: Icon(
@@ -815,27 +822,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               },
             ),
           ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: Icon(
-                PhosphorIconsRegular.umbrella,
-                color: AppTheme.tertiaryDark,
-              ),
-              title: const Text('Vacaciones y Días Festivos'),
-              subtitle: const Text(
-                'Define turnos especiales para Navidad, Año Nuevo, Semana Santa o vacaciones escolares',
-              ),
-              trailing: const Icon(PhosphorIconsRegular.caretRight),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const CustodyHolidaysScreen(),
-                  ),
-                );
-              },
-            ),
-          ),
           const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 8),
@@ -843,7 +829,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             'Funciones familiares compartidas',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Card(
             shape: RoundedRectangleBorder(
               borderRadius: AppRadius.br16,
@@ -999,7 +985,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 12),
                 Text(
                   sub?.planBenefitsSummary ??
-                      'Esencial desde \$69 MXN/mes · Asistente IA y finanzas familiares 50/50',
+                      'Esencial desde ${(_storePrices['essential'] ?? ResolvedPlanPrice.fromPackageOrFallback('essential', null)).displayPrice}/mes · Asistente IA y finanzas familiares 50/50',
                   style: TextStyle(
                     fontSize: 14,
                     height: 1.4,
@@ -1028,6 +1014,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       fontSize: AppTypography.caption12,
                       fontWeight: FontWeight.w600,
                       color: planAccent,
+                    ),
+                  ),
+                ],
+                if (sub?.status == 'active') ...[
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: _splitSubscriptionCost,
+                      icon: const Icon(PhosphorIconsRegular.gitBranch, size: 18),
+                      label: const Text('Dividir el costo 50/50'),
                     ),
                   ),
                 ],

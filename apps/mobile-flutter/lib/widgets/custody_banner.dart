@@ -1,3 +1,4 @@
+import '../demo/demo_mode.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../services/haptic_feedback_service.dart';
 import '../models/custody_calendar.dart';
@@ -100,6 +101,7 @@ class CustodyBanner extends StatelessWidget {
             FilledButton.tonal(
               onPressed: () async {
                 HapticFeedback.lightImpact();
+                if (DemoMode.instance.gate('custody-setup')) return;
                 final result = await Navigator.of(context).push<bool>(
                   MaterialPageRoute(builder: (_) => const CustodySetupScreen()),
                 );

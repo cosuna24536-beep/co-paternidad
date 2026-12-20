@@ -33,7 +33,16 @@ import {
   toneCheckGeminiResponseSchema,
   toneCheckResponseFormat
 } from './aiSchemas.js';
-import { pool, withTransaction } from './db.js';
+import { enterSystemContext, pool, runAsSystem, setDbUserContext, withTransaction } from './db.js';
+import { sendEmail } from './mailer.js';
+import {
+  buildPasswordResetEmail,
+  generateResetToken,
+  hashResetToken,
+  isResetTokenUsable,
+  PASSWORD_RESET_GENERIC_RESPONSE,
+  resetTokenExpiry
+} from './passwordReset.js';
 import type { AuthUser, FamilyRole } from './types.js';
 
 declare module 'fastify' {
@@ -74,6 +83,8 @@ const app = fastify({
       'req.headers.authorization',
       'req.headers.cookie',
       'req.body.password',
+      'req.body.currentPassword',
+      'req.body.newPassword',
       'req.body.idToken',
       'req.body.token'
     ]
@@ -100,6 +111,17 @@ await app.register(rateLimit, {
   timeWindow: '1 minute'
 });
 await app.register(sensible);
+app.addContentTypeParser(
+  'application/x-www-form-urlencoded',
+  { parseAs: 'string' },
+  (_request, body, done) => {
+    try {
+      done(null, Object.fromEntries(new URLSearchParams(body as string)));
+    } catch (error) {
+      done(error as Error, undefined);
+    }
+  }
+);
 await app.register(multipart, {
   limits: {
     fileSize: maxUploadBytes,
@@ -260,7 +282,8 @@ for (const path of ['/support', '/legal/support', '/legal/support.html']) {
 }
 
 app.post('/auth/register', {
-  config: { rateLimit: { max: 10, timeWindow: '1 minute' } }
+  config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+  preHandler: systemContext
 }, async (request) => {
   const input = registerSchema.parse(request.body);
   const passwordHash = await bcrypt.hash(input.password, 12);
@@ -271,23 +294,25 @@ app.post('/auth/register', {
     display_name: string;
     photo_url: string | null;
     avatar_id: string | null;
+    auth_version?: number;
   }>(
     `insert into users (email, password_hash, display_name)
      values ($1, $2, $3)
-     returning id, email, display_name, photo_url, avatar_id`,
+     returning id, email, display_name, photo_url, avatar_id, auth_version`,
     [input.email.toLowerCase(), passwordHash, input.displayName]
   );
 
   const user = mapUser(result.rows[0]);
 
   return {
-    token: signToken(user),
+    token: signToken(user, result.rows[0].auth_version ?? 0),
     user
   };
 });
 
 app.post('/auth/login', {
-  config: { rateLimit: { max: 10, timeWindow: '1 minute' } }
+  config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+  preHandler: systemContext
 }, async (request, reply) => {
   const input = loginSchema.parse(request.body);
   const result = await pool.query<{
@@ -297,8 +322,9 @@ app.post('/auth/login', {
     display_name: string;
     photo_url: string | null;
     avatar_id: string | null;
+    auth_version?: number;
   }>(
-    'select id, email, password_hash, display_name, photo_url, avatar_id from users where email = $1',
+    'select id, email, password_hash, display_name, photo_url, avatar_id, auth_version from users where email = $1',
     [input.email.toLowerCase()]
   );
   const row = result.rows[0];
@@ -388,12 +414,12 @@ app.post('/auth/login', {
   }
 
   return {
-    token: signToken(user),
+    token: signToken(user, row.auth_version ?? 0),
     user
   };
 });
 
-app.get('/auth/device-challenges/:challengeId/status', async (request, reply) => {
+app.get('/auth/device-challenges/:challengeId/status', { preHandler: systemContext }, async (request, reply) => {
   const { challengeId } = z.object({ challengeId: uuidSchema }).parse(request.params);
   const result = await pool.query<{
     id: string;
@@ -432,14 +458,15 @@ app.get('/auth/device-challenges/:challengeId/status', async (request, reply) =>
       display_name: string;
       photo_url: string | null;
       avatar_id: string | null;
+      auth_version?: number;
     }>(
-      'select id, email, display_name, photo_url, avatar_id from users where id = $1',
+      'select id, email, display_name, photo_url, avatar_id, auth_version from users where id = $1',
       [challenge.user_id]
     );
     const user = mapUser(userRes.rows[0]);
     return {
       status: 'approved',
-      token: signToken(user),
+      token: signToken(user, userRes.rows[0].auth_version ?? 0),
       user
     };
   }
@@ -534,12 +561,15 @@ app.post('/auth/change-password', {
   }
 
   const newHash = await bcrypt.hash(input.newPassword, 12);
-  await pool.query('update users set password_hash = $1 where id = $2', [newHash, user.id]);
+  await pool.query(
+    'update users set password_hash = $1, auth_version = auth_version + 1 where id = $2',
+    [newHash, user.id]
+  );
 
   return { ok: true, message: 'Contraseña actualizada correctamente.' };
 });
 
-app.post('/auth/google', async (request, reply) => {
+app.post('/auth/google', { preHandler: systemContext }, async (request, reply) => {
   const input = z.object({
     idToken: z.string(),
     photoUrl: z.string().optional()
@@ -577,8 +607,9 @@ app.post('/auth/google', async (request, reply) => {
     google_id: string | null;
     photo_url: string | null;
     avatar_id: string | null;
+    auth_version?: number;
   }>(
-    'select id, email, display_name, google_id, photo_url, avatar_id from users where email = $1 or google_id = $2',
+    'select id, email, display_name, google_id, photo_url, avatar_id, auth_version from users where email = $1 or google_id = $2',
     [email, googleId]
   );
 
@@ -608,10 +639,11 @@ app.post('/auth/google', async (request, reply) => {
       google_id: string | null;
       photo_url: string | null;
       avatar_id: string | null;
+      auth_version?: number;
     }>(
       `insert into users (email, display_name, google_id, photo_url)
        values ($1, $2, $3, $4)
-       returning id, email, display_name, google_id, photo_url, avatar_id`,
+       returning id, email, display_name, google_id, photo_url, avatar_id, auth_version`,
       [email, displayName, googleId, photoUrl]
     );
     row = insertResult.rows[0];
@@ -620,18 +652,173 @@ app.post('/auth/google', async (request, reply) => {
   const user = mapUser(row);
 
   return {
-    token: signToken(user),
+    token: signToken(user, row.auth_version ?? 0),
     user
   };
 });
 app.post('/auth/password-reset', {
-  config: { rateLimit: { max: 5, timeWindow: '1 minute' } }
+  config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+  preHandler: systemContext
 }, async (request) => {
-  loginEmailSchema.parse(request.body);
+  const input = loginEmailSchema.parse(request.body);
+  const email = input.email.toLowerCase();
 
-  return {
-    accepted: true
-  };
+  const result = await pool.query<{ display_name: string; id: string }>(
+    'select id, display_name from users where email = $1',
+    [email]
+  );
+  const user = result.rows[0];
+
+  if (user) {
+    const recent = await pool.query<{ total: string }>(
+      `select count(*)::text as total from password_reset_tokens
+       where user_id = $1 and created_at > now() - interval '1 hour'`,
+      [user.id]
+    );
+
+    if (Number(recent.rows[0]?.total ?? 0) < 5) {
+      const token = generateResetToken();
+      const ttlMinutes = env.PASSWORD_RESET_TTL_MINUTES;
+
+      await withTransaction(async (client) => {
+        await client.query(
+          `update password_reset_tokens set used_at = now()
+           where user_id = $1 and used_at is null`,
+          [user.id]
+        );
+        await client.query(
+          `insert into password_reset_tokens (user_id, token_hash, expires_at, requested_ip)
+           values ($1, $2, $3, $4)`,
+          [
+            user.id,
+            hashResetToken(token),
+            resetTokenExpiry(new Date(), ttlMinutes),
+            request.ip
+          ]
+        );
+      });
+
+      const resetUrl =
+        `${env.PUBLIC_WEB_BASE_URL.replace(/\/$/, '')}` +
+        `/auth/password-reset/confirm?token=${encodeURIComponent(token)}`;
+      const emailContent = buildPasswordResetEmail({
+        displayName: user.display_name,
+        resetUrl,
+        ttlMinutes
+      });
+      const delivery = await sendEmail({ to: email, ...emailContent });
+      if (!delivery.sent) {
+        request.log.error(
+          { reason: delivery.reason },
+          'password reset email not delivered'
+        );
+      }
+    }
+  }
+
+  // Respuesta genérica siempre: no revela si el correo está registrado.
+  return { ...PASSWORD_RESET_GENERIC_RESPONSE };
+});
+
+const passwordResetConfirmHtml = (token: string, errorMessage?: string) =>
+  legalHtmlLayout(
+    'Restablecer contraseña',
+    `<h1>Crea una contraseña nueva</h1>
+  <p>Escribe tu contraseña nueva para CoParenting MX. Al guardarla se cerrarán tus sesiones anteriores.</p>
+  ${errorMessage ? `<div class="warn">${errorMessage}</div>` : ''}
+  <form method="post" action="/auth/password-reset/confirm" style="margin-top:16px">
+    <input type="hidden" name="token" value="${token.replaceAll('"', '&quot;')}"/>
+    <label for="newPassword" style="display:block;font-size:14px;font-weight:600;margin-bottom:6px">Contraseña nueva (mínimo 6 caracteres)</label>
+    <input id="newPassword" name="newPassword" type="password" required minlength="6" autocomplete="new-password"
+      style="width:100%;padding:12px;border:1px solid #c3c6d4;border-radius:8px;font-size:15px;margin-bottom:14px"/>
+    <button type="submit" style="width:100%;padding:13px;border:0;border-radius:8px;background:#0058be;color:#fff;font-size:15px;font-weight:700;cursor:pointer">Guardar contraseña</button>
+  </form>`
+  );
+
+app.get('/auth/password-reset/confirm', {
+  config: { rateLimit: { max: 20, timeWindow: '1 minute' } }
+}, async (request, reply) => {
+  const { token } = z
+    .object({ token: z.string().min(20).max(200) })
+    .parse(request.query);
+  reply.type('text/html; charset=utf-8');
+  return passwordResetConfirmHtml(token);
+});
+
+app.post('/auth/password-reset/confirm', {
+  config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+  preHandler: systemContext
+}, async (request, reply) => {
+  const isForm = (request.headers['content-type'] ?? '').includes(
+    'application/x-www-form-urlencoded'
+  );
+  const input = z
+    .object({
+      newPassword: z.string().min(6, 'new_password_min_6').max(200),
+      token: z.string().min(20).max(200)
+    })
+    .parse(request.body);
+
+  const tokenHash = hashResetToken(input.token);
+  const newPasswordHash = await bcrypt.hash(input.newPassword, 12);
+
+  const outcome = await withTransaction(async (client) => {
+    const result = await client.query<{
+      expires_at: Date;
+      id: string;
+      used_at: Date | null;
+      user_id: string;
+    }>(
+      `select id, user_id, expires_at, used_at from password_reset_tokens
+       where token_hash = $1 for update`,
+      [tokenHash]
+    );
+    const row = result.rows[0];
+
+    if (!isResetTokenUsable(row, new Date())) {
+      return { ok: false as const };
+    }
+
+    await client.query(
+      'update password_reset_tokens set used_at = now() where id = $1',
+      [row.id]
+    );
+    await client.query(
+      `update users
+       set password_hash = $1, auth_version = auth_version + 1, updated_at = now()
+       where id = $2`,
+      [newPasswordHash, row.user_id]
+    );
+    await client.query(
+      `update password_reset_tokens set used_at = now()
+       where user_id = $1 and used_at is null`,
+      [row.user_id]
+    );
+
+    return { ok: true as const };
+  });
+
+  if (!outcome.ok) {
+    if (isForm) {
+      reply.code(400).type('text/html; charset=utf-8');
+      return passwordResetConfirmHtml(
+        input.token,
+        'Este enlace ya se usó o venció. Solicita uno nuevo desde la app.'
+      );
+    }
+    return reply.code(400).send({ error: 'invalid_or_expired_token' });
+  }
+
+  if (isForm) {
+    reply.type('text/html; charset=utf-8');
+    return legalHtmlLayout(
+      'Contraseña actualizada',
+      `<h1>Contraseña actualizada</h1>
+  <p>Ya puedes iniciar sesión en CoParenting MX con tu contraseña nueva.</p>`
+    );
+  }
+
+  return { ok: true, message: 'Contraseña actualizada correctamente.' };
 });
 
 app.get('/me', { preHandler: requireAuth }, async (request, reply) => {
@@ -643,6 +830,7 @@ app.get('/me', { preHandler: requireAuth }, async (request, reply) => {
     active_family_id: string | null;
     photo_url: string | null;
     avatar_id: string | null;
+    auth_version?: number;
   }>(
     'select id, email, display_name, active_family_id, photo_url, avatar_id from users where id = $1',
     [user.id]
@@ -692,11 +880,12 @@ app.patch('/me', { preHandler: requireAuth }, async (request) => {
       display_name: string;
       photo_url: string | null;
       avatar_id: string | null;
+      auth_version?: number;
     }>(
       `update users
        set display_name = $1, avatar_id = $2, photo_url = $3, updated_at = now()
        where id = $4
-       returning id, email, display_name, photo_url, avatar_id`,
+       returning id, email, display_name, photo_url, avatar_id, auth_version`,
       [nextName, nextAvatarId, nextPhotoUrl, user.id]
     );
 
@@ -709,7 +898,8 @@ app.patch('/me', { preHandler: requireAuth }, async (request) => {
 
     return {
       previousPhotoUrl: current.photo_url,
-      freshUser: mapUser(updatedRes.rows[0])
+      freshUser: mapUser(updatedRes.rows[0]),
+      authVersion: updatedRes.rows[0].auth_version ?? 0
     };
   });
 
@@ -719,7 +909,7 @@ app.patch('/me', { preHandler: requireAuth }, async (request) => {
 
   return {
     user: outcome.freshUser,
-    token: signToken(outcome.freshUser)
+    token: signToken(outcome.freshUser, outcome.authVersion)
   };
 });
 
@@ -987,7 +1177,7 @@ app.post('/families/join', { preHandler: requireAuth }, async (request, reply) =
   const input = joinFamilySchema.parse(request.body);
   const code = input.inviteCode.toUpperCase();
 
-  return withTransaction(async (client) => {
+  return runAsSystem(() => withTransaction(async (client) => {
     const invite = await client.query<{
       family_id: string;
       created_by_user_id: string;
@@ -1020,7 +1210,7 @@ app.post('/families/join', { preHandler: requireAuth }, async (request, reply) =
     return {
       familyId: row.family_id
     };
-  });
+  }));
 });
 
 app.post('/families/:familyId/children', { preHandler: requireAuth }, async (request) => {
@@ -2821,7 +3011,7 @@ app.get('/privacy/requests', { preHandler: requireAuth }, async (request) => {
   };
 });
 
-app.post('/webhooks/revenuecat', async (request, reply) => {
+app.post('/webhooks/revenuecat', { preHandler: systemContext }, async (request, reply) => {
   const authHeader = request.headers.authorization;
   const expectedSecret = env.REVENUECAT_WEBHOOK_AUTH_HEADER;
   const isAuthorized = Boolean(
@@ -3925,15 +4115,19 @@ if (env.NODE_ENV !== 'test') {
   });
 
   // Aviso de cambio de turno (ajuste 1): revisa cada 30 min, una vez por familia y dia.
-  const shiftTick = () => runShiftNotices(pool, sendFcmNotification).catch((err) => console.error('[shift-notice]', err));
+  const shiftTick = () => runAsSystem(() => runShiftNotices(pool, sendFcmNotification)).catch((err) => console.error('[shift-notice]', err));
   setTimeout(shiftTick, 60_000);
   setInterval(shiftTick, 30 * 60_000);
 }
 
 export { app };
 
-function signToken(user: AuthUser) {
-  return jwt.sign(user, env.JWT_SECRET, {
+async function systemContext() {
+  enterSystemContext();
+}
+
+function signToken(user: AuthUser, authVersion = 0) {
+  return jwt.sign({ ...user, av: authVersion }, env.JWT_SECRET, {
     algorithm: 'HS256',
     audience: 'coparentingmx-mobile',
     expiresIn: '30d',
@@ -3962,7 +4156,16 @@ async function requireAuth(request: FastifyRequest) {
       audience: 'coparentingmx-mobile',
       issuer: 'coparentingmx-api',
       algorithms: ['HS256']
-    }) as AuthUser;
+    }) as AuthUser & { av?: number };
+    setDbUserContext(payload.id);
+    const versionResult = await pool.query<{ auth_version: number }>(
+      'select auth_version from users where id = $1',
+      [payload.id]
+    );
+    const currentVersion = versionResult.rows[0]?.auth_version;
+    if (currentVersion === undefined || (payload.av ?? 0) !== currentVersion) {
+      throw app.httpErrors.unauthorized('invalid_token');
+    }
     request.user = {
       displayName: payload.displayName,
       email: payload.email,
@@ -4999,8 +5202,10 @@ async function sendFcmNotification(fcmToken: string | null, payload: { title: st
 
       // Si el token fue revocado o la app fue desinstalada (UNREGISTERED / NOT_FOUND), autolimpieza en BD
       if (res.status === 404 || errorText.includes('UNREGISTERED') || errorText.includes('NOT_FOUND') || (errorText.includes('INVALID_ARGUMENT') && errorText.includes('registration token'))) {
-        await pool.query('update users set fcm_token = null, fcm_token_updated_at = now() where fcm_token = $1', [fcmToken]);
-        await pool.query('update user_devices set fcm_token = null, last_active_at = now() where fcm_token = $1', [fcmToken]);
+        await runAsSystem(async () => {
+            await pool.query('update users set fcm_token = null, fcm_token_updated_at = now() where fcm_token = $1', [fcmToken]);
+                    await pool.query('update user_devices set fcm_token = null, last_active_at = now() where fcm_token = $1', [fcmToken]);
+        });
         console.info(`[fcm-v1] Token FCM revocado/inválido limpiado automáticamente de la base de datos.`);
       }
     }

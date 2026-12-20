@@ -1,3 +1,4 @@
+import '../demo/demo_mode.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import '../models/custody_calendar.dart';
@@ -239,6 +240,7 @@ class CalendarExportService {
     List<Map<String, dynamic>> holidays = const [],
     int monthsAhead = 3,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('exportToAndroidDevice');
     try {
       AppHaptics.light();
       final icsContent = generateIcs(

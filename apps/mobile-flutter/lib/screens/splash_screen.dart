@@ -5,13 +5,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/auth_service.dart';
+import '../services/onboarding_service.dart';
 import '../services/update_service.dart';
 import '../widgets/coparenting_logo.dart';
+import 'login_screen.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  final Future<User?> Function()? hydrateUserOverride;
+  final Future<bool> Function()? hasSeenTourOverride;
+  final Duration? minDisplayDurationOverride;
+
+  const SplashScreen({
+    super.key,
+    @visibleForTesting this.hydrateUserOverride,
+    @visibleForTesting this.hasSeenTourOverride,
+    @visibleForTesting this.minDisplayDurationOverride,
+  });
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -77,18 +88,31 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _checkAuthAndNavigate() async {
     final minDisplayFuture = Future<void>.delayed(
-      const Duration(milliseconds: 1150),
+      widget.minDisplayDurationOverride ?? const Duration(milliseconds: 1150),
     );
 
     // Android-only forced update check (no-op on iOS or debug builds)
-    await updateService.checkAndEnforce();
+    if (widget.hydrateUserOverride == null) {
+      await updateService.checkAndEnforce();
+    }
 
     User? user;
     try {
-      user = await authService.hydrateCurrentUser();
+      final hydrate =
+          widget.hydrateUserOverride ?? authService.hydrateCurrentUser;
+      user = await hydrate();
     } catch (error) {
       debugPrint('Error al hidratar usuario: $error');
       user = null;
+    }
+
+    final bool seenTour;
+    if (user == null) {
+      final checkSeen =
+          widget.hasSeenTourOverride ?? onboardingService.hasSeenTour;
+      seenTour = await checkSeen();
+    } else {
+      seenTour = true;
     }
 
     await minDisplayFuture;
@@ -100,9 +124,14 @@ class _SplashScreenState extends State<SplashScreen>
       return;
     }
 
-    final Widget destination = user == null
-        ? const OnboardingScreen()
-        : const MainScreen();
+    final Widget destination;
+    if (user != null) {
+      destination = const MainScreen();
+    } else {
+      destination = seenTour
+          ? const LoginScreen()
+          : const OnboardingScreen();
+    }
     navigator.pushReplacement(
       PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) => destination,

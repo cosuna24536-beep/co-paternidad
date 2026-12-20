@@ -218,8 +218,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Nombre completo',
-                    hintStyle: TextStyle(
+                    labelText: 'Nombre completo',
+                    hintText: 'Nombre y apellido',
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    labelStyle: TextStyle(
                       color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                       fontSize: 14,
                     ),
@@ -262,8 +264,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Correo electrónico',
-                    hintStyle: TextStyle(
+                    labelText: 'Correo electrónico',
+                    hintText: 'nombre@correo.com',
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    labelStyle: TextStyle(
                       color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                       fontSize: 14,
                     ),
@@ -305,8 +309,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontWeight: FontWeight.w500,
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Contraseña',
-                    hintStyle: TextStyle(
+                    labelText: 'Contraseña',
+                    hintText: 'Crea una contraseña',
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    labelStyle: TextStyle(
                       color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                       fontSize: 14,
                     ),
@@ -357,19 +363,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onPressed: _isLoading ? null : _handleRegister,
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
-                      backgroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
-                      foregroundColor: Colors.white,
+                      backgroundColor: isDark ? AppTheme.accentDark : AppTheme.accentLight,
+                      foregroundColor: AppTheme.onColor(
+                        isDark ? AppTheme.accentDark : AppTheme.accentLight,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: AppRadius.br16,
                       ),
                     ),
                     child: _isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             height: 24,
                             width: 24,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppTheme.onColor(
+                                isDark ? AppTheme.accentDark : AppTheme.accentLight,
+                              ),
                             ),
                           )
                         : const Text(

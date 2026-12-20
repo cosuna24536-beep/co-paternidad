@@ -1,3 +1,4 @@
+import '../demo/demo_mode.dart';
 import '../utils/money.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -208,6 +209,7 @@ class ExpenseDraftStore {
   static String _key(String familyId) => 'expense_draft_$familyId';
 
   static Future<ExpenseDraft?> load(String familyId) async {
+    if (DemoMode.instance.active) return null;
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key(familyId));
     if (raw == null) return null;
@@ -219,6 +221,7 @@ class ExpenseDraftStore {
   }
 
   static Future<void> save(String familyId, ExpenseDraft draft) async {
+    if (DemoMode.instance.active) return;
     final prefs = await SharedPreferences.getInstance();
     if (draft.isEmpty) {
       await prefs.remove(_key(familyId));
@@ -228,6 +231,7 @@ class ExpenseDraftStore {
   }
 
   static Future<void> clear(String familyId) async {
+    if (DemoMode.instance.active) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key(familyId));
   }

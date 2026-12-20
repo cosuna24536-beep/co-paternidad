@@ -1,18 +1,22 @@
+import '../demo/demo_mode.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:animations/animations.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
+import '../services/deep_link_service.dart';
 import '../services/family_service.dart';
 import '../services/notification_service.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
+import '../widgets/coach_mark.dart';
 import '../widgets/floating_dock.dart';
 import '../widgets/quick_actions_sheet.dart';
 import 'dashboard_screen.dart';
 import 'calendar_screen.dart';
 import 'expenses_screen.dart';
+import 'family_setup_screen.dart';
 import 'ai_chat_screen.dart';
 import 'messages_screen.dart';
 import 'p2p_chat_screen.dart';
@@ -58,9 +62,36 @@ class MainScreen extends StatefulWidget {
 
   /// IA no es destino de la barra: se abre como pantalla apilada (sin barra)
   /// y al regresar la barra vuelve.
-  static Future<void> openAi(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
+  static Future<void> openAi(BuildContext context) async {
+    if (DemoMode.instance.gate('ai')) return;
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const AiChatScreen()));
+  }
+
+  /// Cambia a Calendario y abre directamente el formulario de nuevo evento.
+  static bool openNewEvent(BuildContext context) {
+    final state = context.findAncestorStateOfType<_MainScreenState>() ?? _current;
+    if (state == null) return false;
+    if (state != context.findAncestorStateOfType<_MainScreenState>()) {
+      final home = ModalRoute.of(state.context);
+      Navigator.of(context).popUntil((r) => r == home || r.isFirst);
+    }
+    state._goAndRun(calendarTab, () => CalendarScreen.openAddEvent?.call());
+    return true;
+  }
+
+  /// Cambia a Gastos y abre directamente el formulario de nuevo gasto.
+  static bool openNewExpense(BuildContext context) {
+    final state = context.findAncestorStateOfType<_MainScreenState>() ?? _current;
+    if (state == null) return false;
+    if (state != context.findAncestorStateOfType<_MainScreenState>()) {
+      final home = ModalRoute.of(state.context);
+      Navigator.of(context).popUntil((r) => r == home || r.isFirst);
+    }
+    state._goAndRun(expensesTab, () => ExpensesScreen.openAddExpense?.call());
+    return true;
+  }
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -75,6 +106,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   final List<int> _tabHistory = <int>[];
   DateTime? _lastBackPressedAt;
   VoidCallback? _closeExitToast;
+  final GlobalKey _dockCenterKey = GlobalKey(debugLabel: 'coach-dock-center');
 
   List<Widget> get _effectiveScreens => widget.screensOverride ?? _screens;
 
@@ -89,7 +121,26 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       );
       _refreshUnread();
       _maybeShowTrialToast();
+      _consumeColdInviteLink();
     }
+  }
+
+  void _consumeColdInviteLink() {
+    if (DemoMode.instance.active) return;
+    final pendingCode = deepLinkService.pendingInviteCode.value;
+    if (pendingCode == null || pendingCode.trim().isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final code = deepLinkService.pendingInviteCode.value;
+      if (code == null || code.trim().isEmpty) return;
+      deepLinkService.consumePendingCode();
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) =>
+              FamilySetupScreen(isDismissible: true, initialCode: code),
+        ),
+      );
+    });
   }
 
   @override
@@ -181,7 +232,42 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     });
     if (widget.screensOverride == null) {
       _refreshUnread();
+      _scheduleCoachMark(index);
     }
+  }
+
+  static const Map<int, (String, String)> _coachBySection = {
+    MainScreen.calendarTab: (
+      CoachMarks.calendar,
+      'Toca + para programar un evento o una visita y verlo aquí.',
+    ),
+    MainScreen.expensesTab: (
+      CoachMarks.expenses,
+      'Toca + para registrar un gasto y repartirlo entre ambos.',
+    ),
+    MainScreen.messagesTab: (
+      CoachMarks.messages,
+      'Toca + para escribir un mensaje con tono tranquilo.',
+    ),
+  };
+
+  /// Coach mark de primera visita: una vez por seccion. Espera a que la
+  /// pestana cargue para saber si muestra su propio empty state.
+  void _scheduleCoachMark(int index) {
+    final coach = _coachBySection[index];
+    if (coach == null) return;
+    Future<void>.delayed(const Duration(milliseconds: 900), () async {
+      if (!mounted || _selectedIndex != index) return;
+      await CoachMarks.maybeShow(
+        context,
+        section: coach.$1,
+        message: coach.$2,
+        // En pantallas anchas no hay dock: tarjeta centrada sin foco.
+        targetKey: MediaQuery.sizeOf(context).width >= 720
+            ? null
+            : _dockCenterKey,
+      );
+    });
   }
 
   void _handleSystemBack() {
@@ -271,6 +357,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             backgroundColor: theme.scaffoldBackgroundColor,
             body: bodyContent,
             bottomNavigationBar: FloatingDock(
+              centerTargetKey: _dockCenterKey,
               selectedIndex: _selectedIndex,
               unread: _unread,
               onSelected: _onItemTapped,
@@ -314,7 +401,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           heroTag: null,
           tooltip: 'Registrar gasto, evento o mensaje',
           onPressed: _openQuickActions,
-          child: const Icon(PhosphorIconsRegular.receipt),
+          child: const Icon(PhosphorIconsBold.plus),
         ),
       ),
       destinations: [
@@ -367,9 +454,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   void _goAndRun(int tab, VoidCallback run) {
     _onItemTapped(tab);
-    // La pestana se monta en el siguiente frame y registra su hook en initState.
+    // La pestaña se monta en el siguiente frame y registra su hook en initState.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) run();
+      if (!mounted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) run();
+      });
     });
     WidgetsBinding.instance.ensureVisualUpdate();
   }

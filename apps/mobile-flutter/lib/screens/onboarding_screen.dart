@@ -1,86 +1,59 @@
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+
 import '../app_features.dart';
+import '../demo/demo_entry.dart';
+import '../services/onboarding_service.dart';
+import '../theme/app_palettes.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_illustration.dart';
+import '../widgets/app_motion.dart';
 import '../widgets/coparenting_logo.dart';
 import 'login_screen.dart';
-import 'splash_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  /// Cuando es true (por ejemplo al reabrir la guía desde Login o Mi Perfil),
+  /// al saltar o finalizar vuelve a la pantalla anterior en vez de reemplazar
+  /// por [LoginScreen].
+  final bool returnOnFinish;
+
+  const OnboardingScreen({super.key, this.returnOnFinish = false});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
+  static const int _pageCount = 3;
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  List<Map<String, dynamic>> _onboardingData(bool isDark) => [
-    {
-      'title': 'Bienvenido a\nCoParenting MX',
-      'description': 'Crianza compartida con claridad y sin conflictos.',
-      'icon': PhosphorIconsRegular.usersThree,
-      'color': (isDark ? AppTheme.primaryDark : AppTheme.primaryLight)
-          .withValues(alpha: isDark ? 0.22 : 0.12),
-      'iconColor': isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
-    },
-    {
-      'title': 'Organización\nTotal',
-      'description':
-          'Sincroniza eventos, clases y citas médicas de tus hijos en un solo lugar. Ambos estarán siempre informados.',
-      'icon': PhosphorIconsRegular.calendarDots,
-      'image': 'assets/images/onboarding_calendar.png',
-      'color': isDark ? const Color(0xFF1B3A1F) : const Color(0xFFE8F5E9),
-      'iconColor': isDark ? const Color(0xFF66BB6A) : const Color(0xFF2E7D32),
-    },
-    {
-      'title': 'Gastos\nTransparentes',
-      'description':
-          'Registra gastos y consulta el balance de forma discreta. Sin sorpresas, solo cuentas claras por el bienestar de tus hijos.',
-      'icon': PhosphorIconsRegular.wallet,
-      'image': 'assets/images/onboarding_expenses.png',
-      'color': isDark ? const Color(0xFF3A2C14) : const Color(0xFFFFF3E0),
-      'iconColor': isDark ? const Color(0xFFFFB74D) : const Color(0xFFE65100),
-    },
-    if (aiFeatureEnabled)
-      {
-        'title': 'Mediación\nInteligente',
-        'description':
-            'Nuestro asistente IA te ayuda a negociar cambios de horario con empatía, automatizando los ajustes en el calendario.',
-        'icon': PhosphorIconsRegular.robot,
-        'image': 'assets/images/onboarding_ai.png',
-        'color': isDark ? const Color(0xFF32263A) : const Color(0xFFF3E5F5),
-        'iconColor': isDark ? const Color(0xFFBA68C8) : const Color(0xFF6A1B9A),
-      },
-    {
-      'title': 'Comienza gratis\npara tu familia',
-      'description':
-          'Prueba todas las funciones de pago sin compromisos. Sin necesidad de tarjeta de crédito para iniciar.',
-      'icon': PhosphorIconsRegular.gift,
-      'color': isDark ? const Color(0xFF1B3A1F) : const Color(0xFFE8F5E9),
-      'iconColor': isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
-    },
-  ];
-
   void _nextPage() {
     HapticFeedback.lightImpact();
-    if (_currentPage < _onboardingData(false).length - 1) {
+    if (_currentPage < _pageCount - 1) {
+      final duration = AppMotion.reduced(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 260);
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 260),
+        duration: duration,
         curve: Curves.easeOutCubic,
       );
     } else {
-      _navigateToLogin();
+      _finishOnboarding();
     }
   }
 
-  void _navigateToLogin() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => const LoginScreen()),
-    );
+  Future<void> _finishOnboarding() async {
+    await onboardingService.markTourSeen();
+    if (!mounted) return;
+    if (widget.returnOnFinish) {
+      Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+      );
+    }
   }
 
   @override
@@ -89,10 +62,89 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
+  List<_OnboardingSlide> _slides(PaletteColors palette, bool isDark) {
+    final secondDescription = aiFeatureEnabled
+        ? 'Coordina custodia, eventos de tus hijos y gastos compartidos 50/50 en un solo lugar.\nCon apoyo de mediación inteligente para acordar cambios sin conflicto.'
+        : 'Coordina custodia, eventos de tus hijos y gastos compartidos 50/50 en un solo lugar, con cuentas claras para ambos.';
+
+    return [
+      _OnboardingSlide(
+        title: 'Bienvenido a\nCoParenting MX',
+        description: 'Crianza compartida con claridad y sin conflictos.',
+        glowColor: palette.primarySoft,
+        visual: const CoParentingLogo(size: 170, showGlow: true),
+      ),
+      _OnboardingSlide(
+        title: 'Calendario y gastos\nclaros',
+        description: secondDescription,
+        glowColor: palette.coralSoft,
+        visual: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.s16,
+            vertical: AppSpacing.s12,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Flexible(
+                child: AppIllustration(
+                  AppIllustrations.customTwoHomes,
+                  height: 172,
+                ),
+              ),
+              AppSpacing.v12,
+              Wrap(
+                spacing: AppSpacing.s8,
+                runSpacing: AppSpacing.s8,
+                alignment: WrapAlignment.center,
+                children: [
+                  _SlideFeaturePill(
+                    icon: PhosphorIconsRegular.calendarDots,
+                    label: 'Custodia y agenda',
+                    bg: palette.primarySoft,
+                    fg: palette.primary,
+                  ),
+                  _SlideFeaturePill(
+                    icon: PhosphorIconsRegular.wallet,
+                    label: 'Gastos 50/50',
+                    bg: palette.coralSoft,
+                    fg: palette.coral,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      _OnboardingSlide(
+        title: 'Comienza gratis\npara tu familia',
+        description:
+            'Prueba todas las funciones de pago sin compromisos. Sin necesidad de tarjeta de crédito para iniciar.',
+        glowColor: palette.amberSoft,
+        visual: Container(
+          width: 140,
+          height: 140,
+          decoration: BoxDecoration(
+            color: palette.primarySoft,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            PhosphorIconsRegular.gift,
+            size: 84,
+            color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+          ),
+        ),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final palette = AppTheme.of(context);
+    final slides = _slides(palette, isDark);
+    final reduced = AppMotion.reduced(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemOverlayStyle(isDark),
@@ -101,220 +153,275 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop && _currentPage > 0) {
             _pageController.previousPage(
-              duration: const Duration(milliseconds: 260),
+              duration: reduced
+                  ? Duration.zero
+                  : const Duration(milliseconds: 260),
               curve: Curves.easeOutCubic,
             );
           }
         },
         child: Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Botón Saltar
-            Align(
-              alignment: Alignment.topRight,
-              child: TextButton(
-                onPressed: _navigateToLogin,
-                child: Text(
-                  'Saltar',
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                    fontWeight: FontWeight.w600,
+          backgroundColor: theme.scaffoldBackgroundColor,
+          body: SafeArea(
+            child: Column(
+              children: [
+                // Botón Saltar
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s16,
+                    vertical: AppSpacing.s4,
+                  ),
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: _finishOnboarding,
+                      child: Text(
+                        'Saltar',
+                        style: AppTypography.sans(
+                          fontSize: AppTypography.label14,
+                          color: palette.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
 
-            // PageView
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                onPageChanged: (index) {
-                  setState(() {
-                    _currentPage = index;
-                  });
-                },
-                itemCount: _onboardingData(isDark).length,
-                itemBuilder: (context, index) {
-                  final data = _onboardingData(isDark)[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Logotipo superior (solo en las pantallas 2, 3 y 4)
-                        if (index != 0) ...[
-                          const CoParentingLogo(size: 50),
-                          const SizedBox(height: 32),
-                        ],
-
-                        // Imagen / Ilustración 3D realista
-                        Container(
-                          height: 270,
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? AppTheme.surfaceDark
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(32),
-                            border: Border.all(
-                              color: isDark
-                                  ? AppTheme.outlineDark.withValues(alpha: 0.6)
-                                  : AppTheme.outlineLight,
-                              width: 1.2,
+                // PageView (exactamente 3 láminas)
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      setState(() => _currentPage = index);
+                    },
+                    itemCount: slides.length,
+                    itemBuilder: (context, index) {
+                      final slide = slides[index];
+                      return LayoutBuilder(
+                        builder: (context, constraints) {
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.s32,
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: isDark
-                                    ? Colors.black.withValues(alpha: 0.45)
-                                    : (data['color'] as Color).withValues(alpha: 0.35),
-                                blurRadius: 28,
-                                offset: const Offset(0, 12),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    height: 256,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: palette.surface,
+                                      borderRadius: AppRadius.br32,
+                                      border: Border.all(
+                                        color: palette.outline.withValues(
+                                          alpha: isDark ? 0.6 : 1.0,
+                                        ),
+                                        width: 1.2,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: isDark
+                                              ? Colors.black.withValues(
+                                                  alpha: 0.45,
+                                                )
+                                              : slide.glowColor.withValues(
+                                                  alpha: 0.65,
+                                                ),
+                                          blurRadius: 28,
+                                          offset: const Offset(0, 12),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Center(child: slide.visual),
+                                  ),
+                                  AppSpacing.v32,
+                                  Text(
+                                    slide.title,
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.display(
+                                      fontSize: AppTypography.headline28,
+                                      height: 1.2,
+                                      color: palette.onSurface,
+                                    ),
+                                  ),
+                                  AppSpacing.v16,
+                                  Text(
+                                    slide.description,
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.sans(
+                                      fontSize: AppTypography.body16,
+                                      color: palette.onSurfaceVariant,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                  AppSpacing.v16,
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+
+                // Indicadores y Botón
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s32,
+                    AppSpacing.s16,
+                    AppSpacing.s32,
+                    AppSpacing.s32,
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          slides.length,
+                          (index) => AnimatedContainer(
+                            duration: reduced
+                                ? Duration.zero
+                                : const Duration(milliseconds: 300),
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            height: 8,
+                            width: _currentPage == index ? 24 : 8,
+                            decoration: BoxDecoration(
+                              color: _currentPage == index
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.primary.withValues(
+                                      alpha: 0.2,
+                                    ),
+                              borderRadius: AppRadius.br12,
+                            ),
+                          ),
+                        ),
+                      ),
+                      AppSpacing.v24,
+                      SizedBox(
+                        width: double.infinity,
+                        height: 56,
+                        child: ElevatedButton(
+                          onPressed: _nextPage,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primary,
+                            foregroundColor: theme.colorScheme.onPrimary,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: AppRadius.br16,
+                            ),
+                            elevation: 0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _currentPage == slides.length - 1
+                                    ? 'Comienza gratis'
+                                    : 'Siguiente',
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.body16,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.colorScheme.onPrimary,
+                                ),
+                              ),
+                              AppSpacing.h8,
+                              const Icon(
+                                PhosphorIconsRegular.arrowRight,
+                                size: 20,
                               ),
                             ],
                           ),
-                          child: Center(
-                            child: index == 0
-                                ? GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () {
-                                      Navigator.of(context).push(
-                                        PageRouteBuilder<void>(
-                                          pageBuilder: (context, animation, secondaryAnimation) =>
-                                              const SplashScreen(),
-                                          transitionsBuilder:
-                                              (context, animation, secondaryAnimation, child) =>
-                                                  FadeTransition(
-                                            opacity: animation,
-                                            child: child,
-                                          ),
-                                          transitionDuration:
-                                              const Duration(milliseconds: 500),
-                                        ),
-                                      );
-                                    },
-                                    child: const Tooltip(
-                                      message: 'Toca para ver animación',
-                                      child: CoParentingLogo(size: 170, showGlow: true),
-                                    ),
-                                  )
-                                : (data['image'] != null
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(24),
-                                        child: Image.asset(
-                                          data['image'] as String,
-                                          height: 260,
-                                          width: 260,
-                                          fit: BoxFit.contain,
-                                          filterQuality: FilterQuality.high,
-                                        ),
-                                      )
-                                    : Icon(
-                                        data['icon'] as IconData,
-                                        size: 110,
-                                        color: data['iconColor'] as Color,
-                                      )),
-                          ),
-                        ),
-                        const SizedBox(height: 48),
-
-                        // Título
-                        Text(
-                          data['title'] as String,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.display(
-                            fontSize: AppTypography.headline28,
-                            height: 1.2,
-                            color: theme.colorScheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Descripción
-                        Text(
-                          data['description'] as String,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.body16,
-                            color: theme.colorScheme.onSurfaceVariant,
-                            height: 1.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            // Indicadores y Botón
-            Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                children: [
-                  // Dot Indicators
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      _onboardingData(isDark).length,
-                      (index) => AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        height: 8,
-                        width: _currentPage == index ? 24 : 8,
-                        decoration: BoxDecoration(
-                          color: _currentPage == index
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.primary.withValues(
-                                  alpha: 0.2,
-                                ),
-                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-
-                  // Botón Siguiente / Comenzar
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton(
-                      onPressed: _nextPage,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: theme.colorScheme.onPrimary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            _currentPage == _onboardingData(isDark).length - 1
-                                ? 'Comienza gratis'
-                                : 'Siguiente',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                      if (_currentPage == slides.length - 1)
+                        Center(
+                          child: TextButton(
+                            key: const Key('onboarding-demo-entry'),
+                            style: TextButton.styleFrom(
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: () => startDemo(context),
+                            child: Text(
+                              'Probar sin cuenta',
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.label14,
+                                color: palette.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          const Icon(PhosphorIconsRegular.arrowRight, size: 20),
-                        ],
-                      ),
-                    ),
+                        ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-        ),
+    );
+  }
+}
+
+class _OnboardingSlide {
+  final String title;
+  final String description;
+  final Color glowColor;
+  final Widget visual;
+
+  const _OnboardingSlide({
+    required this.title,
+    required this.description,
+    required this.glowColor,
+    required this.visual,
+  });
+}
+
+class _SlideFeaturePill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color bg;
+  final Color fg;
+
+  const _SlideFeaturePill({
+    required this.icon,
+    required this.label,
+    required this.bg,
+    required this.fg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s8,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: AppRadius.br12,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: fg),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: AppTypography.sans(
+              fontSize: AppTypography.caption12,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
       ),
     );
   }

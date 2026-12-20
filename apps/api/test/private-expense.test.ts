@@ -25,6 +25,7 @@ describe('Gasto privado: sin saldo, sin aviso y sin acceso del otro padre/madre'
       const text: string = typeof q === 'string' ? q : q.text;
       queries.push(text.replace(/\s+/g, ' '));
       const rows = (r: unknown[]) => ({ rows: r, rowCount: r.length }) as any;
+      if (text.includes('select auth_version from users')) return rows([{ auth_version: 0 }]);
       if (text.includes('from family_members') && text.includes('select role')) return rows([{ role: 'coParent' }]);
       if (text.includes('from subscriptions')) {
         return rows([{ status: 'active', entitlements: ['essential_access', 'ai_access'], current_period_ends_at: new Date(Date.now() + 864e5) }]);

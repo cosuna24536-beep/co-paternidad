@@ -94,6 +94,37 @@ class AuthService {
   User? get currentUser => _currentUser;
   String? get activeFamilyId => _activeFamilyId;
 
+  @visibleForTesting
+  void debugSetSession(User? user, String? familyId) {
+    _currentUser = user;
+    _activeFamilyId = familyId;
+  }
+
+  // Modo demo: solo memoria. No toca token, almacenamiento ni servidor.
+  bool _inDemoSession = false;
+  User? _backupUser;
+  String? _backupFamilyId;
+
+  /// Sustituye en memoria usuario/familia por los del demo, guardando los
+  /// reales para restaurarlos en [endDemoSession].
+  void beginDemoSession(User demoUser, String demoFamilyId) {
+    if (_inDemoSession) return;
+    _inDemoSession = true;
+    _backupUser = _currentUser;
+    _backupFamilyId = _activeFamilyId;
+    _currentUser = demoUser;
+    _activeFamilyId = demoFamilyId;
+  }
+
+  void endDemoSession() {
+    if (!_inDemoSession) return;
+    _inDemoSession = false;
+    _currentUser = _backupUser;
+    _activeFamilyId = _backupFamilyId;
+    _backupUser = null;
+    _backupFamilyId = null;
+  }
+
   bool get isGoogleSignInSupported {
     if (kIsWeb) return true;
     switch (defaultTargetPlatform) {
@@ -355,6 +386,7 @@ class AuthService {
   }
 
   Future<void> signOut() async {
+    if (_inDemoSession) return; // el demo nunca cierra una sesion real
     await ApiClient.setToken(null);
     await purchasesService.signOut();
     final prefs = await SharedPreferences.getInstance();

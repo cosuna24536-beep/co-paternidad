@@ -48,6 +48,7 @@ describe('Fase 8: gestión de hijos (PATCH/DELETE) y perfil (GET/PATCH /me, avat
       const params: unknown[] = typeof q === 'string' ? (paramsArg ?? []) : (q.values ?? []);
       queries.push({ text, params });
       const rows = (r: unknown[]) => ({ rows: r, rowCount: r.length }) as any;
+      if (text.includes('select auth_version from users')) return rows([{ auth_version: 0 }]);
 
       if (text === 'begin' || text === 'commit' || text === 'rollback') {
         return rows([]);

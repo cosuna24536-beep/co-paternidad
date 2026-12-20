@@ -8,14 +8,17 @@ import '../utils/money.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../widgets/coach_mark.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
+import '../demo/demo_mode.dart';
 import '../models/expense_logic.dart';
 import '../models/home_summary.dart';
 import '../services/notification_service.dart';
+import '../services/onboarding_service.dart';
 import '../services/pdf_report_service.dart';
 import '../services/family_service.dart';
 import '../services/auth_service.dart';
@@ -32,7 +35,6 @@ import '../widgets/expense_receipt_actions.dart';
 import '../widgets/app_empty_state.dart';
 import '../widgets/child_filter_bar.dart';
 import '../widgets/filter_chips_bar.dart';
-import '../widgets/quick_actions_row.dart';
 import '../widgets/segmented_tabs.dart';
 import '../widgets/receipt_hero.dart';
 import '../widgets/split_donut.dart';
@@ -264,17 +266,25 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     messenger.clearSnackBars();
     showProgressToast(
       context,
-      message: suggested
-          ? 'Sugerencia guardada. Se envía en 5 segundos.'
-          : 'Gasto guardado. Se envía en 5 segundos.',
+      message: DemoMode.instance.active
+          ? (suggested
+              ? 'Sugerencia guardada en el demo.'
+              : 'Gasto guardado en el demo.')
+          : (suggested
+              ? 'Sugerencia guardada. Se envía en 5 segundos.'
+              : 'Gasto guardado. Se envía en 5 segundos.'),
       actionLabel: 'Deshacer',
       onAction: () {
         if (send.cancel()) {
           _sendingDraft = null;
           HapticFeedback.selectionClick();
           messenger.showSnackBar(
-            const SnackBar(
-              content: Text('Envío cancelado. Quedó como borrador.'),
+            SnackBar(
+              content: Text(
+                DemoMode.instance.active
+                    ? 'Gasto cancelado en el demo.'
+                    : 'Envío cancelado. Quedó como borrador.',
+              ),
             ),
           );
         }
@@ -320,11 +330,22 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
     _sendingDraft = null;
     if (ok) {
+      final isFirstExpense =
+          !suggested &&
+          await onboardingService.consumeFirstExpenseCelebration(
+            familyId: familyService.familyId,
+          );
       if (mounted) {
         showSuccessCheck(
           context,
           asset: kExpenseSuccessAnimation,
-          label: suggested ? 'Sugerencia enviada' : 'Gasto registrado',
+          label: isFirstExpense
+              ? '¡Primer gasto registrado!'
+              : (suggested ? 'Sugerencia enviada' : 'Gasto registrado'),
+          badge: isFirstExpense ? 'Primera victoria' : null,
+          subtitle: isFirstExpense
+              ? 'Tu primer gasto compartido ya está en el balance.'
+              : null,
         );
       }
       final familyId = familyService.familyId;
@@ -336,17 +357,21 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       }
       analyticsService.logExpenseCreated(amountMXN: amount);
       HapticFeedback.mediumImpact();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            suggested
-                ? 'Compra sugerida. Le avisamos al otro padre o madre.'
-                : d.isPrivate
-                ? 'Gasto privado registrado. Solo tú lo ves.'
-                : 'Gasto registrado. Ya aparece en el balance.',
+      // En demo ya hubo un toast propio («guardado en el demo»): no se
+      // encola un segundo aviso generico.
+      if (!DemoMode.instance.active) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              suggested
+                  ? 'Compra sugerida. Le avisamos al otro padre o madre.'
+                  : d.isPrivate
+                  ? 'Gasto privado registrado. Solo tú lo ves.'
+                  : 'Gasto registrado. Ya aparece en el balance.',
+            ),
           ),
-        ),
-      );
+        );
+      }
       if (mounted) _loadExpenses();
       if (!d.isPrivate) {
         notificationService.showExpenseNotification(
@@ -371,6 +396,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                   label: 'Ver planes',
                   onPressed: () {
                     if (!mounted) return;
+                    if (DemoMode.instance.gate('paywall')) return;
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const PaywallScreen()),
                     );
@@ -384,6 +410,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   }
 
   void _showReportsDialog(BuildContext context) {
+    // Demo: generar/exportar reporte es accion real; pide crear cuenta.
+    if (DemoMode.instance.gate('report-expenses')) return;
     showDialog<void>(
       context: context,
       builder: (context) {
@@ -688,6 +716,7 @@ ${report['legalNotice']}
   }
 
   Future<void> _exportLegalReportDocument(BuildContext dialogCtx, Map<String, dynamic> report) async {
+    if (DemoMode.instance.gate('export-expenses')) return;
     final expensesList = (report['expenses'] as List<dynamic>? ?? [])
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
@@ -994,6 +1023,8 @@ ${report['legalNotice']}
   }
 
   void _showSettleDialog({String? expenseId, double? amount}) {
+    // Demo: no se liquida ni se simula un pago.
+    if (DemoMode.instance.gate('settle-expense')) return;
     final notesController = TextEditingController(text: 'Transferencia SPEI');
     String? selectedFileName;
     Uint8List? selectedFileBytes;
@@ -1589,8 +1620,12 @@ ${report['legalNotice']}
                           ),
                         ),
                         AppSpacing.v12,
+                        // Una sola direccion neta: si un lado es $0 no se
+                        // muestra (evita "te debe $0.00" junto a "le debes").
                         Row(
+                          key: const Key('expenses_balance_cards'),
                           children: [
+                            if (theyOwe >= 0.005 || iOwe < 0.005)
                             Expanded(
                               child: _buildBalanceCard(
                                 context,
@@ -1604,7 +1639,8 @@ ${report['legalNotice']}
                                 PhosphorIconsRegular.arrowDown,
                               ),
                             ),
-                            AppSpacing.h12,
+                            if (theyOwe >= 0.005 && iOwe >= 0.005) AppSpacing.h12,
+                            if (iOwe >= 0.005)
                             Expanded(
                               child: _buildBalanceCard(
                                 context,
@@ -1656,18 +1692,6 @@ ${report['legalNotice']}
                             final pctO = 100 - pctM;
                             return Container(
                               margin: const EdgeInsets.only(top: AppSpacing.s12),
-                              padding: const EdgeInsets.all(AppSpacing.s12),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? AppTheme.surfaceElevatedDark
-                                    : AppTheme.backgroundLight,
-                                borderRadius: AppRadius.br16,
-                                border: Border.all(
-                                  color: isDark
-                                      ? AppTheme.outlineDark
-                                      : AppTheme.outlineLight,
-                                ),
-                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1744,19 +1768,8 @@ ${report['legalNotice']}
                                     ),
                                   ],
                                   AppSpacing.v8,
-                                  _view == ExpenseView.category
-                                      ? _buildCategoryDonut()
-                                      : SplitDonut(
-                                    centerLabel: '$pctM%',
-                                    segments: [
-                                      DonutSegment('Tú', totalMine, theme.colorScheme.primary),
-                                      DonutSegment(
-                                        otherLabel,
-                                        totalOther,
-                                        isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
-                                      ),
-                                    ],
-                                  ),
+                                  if (_view == ExpenseView.category)
+                                    _buildCategoryDonut(),
                                 ],
                               ),
                             );
@@ -1767,39 +1780,6 @@ ${report['legalNotice']}
                         AppSpacing.v12,
                         Row(
                           children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                onPressed: _loadExpenses,
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(
-                                    color: isDark
-                                        ? AppTheme.outlineDark
-                                        : AppTheme.outlineLight,
-                                  ),
-                                  foregroundColor: isDark
-                                      ? AppTheme.onSurfaceDark
-                                      : AppTheme.onSurfaceLight,
-                                  minimumSize: const Size(44, 48),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: AppRadius.br16,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: AppSpacing.s12,
-                                  ),
-                                ),
-                                child: Text(
-                                  'Consultar Balance',
-                                  style: AppTypography.sans(
-                                    fontSize: AppTypography.label14,
-                                    fontWeight: FontWeight.w600,
-                                    color: isDark
-                                        ? AppTheme.onSurfaceDark
-                                        : AppTheme.onSurfaceLight,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            AppSpacing.h12,
                             Expanded(
                               child: iOwe > 0
                                   ? OutlinedButton(
@@ -1858,96 +1838,9 @@ ${report['legalNotice']}
                       ],
                     ),
                   ),
-                  Container(
-                    margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.s16,
-                      vertical: AppSpacing.s12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppTheme.surfaceElevatedDark : Colors.white,
-                      borderRadius: AppRadius.br16,
-                      border: Border.all(
-                        color: isDark
-                            ? AppTheme.outlineDark
-                            : AppTheme.outlineLight,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'División rápida del gasto:',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
-                              ),
-                            ),
-                            Text(
-                              '$_custodySplitPctA% / ${100 - _custodySplitPctA}%',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [50, 60, 70, 100].map((pct) {
-                            final isActive = _custodySplitPctA == pct;
-                            return Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(right: pct == 100 ? 0 : 8),
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    setState(() => _custodySplitPctA = pct);
-                                  },
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 160),
-                                    padding: const EdgeInsets.symmetric(vertical: 8),
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: isActive
-                                          ? (isDark ? AppTheme.surfaceElevatedDark : AppTheme.primaryLight.withValues(alpha: 0.12))
-                                          : (isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: isActive
-                                            ? (isDark ? AppTheme.primaryDark : AppTheme.primaryLight)
-                                            : (isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight),
-                                        width: isActive ? 1.4 : 1.0,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      '$pct/${100 - pct}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                                        color: isActive
-                                            ? (isDark ? AppTheme.primaryDark : AppTheme.primaryLight)
-                                            : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
-                  ),
                 ]),
                 _tabScroll('gastos-lista', bottomInset, [
-                  if (_children.isNotEmpty)
+                  if (_children.length > 1)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.s16,
@@ -1969,23 +1862,52 @@ ${report['legalNotice']}
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        QuickActionsRow(
-                          actions: [
-                            QuickAction(
-                              icon: PhosphorIconsRegular.plusCircle,
-                              label: 'Agregar gasto',
-                              onTap: _showAddExpenseDialog,
+                        SizedBox(
+                          width: double.infinity,
+                          height: 52,
+                          child: FilledButton.icon(
+                            key: const Key('expenses-add-cta'),
+                            onPressed: _showAddExpenseDialog,
+                            icon: const Icon(PhosphorIconsBold.plus),
+                            label: Text(
+                              'Agregar gasto',
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.body16,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.onColor(
+                                  Theme.of(context).brightness == Brightness.dark
+                                      ? AppTheme.accentDark
+                                      : AppTheme.accentLight,
+                                ),
+                              ),
                             ),
-                            QuickAction(
-                              icon: PhosphorIconsRegular.camera,
-                              label: 'Sugerir compra',
-                              onTap: () => _showAddExpenseDialog(suggestion: true),
+                            style: FilledButton.styleFrom(
+                              backgroundColor:
+                                  Theme.of(context).brightness == Brightness.dark
+                                      ? AppTheme.accentDark
+                                      : AppTheme.accentLight,
+                              foregroundColor: AppTheme.onColor(
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? AppTheme.accentDark
+                                    : AppTheme.accentLight,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: AppRadius.br16,
+                              ),
                             ),
-                            QuickAction(
-                              icon: PhosphorIconsRegular.uploadSimple,
-                              customIcon: AppCustomIconId.comprobante,
-                              label: 'Subir comprobante',
-                              onTap: () async {
+                          ),
+                        ),
+                        AppSpacing.v4,
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          children: [
+                            TextButton(
+                              onPressed: () =>
+                                  _showAddExpenseDialog(suggestion: true),
+                              child: const Text('Sugerir compra'),
+                            ),
+                            TextButton(
+                              onPressed: () async {
                                 final target = await pickExpenseWithoutReceipt(
                                   context,
                                   _expenses,
@@ -1999,11 +1921,10 @@ ${report['legalNotice']}
                                   _loadExpenses();
                                 }
                               },
+                              child: const Text('Subir comprobante'),
                             ),
-                            QuickAction(
-                              icon: PhosphorIconsRegular.handshake,
-                              label: 'Liquidar',
-                              onTap: () {
+                            TextButton(
+                              onPressed: () {
                                 if (iOwe > 0) {
                                   _showSettleDialog(amount: iOwe.toDouble());
                                 } else {
@@ -2014,19 +1935,9 @@ ${report['legalNotice']}
                                   );
                                 }
                               },
+                              child: const Text('Liquidar'),
                             ),
                           ],
-                        ),
-                        AppSpacing.v16,
-                        AppSegmentedTabs<ExpenseTab>(
-                          values: ExpenseTab.values,
-                          value: _tab,
-                          labelOf: (t) => switch (t) {
-                            ExpenseTab.all => 'Todos',
-                            ExpenseTab.pending => 'Pendientes',
-                            ExpenseTab.settled => 'Liquidados',
-                          },
-                          onChanged: (t) => setState(() => _tab = t),
                         ),
                         AppSpacing.v8,
                         FilterChipsBar<ExpenseStatusFilter>(
@@ -2044,7 +1955,10 @@ ${report['legalNotice']}
                         ),
                         AppSpacing.v8,
                         if (_showDraftInList) _buildDraftItem(context),
-                        if (_expenses.isEmpty && _draft == null)
+                        if (CoachMarks.reportEmpty(
+                          CoachMarks.expenses,
+                          _expenses.isEmpty && _draft == null,
+                        ))
                           AppEmptyState(
                             icon: PhosphorIconsRegular.receipt,
                             illustration: AppIllustrations.expenses,
@@ -2052,6 +1966,7 @@ ${report['legalNotice']}
                             message: 'Registren juntos lo que necesita su hijo/a y el reparto queda claro para ambos.',
                             actionLabel: 'Agrega tu primer gasto',
                             onAction: _showAddExpenseDialog,
+                            secondaryAction: true,
                           )
                         else if (_visibleExpenses.isEmpty && !_showDraftInList)
                           AppEmptyState(
@@ -2060,6 +1975,7 @@ ${report['legalNotice']}
                             title: 'Sin gastos con este filtro',
                             message: 'Cambia o limpia los filtros para ver el resto.',
                             actionLabel: 'Limpiar filtros',
+                            secondaryAction: true,
                             onAction: () => setState(() {
                               _tab = ExpenseTab.all;
                               _statusFilter = null;
@@ -2113,7 +2029,9 @@ ${report['legalNotice']}
                                 color: fgColor,
                               ),
                               label: Text(
-                                'Saldar ${fmtMoney(iOwe, 2)} MXN vía SPEI / CoDi',
+                                DemoMode.instance.active
+                                    ? 'Saldar (requiere cuenta)'
+                                    : 'Saldar ${fmtMoney(iOwe, 2)} MXN vía SPEI / CoDi',
                                 style: AppTypography.display(
                                   fontWeight: FontWeight.w700,
                                   fontSize: AppTypography.label14,
@@ -2231,6 +2149,7 @@ ${report['legalNotice']}
                 message: 'Los gastos saldados aparecerán aquí.',
                 actionLabel: 'Actualizar',
                 onAction: _loadExpenses,
+                secondaryAction: true,
               )
             else ...[
               Text(
@@ -3096,6 +3015,7 @@ ${report['legalNotice']}
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () async {
+                      if (DemoMode.instance.gate('receipt-action')) return;
                       close();
                       final ok = isMine
                           ? await attachReceiptToExpense(context, expense)
@@ -3161,6 +3081,7 @@ ${report['legalNotice']}
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () async {
+                          if (DemoMode.instance.gate('review-expense')) return;
                           final reason = await showTextInputDialog(
                             context: c,
                             title: 'Rechazar gasto',
@@ -3190,6 +3111,7 @@ ${report['legalNotice']}
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () async {
+                          if (DemoMode.instance.gate('review-expense')) return;
                           final ok = await familyService.reviewExpense(
                             expenseId,
                             approve: true,

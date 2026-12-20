@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../demo/demo_mode.dart';
+
 /// Servicio de almacenamiento en caché local para disponibilidad fuera de línea (Offline Mode).
 class OfflineCacheService {
   static final OfflineCacheService _instance = OfflineCacheService._internal();
@@ -12,6 +14,7 @@ class OfflineCacheService {
 
   /// Guarda cualquier estructura serializable en caché local con marca de tiempo.
   Future<void> set(String key, dynamic data) async {
+    if (DemoMode.instance.active) return; // demo: nada se persiste
     try {
       final prefs = await SharedPreferences.getInstance();
       final payload = jsonEncode({
@@ -26,6 +29,7 @@ class OfflineCacheService {
 
   /// Recupera los datos de la caché local junto con su antigüedad.
   Future<CachedResult?> get(String key) async {
+    if (DemoMode.instance.active) return null;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString('$_prefix$key');
@@ -49,12 +53,14 @@ class OfflineCacheService {
 
   /// Elimina una clave de la caché.
   Future<void> remove(String key) async {
+    if (DemoMode.instance.active) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('$_prefix$key');
   }
 
   /// Limpia toda la caché de la aplicación (por ejemplo, al cerrar sesión).
   Future<void> clearAll() async {
+    if (DemoMode.instance.active) return;
     final prefs = await SharedPreferences.getInstance();
     final keys = prefs.getKeys().where((k) => k.startsWith(_prefix)).toList();
     for (final k in keys) {
@@ -70,6 +76,7 @@ class OfflineCacheService {
     required String action,
     required Map<String, dynamic> payload,
   }) async {
+    if (DemoMode.instance.active) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_queueKey);
@@ -91,6 +98,7 @@ class OfflineCacheService {
 
   /// Lista de mutaciones pendientes por sincronizar
   Future<List<Map<String, dynamic>>> getPendingMutations() async {
+    if (DemoMode.instance.active) return [];
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_queueKey);
@@ -105,6 +113,7 @@ class OfflineCacheService {
   Future<int> processOfflineQueue(
     Future<bool> Function(String action, Map<String, dynamic> payload) dispatcher,
   ) async {
+    if (DemoMode.instance.active) return 0;
     final mutations = await getPendingMutations();
     if (mutations.isEmpty) return 0;
 

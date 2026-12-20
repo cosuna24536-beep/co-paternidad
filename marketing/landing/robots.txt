@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /join
+
+Sitemap: https://coparentingmx.caalisolutions.com/sitemap.xml

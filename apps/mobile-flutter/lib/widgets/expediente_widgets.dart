@@ -1179,7 +1179,7 @@ class _HistoryRow extends StatelessWidget {
 
 // ── Resumen de hoy (anillo) + categorias ────────────────────────────────────
 
-class DailySummaryCard extends StatelessWidget {
+class DailySummaryCard extends StatefulWidget {
   final DailySummary summary;
   final String? childName;
   final void Function(DailyCategory) onCategory;
@@ -1191,6 +1191,19 @@ class DailySummaryCard extends StatelessWidget {
     required this.onCategory,
     required this.onMilestone,
   });
+
+  @override
+  State<DailySummaryCard> createState() => _DailySummaryCardState();
+}
+
+class _DailySummaryCardState extends State<DailySummaryCard> {
+  // Colapsada por defecto: un renglon; se expande para registrar categorias.
+  bool _open = false;
+
+  DailySummary get summary => widget.summary;
+  String? get childName => widget.childName;
+  void Function(DailyCategory) get onCategory => widget.onCategory;
+  VoidCallback get onMilestone => widget.onMilestone;
 
   @override
   Widget build(BuildContext context) {
@@ -1236,8 +1249,20 @@ class DailySummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
+              IconButton(
+                key: const Key('daily-summary-toggle'),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                tooltip: _open ? 'Ocultar categorías' : 'Registrar categorías',
+                icon: Icon(
+                  _open
+                      ? PhosphorIconsRegular.caretUp
+                      : PhosphorIconsRegular.caretDown,
+                ),
+                onPressed: () => setState(() => _open = !_open),
+              ),
             ],
           ),
+          if (_open) ...[
           AppSpacing.v16,
           Wrap(
             spacing: AppSpacing.s8,
@@ -1276,6 +1301,7 @@ class DailySummaryCard extends StatelessWidget {
               ),
             ],
           ),
+          ],
         ],
       ),
     );

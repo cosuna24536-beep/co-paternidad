@@ -6,12 +6,11 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/family_service.dart';
-import '../services/theme_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_feedback.dart';
-import '../widgets/expediente_widgets.dart';
 import '../widgets/touchable_scale.dart';
 import '../widgets/app_motion.dart';
+import '../widgets/coach_mark.dart';
 import '../widgets/shimmer_loader.dart';
 import 'paywall_screen.dart';
 
@@ -25,6 +24,7 @@ class AiChatScreen extends StatefulWidget {
 
 class _AiChatScreenState extends State<AiChatScreen> {
   final TextEditingController _messageController = TextEditingController();
+  final GlobalKey _inputKey = GlobalKey(debugLabel: 'coach-ai-input');
   final ScrollController _scrollController = ScrollController();
   bool _isTyping = false;
   int? _remainingTrialCalls;
@@ -56,40 +56,6 @@ class _AiChatScreenState extends State<AiChatScreen> {
       '¿Podrías ayudarme a redactar un mensaje para coordinar una actividad escolar importante?',
     ),
   ];
-  static const _healthShortcuts = [
-    ('Registrar síntoma', 'symptom', PhosphorIconsRegular.thermometer),
-    ('Registrar cita', 'appointment', PhosphorIconsRegular.calendarCheck),
-    ('Registrar medicamento', 'medication', PhosphorIconsRegular.pill),
-  ];
-
-  Future<void> _registerHealth(String kind) async {
-    final children = await familyService.fetchChildren();
-    if (!mounted) return;
-    if (children.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Agrega a tu hijo/a en Ajustes de Familia para registrar su salud.',
-          ),
-        ),
-      );
-      return;
-    }
-    final bool ok;
-    if (kind == 'symptom') {
-      ok = await showSymptomSheet(context, children: children);
-    } else if (kind == 'appointment') {
-      ok = await showAppointmentSheet(context, children: children);
-    } else {
-      ok = await showMedicationSheet(context, children: children);
-    }
-    if (ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Guardado en el expediente de salud.')),
-      );
-    }
-  }
-
   static const _privacyPolicyUrl =
       'https://coparentingmx-legal.web.app/legal/privacy.html';
 
@@ -100,6 +66,16 @@ class _AiChatScreenState extends State<AiChatScreen> {
       _messageController.text = widget.initialDraft!;
     }
     _loadAiStatus();
+    // Coach mark de primera visita (una sola vez).
+    Future<void>.delayed(const Duration(milliseconds: 700), () {
+      if (!mounted) return;
+      CoachMarks.maybeShow(
+        context,
+        section: CoachMarks.ai,
+        message: 'Escribe aquí lo que quieres decir y te ayudo a decirlo con calma.',
+        targetKey: _inputKey,
+      );
+    });
   }
 
   @override
@@ -567,17 +543,6 @@ class _AiChatScreenState extends State<AiChatScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            icon: Icon(
-              isDark ? PhosphorIconsRegular.sun : PhosphorIconsRegular.moon,
-              color: isDark ? Colors.amber : AppTheme.onSurfaceVariantLight,
-            ),
-            tooltip: 'Cambiar tema claro/oscuro',
-            onPressed: () {
-              HapticFeedback.lightImpact();
-              themeService.toggleTheme();
-            },
-          ),
           if (_messages.length > 1)
             IconButton(
               icon: Icon(
@@ -606,96 +571,6 @@ class _AiChatScreenState extends State<AiChatScreen> {
       ),
       body: Column(
         children: [
-          if (!_isUnlimited)
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: (_remainingTrialCalls ?? 0) > 2
-                    ? (isDark
-                          ? AppTheme.primaryLight.withValues(alpha: 0.35)
-                          : AppTheme.primaryLight.withValues(alpha: 0.12))
-                    : (isDark
-                          ? AppTheme.tertiaryDark.withValues(alpha: 0.35)
-                          : AppTheme.tertiaryLight.withValues(alpha: 0.14)),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    PhosphorIconsRegular.sparkle,
-                    size: 15,
-                    color: (_remainingTrialCalls ?? 0) > 2
-                        ? (isDark
-                              ? AppTheme.primaryDark
-                              : AppTheme.primaryLight)
-                        : (isDark
-                              ? AppTheme.tertiaryDark
-                              : AppTheme.tertiaryLight),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _hasAiAccess
-                          ? '${_aiPlan == 'plus' && _maxAiCalls == 10
-                                ? 'Prueba Plus'
-                                : _aiPlan == 'plus'
-                                ? 'Plus'
-                                : 'Esencial'}: ${_remainingTrialCalls ?? 0} de ${_maxAiCalls > 0 ? _maxAiCalls : (_aiPlan == 'plus' ? 40 : 10)} consultas disponibles'
-                          : _aiPlan == 'free'
-                          ? 'La IA está incluida en Esencial y Plus'
-                          : 'Alcanzaste el límite de IA de tu plan',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: (_remainingTrialCalls ?? 0) > 2
-                            ? (isDark
-                                  ? AppTheme.primaryDark
-                                  : AppTheme.primaryLight)
-                            : (isDark
-                                  ? AppTheme.tertiaryDark
-                                  : AppTheme.tertiaryLight),
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () async {
-                      final sub = await familyService.fetchSubscription();
-                      if (!context.mounted) return;
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => PaywallScreen(subscription: sub),
-                        ),
-                      );
-                    },
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 44),
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 8,
-                          ),
-                          child: Text(
-                            'Ver planes',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppTheme.primaryDark
-                                  : AppTheme.primaryLight,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           Expanded(
             child: ListView.builder(
               controller: _scrollController,
@@ -715,6 +590,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       msg['content'] as String,
                       msg['time'] as String,
                       isUser,
+                      showActions: index > 0,
                     ),
                     if (eventProposal != null)
                       _buildEventProposalCard(eventProposal),
@@ -765,39 +641,67 @@ class _AiChatScreenState extends State<AiChatScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (!_isUnlimited)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+                      child: Row(
+                        key: const Key('ai-quota-line'),
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _hasAiAccess
+                                  ? '${_aiPlan == 'plus' && _maxAiCalls == 10 ? 'Prueba Plus' : _aiPlan == 'plus' ? 'Plus' : 'Esencial'}: ${_remainingTrialCalls ?? 0} de ${_maxAiCalls > 0 ? _maxAiCalls : (_aiPlan == 'plus' ? 40 : 10)} consultas'
+                                  : _aiPlan == 'free'
+                                  ? 'La IA está incluida en Esencial y Plus'
+                                  : 'Alcanzaste el límite de IA de tu plan',
+                              style: AppTypography.sans(
+                                fontSize: AppTypography.caption12,
+                                color: (_remainingTrialCalls ?? 0) > 2
+                                    ? (isDark
+                                          ? AppTheme.onSurfaceVariantDark
+                                          : AppTheme.onSurfaceVariantLight)
+                                    : (isDark
+                                          ? AppTheme.tertiaryDark
+                                          : AppTheme.tertiaryLight),
+                              ),
+                            ),
+                          ),
+                          if (!_hasAiAccess || (_remainingTrialCalls ?? 0) <= 2)
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                minimumSize: const Size(48, 48),
+                              ),
+                              onPressed: () async {
+                                final sub = await familyService
+                                    .fetchSubscription();
+                                if (!context.mounted) return;
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        PaywallScreen(subscription: sub),
+                                  ),
+                                );
+                              },
+                              child: const Text('Ver planes'),
+                            ),
+                        ],
+                      ),
+                    ),
                   if (_messages.length <= 1) ...[
                     SizedBox(
                       height: (48 * textScale).clamp(48.0, 60.0),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(vertical: 4),
-                        itemCount:
-                            _quickSuggestions.length + _healthShortcuts.length,
+                        itemCount: _quickSuggestions.length,
                         separatorBuilder: (ctx, idx) =>
                             const SizedBox(width: 8),
                         itemBuilder: (_, i) => StaggeredEntry(
                           index: i,
                           child: Builder(
                             builder: (_) {
-                              if (i < _healthShortcuts.length) {
-                                final (label, kind, icon) = _healthShortcuts[i];
-                                return ActionChip(
-                                  avatar: Icon(icon, size: 18),
-                                  label: Text(
-                                    label,
-                                    style: const TextStyle(fontSize: 12),
-                                  ),
-                                  materialTapTargetSize:
-                                      MaterialTapTargetSize.padded,
-                                  onPressed: () {
-                                    HapticFeedback.selectionClick();
-                                    _registerHealth(kind);
-                                  },
-                                );
-                              }
                               final (label, prompt) =
-                                  _quickSuggestions[i -
-                                      _healthShortcuts.length];
+                                  _quickSuggestions[i];
                               return ActionChip(
                                 label: Text(
                                   label,
@@ -839,10 +743,11 @@ class _AiChatScreenState extends State<AiChatScreen> {
                     children: [
                       Expanded(
                         child: TextField(
+                          key: _inputKey,
                           controller: _messageController,
                           style: TextStyle(color: theme.colorScheme.onSurface),
                           decoration: InputDecoration(
-                            hintText: 'Escribe un mensaje para neutralizar…',
+                            hintText: 'Escribe el mensaje que quieres redactar…',
                             hintStyle: TextStyle(
                               color: isDark
                                   ? AppTheme.onSurfaceVariantDark
@@ -867,19 +772,29 @@ class _AiChatScreenState extends State<AiChatScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      TouchableScale(
-                        onTap: _sendMessage,
-                        scaleDown: 0.88,
-                        semanticLabel: 'Enviar mensaje al asistente',
-                        child: CircleAvatar(
-                          backgroundColor: theme.colorScheme.primary,
-                          radius: 22,
-                          child: Icon(
-                            PhosphorIconsRegular.paperPlaneRight,
-                            color: theme.colorScheme.onPrimary,
-                            size: 20,
-                          ),
-                        ),
+                      ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: _messageController,
+                        builder: (_, value, _) {
+                          final empty = value.text.trim().isEmpty;
+                          return Opacity(
+                            opacity: empty ? 0.45 : 1,
+                            child: TouchableScale(
+                              onTap: _sendMessage,
+                              scaleDown: 0.88,
+                              semanticLabel: 'Enviar mensaje al asistente',
+                              child: CircleAvatar(
+                                key: const Key('ai-send-button'),
+                                backgroundColor: theme.colorScheme.primary,
+                                radius: 24,
+                                child: Icon(
+                                  PhosphorIconsRegular.paperPlaneRight,
+                                  color: theme.colorScheme.onPrimary,
+                                  size: 22,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -991,7 +906,12 @@ class _AiChatScreenState extends State<AiChatScreen> {
     );
   }
 
-  Widget _buildChatBubble(String text, String time, bool isUser) {
+  Widget _buildChatBubble(
+    String text,
+    String time,
+    bool isUser, {
+    bool showActions = true,
+  }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -1087,7 +1007,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                   ? MainAxisAlignment.end
                   : MainAxisAlignment.start,
               children: [
-                if (!isUser) ...[
+                if (!isUser && showActions) ...[
                   TouchableScale(
                     onTap: () {
                       HapticFeedback.lightImpact();

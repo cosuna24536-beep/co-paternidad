@@ -302,6 +302,38 @@ void main() {
           expect(xml.contains(attr), isFalse, reason: '$path contiene $attr');
         }
       }
+
+      // Código Kotlin propio sin APIs obsoletas de borde a borde (ignorando
+      // comentarios de una línea donde se documenta el comportamiento del motor).
+      final ownCode = kt
+          .split('\n')
+          .where((line) => !line.trimLeft().startsWith('//'))
+          .join('\n');
+      for (final api in [
+        'setStatusBarColor(',
+        'setNavigationBarColor(',
+        'setSystemUiVisibility(',
+        'SYSTEM_UI_FLAG',
+      ]) {
+        expect(ownCode, isNot(contains(api)), reason: 'MainActivity usa $api');
+      }
+
+      // Manifiesto propio sin atributos obsoletos ni opt-out de edge-to-edge.
+      final manifest = File(
+        'android/app/src/main/AndroidManifest.xml',
+      ).readAsStringSync();
+      for (final attr in [
+        'windowOptOutEdgeToEdgeEnforcement',
+        'fitsSystemWindows',
+        'windowTranslucentStatus',
+        'windowTranslucentNavigation',
+      ]) {
+        expect(
+          manifest,
+          isNot(contains(attr)),
+          reason: 'AndroidManifest.xml propio contiene $attr',
+        );
+      }
     });
   });
 }

@@ -49,9 +49,18 @@ class QuickActionsSheet extends StatelessWidget {
     final accent = AppTheme.of(context).accent;
     final outline = isDark ? AppTheme.outlineDark : AppTheme.outlineLight;
 
-    Widget option(MainQuickAction action, IconData icon, String label) =>
+    final softPrimary =
+        isDark ? AppTheme.primarySoftDark : AppTheme.primarySoftLight;
+
+    Widget option(
+      MainQuickAction action,
+      IconData icon,
+      String label, {
+      bool featured = false,
+    }) =>
         ListTile(
           minTileHeight: 64,
+          tileColor: featured ? softPrimary : null,
           shape: RoundedRectangleBorder(borderRadius: AppRadius.br24),
           leading: CircleAvatar(
             radius: 22,
@@ -107,6 +116,7 @@ class QuickActionsSheet extends StatelessWidget {
                       MainQuickAction.expense,
                       PhosphorIconsRegular.receipt,
                       'Registrar gasto',
+                      featured: true,
                     ),
                     option(
                       MainQuickAction.event,

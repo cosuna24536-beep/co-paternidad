@@ -4,8 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'dart:async';
+
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import '../services/onboarding_service.dart';
 import '../services/play_services.dart';
 import '../services/analytics_service.dart';
 import '../services/deep_link_service.dart';
@@ -207,6 +210,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
   Future<void> _shareViaWhatsApp(String code) async {
     HapticFeedback.lightImpact();
     analyticsService.logInviteShared(method: 'whatsapp');
+    unawaited(
+      onboardingService.markInviteSent(familyId: familyService.familyId),
+    );
     final message = DeepLinkService.buildInviteMessage(code);
 
     final whatsappUrl = Uri.parse('whatsapp://send?text=${Uri.encodeComponent(message)}');
@@ -586,17 +592,6 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Center(
-          child: TextButton.icon(
-            style: TextButton.styleFrom(
-              minimumSize: const Size(44, 48),
-            ),
-            icon: const Icon(PhosphorIconsRegular.clipboardText, size: 18),
-            label: const Text('Pegar código o enlace del portapapeles'),
-            onPressed: _pasteFromClipboard,
-          ),
-        ),
-        const SizedBox(height: 8),
         Text(
           'Pídele a tu co-padre o tutor que te comparta su enlace directo o código de invitación desde la app.',
           textAlign: TextAlign.center,
@@ -717,23 +712,43 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         ),
         const SizedBox(height: 24),
 
-        // Botón WhatsApp destacado (único botón primario)
-        ElevatedButton.icon(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF25D366),
-            foregroundColor: Colors.white,
+        // CTA dominante: continuar (acento del tema)
+        SizedBox(
+          height: 52,
+          child: ElevatedButton(
+            key: const Key('family-success-continue'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isDark ? AppTheme.accentDark : AppTheme.accentLight,
+              foregroundColor: AppTheme.onColor(
+                isDark ? AppTheme.accentDark : AppTheme.accentLight,
+              ),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+              elevation: 0,
+            ),
+            onPressed: _finishAndGoToApp,
+            child: Text(
+              'Continuar',
+              style: AppTypography.sans(
+                fontWeight: FontWeight.w700,
+                fontSize: AppTypography.body16,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Compartir: secundario
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size(double.infinity, 48),
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
             shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-            elevation: 0,
           ),
           icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 20),
           label: Text(
-            'Invitar por WhatsApp (Enlace + Código)',
+            'Compartir invitación',
             style: AppTypography.sans(
-              fontWeight: FontWeight.w700,
-              fontSize: AppTypography.body16,
-              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: AppTypography.label14,
             ),
           ),
           onPressed: () => _shareViaWhatsApp(code),
@@ -756,6 +771,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           label: const Text('Copiar Enlace Directo (Un Toque)'),
           onPressed: () async {
             analyticsService.logInviteShared(method: 'direct_link');
+            unawaited(
+              onboardingService.markInviteSent(familyId: familyService.familyId),
+            );
             final directUrl = DeepLinkService.getDirectJoinUrl(code);
             await Clipboard.setData(ClipboardData(text: directUrl));
             HapticFeedback.lightImpact();
@@ -777,44 +795,6 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           },
         ),
         const SizedBox(height: 12),
-
-        // Botón Copiar Código
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-          ),
-          icon: const Icon(PhosphorIconsRegular.copy, size: 18),
-          label: const Text('Copiar Solo Código'),
-          onPressed: () async {
-            analyticsService.logInviteShared(method: 'manual_code');
-            await Clipboard.setData(ClipboardData(text: code));
-            HapticFeedback.lightImpact();
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('¡Código copiado al portapapeles!'),
-                  behavior: SnackBarBehavior.floating,
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            }
-          },
-        ),
-        const SizedBox(height: 24),
-
-        // Entrar a la app
-        TextButton(
-          onPressed: _finishAndGoToApp,
-          child: Text(
-            'Continuar al Inicio',
-            style: AppTypography.sans(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-              color: AppTheme.primaryLight,
-            ),
-          ),
-        ),
       ],
     );
   }

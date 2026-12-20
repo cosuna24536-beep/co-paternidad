@@ -82,6 +82,10 @@ void main() {
     testWidgets('modos con frase explicativa y chip de tono en vivo', (tester) async {
       final c = TextEditingController();
       await tester.pumpWidget(host(c));
+      // Colapsado: solo un control de tono visible.
+      expect(find.text('Directo'), findsNothing);
+      await tester.tap(find.byKey(const Key('biff-tone-toggle')));
+      await tester.pump();
       for (final m in ['BIFF', 'Directo', 'Cordial', 'Firme']) {
         expect(find.text(m), findsOneWidget);
       }

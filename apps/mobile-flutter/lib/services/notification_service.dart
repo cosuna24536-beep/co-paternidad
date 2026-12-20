@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import '../demo/demo_mode.dart';
 import '../main.dart';
 import '../models/subscription.dart';
 import '../widgets/device_approval_dialog.dart';
@@ -16,7 +17,11 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 /// Texto del aviso de gasto, en segunda persona cuando es propio.
-String expenseNotificationBody(String paidBy, String description, double amount) {
+String expenseNotificationBody(
+  String paidBy,
+  String description,
+  double amount,
+) {
   final verb = paidBy == 'Tú' ? 'registraste' : 'registró';
   return '$paidBy $verb: $description por \$${amount.toStringAsFixed(2)} MXN';
 }
@@ -53,8 +58,9 @@ class NotificationService {
     try {
       tzdata.initializeTimeZones();
 
-      const androidInitSettings =
-          AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidInitSettings = AndroidInitializationSettings(
+        '@mipmap/ic_launcher',
+      );
       const darwinInitSettings = DarwinInitializationSettings(
         requestAlertPermission: true,
         requestBadgePermission: true,
@@ -71,7 +77,8 @@ class NotificationService {
         settings: initSettings,
         onDidReceiveNotificationResponse: (response) {
           debugPrint('Notificación tocada: ${response.payload}');
-          if (response.payload != null && response.payload!.contains('DEVICE_AUTH_CHALLENGE')) {
+          if (response.payload != null &&
+              response.payload!.contains('DEVICE_AUTH_CHALLENGE')) {
             try {
               final data = jsonDecode(response.payload!);
               if (data is Map<String, dynamic>) {
@@ -85,7 +92,8 @@ class NotificationService {
       // Crear canal en Android
       final androidPlatform = _notificationsPlugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>();
+            AndroidFlutterLocalNotificationsPlugin
+          >();
 
       if (androidPlatform != null) {
         const androidChannel = AndroidNotificationChannel(
@@ -104,13 +112,11 @@ class NotificationService {
       }
 
       // Configurar Firebase Cloud Messaging
-      await _fcm.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
+      await _fcm.requestPermission(alert: true, badge: true, sound: true);
 
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      FirebaseMessaging.onBackgroundMessage(
+        _firebaseMessagingBackgroundHandler,
+      );
 
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         debugPrint('[FCM] Mensaje recibido en primer plano: ${message.data}');
@@ -120,7 +126,8 @@ class NotificationService {
           handleDeviceChallengePayload(message.data);
           showNotification(
             title: '¿Eres tú iniciando sesión?',
-            body: 'Confirma el intento de acceso desde ${message.data['deviceName'] ?? 'un nuevo dispositivo'}.',
+            body:
+                'Confirma el intento de acceso desde ${message.data['deviceName'] ?? 'un nuevo dispositivo'}.',
             payload: jsonEncode(message.data),
           );
           return;
@@ -154,7 +161,8 @@ class NotificationService {
     try {
       final challengeId = data['challengeId']?.toString();
       final challengeCode = data['challengeCode']?.toString();
-      final deviceName = data['deviceName']?.toString() ?? 'Dispositivo desconocido';
+      final deviceName =
+          data['deviceName']?.toString() ?? 'Dispositivo desconocido';
       final platform = data['platform']?.toString();
 
       if (challengeId == null || challengeCode == null) return;
@@ -214,6 +222,8 @@ class NotificationService {
     String? payload,
     int? id,
   }) async {
+    // Demo: nunca se muestran notificaciones reales.
+    if (DemoMode.instance.active) return;
     if (!_isInitialized) await init();
 
     try {
@@ -266,7 +276,9 @@ class NotificationService {
     required String date,
     String? location,
   }) async {
-    final locStr = location != null && location.isNotEmpty ? ' en $location' : '';
+    final locStr = location != null && location.isNotEmpty
+        ? ' en $location'
+        : '';
     await showNotification(
       title: 'Nuevo evento en calendario',
       body: '$title programado para el $date$locStr',
@@ -299,6 +311,7 @@ class NotificationService {
   /// Programa un recordatorio semanal (lunes 9 am hora de México).
   /// Llamar después de init(); usa ID fijo para que re-agendar reemplace el anterior.
   Future<void> scheduleWeeklyReminder() async {
+    if (DemoMode.instance.active) return;
     if (!_isInitialized) await init();
 
     try {
@@ -378,7 +391,8 @@ class NotificationService {
       await _notificationsPlugin.zonedSchedule(
         id: _trialReminderId,
         title: 'Tu prueba gratis termina en 2 días',
-        body: 'El cobro llega el Día 7. Puedes cancelar antes desde Google Play.',
+        body:
+            'El cobro llega el Día 7. Puedes cancelar antes desde Google Play.',
         scheduledDate: when,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
@@ -405,7 +419,8 @@ class NotificationService {
   }
 
   static const int _custodyReminderId = 1002;
-  static const String _keyCustodyReminderEnabled = 'coparentingmx.notifications.custody_reminder_enabled';
+  static const String _keyCustodyReminderEnabled =
+      'coparentingmx.notifications.custody_reminder_enabled';
 
   Future<bool> isCustodyReminderEnabled() async {
     final prefs = await SharedPreferences.getInstance();
@@ -425,6 +440,7 @@ class NotificationService {
   /// Programa un recordatorio de cambio de custodia:
   /// Se ejecuta cada domingo a las 18:00 (hora de México) anticipando el inicio del régimen semanal.
   Future<void> scheduleCustodyChangeReminder({String? nextTurnMessage}) async {
+    if (DemoMode.instance.active) return;
     if (!_isInitialized) await init();
 
     try {
@@ -455,7 +471,9 @@ class NotificationService {
         icon: '@mipmap/ic_launcher',
       );
 
-      final body = nextTurnMessage ?? 'Revisa el calendario para coordinar los traslados y el régimen de la semana.';
+      final body =
+          nextTurnMessage ??
+          'Revisa el calendario para coordinar los traslados y el régimen de la semana.';
 
       await _notificationsPlugin.zonedSchedule(
         id: _custodyReminderId,
@@ -474,9 +492,13 @@ class NotificationService {
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
         payload: 'calendar',
       );
-      debugPrint('[Notifications] Recordatorio de custodia agendado para: $nextSunday');
+      debugPrint(
+        '[Notifications] Recordatorio de custodia agendado para: $nextSunday',
+      );
     } catch (e) {
-      debugPrint('[Notifications] Error agendando recordatorio de custodia: $e');
+      debugPrint(
+        '[Notifications] Error agendando recordatorio de custodia: $e',
+      );
     }
   }
 

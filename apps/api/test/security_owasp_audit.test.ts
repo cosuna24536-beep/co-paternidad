@@ -21,6 +21,7 @@ describe('OWASP API Security Top 10 - Auditoría Defensiva Automatizada', () => 
     // Mockear pool.query para pruebas aisladas sin requerir BD activa
     vi.spyOn(pool, 'query').mockImplementation(async (queryText: any) => {
       const text = typeof queryText === 'string' ? queryText : queryText.text || '';
+      if (text.includes('select auth_version from users')) return { rows: [{ auth_version: 0 }], rowCount: 1 } as any;
       if (text.includes('select 1')) {
         return { rows: [{ '?column?': 1 }], rowCount: 1 } as any;
       }
@@ -166,6 +167,7 @@ describe('OWASP API Security Top 10 - Auditoría Defensiva Automatizada', () => 
     // Mockear pertenencia activa y retorno de hijos/suscripción con tipos mixtos (string y Date)
     vi.spyOn(pool, 'query').mockImplementation(async (queryText: any) => {
       const text = typeof queryText === 'string' ? queryText : queryText.text || '';
+      if (text.includes('select auth_version from users')) return { rows: [{ auth_version: 0 }], rowCount: 1 } as any;
       if (text.includes('family_members')) {
         return { rows: [{ role: 'payer' }], rowCount: 1 } as any;
       }

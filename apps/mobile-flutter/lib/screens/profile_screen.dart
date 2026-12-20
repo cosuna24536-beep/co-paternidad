@@ -16,6 +16,7 @@ import '../widgets/family_avatar.dart';
 import '../widgets/logout_confirmation_dialog.dart';
 import '../widgets/pin_auth_dialog.dart';
 import 'login_screen.dart';
+import 'onboarding_screen.dart';
 import 'trusted_devices_screen.dart';
 
 /// Ajustes estrictamente personales: foto, tema, seguridad de acceso y
@@ -173,9 +174,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (updated == true && mounted) {
       setState(() {});
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Perfil actualizado')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Perfil actualizado')));
     }
   }
 
@@ -260,9 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mi Perfil'),
-      ),
+      appBar: AppBar(title: const Text('Mi Perfil')),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16,
@@ -273,384 +272,435 @@ class _ProfileScreenState extends State<ProfileScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-              borderRadius: AppRadius.br24,
-              border: Border.all(
-                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+                borderRadius: AppRadius.br24,
+                border: Border.all(
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                ),
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    FamilyAvatar(
-                      variant: FamilyAvatarVariant.resolveAdult(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      FamilyAvatar(
+                        variant: FamilyAvatarVariant.resolveAdult(
+                          avatarId: user?.avatarId,
+                          seed: user?.id ?? user?.email ?? initial,
+                        ),
+                        radius: 28,
+                        photoUrl: user?.photoUrl,
                         avatarId: user?.avatarId,
-                        seed: user?.id ?? user?.email ?? initial,
+                        displayName: user?.displayName,
                       ),
-                      radius: 28,
-                      photoUrl: user?.photoUrl,
-                      avatarId: user?.avatarId,
-                      displayName: user?.displayName,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user?.displayName ?? 'Usuario',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            user?.email ?? '',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: isDark
-                                  ? AppTheme.onSurfaceVariantDark
-                                  : AppTheme.onSurfaceVariantLight,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(double.infinity, 44),
-                    shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
-                  ),
-                  onPressed: _openEditProfileSheet,
-                  icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 18),
-                  label: const Text('Editar perfil'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Seguridad y Acceso',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: AppRadius.br16,
-            ),
-            child: Column(
-              children: [
-                SwitchListTile(
-                  secondary: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryLight.withValues(alpha: 0.12),
-                      borderRadius: AppRadius.br12,
-                    ),
-                    child: Icon(
-                      PhosphorIconsRegular.fingerprint,
-                      color: AppTheme.primaryLight,
-                    ),
-                  ),
-                  title: const Text(
-                    'Acceso biométrico',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    _canBiometrics
-                        ? 'Iniciar sesión rápido con huella o reconocimiento facial'
-                        : 'No disponible en el hardware de este equipo',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  value: _canBiometrics && _biometricEnabled,
-                  onChanged: _canBiometrics
-                      ? (val) => _toggleBiometrics(val)
-                      : null,
-                ),
-                const Divider(height: 1, indent: 64),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0D9488).withValues(alpha: 0.12),
-                      borderRadius: AppRadius.br12,
-                    ),
-                    child: const Icon(
-                      PhosphorIconsRegular.key,
-                      color: Color(0xFF0D9488),
-                    ),
-                  ),
-                  title: const Text(
-                    'PIN de 4 dígitos',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: Text(
-                    _hasPin
-                        ? 'PIN configurado y activo como acceso rápido'
-                        : 'Configura un PIN alternativo si no usas biometría',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      TextButton(
-                        onPressed: _setupOrChangePin,
-                        child: Text(_hasPin ? 'Cambiar' : 'Configurar'),
-                      ),
-                      if (_hasPin)
-                        IconButton(
-                          icon: const Icon(
-                            PhosphorIconsRegular.trash,
-                            color: AppTheme.errorColor,
-                            size: 20,
-                          ),
-                          tooltip: 'Eliminar PIN',
-                          onPressed: _removePin,
-                        ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1, indent: 64),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryLight.withValues(alpha: 0.12),
-                      borderRadius: AppRadius.br12,
-                    ),
-                    child: Icon(
-                      PhosphorIconsRegular.key,
-                      color: AppTheme.primaryLight,
-                    ),
-                  ),
-                  title: const Text(
-                    'Cambiar contraseña',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: const Text(
-                    'Actualiza tu clave de acceso en este dispositivo',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(PhosphorIconsRegular.caretRight),
-                  onTap: () async {
-                    final updated = await ChangePasswordDialog.show(context);
-                    if (updated == true && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Contraseña actualizada correctamente'),
-                          backgroundColor: AppTheme.secondaryLight,
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    }
-                  },
-                ),
-                const Divider(height: 1, indent: 64),
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
-                      borderRadius: AppRadius.br12,
-                    ),
-                    child: const Icon(
-                      PhosphorIconsRegular.devices,
-                      color: Color(0xFF8B5CF6),
-                    ),
-                  ),
-                  title: const Text(
-                    'Dispositivos de confianza',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: const Text(
-                    'Administra qué teléfonos o equipos pueden entrar a tu cuenta',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  trailing: const Icon(PhosphorIconsRegular.caretRight),
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const TrustedDevicesScreen(),
-                      ),
-                    );
-                  },
-                ),
-                const Divider(height: 1, indent: 64),
-                SwitchListTile(
-                  secondary: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEA580C).withValues(alpha: 0.12),
-                      borderRadius: AppRadius.br12,
-                    ),
-                    child: const Icon(
-                      PhosphorIconsRegular.calendar,
-                      color: Color(0xFFEA580C),
-                    ),
-                  ),
-                  title: const Text(
-                    'Recordatorio de cambio de custodia',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: const Text(
-                    'Aviso semanal (domingos 6:00 PM) para coordinar el turno de la semana',
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  value: _custodyReminderEnabled,
-                  onChanged: (val) => _toggleCustodyReminder(val),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Apariencia',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          ListenableBuilder(
-            listenable: themeService,
-            builder: (context, _) {
-              final darkSelected = themeService.isDarkMode;
-              return Card(
-                clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            darkSelected
-                                ? PhosphorIconsRegular.moon
-                                : PhosphorIconsRegular.sun,
-                            color: darkSelected
-                                ? Colors.amber
-                                : AppTheme.primaryLight,
-                          ),
-                          const SizedBox(width: 12),
-                          const Expanded(
-                            child: Text(
-                              'Tema de la aplicación',
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              user?.displayName ?? 'Usuario',
                               style: TextStyle(
-                                fontWeight: FontWeight.bold,
                                 fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<ThemeMode>(
-                          segments: const [
-                            ButtonSegment(
-                              value: ThemeMode.light,
-                              icon: Icon(PhosphorIconsRegular.sun, size: 16),
-                              label: Text('Claro', style: TextStyle(fontSize: 12)),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.dark,
-                              icon: Icon(PhosphorIconsRegular.moon, size: 16),
-                              label: Text('Oscuro', style: TextStyle(fontSize: 12)),
+                            const SizedBox(height: 4),
+                            Text(
+                              user?.email ?? '',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : AppTheme.onSurfaceVariantLight,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ],
-                          selected: {
-                            darkSelected ? ThemeMode.dark : ThemeMode.light,
-                          },
-                          onSelectionChanged: (newSelection) {
-                            HapticFeedback.lightImpact();
-                            themeService.setThemeMode(newSelection.first);
-                          },
                         ),
                       ),
                     ],
                   ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'Cuenta',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: const Icon(PhosphorIconsRegular.shieldCheck),
-              title: const Text('Aviso de privacidad'),
-              subtitle: const Text(
-                'Datos, proveedores, IA, conservación y derechos',
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 44),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.br16,
+                      ),
+                    ),
+                    onPressed: _openEditProfileSheet,
+                    icon: const Icon(
+                      PhosphorIconsRegular.pencilSimple,
+                      size: 18,
+                    ),
+                    label: const Text('Editar perfil'),
+                  ),
+                ],
               ),
-              trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
-              onTap: _openPrivacyPolicy,
             ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: const Icon(PhosphorIconsRegular.fileText),
-              title: const Text('Términos de uso'),
-              trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
-              onTap: () => _openExternalPage(_termsUri),
+            const SizedBox(height: 24),
+            const Text(
+              'Seguridad y Acceso',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: const Icon(PhosphorIconsRegular.headset),
-              title: const Text('Soporte'),
-              subtitle: const Text('Ayuda con la cuenta y las suscripciones'),
-              trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
-              onTap: () => _openExternalPage(_supportUri),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: Icon(PhosphorIconsRegular.signOut, color: AppTheme.primaryLight),
-              title: const Text('Cerrar sesión'),
-              subtitle: const Text('Salir de tu cuenta en este dispositivo'),
-              trailing: const Icon(PhosphorIconsRegular.caretRight),
-              onTap: () => showLogoutConfirmationDialog(context),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              leading: const Icon(PhosphorIconsRegular.trash, color: AppTheme.errorColor),
-              title: const Text(
-                'Eliminar cuenta',
-                style: TextStyle(color: AppTheme.errorColor),
+            const SizedBox(height: 12),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.of(context).primarySoft,
+                        borderRadius: AppRadius.br12,
+                      ),
+                      child: Icon(
+                        PhosphorIconsRegular.fingerprint,
+                        color: AppTheme.of(context).primary,
+                      ),
+                    ),
+                    title: const Text(
+                      'Acceso biométrico',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      _canBiometrics
+                          ? 'Iniciar sesión rápido con huella o reconocimiento facial'
+                          : 'No disponible en el hardware de este equipo',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    value: _canBiometrics && _biometricEnabled,
+                    onChanged: _canBiometrics
+                        ? (val) => _toggleBiometrics(val)
+                        : null,
+                  ),
+                  const Divider(height: 1, indent: 64),
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.of(context).primarySoft,
+                        borderRadius: AppRadius.br12,
+                      ),
+                      child: Icon(
+                        PhosphorIconsRegular.key,
+                        color: AppTheme.of(context).primary,
+                      ),
+                    ),
+                    title: const Text(
+                      'PIN de 4 dígitos',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: Text(
+                      _hasPin
+                          ? 'PIN configurado y activo como acceso rápido'
+                          : 'Configura un PIN alternativo si no usas biometría',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          onPressed: _setupOrChangePin,
+                          child: Text(_hasPin ? 'Cambiar' : 'Configurar'),
+                        ),
+                        if (_hasPin)
+                          IconButton(
+                            icon: const Icon(
+                              PhosphorIconsRegular.trash,
+                              color: AppTheme.errorColor,
+                              size: 20,
+                            ),
+                            tooltip: 'Eliminar PIN',
+                            onPressed: _removePin,
+                          ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1, indent: 64),
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.of(context).primarySoft,
+                        borderRadius: AppRadius.br12,
+                      ),
+                      child: Icon(
+                        PhosphorIconsRegular.key,
+                        color: AppTheme.of(context).primary,
+                      ),
+                    ),
+                    title: const Text(
+                      'Cambiar contraseña',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text(
+                      'Actualiza tu clave de acceso en este dispositivo',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    trailing: const Icon(PhosphorIconsRegular.caretRight),
+                    onTap: () async {
+                      final updated = await ChangePasswordDialog.show(context);
+                      if (updated == true && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Contraseña actualizada correctamente',
+                            ),
+                            backgroundColor: AppTheme.secondaryLight,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                  const Divider(height: 1, indent: 64),
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.of(context).coralSoft,
+                        borderRadius: AppRadius.br12,
+                      ),
+                      child: Icon(
+                        PhosphorIconsRegular.devices,
+                        color: AppTheme.of(context).coral,
+                      ),
+                    ),
+                    title: const Text(
+                      'Dispositivos de confianza',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text(
+                      'Administra qué teléfonos o equipos pueden entrar a tu cuenta',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    trailing: const Icon(PhosphorIconsRegular.caretRight),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const TrustedDevicesScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
               ),
-              subtitle: const Text(
-                'Solicita la eliminación de tu cuenta y de tus datos',
-              ),
-              trailing: const Icon(PhosphorIconsRegular.caretRight, color: AppTheme.errorColor),
-              onTap: _deleteAccount,
             ),
-          ),
+            const SizedBox(height: 24),
+            const Text(
+              'Notificaciones',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.of(context).amberSoft,
+                        borderRadius: AppRadius.br12,
+                      ),
+                      child: Icon(
+                        PhosphorIconsRegular.calendar,
+                        color: AppTheme.of(context).amber,
+                      ),
+                    ),
+                    title: const Text(
+                      'Recordatorio de cambio de custodia',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text(
+                      'Aviso semanal (domingos 6:00 PM) para coordinar el turno de la semana',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    value: _custodyReminderEnabled,
+                    onChanged: (val) => _toggleCustodyReminder(val),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Apariencia',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            ListenableBuilder(
+              listenable: themeService,
+              builder: (context, _) {
+                final darkSelected = themeService.isDarkMode;
+                return Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              darkSelected
+                                  ? PhosphorIconsRegular.moon
+                                  : PhosphorIconsRegular.sun,
+                              color: darkSelected
+                                  ? Colors.amber
+                                  : AppTheme.primaryLight,
+                            ),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Text(
+                                'Tema de la aplicación',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<ThemeMode>(
+                            segments: const [
+                              ButtonSegment(
+                                value: ThemeMode.light,
+                                icon: Icon(PhosphorIconsRegular.sun, size: 16),
+                                label: Text(
+                                  'Claro',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ),
+                              ButtonSegment(
+                                value: ThemeMode.dark,
+                                icon: Icon(PhosphorIconsRegular.moon, size: 16),
+                                label: Text(
+                                  'Oscuro',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            ],
+                            selected: {
+                              darkSelected ? ThemeMode.dark : ThemeMode.light,
+                            },
+                            onSelectionChanged: (newSelection) {
+                              HapticFeedback.lightImpact();
+                              themeService.setThemeMode(newSelection.first);
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Cuenta',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(PhosphorIconsRegular.shieldCheck),
+                    title: const Text('Aviso de privacidad'),
+                    subtitle: const Text(
+                      'Datos, proveedores, IA, conservación y derechos',
+                    ),
+                    trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
+                    onTap: _openPrivacyPolicy,
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(PhosphorIconsRegular.fileText),
+                    title: const Text('Términos de uso'),
+                    trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
+                    onTap: () => _openExternalPage(_termsUri),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(PhosphorIconsRegular.headset),
+                    title: const Text('Soporte'),
+                    subtitle: const Text(
+                      'Ayuda con la cuenta y las suscripciones',
+                    ),
+                    trailing: const Icon(PhosphorIconsRegular.arrowSquareOut),
+                    onTap: () => _openExternalPage(_supportUri),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(
+                      PhosphorIconsRegular.compass,
+                      color: isDark
+                          ? AppTheme.primaryDark
+                          : AppTheme.primaryLight,
+                    ),
+                    title: const Text('Guía de bienvenida'),
+                    subtitle: const Text(
+                      'Volver a ver el recorrido inicial de la app',
+                    ),
+                    trailing: const Icon(PhosphorIconsRegular.caretRight),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const OnboardingScreen(returnOnFinish: true),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: Icon(
+                      PhosphorIconsRegular.signOut,
+                      color: AppTheme.primaryLight,
+                    ),
+                    title: const Text('Cerrar sesión'),
+                    subtitle: const Text(
+                      'Salir de tu cuenta en este dispositivo',
+                    ),
+                    trailing: const Icon(PhosphorIconsRegular.caretRight),
+                    onTap: () => showLogoutConfirmationDialog(context),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(
+                      PhosphorIconsRegular.trash,
+                      color: AppTheme.errorColor,
+                    ),
+                    title: const Text(
+                      'Eliminar cuenta',
+                      style: TextStyle(color: AppTheme.errorColor),
+                    ),
+                    subtitle: const Text(
+                      'Solicita la eliminación de tu cuenta y de tus datos',
+                    ),
+                    trailing: const Icon(
+                      PhosphorIconsRegular.caretRight,
+                      color: AppTheme.errorColor,
+                    ),
+                    onTap: _deleteAccount,
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -667,7 +717,7 @@ class _EditProfileSheet extends StatefulWidget {
 
 class _EditProfileSheetState extends State<_EditProfileSheet> {
   static const List<({String id, String label, FamilyAvatarVariant variant})>
-      _avatarOptions = [
+  _avatarOptions = [
     (id: 'adult_a', label: 'Hombre', variant: FamilyAvatarVariant.adultA),
     (id: 'adult_b', label: 'Mujer', variant: FamilyAvatarVariant.adultB),
     (
@@ -675,7 +725,11 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
       label: 'Neutro',
       variant: FamilyAvatarVariant.adultNeutral,
     ),
-    (id: 'initials', label: 'Iniciales', variant: FamilyAvatarVariant.adultNeutral),
+    (
+      id: 'initials',
+      label: 'Iniciales',
+      variant: FamilyAvatarVariant.adultNeutral,
+    ),
   ];
 
   late final TextEditingController _nameController;
@@ -768,8 +822,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           bytes: _pickedBytes!,
           filename: _pickedFilename ?? 'avatar.jpg',
         );
-      } else if (_removePhoto &&
-          (user?.photoUrl?.trim().isNotEmpty == true)) {
+      } else if (_removePhoto && (user?.photoUrl?.trim().isNotEmpty == true)) {
         await authService.deleteProfilePhoto();
       }
 
@@ -890,10 +943,10 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     onPressed: _saving
                         ? null
                         : () => setState(() {
-                              _pickedBytes = null;
-                              _pickedFilename = null;
-                              _removePhoto = true;
-                            }),
+                            _pickedBytes = null;
+                            _pickedFilename = null;
+                            _removePhoto = true;
+                          }),
                     icon: const Icon(PhosphorIconsRegular.trash, size: 18),
                     label: const Text('Quitar foto'),
                   ),
@@ -948,7 +1001,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                       vertical: AppSpacing.s8,
                     ),
                     decoration: BoxDecoration(
-                      color: selected ? palette.primarySoft : palette.surfaceMuted,
+                      color: selected
+                          ? palette.primarySoft
+                          : palette.surfaceMuted,
                       borderRadius: AppRadius.br16,
                       border: Border.all(
                         color: selected ? palette.primary : palette.outline,
@@ -969,8 +1024,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                           opt.label,
                           style: AppTypography.sans(
                             fontSize: AppTypography.label14,
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: selected
                                 ? palette.primary
                                 : theme.colorScheme.onSurface,
@@ -989,9 +1045,13 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 48),
-                      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.br16,
+                      ),
                     ),
-                    onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+                    onPressed: _saving
+                        ? null
+                        : () => Navigator.of(context).pop(false),
                     child: const Text('Cancelar'),
                   ),
                 ),
@@ -1001,7 +1061,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(0, 48),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: AppRadius.br16,
+                      ),
                     ),
                     onPressed: _saving ? null : _save,
                     child: _saving

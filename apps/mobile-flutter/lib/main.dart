@@ -1,15 +1,17 @@
 import 'dart:async';
 import 'dart:ui';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'demo/demo_overlay.dart';
+import 'demo/demo_mode.dart';
 import 'screens/splash_screen.dart';
 import 'screens/family_setup_screen.dart';
 import 'services/analytics_service.dart';
+import 'services/app_check_service.dart';
 import 'services/in_app_messaging_service.dart';
 import 'services/notification_service.dart';
 import 'services/performance_service.dart';
@@ -44,14 +46,8 @@ void main() async {
   // Inicializar Firebase Core y Crashlytics con manejo de errores no bloqueante
   try {
     await Firebase.initializeApp();
-    try {
-      await FirebaseAppCheck.instance.activate(
-        providerAndroid: const AndroidPlayIntegrityProvider(),
-        providerApple: const AppleDeviceCheckProvider(),
-      );
-    } catch (e) {
-      debugPrint('[Firebase] App Check omitido o sin soporte en este entorno: $e');
-    }
+    // App Check en modo monitoreo (sin enforcement). Si falla o expira, sigue.
+    await activateAppCheck();
     // Captura de excepciones en Crashlytics filtrando advertencias no fatales de UI/fuentes
     FlutterError.onError = (FlutterErrorDetails details) {
       final errorString = details.exception.toString();
@@ -108,7 +104,10 @@ void main() async {
   // Escuchar invitaciones familiares recibidas en caliente
   deepLinkService.pendingInviteCode.addListener(() {
     final code = deepLinkService.pendingInviteCode.value;
-    if (code != null && rootNavigatorKey.currentState != null) {
+    // En modo demo no se abre configuración de familia ni se sale del demo.
+    if (code != null &&
+        !DemoMode.instance.active &&
+        rootNavigatorKey.currentState != null) {
       rootNavigatorKey.currentState!.push(
         MaterialPageRoute(
           builder: (_) => FamilySetupScreen(isDismissible: true, initialCode: code),
@@ -156,6 +155,8 @@ class MyApp extends StatelessWidget {
                       .disableAnimations
                   ? Duration.zero
                   : const Duration(milliseconds: 200),
+          builder: (context, child) =>
+              DemoShell(navigatorKey: rootNavigatorKey, child: child),
           home: const SplashScreen(),
           onGenerateRoute: (settings) {
             // Manejador seguro para cualquier ruta solicitada por intents o plugins

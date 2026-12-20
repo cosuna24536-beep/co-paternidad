@@ -1,3 +1,4 @@
+import '../demo/demo_mode.dart';
 import '../widgets/hero_transitions.dart';
 import '../widgets/app_custom_icon.dart';
 import '../widgets/family_avatar.dart';
@@ -13,9 +14,12 @@ import '../models/custody_calendar.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../services/notification_service.dart';
+import '../services/onboarding_service.dart';
+import '../services/personalization_service.dart';
 import '../services/performance_service.dart';
 import '../services/remote_config_service.dart';
 import 'diary_screen.dart';
+import 'family_setup_screen.dart';
 import 'main_screen.dart';
 import '../widgets/home_sections.dart';
 import '../app_features.dart';
@@ -38,8 +42,9 @@ import '../widgets/home_cards.dart';
 import '../widgets/maintenance_banner.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
-import '../widgets/request_swap_dialog.dart';
+import '../widgets/family_invite_dialog.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/success_check.dart';
 import '../widgets/touchable_scale.dart';
 import '../widgets/tactile_3d_button.dart';
 import '../services/theme_service.dart';
@@ -80,6 +85,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   bool _isLoading = true;
   bool _loadError = false;
   bool _initialLoadTraced = false;
+  bool _firstStepsDismissed = false;
+  bool _inviteSent = false;
+  Personalization _personalization = Personalization.empty;
+  bool _showFirstStepsCompletion = false;
   Subscription? _subscription;
   Timer? _autoRefreshTimer;
   StreamSubscription<void>? _chatPushSub;
@@ -94,7 +103,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (v != _compact.value) _compact.value = v;
     });
     _loadData();
-    _chatPushSub = NotificationService().chatPushes.stream.listen((_) => _refreshUnread());
+    // En demo no se escucha el flujo real de notificaciones push.
+    if (!DemoMode.instance.active) {
+      _chatPushSub = NotificationService().chatPushes.stream.listen((_) => _refreshUnread());
+    }
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted) _silentReloadData();
     });
@@ -155,8 +167,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ]);
       final children = results[1] as List<Map<String, dynamic>>? ?? [];
       final medicalByChild = await _fetchMedicalForChildren(children);
+      final userId = authService.currentUser?.id;
+      final onboardingStates = await Future.wait([
+        onboardingService.isFirstStepsDismissed(userId: userId),
+        onboardingService.isInviteSent(familyId: familyId),
+      ]);
+      final personalization = await personalizationService.load(userId: userId);
       if (!mounted) return;
       setState(() {
+        _personalization = personalization;
         _nextEvents = results[0] as List<dynamic>? ?? [];
         _children = children;
         _medicalByChild = medicalByChild;
@@ -171,7 +190,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _members = results[8] as List<Map<String, dynamic>>? ?? [];
         _unread = results[9] as ({int count, String? senderName})?;
         _subscription = results[10] as Subscription?;
+        _firstStepsDismissed = onboardingStates[0];
+        _inviteSent = onboardingStates[1];
       });
+      await _maybeCelebrateFirstStepsCompletion();
     } catch (_) {}
   }
 
@@ -184,8 +206,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     try {
       final familyId = authService.activeFamilyId;
+      final userId = authService.currentUser?.id;
+      final dismissed = await onboardingService.isFirstStepsDismissed(
+        userId: userId,
+      );
+      if (!mounted) return;
       setState(() {
         _hasFamily = familyId != null;
+        _firstStepsDismissed = dismissed;
         _isLoading = true;
         _loadError = false;
       });
@@ -203,6 +231,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _members = [];
           _unread = null;
           _checkinEnabled = false;
+          _inviteSent = false;
           _isLoading = false;
         });
         return;
@@ -224,9 +253,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ]);
         final children = results[1] as List<Map<String, dynamic>>? ?? [];
         final medicalByChild = await _fetchMedicalForChildren(children);
+        final inviteSent = await onboardingService.isInviteSent(
+          familyId: familyId,
+        );
+        final personalization = await personalizationService.load(
+          userId: userId,
+        );
 
         if (!mounted) return;
         setState(() {
+          _personalization = personalization;
           _nextEvents = results[0] as List<dynamic>? ?? [];
           _children = children;
           _medicalByChild = medicalByChild;
@@ -241,8 +277,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _members = results[8] as List<Map<String, dynamic>>? ?? [];
           _unread = results[9] as ({int count, String? senderName})?;
           _subscription = results[10] as Subscription?;
+          _inviteSent = inviteSent;
           _isLoading = false;
         });
+        await _maybeCelebrateFirstStepsCompletion();
       } catch (e) {
         debugPrint('Error cargando datos del dashboard: $e');
         if (!mounted) return;
@@ -292,11 +330,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       case AlertAction.settle:
         MainScreen.switchTab(context, MainScreen.expensesTab);
       case AlertAction.attachReceipt:
+        if (DemoMode.instance.gate('attach-receipt')) return;
         if (alert.expense != null &&
             await attachReceiptToExpense(context, alert.expense!)) {
           _loadData();
         }
       case AlertAction.requestReceipt:
+        if (DemoMode.instance.gate('request-receipt')) return;
         if (alert.expense != null) {
           await requestReceiptFromOtherParent(context, alert.expense!);
         }
@@ -365,10 +405,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             ),
                             ...staggerAll([
-                              if (_hasFamily && !_isLoading) ...[
-                                _buildFirstSteps(context),
-                                const SizedBox(height: 12),
-                              ],
                               if (_hasFamily)
                                 ..._buildHomeOrderedSections(context, theyOwe, iOwe)
                               else
@@ -388,40 +424,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildSections() {
-    void open(Widget screen) => Navigator.push(
+  void _openDemoDiary() {
+    Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => screen),
+      MaterialPageRoute(builder: (_) => const DiaryScreen()),
     ).then((_) {
       if (mounted) _loadData();
     });
+  }
+
+  Widget _buildSections() {
+    void open(Widget screen) {
+      if (DemoMode.instance.gate('open ${screen.runtimeType}')) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => screen),
+      ).then((_) {
+        if (mounted) _loadData();
+      });
+    }
 
     return HomeSectionsGrid(
       sections: [
-        HomeSection(
-          icon: PhosphorIconsRegular.calendarDots,
-          label: 'Calendario',
-          onTap: () =>
-              MainScreen.switchTab(context, MainScreen.calendarTab),
-        ),
-        HomeSection(
-          icon: PhosphorIconsRegular.wallet,
-          label: 'Gastos',
-          onTap: () =>
-              MainScreen.switchTab(context, MainScreen.expensesTab),
-        ),
         if (aiFeatureEnabled)
           HomeSection(
             icon: PhosphorIconsRegular.robot,
             label: 'IA',
             onTap: () => MainScreen.openAi(context),
           ),
-        HomeSection(
-          icon: PhosphorIconsRegular.chatCircle,
-          label: 'Mensajes',
-          onTap: () =>
-              MainScreen.switchTab(context, MainScreen.messagesTab),
-        ),
         HomeSection(
           icon: PhosphorIconsRegular.checkCircle,
           label: 'Tareas',
@@ -435,7 +465,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         HomeSection(
           icon: PhosphorIconsRegular.scroll,
           label: 'Bitácora',
-          onTap: () => open(const CustodyHistoryScreen()),
+          // Demo: la bitácora abre el Diario de ejemplo (igual que el módulo
+          // «Diario Familiar»). Fuera del demo sigue el historial real.
+          onTap: () => DemoMode.instance.active
+              ? _openDemoDiary()
+              : open(const CustodyHistoryScreen()),
         ),
         HomeSection(
           icon: PhosphorIconsRegular.usersThree,
@@ -446,33 +480,233 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  bool get _hasOtherParent {
+    final myId = authService.currentUser?.id;
+    final hasOther = _members.any((m) {
+      final active = (m['isActive'] ?? m['is_active'] ?? true) == true;
+      if (!active) return false;
+      final uid = (m['userId'] ?? m['user_id'])?.toString();
+      return myId != null && myId.isNotEmpty && uid != null && uid != myId;
+    });
+    return hasOther || (myId == null && _members.length >= 2);
+  }
+
+  bool get _allFirstStepsDone =>
+      _hasFamily &&
+      _children.isNotEmpty &&
+      _custodyData?['arrangement'] != null &&
+      (_hasOtherParent || _inviteSent) &&
+      (_expenses.isNotEmpty || _activeEvents.isNotEmpty);
+
+  Future<void> _maybeCelebrateFirstStepsCompletion() async {
+    if (!mounted || _loadError || _firstStepsDismissed || !_allFirstStepsDone) {
+      return;
+    }
+    final celebrated = await onboardingService.consumeFirstStepsCelebration(
+      userId: authService.currentUser?.id,
+      familyId: authService.activeFamilyId,
+    );
+    if (!celebrated || !mounted) return;
+    setState(() => _showFirstStepsCompletion = true);
+    HapticFeedback.mediumImpact();
+    showSuccessCheck(
+      context,
+      asset: kSettleSuccessAnimation,
+      label: '¡Primeros pasos completos!',
+      badge: 'Primera victoria',
+      subtitle: 'Tu espacio familiar ya está listo para coordinar.',
+    );
+  }
+
+  Future<void> _dismissFirstSteps() async {
+    HapticFeedback.lightImpact();
+    await onboardingService.setFirstStepsDismissed(
+      true,
+      userId: authService.currentUser?.id,
+    );
+    if (!mounted) return;
+    setState(() {
+      _firstStepsDismissed = true;
+      _showFirstStepsCompletion = false;
+    });
+  }
+
+  Future<void> _openFamilySetup() async {
+    if (DemoMode.instance.gate('family-setup')) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const FamilySetupScreen(isDismissible: true),
+      ),
+    );
+    if (mounted) _loadData();
+  }
+
+  Future<void> _openCustodySetup() async {
+    if (DemoMode.instance.gate('custody-setup')) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CustodySetupScreen()),
+    );
+    if (mounted) _loadData();
+  }
+
+  Future<void> _openInviteDialog() async {
+    if (DemoMode.instance.gate('invite')) return;
+    final shared = await showFamilyInviteDialog(context);
+    if (shared) {
+      await onboardingService.markInviteSent(
+        familyId: authService.activeFamilyId,
+      );
+      if (!mounted) return;
+      setState(() => _inviteSent = true);
+      await _maybeCelebrateFirstStepsCompletion();
+    }
+  }
+
+  Future<void> _openFirstActivityChooser() async {
+    final palette = AppTheme.of(context);
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetCtx) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s16,
+          AppSpacing.s8,
+          AppSpacing.s16,
+          AppSpacing.s24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Elige tu primer registro',
+              style: AppTypography.display(
+                fontSize: AppTypography.title22,
+                color: palette.onSurface,
+              ),
+            ),
+            AppSpacing.v4,
+            Text(
+              'Abriremos el formulario directo para que empieces en segundos.',
+              style: AppTypography.sans(
+                fontSize: AppTypography.label14,
+                color: palette.onSurfaceVariant,
+              ),
+            ),
+            AppSpacing.v16,
+            ListTile(
+              minTileHeight: 56,
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+              tileColor: palette.primarySoft,
+              leading: Icon(
+                PhosphorIconsRegular.calendarPlus,
+                color: palette.primary,
+              ),
+              title: const Text('Crear primer evento'),
+              subtitle: const Text('Cita médica, junta escolar o actividad'),
+              trailing: const Icon(PhosphorIconsRegular.caretRight),
+              onTap: () => Navigator.pop(sheetCtx, 'event'),
+            ),
+            AppSpacing.v8,
+            ListTile(
+              minTileHeight: 56,
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+              tileColor: palette.coralSoft,
+              leading: Icon(
+                PhosphorIconsRegular.receipt,
+                color: palette.coral,
+              ),
+              title: const Text('Registrar primer gasto'),
+              subtitle: const Text('Comparte un gasto 50/50 con comprobante'),
+              trailing: const Icon(PhosphorIconsRegular.caretRight),
+              onTap: () => Navigator.pop(sheetCtx, 'expense'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'event') {
+      MainScreen.openNewEvent(context);
+    } else if (action == 'expense') {
+      MainScreen.openNewExpense(context);
+    }
+  }
+
   Widget _buildFirstSteps(BuildContext context) {
+    final goalStep = stepForGoal(_personalization.goal);
+    FirstStep build(
+      FirstStepId id,
+      String label,
+      bool done,
+      VoidCallback onTap,
+    ) => FirstStep(
+      label: label,
+      done: done,
+      onTap: onTap,
+      badge: (id == goalStep && !done) ? 'Tu prioridad' : null,
+    );
+
+    final activityDone = _expenses.isNotEmpty || _activeEvents.isNotEmpty;
+    final byId = <FirstStepId, FirstStep>{
+      FirstStepId.family: build(
+        FirstStepId.family,
+        'Familia creada',
+        _hasFamily,
+        _openFamilySetup,
+      ),
+      FirstStepId.child: build(
+        FirstStepId.child,
+        'Registrar un hijo/a',
+        _children.isNotEmpty,
+        _hasFamily ? _promptAddChild : _openFamilySetup,
+      ),
+      FirstStepId.custody: build(
+        FirstStepId.custody,
+        'Configurar la custodia',
+        _custodyData?['arrangement'] != null,
+        _hasFamily ? _openCustodySetup : _openFamilySetup,
+      ),
+      FirstStepId.invite: build(
+        FirstStepId.invite,
+        'Invitar al otro progenitor',
+        _hasOtherParent || _inviteSent,
+        _hasFamily ? _openInviteDialog : _openFamilySetup,
+      ),
+      FirstStepId.activity: build(
+        FirstStepId.activity,
+        _personalization.goal == FirstGoal.gastos
+            ? 'Registrar tu primer gasto'
+            : 'Primer gasto o primer evento',
+        activityDone,
+        !_hasFamily
+            ? _openFamilySetup
+            : _personalization.goal == FirstGoal.gastos
+            ? () => MainScreen.openNewExpense(context)
+            : _openFirstActivityChooser,
+      ),
+    };
+    final order = orderFirstSteps(
+      FirstStepId.values,
+      _personalization,
+      isDone: (id) => byId[id]!.done,
+    );
+    final steps = [for (final id in order) byId[id]!];
+    final doneCount = steps.where((s) => s.done).length;
+
     return FirstStepsCard(
-      steps: [
-        FirstStep(label: 'Familia creada', done: _hasFamily, onTap: () {}),
-        FirstStep(
-          label: 'Registrar un hijo/a',
-          done: _children.isNotEmpty,
-          onTap: _promptAddChild,
-        ),
-        FirstStep(
-          label: 'Configurar la custodia',
-          done: _custodyData?['arrangement'] != null,
-          onTap: () async {
-            await Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const CustodySetupScreen()),
-            );
-            if (mounted) _loadData();
-          },
-        ),
-        FirstStep(
-          label: 'Crear el primer evento',
-          done: _activeEvents.isNotEmpty,
-          onTap: () =>
-              MainScreen.switchTab(context, MainScreen.calendarTab),
-        ),
-      ],
+      onDismiss: _dismissFirstSteps,
+      // En demo el checklist se recalcula con los datos locales del demo: con
+      // todo listo se muestra la tarjeta de cierre (sin persistir ni celebrar).
+      showCompletionCard:
+          _showFirstStepsCompletion ||
+          (DemoMode.instance.active && _allFirstStepsDone),
+      onCompletionClose: _dismissFirstSteps,
+      subtitle: firstStepsSubtitle(doneCount, steps.length, _personalization),
+      steps: steps,
     );
   }
 
@@ -616,6 +850,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             HapticFeedback.lightImpact();
             switch (value) {
               case 'family_settings':
+                if (DemoMode.instance.gate('family-settings')) break;
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const SettingsScreen()),
@@ -649,12 +884,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(width: 4),
         TouchableScale(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const ProfileScreen()),
-          ).then((_) {
-            if (mounted) _loadData();
-          }),
+          onTap: () {
+            if (DemoMode.instance.gate('profile')) return;
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            ).then((_) {
+              if (mounted) _loadData();
+            });
+          },
           semanticLabel: 'Mi perfil',
           child: Padding(
             padding: const EdgeInsets.all(4),
@@ -687,6 +925,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _promptAddChild() async {
+    // Demo: registrar un hijo/a es escritura; pide crear cuenta.
+    if (DemoMode.instance.gate('add-child')) return;
     final result = await showChildFormSheet(context);
     if (result == null || !mounted) return;
 
@@ -981,6 +1221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   trailing: const Icon(PhosphorIconsRegular.caretRight),
                   onTap: () {
                     Navigator.pop(ctx);
+                    if (DemoMode.instance.gate('medical')) return;
                     // Salud ya no es pestaña del dock: abrir siempre como pantalla propia
                     Navigator.push(
                       context,
@@ -1057,6 +1298,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _editChild(Map<String, dynamic> child) async {
+    if (DemoMode.instance.gate('edit-child')) return;
     final childId = child['id']?.toString() ?? '';
     if (childId.isEmpty) return;
     final name = (child['displayName'] ?? child['display_name'] ?? '').toString();
@@ -1089,6 +1331,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _removeChild(Map<String, dynamic> child) async {
+    if (DemoMode.instance.gate('remove-child')) return;
     final childId = child['id']?.toString() ?? '';
     if (childId.isEmpty) return;
     final name = (child['displayName'] ?? child['display_name'] ?? 'Hijo/a').toString();
@@ -1127,7 +1370,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Text(
           title,
           style: AppTypography.display(
-            fontSize: 20,
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onSurface,
           ),
@@ -1231,13 +1474,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
       ),
+      if (!_isLoading && !_firstStepsDismissed) ...[
+        _buildFirstSteps(context),
+        const SizedBox(height: 16),
+      ],
       if (_children.isNotEmpty) ...[
         ChildFilterBar(
           children: _children,
           selectedChildId: _selectedChildId,
           onSelected: (id) => setState(() => _selectedChildId = id),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
       ],
       if (arr != null && arr['status'] == 'active') ...[
         Builder(
@@ -1303,17 +1550,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         onItemAction: _handleAttentionAction,
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 24),
       HomeBalanceCard(
         theyOwe: theyOwe,
         iOwe: iOwe,
         pendingCount: open.length,
         otherParentName: _otherParentName,
         onOpenExpenses: goToExpenses,
-      ),
-      const SizedBox(height: 12),
-      HomeMetricsRow(
-        metrics: [
+        footer: HomeMetricsRow(
+          flat: true,
+          metrics: [
           HomeMetric(
             icon: PhosphorIconsRegular.calendarCheck,
             customIcon: AppCustomIconId.custodia,
@@ -1350,9 +1596,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      const SizedBox(height: 20),
+      ),
+      const SizedBox(height: 24),
       _buildChildrenSection(),
-      const SizedBox(height: 20),
+      const SizedBox(height: 24),
       if (_isLoading)
         const ShimmerListCard()
       else if (_loadError)
@@ -1361,11 +1608,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _buildNowAndNextSection(context),
       const SizedBox(height: 24),
       _buildToolsInlineHeader(),
-      const SizedBox(height: 12),
+      const SizedBox(height: 16),
       _buildActionGrid(context),
       const SizedBox(height: 24),
       _buildSectionHeader('Accesos rápidos', null),
-      const SizedBox(height: 12),
+      const SizedBox(height: 16),
       _buildSections(),
     ];
   }
@@ -1425,107 +1672,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       items: items,
       milestones: milestones,
       onOpenCalendar: () => MainScreen.switchTab(context, MainScreen.calendarTab),
-      footer: _buildQuickActionsStrip(context),
-    );
-  }
-
-  Widget _buildQuickActionsStrip(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    Widget buildPill({
-      required IconData icon,
-      required String label,
-      required Color iconColor,
-      required VoidCallback onTap,
-    }) {
-      return Expanded(
-        child: Tactile3DButton(
-          onTap: onTap,
-          borderRadius: 12,
-          depth: 2.2,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-          constraints: const BoxConstraints(minHeight: 48),
-          backgroundColor: isDark ? AppTheme.surfaceDark : Colors.white,
-          borderColor: isDark
-              ? AppTheme.outlineDark
-              : AppTheme.outlineLight,
-          highlightColor: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : Colors.white.withValues(alpha: 0.95),
-          shadowColor: isDark
-              ? AppTheme.backgroundDark
-              : AppTheme.outlineLight,
-          semanticLabel: label,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 14, color: iconColor),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.sans(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: isDark
-                        ? AppTheme.onSurfaceDark
-                        : AppTheme.onSurfaceLight,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Row(
-      children: [
-        buildPill(
-          icon: PhosphorIconsRegular.creditCard,
-          label: 'Gasto',
-          iconColor: Theme.of(context).colorScheme.tertiary,
-          onTap: () {
-            MainScreen.switchTab(context, MainScreen.expensesTab);
-          },
-        ),
-        const SizedBox(width: 8),
-        buildPill(
-          icon: PhosphorIconsRegular.listPlus,
-          label: 'Tarea',
-          iconColor: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0284C7),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const TasksScreen()),
-            );
-          },
-        ),
-        const SizedBox(width: 8),
-        buildPill(
-          icon: PhosphorIconsRegular.arrowsLeftRight,
-          label: 'Turno',
-          iconColor: isDark ? const Color(0xFFFBBF24) : const Color(0xFFEAB308),
-          onTap: () {
-            showDialog<bool>(
-              context: context,
-              builder: (ctx) => RequestSwapDialog(initialDate: DateTime.now()),
-            ).then((val) {
-              if (val == true) _loadData();
-            });
-          },
-        ),
-      ],
     );
   }
 
@@ -1535,7 +1681,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Text(
       'Módulos de Apoyo Familiar',
       style: AppTypography.sans(
-        fontSize: 16,
+        fontSize: 18,
         fontWeight: FontWeight.w700,
         color: theme.colorScheme.onSurface,
       ),
@@ -1544,7 +1690,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildActionGrid(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GridView.count(
       padding: EdgeInsets.zero,
@@ -1560,9 +1705,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: PhosphorIconsRegular.firstAidKit,
           title: 'Salud Infantil',
           subtitle: 'Curvas OMS, vacunas y recetas.',
-          accent: isDark ? const Color(0xFF450A0A) : const Color(0xFFFEE2E2),
-          iconColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
+          accent: AppTheme.of(context).primarySoft,
+          iconColor: AppTheme.of(context).primary,
           onTap: () {
+            if (DemoMode.instance.gate('medical')) return;
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const MedicalRecordScreen()),
@@ -1574,9 +1720,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: PhosphorIconsRegular.graduationCap,
           title: 'Escuela',
           subtitle: 'Circulares, eventos y tareas.',
-          accent: isDark ? const Color(0xFF0C2A3A) : const Color(0xFFE0F2FE),
-          iconColor: isDark ? const Color(0xFF38BDF8) : const Color(0xFF0369A1),
+          accent: AppTheme.of(context).primarySoft,
+          iconColor: AppTheme.of(context).primary,
           onTap: () {
+            if (DemoMode.instance.gate('school')) return;
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const SchoolScreen()),
@@ -1587,9 +1734,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: PhosphorIconsRegular.folderOpen,
           title: 'Bóveda Legal',
           subtitle: 'CURP, actas y pólizas médicas.',
-          accent: (isDark ? AppTheme.primaryDark : AppTheme.primaryLight).withValues(alpha: isDark ? 0.2 : 0.12),
-          iconColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+          accent: AppTheme.of(context).primarySoft,
+          iconColor: AppTheme.of(context).primary,
           onTap: () {
+            if (DemoMode.instance.gate('vault')) return;
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const VaultScreen()),
@@ -1601,8 +1749,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           icon: PhosphorIconsRegular.bookOpen,
           title: 'Diario Familiar',
           subtitle: 'Hitos, fotos y recuerdos.',
-          accent: isDark ? const Color(0xFF2E1F4D) : const Color(0xFFF3EEFF),
-          iconColor: isDark ? const Color(0xFFB794F6) : const Color(0xFF7653D6),
+          accent: AppTheme.of(context).primarySoft,
+          iconColor: AppTheme.of(context).primary,
           onTap: () {
             Navigator.push(
               context,
@@ -1689,6 +1837,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () async {
+          if (DemoMode.instance.gate('family-settings')) return;
           await Navigator.push(
             context,
             MaterialPageRoute(builder: (_) => const SettingsScreen()),

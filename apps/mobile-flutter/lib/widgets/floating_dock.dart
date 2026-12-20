@@ -11,13 +11,24 @@ class FloatingDock extends StatelessWidget {
   static const Key centerKey = ValueKey('dock-center');
   static const Key indicatorKey = ValueKey('dock-indicator');
 
+  /// Espacio inferior que el contenido desplazable debe reservar para no quedar
+  /// bajo la barra: píldora + botón elevado (88) + margen inferior + respiro.
+  static double clearance(BuildContext context) {
+    final inset = MediaQuery.paddingOf(context).bottom;
+    return 88 + (inset > 0 ? inset + AppSpacing.s4 : AppSpacing.s16) + AppSpacing.s16;
+  }
+
   final int selectedIndex;
   final int unread;
   final ValueChanged<int> onSelected;
   final VoidCallback onCenterTap;
 
+  /// Opcional: ancla del boton central para coach marks.
+  final GlobalKey? centerTargetKey;
+
   const FloatingDock({
     super.key,
+    this.centerTargetKey,
     required this.selectedIndex,
     required this.unread,
     required this.onSelected,
@@ -240,7 +251,9 @@ class FloatingDock extends StatelessWidget {
                 Positioned(
                   top: 0,
                   left: centerLeft,
-                  child: TouchableScale(
+                  child: KeyedSubtree(
+                    key: centerTargetKey,
+                    child: TouchableScale(
                     key: centerKey,
                     onTap: onCenterTap,
                     scaleDown: 0.94,
@@ -268,12 +281,13 @@ class FloatingDock extends StatelessWidget {
                           ],
                         ),
                         child: Icon(
-                          PhosphorIconsRegular.receipt,
+                          PhosphorIconsBold.plus,
                           size: 28,
                           color: AppTheme.onColor(accent),
                         ),
                       ),
                     ),
+                  ),
                   ),
                 ),
               ],

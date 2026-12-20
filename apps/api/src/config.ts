@@ -37,6 +37,12 @@ const envSchema = z.object({
   GOOGLE_NL_API_KEY: z.string().min(10).optional(),
   REVENUECAT_WEBHOOK_AUTH_HEADER: z.string().min(16),
   UPLOAD_ROOT: z.string().default('./uploads'),
+  SMTP_HOST: z.string().min(3).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(465),
+  SMTP_USER: z.string().min(3).optional(),
+  SMTP_PASS: z.string().min(1).optional(),
+  SMTP_FROM: z.string().email().optional(),
+  PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(120).default(30),
   APP_ANDROID_MIN_VERSION: z.string().regex(/^\d+\.\d+\.\d+$/).default('1.0.0'),
 });
 

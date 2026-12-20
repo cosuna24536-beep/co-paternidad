@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../demo/demo_entry.dart';
 import '../services/auth_service.dart';
 import '../services/biometric_auth_service.dart';
 import '../services/analytics_service.dart';
@@ -10,6 +11,7 @@ import '../widgets/coparenting_logo.dart';
 import '../widgets/pin_auth_dialog.dart';
 import 'family_setup_screen.dart';
 import 'main_screen.dart';
+import 'onboarding_screen.dart';
 import 'register_screen.dart';
 import '../theme/app_theme.dart';
 
@@ -280,13 +282,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
   InputDecoration _inputDecoration({
     required String hintText,
+    required String placeholder,
     required IconData icon,
     required bool isDark,
   }) {
     return InputDecoration(
       labelText: hintText,
-      hintText: hintText,
-      floatingLabelBehavior: FloatingLabelBehavior.auto,
+      hintText: placeholder,
+      // Etiqueta fija: visible en reposo, no solo al enfocar o llenar.
+      floatingLabelBehavior: FloatingLabelBehavior.always,
       labelStyle: TextStyle(
         color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
         fontSize: 14,
@@ -403,16 +407,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: isDark ? Colors.white : AppTheme.onSurfaceLight,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Coordinación familiar clara, privada y sin fricción.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.sans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-                      ),
-                    ),
                     const SizedBox(height: 24),
                     Container(
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
@@ -462,6 +456,51 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                       ],
+                    ),
+                    Center(
+                      child: TextButton(
+                        key: const Key('login-demo-entry'),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: _isLoading ? null : () => startDemo(context),
+                        child: Text(
+                          'Probar sin cuenta',
+                          style: AppTypography.sans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : AppTheme.onSurfaceVariantLight,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Center(
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const OnboardingScreen(returnOnFinish: true),
+                            ),
+                          );
+                        },
+                        icon: const SizedBox.shrink(),
+                        label: Text(
+                          'Ver guía de bienvenida',
+                          style: AppTypography.sans(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : AppTheme.onSurfaceVariantLight,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -543,6 +582,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           decoration: _inputDecoration(
             hintText: 'Correo electrónico',
+            placeholder: 'nombre@correo.com',
             icon: PhosphorIconsRegular.at,
             isDark: isDark,
           ),
@@ -561,6 +601,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           decoration: _inputDecoration(
             hintText: 'Contraseña',
+            placeholder: 'Tu contraseña',
             icon: PhosphorIconsRegular.lock,
             isDark: isDark,
           ).copyWith(

@@ -217,27 +217,26 @@ void main() {
   });
 
   group('asistente post-registro', () {
-    testWidgets('3 pasos; el plan no obliga a elegir', (tester) async {
+    testWidgets('3 pasos (personalizacion, hijo/a, custodia); sin paso de plan', (tester) async {
       await tester.pumpWidget(
         MaterialApp(theme: AppTheme.lightTheme, home: const SetupAssistantScreen()),
       );
       await tester.pump();
       expect(find.text('Paso 1 de 3'), findsOneWidget);
+      expect(find.text('Cuéntanos un poco'), findsOneWidget);
+      expect(find.text('Omitir todo'), findsNothing);
+
+      await tester.tap(find.text('Omitir'));
+      await tester.pumpAndSettle();
+      expect(find.text('Paso 2 de 3'), findsOneWidget);
       expect(find.text('Tu hijo/a'), findsOneWidget);
 
       await tester.tap(find.text('Omitir este paso'));
       await tester.pump();
-      expect(find.text('Paso 2 de 3'), findsOneWidget);
-      expect(find.text('Configurar custodia'), findsOneWidget);
-
-      await tester.tap(find.text('Omitir este paso'));
-      await tester.pump();
       expect(find.text('Paso 3 de 3'), findsOneWidget);
-      for (final p in kAssistantPlans) {
-        expect(find.text(p.name), findsOneWidget);
-      }
-      expect(find.text('Comienza gratis'), findsOneWidget);
-      expect(find.text('Elegir después'), findsOneWidget);
+      expect(find.text('Configurar custodia'), findsOneWidget);
+      expect(find.text('Tu plan'), findsNothing);
+      expect(find.text('Omitir y entrar'), findsOneWidget);
     });
   });
 }

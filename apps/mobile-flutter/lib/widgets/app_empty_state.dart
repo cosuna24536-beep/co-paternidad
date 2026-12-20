@@ -13,6 +13,9 @@ class AppEmptyState extends StatelessWidget {
   final String actionLabel;
   final VoidCallback? onAction;
 
+  /// true: la accion se muestra como TextButton (no compite con el CTA de la pantalla).
+  final bool secondaryAction;
+
   const AppEmptyState({
     super.key,
     required this.icon,
@@ -21,6 +24,7 @@ class AppEmptyState extends StatelessWidget {
     required this.message,
     required this.actionLabel,
     this.onAction,
+    this.secondaryAction = false,
   });
 
   @override
@@ -92,10 +96,15 @@ class AppEmptyState extends StatelessWidget {
             AppSpacing.v16,
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: onAction,
-                child: Text(actionLabel),
-              ),
+              child: secondaryAction
+                  ? TextButton(
+                      onPressed: onAction,
+                      child: Text(actionLabel),
+                    )
+                  : ElevatedButton(
+                      onPressed: onAction,
+                      child: Text(actionLabel),
+                    ),
             ),
           ],
         ],

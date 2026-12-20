@@ -1,6 +1,4 @@
-import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
-import '../widgets/family_avatar.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -14,8 +12,6 @@ import '../widgets/child_form_sheet.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/expediente_widgets.dart';
 import '../widgets/shimmer_loader.dart';
-import 'main_screen.dart';
-import 'legal_documents_screen.dart';
 import 'settings_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_motion_extras.dart';
@@ -113,7 +109,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         : const <Map<String, dynamic>>[];
     setState(() {
       _children = children;
-      _selectedChildId = (matched.isNotEmpty ? matched.first['id'] : children[0]['id']) as String;
+      _selectedChildId =
+          (matched.isNotEmpty ? matched.first['id'] : children[0]['id'])
+              as String;
     });
     await _loadMedical();
   }
@@ -503,7 +501,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     Expanded(
                       child: TextField(
                         controller: heightCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: const InputDecoration(
                           labelText: 'Estatura (cm)',
                           hintText: 'Ej. 92.5',
@@ -514,7 +514,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     Expanded(
                       child: TextField(
                         controller: weightCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
                         decoration: const InputDecoration(
                           labelText: 'Peso (kg)',
                           hintText: 'Ej. 14.2',
@@ -526,7 +528,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 const SizedBox(height: 12),
                 TextField(
                   controller: headCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'Perímetro Cefálico (cm, opcional)',
                     hintText: 'Ej. 48.0',
@@ -556,7 +560,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
                 if (height == null && weight == null) {
                   ScaffoldMessenger.of(c).showSnackBar(
-                    const SnackBar(content: Text('Ingresa al menos estatura o peso')),
+                    const SnackBar(
+                      content: Text('Ingresa al menos estatura o peso'),
+                    ),
                   );
                   return;
                 }
@@ -568,7 +574,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   heightCm: height,
                   weightKg: weight,
                   headCircumferenceCm: head,
-                  notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+                  notes: notesCtrl.text.trim().isEmpty
+                      ? null
+                      : notesCtrl.text.trim(),
                 );
                 if (ok) {
                   await _loadMedical();
@@ -599,9 +607,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         return Container(
           decoration: BoxDecoration(
             color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.r32)),
+            borderRadius: const BorderRadius.vertical(
+              top: Radius.circular(AppRadius.r32),
+            ),
           ),
-          padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset > 0 ? bottomInset + 16 : 24),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            bottomInset > 0 ? bottomInset + 16 : 24,
+          ),
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.85,
           ),
@@ -614,7 +629,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                    color: isDark
+                        ? AppTheme.outlineDark
+                        : AppTheme.outlineLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
@@ -628,7 +645,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       color: AppTheme.errorColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(PhosphorIconsRegular.siren, color: AppTheme.errorColor, size: 26),
+                    child: Icon(
+                      PhosphorIconsRegular.siren,
+                      color: AppTheme.errorColor,
+                      size: 26,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -640,12 +661,19 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                            color: isDark
+                                ? Colors.white
+                                : AppTheme.onSurfaceLight,
                           ),
                         ),
                         Text(
                           'Resumen pediátrico para escuelas y médicos',
-                          style: TextStyle(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : AppTheme.onSurfaceVariantLight,
+                          ),
                         ),
                       ],
                     ),
@@ -661,8 +689,18 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: (isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight).withValues(alpha: 0.12),
-                          border: Border.all(color: (isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight).withValues(alpha: 0.35)),
+                          color:
+                              (isDark
+                                      ? AppTheme.tertiaryDark
+                                      : AppTheme.tertiaryLight)
+                                  .withValues(alpha: 0.12),
+                          border: Border.all(
+                            color:
+                                (isDark
+                                        ? AppTheme.tertiaryDark
+                                        : AppTheme.tertiaryLight)
+                                    .withValues(alpha: 0.35),
+                          ),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -670,24 +708,52 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           children: [
                             Row(
                               children: [
-                                Icon(PhosphorIconsRegular.warning, size: 18, color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight),
+                                Icon(
+                                  PhosphorIconsRegular.warning,
+                                  size: 18,
+                                  color: isDark
+                                      ? AppTheme.tertiaryDark
+                                      : AppTheme.tertiaryLight,
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   'Alergias Conocidas',
-                                  style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
                             if (_allergies.isEmpty)
-                              Text('Sin alergias registradas actualmente.', style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface))
-                            else
-                              ..._allergies.map((a) => Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: Text('• ${a['name']} (${a['severity']?.toString().toUpperCase() ?? 'LEVE'}) ${a['notes'] != null ? "- ${a['notes']}" : ""}',
-                                  style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
+                              Text(
+                                'Sin alergias registradas actualmente.',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
                                 ),
-                              )),
+                              )
+                            else
+                              ..._allergies.map(
+                                (a) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(
+                                    '• ${a['name']} (${a['severity']?.toString().toUpperCase() ?? 'LEVE'}) ${a['notes'] != null ? "- ${a['notes']}" : ""}',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -695,8 +761,18 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: (isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight).withValues(alpha: 0.12),
-                          border: Border.all(color: (isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight).withValues(alpha: 0.35)),
+                          color:
+                              (isDark
+                                      ? AppTheme.secondaryDark
+                                      : AppTheme.secondaryLight)
+                                  .withValues(alpha: 0.12),
+                          border: Border.all(
+                            color:
+                                (isDark
+                                        ? AppTheme.secondaryDark
+                                        : AppTheme.secondaryLight)
+                                    .withValues(alpha: 0.35),
+                          ),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -704,29 +780,61 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           children: [
                             Row(
                               children: [
-                                Icon(PhosphorIconsRegular.syringe, size: 18, color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
+                                Icon(
+                                  PhosphorIconsRegular.syringe,
+                                  size: 18,
+                                  color: isDark
+                                      ? AppTheme.secondaryDark
+                                      : AppTheme.secondaryLight,
+                                ),
                                 const SizedBox(width: 8),
                                 Text(
                                   'Historial de Vacunación',
-                                  style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
                             if (_vaccines.isEmpty)
-                              Text('Sin vacunas registradas.', style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface))
+                              Text(
+                                'Sin vacunas registradas.',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
+                                ),
+                              )
                             else
                               ..._vaccines.map((v) {
                                 final rawName = v['vaccine_name'] ?? v['name'];
-                                final vName = (rawName != null && rawName.toString() != 'null' && rawName.toString().trim().isNotEmpty)
+                                final vName =
+                                    (rawName != null &&
+                                        rawName.toString() != 'null' &&
+                                        rawName.toString().trim().isNotEmpty)
                                     ? rawName.toString().trim()
                                     : 'Esquema Básico';
-                                final dateVal = _formatDate(v['applied_date'] ?? v['administeredDate']);
-                                final dateInfo = dateVal != '—' ? ' ($dateVal)' : '';
+                                final dateVal = _formatDate(
+                                  v['applied_date'] ?? v['administeredDate'],
+                                );
+                                final dateInfo = dateVal != '—'
+                                    ? ' ($dateVal)'
+                                    : '';
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
-                                  child: Text('✓ $vName$dateInfo',
-                                    style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
+                                  child: Text(
+                                    '✓ $vName$dateInfo',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                    ),
                                   ),
                                 );
                               }),
@@ -737,8 +845,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
-                          border: Border.all(color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight),
+                          color: isDark
+                              ? AppTheme.backgroundDark
+                              : AppTheme.backgroundLight,
+                          border: Border.all(
+                            color: isDark
+                                ? AppTheme.outlineDark
+                                : AppTheme.outlineLight,
+                          ),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(
@@ -757,7 +871,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               'Familia vinculada en CoParenting MX. Registros médicos compartidos para consulta y apoyo del cuidado familiar.',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: isDark ? AppTheme.onSurfaceVariantDark : Colors.grey[600],
+                                color: isDark
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : Colors.grey[600],
                               ),
                             ),
                           ],
@@ -772,10 +888,14 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 icon: const Icon(PhosphorIconsRegular.shareNetwork, size: 18),
                 label: const Text('Compartir Ficha con Pediatra / Escuela'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                  backgroundColor: isDark
+                      ? AppTheme.primaryDark
+                      : AppTheme.primaryLight,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 onPressed: () {
                   final text = StringBuffer();
@@ -787,7 +907,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     text.writeln('Ninguna registrada.');
                   } else {
                     for (final a in _allergies) {
-                      text.writeln('• ${a['name']} [${a['severity']?.toString().toUpperCase()}] ${a['notes'] ?? ""}');
+                      text.writeln(
+                        '• ${a['name']} [${a['severity']?.toString().toUpperCase()}] ${a['notes'] ?? ""}',
+                      );
                     }
                   }
                   text.writeln('\n💉 VACUNAS RECIENTES:');
@@ -796,17 +918,29 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   } else {
                     for (final v in _vaccines) {
                       final rawName = v['vaccine_name'] ?? v['name'];
-                      final vName = (rawName != null && rawName.toString() != 'null' && rawName.toString().trim().isNotEmpty)
+                      final vName =
+                          (rawName != null &&
+                              rawName.toString() != 'null' &&
+                              rawName.toString().trim().isNotEmpty)
                           ? rawName.toString().trim()
                           : 'Esquema Básico';
-                      final dateVal = _formatDate(v['applied_date'] ?? v['administeredDate']);
-                      final dateInfo = dateVal != '—' ? ' (Fecha: $dateVal)' : '';
+                      final dateVal = _formatDate(
+                        v['applied_date'] ?? v['administeredDate'],
+                      );
+                      final dateInfo = dateVal != '—'
+                          ? ' (Fecha: $dateVal)'
+                          : '';
                       text.writeln('• $vName$dateInfo');
                     }
                   }
-                  text.writeln('\nGenerado de forma segura desde CoParenting MX.');
+                  text.writeln(
+                    '\nGenerado de forma segura desde CoParenting MX.',
+                  );
                   // ignore: deprecated_member_use
-                  Share.share(text.toString(), subject: 'Ficha Médica de Emergencia - $childName');
+                  Share.share(
+                    text.toString(),
+                    subject: 'Ficha Médica de Emergencia - $childName',
+                  );
                 },
               ),
             ],
@@ -828,9 +962,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         body:
             'Crea o únete a una familia en Ajustes de Familia para usar este módulo.',
         actionLabel: 'Ir a Ajustes de Familia',
-        onAction: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const SettingsScreen()),
-        ),
+        onAction: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
       );
     }
 
@@ -850,7 +984,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       appBar: AppBar(
         title: Row(
           children: [
-            ModuleHeroIcon(tag: 'modulo-salud', icon: PhosphorIconsRegular.firstAidKit, size: 26, iconSize: 14),
+            ModuleHeroIcon(
+              tag: 'modulo-salud',
+              icon: PhosphorIconsRegular.firstAidKit,
+              size: 26,
+              iconSize: 14,
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -868,31 +1007,47 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
         ),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: isDark ? theme.colorScheme.primary : AppTheme.primaryLight,
-          unselectedLabelColor: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-          indicatorColor: isDark ? theme.colorScheme.primary : AppTheme.primaryLight,
+          labelColor: isDark
+              ? theme.colorScheme.primary
+              : AppTheme.primaryLight,
+          unselectedLabelColor: isDark
+              ? AppTheme.onSurfaceVariantDark
+              : AppTheme.onSurfaceVariantLight,
+          indicatorColor: isDark
+              ? theme.colorScheme.primary
+              : AppTheme.primaryLight,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           dividerColor: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
           tabs: const [
-            Tab(icon: Icon(PhosphorIconsRegular.squaresFour, size: 18), text: 'Resumen'),
+            Tab(
+              icon: Icon(PhosphorIconsRegular.squaresFour, size: 18),
+              text: 'Resumen',
+            ),
             Tab(
               icon: Icon(PhosphorIconsRegular.warning, size: 18),
               text: 'Alergias',
             ),
-            Tab(icon: Icon(PhosphorIconsRegular.syringe, size: 18), text: 'Vacunas'),
-            Tab(icon: Icon(PhosphorIconsRegular.receipt, size: 18), text: 'Registros'),
-            Tab(icon: Icon(PhosphorIconsRegular.ruler, size: 18), text: 'Crecimiento'),
+            Tab(
+              icon: Icon(PhosphorIconsRegular.syringe, size: 18),
+              text: 'Vacunas',
+            ),
+            Tab(
+              icon: Icon(PhosphorIconsRegular.receipt, size: 18),
+              text: 'Registros',
+            ),
+            Tab(
+              icon: Icon(PhosphorIconsRegular.ruler, size: 18),
+              text: 'Crecimiento',
+            ),
           ],
         ),
         actions: [
           IconButton(
-            icon: Icon(PhosphorIconsRegular.firstAidKit, color: AppTheme.errorColor),
-            tooltip: 'Ficha de Emergencia',
-            onPressed: _showEmergencyMedicalCard,
-          ),
-          IconButton(
-            icon: Icon(PhosphorIconsRegular.arrowsClockwise, color: theme.colorScheme.onSurface),
+            icon: Icon(
+              PhosphorIconsRegular.arrowsClockwise,
+              color: theme.colorScheme.onSurface,
+            ),
             tooltip: 'Actualizar',
             onPressed: _loadMedical,
           ),
@@ -935,7 +1090,6 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             )
           : Column(
               children: [
-                _buildStitchHeader(theme),
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,
@@ -950,31 +1104,47 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ),
               ],
             ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: null,
-        onPressed: () {
-          switch (_tabController.index) {
-            case 0:
-              _logSymptom();
-            case 1:
-              _showAddAllergyDialog();
-            case 2:
-              _showAddVaccineDialog();
-            case 3:
-              _showAddRecordDialog();
-            case 4:
-              _showAddGrowthDialog();
-          }
+      floatingActionButton: AnimatedBuilder(
+        animation: _tabController,
+        builder: (context, _) {
+          final label = switch (_tabController.index) {
+            0 => 'Registrar síntoma',
+            1 => 'Registrar alergia',
+            2 => 'Registrar vacuna',
+            3 => 'Registrar consulta',
+            _ => 'Registrar medida',
+          };
+          return FloatingActionButton.extended(
+            heroTag: null,
+            onPressed: () {
+              switch (_tabController.index) {
+                case 0:
+                  _logSymptom();
+                case 1:
+                  _showAddAllergyDialog();
+                case 2:
+                  _showAddVaccineDialog();
+                case 3:
+                  _showAddRecordDialog();
+                case 4:
+                  _showAddGrowthDialog();
+              }
+            },
+            backgroundColor: theme.colorScheme.primary,
+            foregroundColor: theme.colorScheme.onPrimary,
+            icon: const Icon(PhosphorIconsRegular.plus),
+            label: Text(label),
+          );
         },
-        backgroundColor: theme.colorScheme.primary,
-        child: Icon(PhosphorIconsRegular.plus, color: theme.colorScheme.onPrimary),
       ),
     );
   }
 
   String get _selectedChildName {
     for (final c in _children) {
-      if (c['id'] == _selectedChildId) return c['displayName'] as String? ?? 'Hijo/a';
+      if (c['id'] == _selectedChildId) {
+        return c['displayName'] as String? ?? 'Hijo/a';
+      }
     }
     return 'Hijo/a';
   }
@@ -985,7 +1155,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   }
 
   Future<void> _logSymptom() => _afterSave(
-    () => showSymptomSheet(context, children: _children, childId: _selectedChildId),
+    () => showSymptomSheet(
+      context,
+      children: _children,
+      childId: _selectedChildId,
+    ),
   );
 
   Widget _buildSummaryTab(ThemeData theme, double bottomInset) {
@@ -995,6 +1169,45 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       child: ListView(
         padding: EdgeInsets.fromLTRB(16, 8, 16, bottomInset + 104),
         children: [
+          Material(
+            color: AppTheme.of(context).amberSoft,
+            borderRadius: AppRadius.br16,
+            child: InkWell(
+              key: const Key('medical-emergency-card'),
+              borderRadius: AppRadius.br16,
+              onTap: _showEmergencyMedicalCard,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s16,
+                    vertical: AppSpacing.s12,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        PhosphorIconsRegular.firstAidKit,
+                        color: AppTheme.of(context).amber,
+                      ),
+                      AppSpacing.h12,
+                      Expanded(
+                        child: Text(
+                          'Ficha de emergencia',
+                          style: AppTypography.sans(
+                            fontSize: AppTypography.body16,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      const Icon(PhosphorIconsRegular.caretRight),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          AppSpacing.v16,
           ChildHealthCard(
             childName: name,
             allergies: _allergies,
@@ -1007,16 +1220,28 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           HealthQuickActions(
             onSymptom: _logSymptom,
             onAppointment: () => _afterSave(
-              () => showAppointmentSheet(context, children: _children, childId: _selectedChildId),
+              () => showAppointmentSheet(
+                context,
+                children: _children,
+                childId: _selectedChildId,
+              ),
             ),
             onMedication: () => _afterSave(
-              () => showMedicationSheet(context, children: _children, childId: _selectedChildId),
+              () => showMedicationSheet(
+                context,
+                children: _children,
+                childId: _selectedChildId,
+              ),
             ),
           ),
           AppSpacing.v24,
           GrowthTimeline(
             childName: name,
-            events: growthTimeline(growth: _growth, posts: _posts, childName: name),
+            events: growthTimeline(
+              growth: _growth,
+              posts: _posts,
+              childName: name,
+            ),
           ),
           AppSpacing.v24,
           Text(
@@ -1040,292 +1265,6 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildStitchHeader(ThemeData theme) {
-    final isDark = theme.brightness == Brightness.dark;
-    final child = _children.cast<Map<String, dynamic>>().where(
-      (c) => c['id'] == _selectedChildId,
-    );
-    final childName = child.isEmpty
-        ? 'Hijo/a'
-        : child.first['displayName'] as String? ?? 'Hijo/a';
-    final severeAllergies = _allergies.where((a) {
-      final item = a as Map<String, dynamic>;
-      return (item['severity'] as String?) == 'grave';
-    }).length;
-    final nextVaccines = _vaccines.where((v) {
-      final item = v as Map<String, dynamic>;
-      return (item['next_dose_date'] as String?)?.isNotEmpty == true;
-    }).length;
-
-    return Container(
-      color: theme.scaffoldBackgroundColor,
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Expediente médico',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Centraliza vacunas, alergias, contactos y registros de salud.',
-            style: TextStyle(
-              fontSize: 12,
-              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: AppRadius.br24,
-              border: Border.all(
-                color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 10),
-                  child: AppIllustration(
-                    AppIllustrations.customMedicalRecord,
-                    height: 92,
-                  ),
-                ),
-                Row(
-                  children: [
-                    FamilyAvatar(
-                      variant: FamilyAvatarVariant.forChild(name: childName),
-                      radius: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                        borderRadius: AppRadius.br12,
-                      ),
-                      child: AppCustomIcon(
-                        AppCustomIconId.hitoMedico,
-                        color: theme.colorScheme.primary,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Información Vital',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 14,
-                              color: theme.colorScheme.onSurface,
-                            ),
-                          ),
-                          Text(
-                            childName,
-                            style: TextStyle(
-                              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (_children.length > 1)
-                      DropdownButton<String>(
-                        value: _selectedChildId,
-                        underline: const SizedBox.shrink(),
-                        items: _children.map((c) {
-                          return DropdownMenuItem<String>(
-                            value: c['id'] as String,
-                            child: Text(
-                              c['displayName'] as String? ?? 'Hijo/a',
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (id) async {
-                          setState(() => _selectedChildId = id);
-                          await _loadMedical();
-                        },
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildMetricChip(
-                        label: 'Alergias graves',
-                        value: severeAllergies.toString(),
-                        color: AppTheme.errorColor,
-                        bg: AppTheme.errorColor.withValues(alpha: isDark ? 0.2 : 0.12),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildMetricChip(
-                        label: 'Próximas dosis',
-                        value: nextVaccines.toString(),
-                        color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
-                        bg: (isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight).withValues(alpha: isDark ? 0.2 : 0.14),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _buildQuickTile(
-                  PhosphorIconsRegular.addressBook,
-                  'Contactos',
-                  'Registros',
-                  isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
-                  () => _tabController.animateTo(3),
-                  theme: theme,
-                  isDark: isDark,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildQuickTile(
-                  PhosphorIconsRegular.fileText,
-                  'Legales',
-                  'Registros',
-                  const Color(0xFF006C49),
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const LegalDocumentsScreen(),
-                    ),
-                  ),
-                  theme: theme,
-                  isDark: isDark,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildQuickTile(
-                  PhosphorIconsRegular.calendarCheck,
-                  'Calendario',
-                  'Citas',
-                  const Color(0xFF825100),
-                  () => MainScreen.switchTab(context, MainScreen.calendarTab),
-                  theme: theme,
-                  isDark: isDark,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMetricChip({
-    required String label,
-    required String value,
-    required Color color,
-    required Color bg,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppRadius.br12,
-      ),
-      child: Row(
-        children: [
-          Text(
-            value,
-            style: AppTypography.mono(
-              color: color,
-              fontWeight: FontWeight.w700,
-              fontSize: AppTypography.body16,
-            ),
-          ),
-          AppSpacing.h8,
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontWeight: FontWeight.w600,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickTile(
-    IconData icon,
-    String title,
-    String subtitle,
-    Color color,
-    VoidCallback onTap, {
-    required ThemeData theme,
-    required bool isDark,
-  }) {
-    return Material(
-      color: theme.colorScheme.surface,
-      borderRadius: AppRadius.br16,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.br16,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.br16,
-            border: Border.all(
-              color: isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight,
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, color: color, size: 20),
-              const SizedBox(height: 8),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: theme.colorScheme.onSurface,
-                ),
-              ),
-              Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -1380,7 +1319,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     Text(
                       a['notes'] as String,
                       style: TextStyle(
-                        color: isDark ? AppTheme.onSurfaceVariantDark : Colors.black87,
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : Colors.black87,
                       ),
                     ),
                   const SizedBox(height: 4),
@@ -1451,8 +1392,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
             child: ListTile(
               leading: CircleAvatar(
-                backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.1),
-                child: Icon(PhosphorIconsRegular.syringe, color: theme.colorScheme.primary),
+                backgroundColor: theme.colorScheme.primary.withValues(
+                  alpha: 0.1,
+                ),
+                child: Icon(
+                  PhosphorIconsRegular.syringe,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               title: Text(
                 v['vaccine_name'] as String? ?? '',
@@ -1478,7 +1424,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           'Aplicada: $applied',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isDark ? AppTheme.onSurfaceVariantDark : Colors.black87,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : Colors.black87,
                           ),
                         ),
                       ],
@@ -1496,7 +1444,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           'Próxima: $next',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isDark ? AppTheme.onSurfaceVariantDark : Colors.black87,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : Colors.black87,
                           ),
                         ),
                       ],
@@ -1506,7 +1456,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       v['notes'] as String,
                       style: TextStyle(
                         fontSize: 12,
-                        color: isDark ? AppTheme.onSurfaceVariantDark : Colors.black87,
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : Colors.black87,
                       ),
                     ),
                 ],
@@ -1540,153 +1492,168 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     return RefreshIndicator(
       onRefresh: _loadMedical,
       child: ListView.builder(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, bottomInset + 104),
-      itemCount: _records.length,
-      itemBuilder: (_, i) {
-        final r = _records[i] as Map<String, dynamic>;
-        final type = r['record_type'] as String? ?? 'otro';
-        final (icon, color) =
-            _recordTypeIcons[type] ?? (PhosphorIconsRegular.folderOpen, Colors.grey);
-        final date = _formatDate(r['record_date'] as String?);
-        return Card(
-          margin: const EdgeInsets.only(bottom: AppSpacing.s16),
-          color: theme.colorScheme.surface,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.br24,
-            side: BorderSide(
-              color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-            ),
-          ),
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: color.withValues(alpha: 0.1),
-              child: Icon(icon, color: color),
-            ),
-            title: Text(
-              r['title'] as String? ?? '',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onSurface,
+        padding: EdgeInsets.fromLTRB(16, 12, 16, bottomInset + 104),
+        itemCount: _records.length,
+        itemBuilder: (_, i) {
+          final r = _records[i] as Map<String, dynamic>;
+          final type = r['record_type'] as String? ?? 'otro';
+          final (icon, color) =
+              _recordTypeIcons[type] ??
+              (PhosphorIconsRegular.folderOpen, Colors.grey);
+          final date = _formatDate(r['record_date'] as String?);
+          return Card(
+            margin: const EdgeInsets.only(bottom: AppSpacing.s16),
+            color: theme.colorScheme.surface,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: AppRadius.br24,
+              side: BorderSide(
+                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
               ),
             ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(
-                      PhosphorIconsRegular.calendar,
-                      size: 13,
-                      color: isDark ? AppTheme.onSurfaceVariantDark : Colors.grey,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      date,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? AppTheme.onSurfaceVariantDark : Colors.grey.shade700,
-                      ),
-                    ),
-                  ],
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: color.withValues(alpha: 0.1),
+                child: Icon(icon, color: color),
+              ),
+              title: Text(
+                r['title'] as String? ?? '',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface,
                 ),
-                if ((r['doctor_name'] as String?)?.isNotEmpty == true)
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       Icon(
-                        PhosphorIconsRegular.user,
+                        PhosphorIconsRegular.calendar,
                         size: 13,
-                        color: isDark ? AppTheme.onSurfaceVariantDark : Colors.grey,
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : Colors.grey,
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        r['doctor_name'] as String,
+                        date,
                         style: TextStyle(
                           fontSize: 12,
-                          color: isDark ? AppTheme.onSurfaceVariantDark : Colors.black87,
+                          color: isDark
+                              ? AppTheme.onSurfaceVariantDark
+                              : Colors.grey.shade700,
                         ),
                       ),
                     ],
                   ),
-                if ((r['description'] as String?)?.isNotEmpty == true)
-                  Text(
-                    r['description'] as String,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: isDark ? AppTheme.onSurfaceVariantDark : Colors.black87,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                if ((r['attachment_file_name'] ?? r['attachmentFileName']) !=
-                    null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Row(
+                  if ((r['doctor_name'] as String?)?.isNotEmpty == true)
+                    Row(
                       children: [
                         Icon(
-                          PhosphorIconsRegular.paperclip,
+                          PhosphorIconsRegular.user,
                           size: 13,
-                          color: isDark ? theme.colorScheme.primary : AppTheme.primaryLight,
+                          color: isDark
+                              ? AppTheme.onSurfaceVariantDark
+                              : Colors.grey,
                         ),
                         const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            (r['attachment_file_name'] ??
-                                    r['attachmentFileName'])
-                                .toString(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: isDark ? theme.colorScheme.primary : AppTheme.primaryLight,
-                            ),
+                        Text(
+                          r['doctor_name'] as String,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark
+                                ? AppTheme.onSurfaceVariantDark
+                                : Colors.black87,
                           ),
                         ),
                       ],
                     ),
-                  ),
-              ],
-            ),
-            isThreeLine: true,
-            trailing: IconButton(
-              icon: Icon(
-                PhosphorIconsRegular.trash,
-                color: isDark ? Colors.grey.shade400 : Colors.grey,
-              ),
-              onPressed: () => _deleteEntry('records', r['id'] as String),
-            ),
-            onTap: () async {
-              final fileId = r['attachment_file_id'] ?? r['attachmentFileId'];
-              if (fileId == null || familyService.familyId == null) return;
-              final messenger = ScaffoldMessenger.of(context);
-              final result = await openFamilyFileSecurely(
-                familyId: familyService.familyId!,
-                fileId: fileId as String,
-                filename:
-                    (r['attachment_file_name'] ??
-                            r['attachmentFileName'] ??
-                            r['title'] ??
-                            'adjunto')
-                        .toString(),
-              );
-              if (!result.success) {
-                messenger.showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      result.errorMessage ?? 'No se pudo abrir el adjunto.',
+                  if ((r['description'] as String?)?.isNotEmpty == true)
+                    Text(
+                      r['description'] as String,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : Colors.black87,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
+                  if ((r['attachment_file_name'] ?? r['attachmentFileName']) !=
+                      null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Icon(
+                            PhosphorIconsRegular.paperclip,
+                            size: 13,
+                            color: isDark
+                                ? theme.colorScheme.primary
+                                : AppTheme.primaryLight,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              (r['attachment_file_name'] ??
+                                      r['attachmentFileName'])
+                                  .toString(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? theme.colorScheme.primary
+                                    : AppTheme.primaryLight,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              isThreeLine: true,
+              trailing: IconButton(
+                icon: Icon(
+                  PhosphorIconsRegular.trash,
+                  color: isDark ? Colors.grey.shade400 : Colors.grey,
+                ),
+                onPressed: () => _deleteEntry('records', r['id'] as String),
+              ),
+              onTap: () async {
+                final fileId = r['attachment_file_id'] ?? r['attachmentFileId'];
+                if (fileId == null || familyService.familyId == null) return;
+                final messenger = ScaffoldMessenger.of(context);
+                final result = await openFamilyFileSecurely(
+                  familyId: familyService.familyId!,
+                  fileId: fileId as String,
+                  filename:
+                      (r['attachment_file_name'] ??
+                              r['attachmentFileName'] ??
+                              r['title'] ??
+                              'adjunto')
+                          .toString(),
                 );
-              }
-            },
-          ),
-        );
-      },
-    ),
-  );
-}
+                if (!result.success) {
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        result.errorMessage ?? 'No se pudo abrir el adjunto.',
+                      ),
+                    ),
+                  );
+                }
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   Widget _buildGrowthTab(ThemeData theme, double bottomInset) {
     final isDark = theme.brightness == Brightness.dark;
@@ -1705,11 +1672,15 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
     final latestHeight = (latest['height_cm'] as num?)?.toDouble();
     final prevHeight = (prev?['height_cm'] as num?)?.toDouble();
-    final diffHeight = (latestHeight != null && prevHeight != null) ? latestHeight - prevHeight : null;
+    final diffHeight = (latestHeight != null && prevHeight != null)
+        ? latestHeight - prevHeight
+        : null;
 
     final latestWeight = (latest['weight_kg'] as num?)?.toDouble();
     final prevWeight = (prev?['weight_kg'] as num?)?.toDouble();
-    final diffWeight = (latestWeight != null && prevWeight != null) ? latestWeight - prevWeight : null;
+    final diffWeight = (latestWeight != null && prevWeight != null)
+        ? latestWeight - prevWeight
+        : null;
 
     return RefreshIndicator(
       onRefresh: _loadMedical,
@@ -1740,7 +1711,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
-                        color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                        color: isDark
+                            ? AppTheme.primaryDark
+                            : AppTheme.primaryLight,
                       ),
                     ),
                     Text(
@@ -1748,7 +1721,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                        color: isDark
+                            ? AppTheme.primaryDark
+                            : AppTheme.primaryLight,
                       ),
                     ),
                   ],
@@ -1759,47 +1734,69 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     if (latestHeight != null)
                       Expanded(
                         child: Column(
-                           crossAxisAlignment: CrossAxisAlignment.start,
-                           children: [
-                             Text('Estatura', style: TextStyle(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
-                             const SizedBox(height: 4),
-                             Text(
-                               '${latestHeight.toStringAsFixed(1)} cm',
-                               style: AppTypography.mono(
-                                 fontSize: AppTypography.title22,
-                                 fontWeight: FontWeight.bold,
-                                 color: isDark ? Colors.white : AppTheme.onSurfaceLight,
-                               ),
-                             ),
-                             if (diffHeight != null && diffHeight != 0) ...[
-                               const SizedBox(height: 4),
-                               Text(
-                                 '${diffHeight > 0 ? '+' : ''}${diffHeight.toStringAsFixed(1)} cm vs anterior',
-                                 style: TextStyle(
-                                   fontSize: 12,
-                                   fontWeight: FontWeight.w600,
-                                   color: diffHeight >= 0 ? AppTheme.secondaryDark : Colors.orange,
-                                 ),
-                               ),
-                             ],
-                           ],
-                         ),
-                       ),
-                     if (latestWeight != null)
-                       Expanded(
-                         child: Column(
-                           crossAxisAlignment: CrossAxisAlignment.start,
-                           children: [
-                             Text('Peso', style: TextStyle(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
-                             const SizedBox(height: 4),
-                             Text(
-                               '${latestWeight.toStringAsFixed(2)} kg',
-                               style: AppTypography.mono(
-                                 fontSize: AppTypography.title22,
-                                 fontWeight: FontWeight.bold,
-                                 color: isDark ? Colors.white : AppTheme.onSurfaceLight,
-                               ),
-                             ),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Estatura',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : AppTheme.onSurfaceVariantLight,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${latestHeight.toStringAsFixed(1)} cm',
+                              style: AppTypography.mono(
+                                fontSize: AppTypography.title22,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppTheme.onSurfaceLight,
+                              ),
+                            ),
+                            if (diffHeight != null && diffHeight != 0) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                '${diffHeight > 0 ? '+' : ''}${diffHeight.toStringAsFixed(1)} cm vs anterior',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: diffHeight >= 0
+                                      ? AppTheme.secondaryDark
+                                      : Colors.orange,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    if (latestWeight != null)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Peso',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: isDark
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : AppTheme.onSurfaceVariantLight,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${latestWeight.toStringAsFixed(2)} kg',
+                              style: AppTypography.mono(
+                                fontSize: AppTypography.title22,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? Colors.white
+                                    : AppTheme.onSurfaceLight,
+                              ),
+                            ),
                             if (diffWeight != null && diffWeight != 0) ...[
                               const SizedBox(height: 4),
                               Text(
@@ -1807,7 +1804,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
-                                  color: diffWeight >= 0 ? AppTheme.secondaryDark : Colors.orange,
+                                  color: diffWeight >= 0
+                                      ? AppTheme.secondaryDark
+                                      : Colors.orange,
                                 ),
                               ),
                             ],
@@ -1821,7 +1820,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           ),
           const SizedBox(height: 8),
           // Tarjeta de Percentiles OMS y Salud Pediátrica
-          if (latestHeight != null && latestWeight != null && latestHeight > 0) ...[
+          if (latestHeight != null &&
+              latestWeight != null &&
+              latestHeight > 0) ...[
             Builder(
               builder: (context) {
                 final heightM = latestHeight / 100.0;
@@ -1829,12 +1830,19 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 final bool isNormal = bmi >= 13.5 && bmi <= 18.5;
 
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
-                    color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
+                    color: isDark
+                        ? AppTheme.surfaceDark
+                        : AppTheme.surfaceLight,
                     borderRadius: AppRadius.br24,
                     border: Border.all(
-                      color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+                      color: isDark
+                          ? AppTheme.outlineDark
+                          : AppTheme.outlineLight,
                     ),
                   ),
                   child: Column(
@@ -1849,10 +1857,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                 Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.secondaryDark.withValues(alpha: 0.12),
+                                    color: AppTheme.secondaryDark.withValues(
+                                      alpha: 0.12,
+                                    ),
                                     borderRadius: AppRadius.br12,
                                   ),
-                                  child: Icon(PhosphorIconsRegular.chartLineUp, color: AppTheme.secondaryDark, size: 18),
+                                  child: Icon(
+                                    PhosphorIconsRegular.chartLineUp,
+                                    color: AppTheme.secondaryDark,
+                                    size: 18,
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 Flexible(
@@ -1861,7 +1875,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
-                                      color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                                      color: isDark
+                                          ? Colors.white
+                                          : AppTheme.onSurfaceLight,
                                     ),
                                   ),
                                 ),
@@ -1870,20 +1886,29 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: isNormal
-                                  ? AppTheme.secondaryDark.withValues(alpha: 0.15)
+                                  ? AppTheme.secondaryDark.withValues(
+                                      alpha: 0.15,
+                                    )
                                   : Colors.orange.withValues(alpha: 0.15),
                               borderRadius: AppRadius.br12,
                             ),
                             child: Text(
-                              isNormal ? 'Rango Saludable (P50)' : 'Requiere Consulta',
+                              isNormal
+                                  ? 'Rango Saludable (P50)'
+                                  : 'Requiere Consulta',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: isNormal
-                                    ? (isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight)
+                                    ? (isDark
+                                          ? AppTheme.secondaryDark
+                                          : AppTheme.secondaryLight)
                                     : Colors.orange.shade800,
                               ),
                             ),
@@ -1899,7 +1924,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               children: [
                                 Text(
                                   'IMC Pediátrico Estimado',
-                                  style: TextStyle(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: isDark
+                                        ? AppTheme.onSurfaceVariantDark
+                                        : AppTheme.onSurfaceVariantLight,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
@@ -1907,7 +1937,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                   style: AppTypography.mono(
                                     fontSize: AppTypography.body16,
                                     fontWeight: FontWeight.w700,
-                                    color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
+                                    color: isDark
+                                        ? AppTheme.primaryDark
+                                        : AppTheme.primaryLight,
                                   ),
                                 ),
                               ],
@@ -1919,7 +1951,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               children: [
                                 Text(
                                   'Percentil OMS (P15 - P85)',
-                                  style: TextStyle(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: isDark
+                                        ? AppTheme.onSurfaceVariantDark
+                                        : AppTheme.onSurfaceVariantLight,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
@@ -1927,7 +1964,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                                    color: isDark
+                                        ? Colors.white
+                                        : AppTheme.onSurfaceLight,
                                   ),
                                 ),
                               ],
@@ -1942,11 +1981,24 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           height: 8,
                           child: Row(
                             children: [
-                              Expanded(flex: 15, child: Container(color: Colors.blue.withValues(alpha: 0.35))),
+                              Expanded(
+                                flex: 15,
+                                child: Container(
+                                  color: Colors.blue.withValues(alpha: 0.35),
+                                ),
+                              ),
                               const SizedBox(width: 4),
-                              Expanded(flex: 70, child: Container(color: AppTheme.secondaryDark)),
+                              Expanded(
+                                flex: 70,
+                                child: Container(color: AppTheme.secondaryDark),
+                              ),
                               const SizedBox(width: 4),
-                              Expanded(flex: 15, child: Container(color: Colors.amber.withValues(alpha: 0.5))),
+                              Expanded(
+                                flex: 15,
+                                child: Container(
+                                  color: Colors.amber.withValues(alpha: 0.5),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -1955,9 +2007,32 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('P15 Bajo', style: TextStyle(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
-                          Text('P50 Saludable OMS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.secondaryDark)),
-                          Text('P85 Alto', style: TextStyle(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)),
+                          Text(
+                            'P15 Bajo',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark
+                                  ? AppTheme.onSurfaceVariantDark
+                                  : AppTheme.onSurfaceVariantLight,
+                            ),
+                          ),
+                          Text(
+                            'P50 Saludable OMS',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.secondaryDark,
+                            ),
+                          ),
+                          Text(
+                            'P85 Alto',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isDark
+                                  ? AppTheme.onSurfaceVariantDark
+                                  : AppTheme.onSurfaceVariantLight,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -1985,7 +2060,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                   'Seguimiento cronológico de talla y peso',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+                    color: isDark
+                        ? AppTheme.onSurfaceVariantDark
+                        : AppTheme.onSurfaceVariantLight,
                   ),
                 ),
               ],
@@ -1994,8 +2071,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
           const SizedBox(height: 28),
           ..._growth.map((g) {
             final item = g as Map<String, dynamic>;
-            final h = item['height_cm'] != null ? '${(item['height_cm'] as num).toStringAsFixed(1)} cm' : null;
-            final w = item['weight_kg'] != null ? '${(item['weight_kg'] as num).toStringAsFixed(2)} kg' : null;
+            final h = item['height_cm'] != null
+                ? '${(item['height_cm'] as num).toStringAsFixed(1)} cm'
+                : null;
+            final w = item['weight_kg'] != null
+                ? '${(item['weight_kg'] as num).toStringAsFixed(2)} kg'
+                : null;
             final head = item['head_circumference_cm'] != null
                 ? 'Cefálico: ${(item['head_circumference_cm'] as num).toStringAsFixed(1)} cm'
                 : null;
@@ -2013,8 +2094,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               ),
               child: ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: (isDark ? AppTheme.primaryDark : AppTheme.primaryLight).withValues(alpha: 0.12),
-                  child: Icon(PhosphorIconsRegular.ruler, color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight, size: 20),
+                  backgroundColor:
+                      (isDark ? AppTheme.primaryDark : AppTheme.primaryLight)
+                          .withValues(alpha: 0.12),
+                  child: Icon(
+                    PhosphorIconsRegular.ruler,
+                    color: isDark
+                        ? AppTheme.primaryDark
+                        : AppTheme.primaryLight,
+                    size: 20,
+                  ),
                 ),
                 title: Text(
                   [h, w].where((s) => s != null).join(' · '),
@@ -2030,20 +2119,43 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     const SizedBox(height: 4),
                     Text(
                       'Fecha: ${_formatDate(item['measurement_date'] as String?)}',
-                      style: TextStyle(fontSize: 12, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark
+                            ? AppTheme.onSurfaceVariantDark
+                            : AppTheme.onSurfaceVariantLight,
+                      ),
                     ),
                     if (head != null) ...[
                       const SizedBox(height: 4),
-                      Text(head, style: TextStyle(fontSize: 12, color: isDark ? AppTheme.primaryDark : AppTheme.primaryLight)),
+                      Text(
+                        head,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark
+                              ? AppTheme.primaryDark
+                              : AppTheme.primaryLight,
+                        ),
+                      ),
                     ],
                     if (notes != null && notes.isNotEmpty) ...[
                       const SizedBox(height: 4),
-                      Text(notes, style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
+                      Text(
+                        notes,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     ],
                   ],
                 ),
                 trailing: IconButton(
-                  icon: const Icon(PhosphorIconsRegular.trash, size: 20, color: Colors.grey),
+                  icon: const Icon(
+                    PhosphorIconsRegular.trash,
+                    size: 20,
+                    color: Colors.grey,
+                  ),
                   onPressed: () => _deleteEntry('growth', item['id'] as String),
                 ),
               ),
@@ -2063,7 +2175,12 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
   }) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s16, AppSpacing.s16, 104),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.s16,
+          AppSpacing.s16,
+          AppSpacing.s16,
+          104,
+        ),
         child: EmptyStateCard(
           icon: icon,
           illustration: AppIllustrations.medical,

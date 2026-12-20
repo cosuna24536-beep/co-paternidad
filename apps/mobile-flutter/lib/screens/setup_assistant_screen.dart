@@ -1,29 +1,17 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../services/auth_service.dart';
 import '../services/family_service.dart';
+import '../services/personalization_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/child_form_sheet.dart';
 import 'custody_setup_screen.dart';
 import 'main_screen.dart';
 
-/// Planes que se muestran en el asistente (sin precios; el cobro vive en el paywall).
-const List<({String name, String summary})> kAssistantPlans = [
-  (
-    name: 'Gratis',
-    summary: 'Para empezar, con límites mensuales (por ejemplo, en gastos).',
-  ),
-  (
-    name: 'Familiar Esencial',
-    summary: 'Gastos sin límite, reportes PDF y bitácora médica.',
-  ),
-  (
-    name: 'Familiar Plus IA',
-    summary: 'Todo Esencial, expediente para mediador y asistente de IA.',
-  ),
-];
-
-/// Asistente post-registro: hijo/a, custodia y plan. Todo se puede omitir.
+/// Asistente post-registro: preguntas de personalizacion (omitibles), hijo/a
+/// y custodia. Todo se puede omitir. El plan vive solo en el paywall.
+/// Las respuestas se guardan solo en local (ver PersonalizationService).
 class SetupAssistantScreen extends StatefulWidget {
   const SetupAssistantScreen({super.key});
 
@@ -40,6 +28,10 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
   bool _custodyDone = false;
   final _nameController = TextEditingController();
   DateTime? _birthDate;
+  UserRole? _role;
+  int? _kids;
+  FirstGoal? _goal;
+  int _extraChildren = 0;
 
   @override
   void initState() {
@@ -66,9 +58,45 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
     );
   }
 
+  String? get _userId => authService.currentUser?.id;
+
+  Future<void> _savePersonalization() async {
+    await personalizationService.save(
+      Personalization(role: _role, childrenCount: _kids, goal: _goal),
+      userId: _userId,
+    );
+    await personalizationService.markStepDone(userId: _userId);
+  }
+
+  Future<void> _skipPersonalization() async {
+    HapticFeedback.lightImpact();
+    await personalizationService.markStepDone(userId: _userId);
+    if (mounted) setState(() => _step++);
+  }
+
+  Future<void> _addAnotherChild() async {
+    final result = await showChildFormSheet(context);
+    if (result == null || !mounted) return;
+    final id = await familyService.createChild(
+      result.displayName,
+      birthDate: result.birthDate,
+    );
+    if (!mounted) return;
+    setState(() {
+      if (id != null) {
+        _extraChildren++;
+        _error = null;
+      } else {
+        _error = 'No se pudo registrar al hijo/a. Intenta de nuevo.';
+      }
+    });
+  }
+
   Future<void> _next() async {
     HapticFeedback.lightImpact();
-    if (_step == 0 && _childName == null) {
+    if (_step == 0) await _savePersonalization();
+    if (!mounted) return;
+    if (_step == 1 && _childName == null) {
       final name = _nameController.text.trim();
       if (name.isNotEmpty) {
         setState(() {
@@ -146,11 +174,6 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
                       ),
                     ),
                   ),
-                  TextButton(
-                    style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                    onPressed: _goToApp,
-                    child: const Text('Omitir todo'),
-                  ),
                 ],
               ),
               AppSpacing.v8,
@@ -168,9 +191,9 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
               Expanded(
                 child: SingleChildScrollView(
                   child: switch (_step) {
-                    0 => _childStep(theme, muted),
-                    1 => _custodyStep(theme, muted),
-                    _ => _planStep(theme, muted, isDark),
+                    0 => _personalizationStep(theme, muted),
+                    1 => _childStep(theme, muted),
+                    _ => _custodyStep(theme, muted),
                   },
                 ),
               ),
@@ -205,13 +228,15 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
                   style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                   onPressed: _busy
                       ? null
+                      : _step == 0
+                      ? _skipPersonalization
                       : () => setState(() {
                           _error = null;
                           _step++;
                         }),
-                  child: const Text('Omitir este paso'),
+                  child: Text(_step == 0 ? 'Omitir' : 'Omitir este paso'),
                 ),
-              ] else ...[
+              ] else
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(44, 48),
@@ -219,14 +244,8 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
                     shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
                   ),
                   onPressed: _goToApp,
-                  child: const Text('Comienza gratis'),
+                  child: Text(_custodyDone ? 'Entrar a la app' : 'Omitir y entrar'),
                 ),
-                TextButton(
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                  onPressed: _goToApp,
-                  child: const Text('Elegir después'),
-                ),
-              ],
             ],
           ),
         ),
@@ -258,6 +277,120 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
     ],
   );
 
+  Widget _choice<T>({
+    required T value,
+    required T? groupValue,
+    required String label,
+    required ValueChanged<T?> onChanged,
+  }) {
+    final selected = value == groupValue;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      labelPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s8,
+        vertical: AppSpacing.s8,
+      ),
+      onSelected: (_) {
+        HapticFeedback.selectionClick();
+        // Tocar de nuevo la opcion elegida la deselecciona (sigue siendo omitible).
+        onChanged(selected ? null : value);
+      },
+    );
+  }
+
+  Widget _question(String text, Widget options, Color muted) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.s24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          text,
+          style: AppTypography.sans(
+            fontSize: AppTypography.body16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        AppSpacing.v8,
+        options,
+      ],
+    ),
+  );
+
+  Widget _personalizationStep(ThemeData theme, Color muted) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _title(
+          'Cuéntanos un poco',
+          'Son 3 preguntas opcionales para ordenar primero lo que más te importa.',
+          muted,
+        ),
+        _question(
+          '¿Eres mamá, papá u otro familiar?',
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              for (final e in const {
+                UserRole.mama: 'Mamá',
+                UserRole.papa: 'Papá',
+                UserRole.otro: 'Otro familiar',
+              }.entries)
+                _choice<UserRole>(
+                  value: e.key,
+                  groupValue: _role,
+                  label: e.value,
+                  onChanged: (v) => setState(() => _role = v),
+                ),
+            ],
+          ),
+          muted,
+        ),
+        _question(
+          '¿Cuántos hijos/as van a compartir?',
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              for (final e in const {1: '1', 2: '2', 3: '3 o más'}.entries)
+                _choice<int>(
+                  value: e.key,
+                  groupValue: _kids,
+                  label: e.value,
+                  onChanged: (v) => setState(() => _kids = v),
+                ),
+            ],
+          ),
+          muted,
+        ),
+        _question(
+          '¿Qué quieres ordenar primero?',
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              for (final e in const {
+                FirstGoal.custodia: 'Custodia',
+                FirstGoal.gastos: 'Gastos',
+                FirstGoal.comunicacion: 'Comunicación',
+              }.entries)
+                _choice<FirstGoal>(
+                  value: e.key,
+                  groupValue: _goal,
+                  label: e.value,
+                  onChanged: (v) => setState(() => _goal = v),
+                ),
+            ],
+          ),
+          muted,
+        ),
+      ],
+    );
+  }
+
   Widget _childStep(ThemeData theme, Color muted) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,8 +409,36 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
             ),
             leading: Icon(PhosphorIconsFill.checkCircle, color: theme.colorScheme.primary),
             title: Text('$_childName ya está registrado/a'),
-          )
-        else ...[
+          ),
+        if (_childName != null && _kids != null && _kids! >= 2) ...[
+          AppSpacing.v12,
+          // Invitacion opcional: no bloquea ni es obligatoria.
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(44, 48),
+              shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+            ),
+            onPressed: _addAnotherChild,
+            icon: const Icon(PhosphorIconsRegular.plus),
+            label: Text(
+              _extraChildren == 0
+                  ? 'Registrar al segundo hijo/a (opcional)'
+                  : 'Registrar otro hijo/a (opcional)',
+            ),
+          ),
+          if (_extraChildren > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.s8),
+              child: Text(
+                '$_extraChildren más registrado/a${_extraChildren == 1 ? '' : 's'}.',
+                style: AppTypography.sans(
+                  fontSize: AppTypography.label14,
+                  color: muted,
+                ),
+              ),
+            ),
+        ],
+        if (_childName == null) ...[
           TextField(
             controller: _nameController,
             textCapitalization: TextCapitalization.words,
@@ -315,51 +476,6 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
             _custodyDone ? 'Propuesta enviada' : 'Configurar custodia',
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _planStep(ThemeData theme, Color muted, bool isDark) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _title(
-          'Tu plan',
-          'Empieza gratis. Puedes cambiar de plan cuando quieras desde Ajustes.',
-          muted,
-        ),
-        for (final p in kAssistantPlans)
-          Container(
-            margin: const EdgeInsets.only(bottom: AppSpacing.s12),
-            padding: const EdgeInsets.all(AppSpacing.s16),
-            decoration: BoxDecoration(
-              color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-              borderRadius: AppRadius.br16,
-              border: Border.all(
-                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  p.name,
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.body16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                AppSpacing.v4,
-                Text(
-                  p.summary,
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.label14,
-                    color: muted,
-                  ),
-                ),
-              ],
-            ),
-          ),
       ],
     );
   }

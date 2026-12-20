@@ -42,34 +42,47 @@ class ChildFilterBar extends StatelessWidget {
     final activeFg = AppTheme.onColor(activeBg);
 
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: palette.surfaceMuted,
         borderRadius: AppRadius.br16,
         border: Border.all(color: palette.outline.withValues(alpha: 0.8)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (var i = 0; i < options.length; i++) ...[
-              if (i > 0) const SizedBox(width: 4),
-              _ChildFilterChip(
-                label: options[i].label,
-                isAll: options[i].id == null,
-                selected: selectedChildId == options[i].id,
-                activeBg: activeBg,
-                activeFg: activeFg,
-                inactiveFg: palette.onSurfaceVariant,
-                coralAccent: palette.coral,
-                duration: reduced ? AppMotion.reducedFade : AppMotion.screen,
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onSelected(options[i].id);
-                },
-              ),
-            ],
+      child: ShaderMask(
+        // Ley de Cierre: el borde derecho se desvanece e invita a deslizar.
+        shaderCallback: (rect) => LinearGradient(
+          colors: [
+            Colors.white,
+            Colors.white,
+            Colors.white.withValues(alpha: options.length > 3 ? 0.15 : 1),
           ],
+          stops: const [0, 0.88, 1],
+        ).createShader(rect),
+        blendMode: BlendMode.dstIn,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (var i = 0; i < options.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                _ChildFilterChip(
+                  label: options[i].label,
+                  isAll: options[i].id == null,
+                  selected: selectedChildId == options[i].id,
+                  activeBg: activeBg,
+                  activeFg: activeFg,
+                  inactiveFg: palette.onSurfaceVariant,
+                  coralAccent: palette.coral,
+                  duration: reduced ? AppMotion.reducedFade : AppMotion.screen,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    onSelected(options[i].id);
+                  },
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -101,7 +114,9 @@ class _ChildFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final initial = label.trim().isNotEmpty ? label.trim()[0].toUpperCase() : 'H';
+    final initial = label.trim().isNotEmpty
+        ? label.trim()[0].toUpperCase()
+        : 'H';
     return Semantics(
       button: true,
       selected: selected,

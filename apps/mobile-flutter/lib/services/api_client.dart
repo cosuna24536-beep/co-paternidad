@@ -6,6 +6,9 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../demo/demo_backend.dart';
+import '../demo/demo_mode.dart';
+
 class ApiClient {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
@@ -23,6 +26,8 @@ class ApiClient {
   static final http.Client _sharedClient = http.Client();
 
   static Future<String?> getToken() async {
+    // Demo: nunca exponer ni leer el token de una sesion real.
+    if (DemoMode.instance.active) return null;
     try {
       // 1. Intentar leer desde almacenamiento seguro
       final secureToken = await _secureStorage.read(key: _tokenKey);
@@ -67,6 +72,10 @@ class ApiClient {
     Map<String, dynamic>? body,
     bool authenticated = true,
   }) async {
+    // Modo demo: respuesta local, cero red.
+    if (DemoMode.instance.active) {
+      return DemoBackend.instance.handle(method, path, body: body);
+    }
     final uri = Uri.parse('$baseUrl$path');
     final headers = <String, String>{'Content-Type': 'application/json'};
 
@@ -167,6 +176,7 @@ class ApiClient {
     required String filename,
     String? contentType,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('upload /me/photo');
     final uri = Uri.parse('$baseUrl/me/photo');
     final token = await getToken();
     final request = http.MultipartRequest('POST', uri);
@@ -215,6 +225,7 @@ class ApiClient {
     required String filename,
     String? contentType,
   }) async {
+    if (DemoMode.instance.active) throw DemoMode.instance.block('upload $path');
     final uri = Uri.parse('$baseUrl$path');
     final token = await getToken();
     final request = http.MultipartRequest('POST', uri);

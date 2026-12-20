@@ -1,3 +1,4 @@
+import '../demo/demo_mode.dart';
 import '../widgets/hero_transitions.dart';
 import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
+import '../services/onboarding_service.dart';
 import '../services/calendar_export_service.dart';
 import '../widgets/app_input_dialog.dart';
 import '../widgets/child_form_sheet.dart';
@@ -26,8 +28,10 @@ import '../widgets/segmented_tabs.dart';
 import '../models/custody_calendar.dart';
 import 'custody_setup_screen.dart';
 import '../widgets/app_motion.dart';
+import '../widgets/floating_dock.dart';
 import '../widgets/activity_pill.dart';
 import '../widgets/app_tabs.dart';
+import '../widgets/success_check.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -48,6 +52,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Map<String, dynamic>? _custody;
   DateTime _focusedMonth = DateTime(DateTime.now().year, DateTime.now().month);
   DateTime? _selectedDay;
+  final GlobalKey _selectedDayKey = GlobalKey();
   List<Map<String, dynamic>> _children = [];
   String? _childId;
   bool _onlyMine = false;
@@ -100,6 +105,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   void _openCalendarExportSheet() {
+    // Demo: pasar al calendario del móvil es accion real; pide crear cuenta.
+    if (DemoMode.instance.gate('export-calendar')) return;
     CalendarExportBottomSheet.show(
       context,
       events: _events,
@@ -487,10 +494,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           if (success) {
                             HapticFeedback.mediumImpact();
                             if (dialogCtx.mounted) Navigator.pop(dialogCtx);
+                            final isFirstEvent = await onboardingService
+                                .consumeFirstEventCelebration(
+                                  familyId: familyService.familyId,
+                                );
                             _loadEvents();
                             if (mounted) {
+                              if (isFirstEvent) {
+                                showSuccessCheck(
+                                  context,
+                                  asset: kExpenseSuccessAnimation,
+                                  label: '¡Primer evento creado!',
+                                  badge: 'Primera victoria',
+                                  subtitle:
+                                      'Tu agenda compartida ya está en marcha.',
+                                );
+                              }
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Evento agregado al calendario.')),
+                                SnackBar(
+                                  content: Text(
+                                    DemoMode.instance.active
+                                        ? 'Evento guardado en el demo.'
+                                        : 'Evento agregado al calendario.',
+                                  ),
+                                ),
                               );
                             }
                           } else {
@@ -572,14 +599,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _tabScroll(String key, List<Widget> children) {
-    final bottomInset = MediaQuery.of(context).padding.bottom;
     return RefreshIndicator(
       onRefresh: _loadEvents,
       child: SingleChildScrollView(
         key: PageStorageKey<String>(key),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.only(
-          bottom: bottomInset > 0 ? bottomInset + 132 : 132,
+          bottom: FloatingDock.clearance(context) + AppSpacing.s32,
         ),
         child: Column(children: staggerAll(children)),
       ),
@@ -725,8 +751,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Widget _card(ThemeData theme, bool isDark, {required Widget child}) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, AppSpacing.s12, 12, 0),
-      padding: const EdgeInsets.all(AppSpacing.s4),
+      margin: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s12, AppSpacing.s16, 0),
+      padding: const EdgeInsets.all(AppSpacing.s12),
       decoration: BoxDecoration(
         color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
         borderRadius: AppRadius.br24,
@@ -950,6 +976,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
               onSelect: (d) {
                 AppHaptics.selection();
                 setState(() => _selectedDay = d);
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  final ctx = _selectedDayKey.currentContext;
+                  if (ctx == null || !ctx.mounted) return;
+                  // Sube el día elegido para que no quede bajo la barra inferior.
+                  Scrollable.ensureVisible(
+                    ctx,
+                    alignment: 0.3,
+                    duration: AppMotion.reduced(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                  );
+                });
               },
             ),
             const SizedBox(height: AppSpacing.s8),
@@ -962,23 +1001,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 spacing: AppSpacing.s8,
                 runSpacing: AppSpacing.s8,
                 children: [
-                  _utilityPill(
-                    context,
-                    icon: Icon(
-                      _exportStatus.state == CalendarSyncState.hasPendingUpdates
-                          ? PhosphorIconsRegular.arrowsClockwise
-                          : PhosphorIconsRegular.deviceMobile,
-                      size: 16,
-                      color: theme.colorScheme.primary,
-                    ),
-                    label: _exportStatus.state == CalendarSyncState.hasPendingUpdates
-                        ? 'Actualizar en móvil'
-                        : 'Pasar a mi móvil',
-                    onTap: () {
-                      AppHaptics.selection();
-                      _openCalendarExportSheet();
-                    },
-                  ),
                   _utilityPill(
                     context,
                     icon: AppCustomIcon(
@@ -998,6 +1020,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ],
         ),
       ),
+
+      // Agenda del dia seleccionado
+      if (sel != null)
+        _buildSelectedDay(theme, isDark, today, sel)
+      else
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s16, AppSpacing.s16, 0),
+          child: _addEventCta(),
+        ),
 
       // Resumen de pernoctas
       _card(
@@ -1025,10 +1056,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
       if (_showHandoverProtocol) _buildHandover(theme, isDark),
 
-      // Agenda del dia seleccionado
-      if (sel != null) _buildSelectedDay(theme, isDark, today, sel),
     ];
   }
+
+  /// Único CTA sólido de evento: siempre visible en Mes y Semana, con o sin eventos.
+  Widget _addEventCta() => SizedBox(
+        width: double.infinity,
+        height: 48,
+        child: FilledButton.icon(
+          key: const Key('calendar-add-event-cta'),
+          onPressed: _showAddEventDialog,
+          icon: const Icon(PhosphorIconsBold.plus),
+          label: const Text('Programar evento'),
+        ),
+      );
 
   Widget _buildSelectedDay(ThemeData theme, bool isDark, DateTime today, DateTime sel) {
     final r = _resolver;
@@ -1043,6 +1084,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final overlapNotice = _dayOverlapNotice(events, handover);
     final palette = AppTheme.of(context);
     return Padding(
+      key: _selectedDayKey,
       padding: const EdgeInsets.fromLTRB(AppSpacing.s16, AppSpacing.s24, AppSpacing.s16, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1059,6 +1101,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     label: const Text('Ir a hoy'),
                   ),
           ),
+          AppSpacing.v12,
+          _addEventCta(),
           AppSpacing.v16,
           if (holiday != null)
             ActivityCard(
@@ -1124,8 +1168,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
               title: 'Día libre de actividades',
               description:
                   'Sin eventos el ${sel.day} de ${_monthNames[sel.month - 1]}. Puedes programar una visita, cita médica o evento escolar.',
-              actionLabel: 'Programar evento',
-              onActionPressed: _showAddEventDialog,
             )
           else
             for (final e in events) _buildEventCard(e, theme, occurrence: sel),
@@ -1308,7 +1350,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ? 'No se pudo cancelar el evento.'
             : onlyDate != null
                 ? 'Se canceló solo ese día. El resto de la serie sigue igual.'
-                : 'Evento cancelado. Queda en Eliminados.'),
+                : DemoMode.instance.active
+                    ? 'Evento cancelado en el demo.'
+                    : 'Evento cancelado. Queda en Eliminados.'),
       ),
     );
     if (ok) _loadEvents();
@@ -1443,6 +1487,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Future<void> _openRequestSwapDialog() async {
+    // Demo: solicitar un cambio de custodia es escritura; pide crear cuenta.
+    if (DemoMode.instance.gate('request-swap')) return;
     final result = await showDialog<bool>(
       context: context,
       builder: (ctx) => RequestSwapDialog(initialDate: _selectedDay),
@@ -1510,20 +1556,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
               AppHaptics.selection();
               switch (val) {
                 case 'holidays':
+                  if (DemoMode.instance.gate('holidays')) break;
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const CustodyHolidaysScreen()),
                   );
                   break;
                 case 'history':
+                  if (DemoMode.instance.gate('custody-history')) break;
                   Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const CustodyHistoryScreen()),
                   );
                   break;
                 case 'swap':
                   _openRequestSwapDialog();
-                  break;
-                case 'refresh':
-                  _loadEvents();
                   break;
               }
             },
@@ -1555,17 +1600,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     Icon(PhosphorIconsRegular.arrowsLeftRight, color: AppTheme.primaryDark, size: 20),
                     SizedBox(width: 12),
                     Text('Solicitar cambio de día'),
-                  ],
-                ),
-              ),
-              const PopupMenuDivider(),
-              const PopupMenuItem(
-                value: 'refresh',
-                child: Row(
-                  children: [
-                    Icon(PhosphorIconsRegular.arrowClockwise, size: 20),
-                    SizedBox(width: 12),
-                    Text('Recargar agenda'),
                   ],
                 ),
               ),
@@ -1604,83 +1638,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
           : AppTabView(
               children: [
                 _tabScroll('cal-mes', [
-                // ── Banner interactivo de actualización de calendario en Android ──
-                if (_exportStatus.state == CalendarSyncState.hasPendingUpdates)
-                  Builder(
-                    builder: (ctx) {
-                      final palette = AppTheme.of(ctx);
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          AppHaptics.selection();
-                          _openCalendarExportSheet();
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: palette.amberSoft,
-                            borderRadius: AppRadius.br16,
-                            border: Border.all(
-                              color: palette.amber.withValues(alpha: isDark ? 0.5 : 0.7),
-                              width: 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: palette.amber.withValues(alpha: 0.16),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(PhosphorIconsRegular.arrowsClockwise, size: 16, color: palette.amber),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Cambios recientes en tu agenda',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: palette.onSurface,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      'Toca aquí para actualizar los turnos en tu teléfono',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: palette.onSurfaceVariant,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: palette.amber,
-                                  borderRadius: AppRadius.br12,
-                                ),
-                                child: Text(
-                                  'Actualizar',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.onColor(palette.amber),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
                   _buildScopeBar(theme),
                   ..._buildScheduleTab(theme, isDark, today),
                 ]),

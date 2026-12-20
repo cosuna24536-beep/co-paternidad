@@ -196,7 +196,7 @@ void main() {
 
       await tester.tap(find.text('Siguiente'));
       await tester.pumpAndSettle();
-      expect(find.text('Organización\nTotal'), findsOneWidget);
+      expect(find.text('Calendario y gastos\nclaros'), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

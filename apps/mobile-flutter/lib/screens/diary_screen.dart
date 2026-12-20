@@ -12,6 +12,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
+import '../demo/demo_mode.dart';
 import '../models/expediente.dart';
 import '../services/family_service.dart';
 import '../widgets/expediente_widgets.dart';
@@ -166,8 +167,27 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
+    final fabAccent = isDark ? AppTheme.accentDark : AppTheme.accentLight;
     return Scaffold(
       extendBodyBehindAppBar: true,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: _isLoading
+          ? null
+          : FloatingActionButton.extended(
+              key: const Key('diary-new-post-cta'),
+              onPressed: _showAddPostBottomSheet,
+              backgroundColor: fabAccent,
+              foregroundColor: AppTheme.onColor(fabAccent),
+              icon: const Icon(PhosphorIconsRegular.camera),
+              label: Text(
+                'Nuevo Recuerdo',
+                style: AppTypography.sans(
+                  fontSize: AppTypography.label14,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.onColor(fabAccent),
+                ),
+              ),
+            ),
       body: Container(
         decoration: BoxDecoration(
           color: theme.scaffoldBackgroundColor,
@@ -264,13 +284,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: AppSpacing.s12),
-                              child: AppIllustration(
-                                AppIllustrations.customGrowthLog,
-                                height: 108,
+                            if (visiblePosts.isEmpty)
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: AppSpacing.s12),
+                                child: AppIllustration(
+                                  AppIllustrations.customGrowthLog,
+                                  height: 108,
+                                ),
                               ),
-                            ),
                             Row(
                               children: [
                                 Container(
@@ -317,6 +338,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 ),
                               ],
                             ),
+                            if (visiblePosts.isEmpty) ...[
                             AppSpacing.v12,
                             Text(
                               heroBody,
@@ -328,39 +350,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
                                 height: 1.4,
                               ),
                             ),
-                            if (visiblePosts.isNotEmpty) ...[
-                              AppSpacing.v16,
-                              ElevatedButton.icon(
-                                onPressed: _showAddPostBottomSheet,
-                                icon: const Icon(
-                                  PhosphorIconsRegular.camera,
-                                  size: 20,
-                                  color: Colors.white,
-                                ),
-                                label: Text(
-                                  'Nuevo Recuerdo',
-                                  style: AppTypography.sans(
-                                    fontSize: AppTypography.label14,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: theme.colorScheme.primary,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: AppSpacing.s12,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: AppRadius.br16,
-                                  ),
-                                  elevation: 0,
-                                  minimumSize: const Size(
-                                    double.infinity,
-                                    48,
-                                  ),
-                                ),
-                              ),
                             ],
                           ],
                         ),
@@ -607,6 +596,8 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
     required String? mediaFileId,
     required String? contentType,
   }) async {
+    // Demo: compartir un recuerdo fuera de la app es accion real; pide crear cuenta.
+    if (DemoMode.instance.gate('share-diary')) return;
     HapticFeedback.lightImpact();
     final familyId = familyService.familyId;
     final shareText = 'Recuerdo en CoParenting MX:\n"$text"\nPor: $authorName';
@@ -814,9 +805,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: isMine
-                            ? AppTheme.errorColor.withValues(alpha: 0.12)
-                            : AppTheme.primaryLight.withValues(alpha: 0.12),
+                        color: AppTheme.of(context).primarySoft,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -824,7 +813,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: isMine ? AppTheme.errorColor : theme.colorScheme.primary,
+                          color: theme.colorScheme.primary,
                         ),
                       ),
                     ),
@@ -898,12 +887,13 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                             setState(() => _isLiked = !_isLiked);
                           },
                           scaleDown: 0.88,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: 48,
+                              minHeight: 48,
                             ),
                             child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 AnimatedScale(
                                   scale: _isLiked ? 1.25 : 1.0,
@@ -943,11 +933,9 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                             contentType: contentType,
                           ),
                           borderRadius: BorderRadius.circular(16),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
+                          child: SizedBox(
+                            width: 48,
+                            height: 48,
                             child: Icon(
                               PhosphorIconsRegular.shareNetwork,
                               size: 20,
@@ -984,7 +972,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
-                      color: isMine ? AppTheme.errorColor : theme.colorScheme.primary,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                 ),
@@ -1019,9 +1007,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: isMine
-                        ? AppTheme.errorColor.withValues(alpha: 0.12)
-                        : AppTheme.primaryLight.withValues(alpha: 0.12),
+                    color: AppTheme.of(context).primarySoft,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -1029,7 +1015,7 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: isMine ? AppTheme.errorColor : theme.colorScheme.primary,
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                 ),
@@ -1084,12 +1070,13 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         setState(() => _isLiked = !_isLiked);
                       },
                       borderRadius: BorderRadius.circular(16),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 48,
+                          minHeight: 48,
                         ),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               _isLiked
@@ -1124,11 +1111,9 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         contentType: contentType,
                       ),
                       borderRadius: BorderRadius.circular(16),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
+                      child: SizedBox(
+                        width: 48,
+                        height: 48,
                         child: Icon(
                           PhosphorIconsRegular.shareNetwork,
                           size: 20,
