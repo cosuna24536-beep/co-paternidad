@@ -7,6 +7,8 @@ import '../services/haptic_feedback_service.dart';
 import '../models/custody_calendar.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/option_choice.dart';
+import '../widgets/app_notice.dart';
 
 class CustodyHolidaysScreen extends StatefulWidget {
   const CustodyHolidaysScreen({super.key});
@@ -20,7 +22,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
   List<Map<String, dynamic>> _holidays = [];
   Map<String, dynamic>? _arrangement;
   String _myName = 'Yo';
-  String _otherName = 'Co-padre';
+  String _otherName = 'Otro progenitor';
   String? _otherId;
 
   @override
@@ -51,7 +53,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
         _arrangement = (raw?['arrangement'] as Map<String, dynamic>?) ?? raw;
         if (mine.isNotEmpty) _myName = (mine.first['displayName'] ?? 'Yo').toString();
         if (others.isNotEmpty) {
-          _otherName = (others.first['displayName'] ?? 'Co-padre').toString();
+          _otherName = (others.first['displayName'] ?? 'Otro progenitor').toString();
           _otherId = idOf(others.first);
         }
         _holidays = list;
@@ -77,6 +79,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
           final startStr = '${startDate.day}/${startDate.month}/${startDate.year}';
           final endStr = '${endDate.day}/${endDate.month}/${endDate.year}';
 
@@ -104,9 +107,14 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Registra temporadas vacacionales o días festivos que tienen prioridad sobre el régimen ordinario.',
-                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark
+                          ? AppTheme.onSurfaceVariantDark
+                          : AppTheme.onSurfaceVariantLight,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -165,26 +173,17 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: assignedTo,
-                    decoration: const InputDecoration(labelText: 'Asignación de turno', border: OutlineInputBorder()),
-                    isExpanded: true,
-                    items: [
-                      DropdownMenuItem(value: 'user:${familyService.currentUserId}', child: Text('Con $_myName')),
+                  OptionChoice<String>(
+                    label: 'Asignación de turno',
+                    value: assignedTo,
+                    options: [
+                      OptionChoiceItem('user:${familyService.currentUserId}', 'Con $_myName'),
                       if (_otherId != null)
-                        DropdownMenuItem(value: 'user:$_otherId', child: Text('Con $_otherName')),
-                      DropdownMenuItem(
-                        value: 'even_a_odd_b',
-                        child: Text('Años pares: $aName / impares: $bName', overflow: TextOverflow.ellipsis),
-                      ),
-                      DropdownMenuItem(
-                        value: 'even_b_odd_a',
-                        child: Text('Años pares: $bName / impares: $aName', overflow: TextOverflow.ellipsis),
-                      ),
+                        OptionChoiceItem('user:$_otherId', 'Con $_otherName'),
+                      OptionChoiceItem('even_a_odd_b', 'Años pares: $aName / impares: $bName'),
+                      OptionChoiceItem('even_b_odd_a', 'Años pares: $bName / impares: $aName'),
                     ],
-                    onChanged: (val) {
-                      if (val != null) setDialogState(() => assignedTo = val);
-                    },
+                    onChanged: (val) => setDialogState(() => assignedTo = val),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -245,9 +244,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
       } catch (e) {
         AppHaptics.warning();
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-        );
+        showAppToast(context, 'No pudimos guardar el cambio. Inténtalo de nuevo en un momento.');
       }
     }
   }
@@ -276,9 +273,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
         AppHaptics.success();
         await _loadHolidays();
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Período eliminado')),
-        );
+        showAppToast(context, 'Período eliminado');
       } catch (e) {
         AppHaptics.warning();
       }
@@ -369,7 +364,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: isDark ? AppTheme.surfaceDark : Colors.white,
+                        color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: AppTheme.tertiaryDark.withValues(alpha: 0.3)),
                         boxShadow: [
@@ -406,7 +401,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                                       '$start  al  $end',
                                       style: TextStyle(
                                         fontSize: 12,
-                                        color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                                        color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -414,7 +409,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                                 ),
                               ),
                               IconButton(
-                                icon: const Icon(PhosphorIconsRegular.trash, size: 20, color: Colors.grey),
+                                icon: Icon(PhosphorIconsRegular.trash, size: 20, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                                 onPressed: () => _deleteHoliday(item['id']),
                               ),
                             ],
@@ -428,12 +423,12 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                             ),
                             child: Row(
                               children: [
-                                Icon(PhosphorIconsRegular.userCircle, size: 15, color: AppTheme.tertiaryLight),
+                                Icon(PhosphorIconsRegular.userCircle, size: 15, color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     'Asignación: ${_assignmentLabel(item)}',
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppTheme.tertiaryLight),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: isDark ? AppTheme.tertiaryDark : AppTheme.warningTextLight),
                                   ),
                                 ),
                               ],
@@ -443,7 +438,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                             const SizedBox(height: 8),
                             Text(
                               'Nota: "$notes"',
-                              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: isDark ? Colors.grey.shade300 : Colors.grey.shade700),
+                              style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                             ),
                           ],
                         ],

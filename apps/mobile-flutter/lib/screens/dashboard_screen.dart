@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 
 import '../models/expense_logic.dart';
 import '../models/home_summary.dart';
+import '../models/home_week_strip.dart';
 import '../models/custody_calendar.dart';
 import '../services/auth_service.dart';
 import '../services/family_service.dart';
@@ -35,10 +36,14 @@ import 'vault_screen.dart';
 import '../widgets/child_filter_bar.dart';
 import '../widgets/child_form_sheet.dart';
 import '../widgets/custody_banner.dart';
+import '../widgets/app_notice.dart';
+import '../widgets/custody_change_card.dart';
+import '../models/custody_change.dart';
 import '../widgets/expense_receipt_actions.dart';
 import '../widgets/family_alert_card.dart';
 import '../widgets/home_attention_section.dart';
 import '../widgets/home_cards.dart';
+import '../widgets/home_week_strip.dart';
 import '../widgets/maintenance_banner.dart';
 import '../widgets/custody_swap_card.dart';
 import '../widgets/custody_checkin_card.dart';
@@ -75,6 +80,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Map<String, dynamic>? _balance;
   Map<String, dynamic>? _custodyData;
   List<dynamic> _custodySwaps = [];
+  Set<String> _ackedCustodyChanges = {};
   List<dynamic> _expenses = [];
   List<Map<String, dynamic>> _members = [];
   Map<String, Map<String, dynamic>> _medicalByChild = {};
@@ -105,7 +111,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _loadData();
     // En demo no se escucha el flujo real de notificaciones push.
     if (!DemoMode.instance.active) {
-      _chatPushSub = NotificationService().chatPushes.stream.listen((_) => _refreshUnread());
+      _chatPushSub = NotificationService().chatPushes.stream.listen(
+        (_) => _refreshUnread(),
+      );
     }
     _autoRefreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted) _silentReloadData();
@@ -173,6 +181,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         onboardingService.isInviteSent(familyId: familyId),
       ]);
       final personalization = await personalizationService.load(userId: userId);
+      final ackedChanges = await CustodyChangeAckStore.load();
       if (!mounted) return;
       setState(() {
         _personalization = personalization;
@@ -182,6 +191,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         _balance = results[2] as Map<String, dynamic>?;
         _custodyData = results[3] as Map<String, dynamic>?;
         _custodySwaps = results[4] as List<dynamic>? ?? [];
+        _ackedCustodyChanges = ackedChanges;
         _checkinEnabled = results[5] is bool
             ? results[5] as bool
             : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
@@ -259,6 +269,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         final personalization = await personalizationService.load(
           userId: userId,
         );
+        final ackedChanges = await CustodyChangeAckStore.load();
 
         if (!mounted) return;
         setState(() {
@@ -269,6 +280,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           _balance = results[2] as Map<String, dynamic>?;
           _custodyData = results[3] as Map<String, dynamic>?;
           _custodySwaps = results[4] as List<dynamic>? ?? [];
+          _ackedCustodyChanges = ackedChanges;
           _checkinEnabled = results[5] is bool
               ? results[5] as bool
               : (results[5] as Map<String, dynamic>?)?['enabled'] == true;
@@ -406,7 +418,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             ...staggerAll([
                               if (_hasFamily)
-                                ..._buildHomeOrderedSections(context, theyOwe, iOwe)
+                                ..._buildHomeOrderedSections(
+                                  context,
+                                  theyOwe,
+                                  iOwe,
+                                )
                               else
                                 _buildNoFamilyCard(),
                             ]),
@@ -436,10 +452,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildSections() {
     void open(Widget screen) {
       if (DemoMode.instance.gate('open ${screen.runtimeType}')) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => screen),
-      ).then((_) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => screen)).then((
+        _,
+      ) {
         if (mounted) _loadData();
       });
     }
@@ -615,10 +630,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               minTileHeight: 56,
               shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
               tileColor: palette.coralSoft,
-              leading: Icon(
-                PhosphorIconsRegular.receipt,
-                color: palette.coral,
-              ),
+              leading: Icon(PhosphorIconsRegular.receipt, color: palette.coral),
               title: const Text('Registrar primer gasto'),
               subtitle: const Text('Comparte un gasto 50/50 con comprobante'),
               trailing: const Icon(PhosphorIconsRegular.caretRight),
@@ -757,65 +769,68 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 7,
-                            height: 7,
-                            decoration: BoxDecoration(
-                              color: _hasFamily
-                                  ? AppTheme.secondaryDark
-                                  : AppTheme.tertiaryDark,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _hasFamily ? 'Familia' : 'Sin familia',
-                            maxLines: 1,
-                            style: AppTypography.sans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: _hasFamily
-                                  ? (isDark
-                                        ? AppTheme.secondaryDark
-                                        : AppTheme.secondaryLight)
-                                  : (isDark
-                                        ? AppTheme.tertiaryDark
-                                        : AppTheme.tertiaryLight),
-                            ),
-                          ),
-                          if (_subscription != null &&
-                              (_subscription!.hasAiAccess ||
-                                  _subscription!.isTrialing))
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Container(
-                              margin: const EdgeInsets.only(left: 8),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
+                              width: 7,
+                              height: 7,
                               decoration: BoxDecoration(
-                                color: (isDark
-                                        ? AppTheme.primaryDark
-                                        : AppTheme.primaryLight)
-                                    .withValues(alpha: isDark ? 0.25 : 0.12),
-                                borderRadius: BorderRadius.circular(12),
+                                color: _hasFamily
+                                    ? AppTheme.secondaryDark
+                                    : AppTheme.tertiaryDark,
+                                shape: BoxShape.circle,
                               ),
-                              child: Text(
-                                _subscription!.isTrialing
-                                    ? 'Trial Plus'
-                                    : _subscription!.planDisplayName,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: isDark
-                                      ? AppTheme.primaryDark
-                                      : AppTheme.primaryLight,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _hasFamily ? 'Familia' : 'Sin familia',
+                              maxLines: 1,
+                              style: AppTypography.sans(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: _hasFamily
+                                    ? (isDark
+                                          ? AppTheme.secondaryDark
+                                          : AppTheme.secondaryLight)
+                                    : (isDark
+                                          ? AppTheme.tertiaryDark
+                                          : AppTheme.warningTextLight),
+                              ),
+                            ),
+                            if (_subscription != null &&
+                                (_subscription!.hasAiAccess ||
+                                    _subscription!.isTrialing))
+                              Container(
+                                margin: const EdgeInsets.only(left: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      (isDark
+                                              ? AppTheme.primaryDark
+                                              : AppTheme.primaryLight)
+                                          .withValues(
+                                            alpha: isDark ? 0.25 : 0.12,
+                                          ),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  _subscription!.isTrialing
+                                      ? 'Trial Plus'
+                                      : _subscription!.planDisplayName,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: isDark
+                                        ? AppTheme.primaryDark
+                                        : AppTheme.primaryLight,
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
-                      ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -843,7 +858,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           tooltip: 'Ajustes de familia',
           icon: Icon(
             PhosphorIconsRegular.dotsThreeVertical,
-            color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceVariantLight,
+            color: isDark
+                ? AppTheme.onSurfaceDark
+                : AppTheme.onSurfaceVariantLight,
             size: 20,
           ),
           onSelected: (value) {
@@ -902,9 +919,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isDark
-                      ? AppTheme.outlineDark
-                      : AppTheme.outlineLight,
+                  color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
                 ),
               ),
               child: FamilyAvatar(
@@ -936,14 +951,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
     if (!mounted) return;
     if (id != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Hijo/a registrado exitosamente')),
-      );
+      showSuccessToast(context, 'Hijo/a registrado.');
       _loadData();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error al registrar hijo/a')),
-      );
+      showAppToast(context, 'No se pudo registrar al hijo/a. Revisa tu conexión y vuelve a intentarlo.', duration: const Duration(seconds: 5));
     }
   }
 
@@ -1093,8 +1104,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _showChildDetailsSheet(Map<String, dynamic> child, {int index = 0}) {
     HapticFeedback.lightImpact();
-    final name = (child['displayName'] ?? child['display_name'] ?? 'Hijo/a').toString();
-    final rawBirthDate = (child['birthDate'] ?? child['birth_date'])?.toString();
+    final name = (child['displayName'] ?? child['display_name'] ?? 'Hijo/a')
+        .toString();
+    final rawBirthDate = (child['birthDate'] ?? child['birth_date'])
+        ?.toString();
     final parsedBirthDate = parseYmd(rawBirthDate);
     final birthDateLabel = parsedBirthDate != null
         ? '${formatDmy(parsedBirthDate)} · ${formatChildAge(parsedBirthDate)}'
@@ -1263,7 +1276,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     'Editar datos',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: const Text('Actualizar nombre o fecha de nacimiento'),
+                  subtitle: const Text(
+                    'Actualizar nombre o fecha de nacimiento',
+                  ),
                   trailing: const Icon(PhosphorIconsRegular.caretRight),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -1301,8 +1316,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (DemoMode.instance.gate('edit-child')) return;
     final childId = child['id']?.toString() ?? '';
     if (childId.isEmpty) return;
-    final name = (child['displayName'] ?? child['display_name'] ?? '').toString();
-    final rawBirthDate = (child['birthDate'] ?? child['birth_date'])?.toString();
+    final name = (child['displayName'] ?? child['display_name'] ?? '')
+        .toString();
+    final rawBirthDate = (child['birthDate'] ?? child['birth_date'])
+        ?.toString();
 
     final result = await showChildFormSheet(
       context,
@@ -1319,14 +1336,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
     if (!mounted) return;
     if (updated != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Datos del hijo/a actualizados')),
-      );
+      showSuccessToast(context, 'Datos del hijo/a actualizados.');
       _loadData();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudieron actualizar los datos')),
-      );
+      showAppToast(context, 'No se pudieron actualizar los datos. Vuelve a intentarlo en un momento.', duration: const Duration(seconds: 5));
     }
   }
 
@@ -1334,7 +1347,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (DemoMode.instance.gate('remove-child')) return;
     final childId = child['id']?.toString() ?? '';
     if (childId.isEmpty) return;
-    final name = (child['displayName'] ?? child['display_name'] ?? 'Hijo/a').toString();
+    final name = (child['displayName'] ?? child['display_name'] ?? 'Hijo/a')
+        .toString();
 
     final confirmed = await showDeleteChildConfirmation(
       context,
@@ -1349,14 +1363,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (_selectedChildId == childId) {
         _selectedChildId = null;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$name se quitó de las listas activas')),
-      );
+      showSuccessToast(context, '$name se quitó de las listas activas.');
       _loadData();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo quitar al hijo/a')),
-      );
+      showAppToast(context, 'No se pudo quitar al hijo/a. Vuelve a intentarlo en un momento.', duration: const Duration(seconds: 5));
     }
   }
 
@@ -1381,7 +1391,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             subtitle,
             style: AppTypography.sans(
               fontSize: 14,
-              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+              color: isDark
+                  ? AppTheme.onSurfaceVariantDark
+                  : AppTheme.onSurfaceVariantLight,
             ),
           ),
         ],
@@ -1435,8 +1447,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final pendingAmount = owed > 0
         ? owed
         : open.fold<double>(0, (t, e) => t + expenseAmount(e));
-    String money(double v) => fmtMoney(v, v % 1 == 0 ? 0 : 2);
-    void openCalendar() => MainScreen.switchTab(context, MainScreen.calendarTab);
+    String money(double v) => fmtMxn(v);
+    void openCalendar() =>
+        MainScreen.switchTab(context, MainScreen.calendarTab);
     void goToExpenses() =>
         MainScreen.switchTab(context, MainScreen.expensesTab);
 
@@ -1460,11 +1473,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final unreadSender = (_unread?.senderName ?? '').trim();
     final unreadSenderLabel = unreadSender.isNotEmpty
         ? unreadSender.split(RegExp(r'\s+')).first
-        : (_otherParentName ?? 'Co-padre');
+        : (_otherParentName ?? 'Otro progenitor');
 
     return [
       Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.s4, bottom: AppSpacing.s8),
+        padding: const EdgeInsets.only(
+          top: AppSpacing.s4,
+          bottom: AppSpacing.s8,
+        ),
         child: Text(
           'Hola, $firstName',
           style: AppTypography.display(
@@ -1474,10 +1490,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
       ),
-      if (!_isLoading && !_firstStepsDismissed) ...[
-        _buildFirstSteps(context),
-        const SizedBox(height: 16),
-      ],
       if (_children.isNotEmpty) ...[
         ChildFilterBar(
           children: _children,
@@ -1489,29 +1501,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       if (arr != null && arr['status'] == 'active') ...[
         Builder(
           builder: (_) {
-            final resolver = CustodyResolver(
-              arrangement: arr,
-              myUserId: myId ?? '',
-              swaps: _custodySwaps,
-            );
-            final monday = dayOnly(now).subtract(Duration(days: now.weekday - 1));
-            final weekDays = [
-              for (var i = 0; i < 7; i++)
-                () {
-                  final d = monday.add(Duration(days: i));
-                  final owner = resolver.ownerOn(d);
-                  final prev = resolver.ownerOn(d.subtract(const Duration(days: 1)));
-                  final isMine = switch (owner) {
-                    DayOwner.me => true,
-                    DayOwner.other => false,
-                    DayOwner.none => null,
-                  };
-                  final handover = owner != DayOwner.none &&
-                      prev != DayOwner.none &&
-                      prev != owner;
-                  return (day: d, isMine: isMine, isHandover: handover);
-                }(),
-            ];
             return HomePriorityCard(
               run: run,
               nameOf: _nameOf,
@@ -1520,10 +1509,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
               arrangementLabel: arrangementLabel(arr),
               flexibleOrNoTurn: type == 'flexible' || type == 'custom',
               now: now,
-              weekStripDays: weekDays,
               childNames: childNames,
               otherInitial: _otherParentName,
               onTap: openCalendar,
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        Builder(
+          builder: (_) {
+            final resolver = CustodyResolver(
+              arrangement: arr,
+              myUserId: myId ?? '',
+              swaps: _custodySwaps,
+            );
+            final week = buildHomeWeek(resolver: resolver, now: now);
+            return HomeWeekStrip(
+              days: week,
+              next: findNextHandoff(week, _activeEvents, now),
+              now: now,
+              onOpenCalendar: openCalendar,
             );
           },
         ),
@@ -1532,8 +1537,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
         CustodyBanner(arrangement: null, onRefresh: _loadData),
         const SizedBox(height: 16),
       ],
+      ...() {
+        final changes = CustodyChange.pending(
+          swaps: _custodySwaps
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList(),
+          currentUserId: familyService.currentUserId,
+          acknowledged: _ackedCustodyChanges,
+        );
+        if (changes.isEmpty) return <Widget>[];
+        return <Widget>[
+          CustodyChangeCard(
+            change: changes.first,
+            onAcknowledge: () async {
+              final id = changes.first.swapId;
+              await CustodyChangeAckStore.acknowledge(id);
+              if (!mounted) return;
+              setState(() => _ackedCustodyChanges = {..._ackedCustodyChanges, id});
+            },
+          ),
+          const SizedBox(height: 16),
+        ];
+      }(),
       HomeAttentionSection(
         items: attentionItems,
+        initialLimit: 1,
         pendingArrangementBanner: arr?['status'] == 'pending'
             ? CustodyBanner(arrangement: arr, onRefresh: _loadData)
             : null,
@@ -1560,44 +1589,48 @@ class _DashboardScreenState extends State<DashboardScreen> {
         footer: HomeMetricsRow(
           flat: true,
           metrics: [
-          HomeMetric(
-            icon: PhosphorIconsRegular.calendarCheck,
-            customIcon: AppCustomIconId.custodia,
-            label: 'Días contigo este mes',
-            value: days == null ? '-' : '${days.mine} de ${days.assigned}',
-            detail: days == null ? 'Sin turnos fijos' : 'hasta hoy',
-            onTap: openCalendar,
-          ),
-          HomeMetric(
-            icon: PhosphorIconsRegular.receipt,
-            label: 'Gastos pendientes',
-            value: open.isEmpty ? '\$0' : money(pendingAmount),
-            detail: open.isEmpty
-                ? 'Al día'
-                : '${open.length} ${open.length == 1 ? 'solicitud' : 'solicitudes'}',
-            onTap: goToExpenses,
-          ),
-          HomeMetric(
-            icon: PhosphorIconsRegular.chatCircleDots,
-            label: 'Mensajes sin leer',
-            value: _unread == null ? '-' : '${_unread!.count}',
-            detail: _unread == null
-                ? 'Sin datos'
-                : _unread!.count == 0
-                ? 'Al día'
-                : 'de $unreadSenderLabel',
-            onTap: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const P2pChatScreen()),
-              );
-              _loadData();
-            },
-          ),
-        ],
-      ),
+            HomeMetric(
+              icon: PhosphorIconsRegular.calendarCheck,
+              customIcon: AppCustomIconId.custodia,
+              label: 'Días contigo este mes',
+              value: days == null ? '-' : '${days.mine} de ${days.assigned}',
+              detail: days == null ? 'Sin turnos fijos' : 'hasta hoy',
+              onTap: openCalendar,
+            ),
+            HomeMetric(
+              icon: PhosphorIconsRegular.receipt,
+              label: 'Gastos pendientes',
+              value: open.isEmpty ? '\$0' : money(pendingAmount),
+              detail: open.isEmpty
+                  ? 'Al día'
+                  : '${open.length} ${open.length == 1 ? 'solicitud' : 'solicitudes'}',
+              onTap: goToExpenses,
+            ),
+            HomeMetric(
+              icon: PhosphorIconsRegular.chatCircleDots,
+              label: 'Mensajes sin leer',
+              value: _unread == null ? '-' : '${_unread!.count}',
+              detail: _unread == null
+                  ? 'Sin datos'
+                  : _unread!.count == 0
+                  ? 'Al día'
+                  : 'de $unreadSenderLabel',
+              onTap: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const P2pChatScreen()),
+                );
+                _loadData();
+              },
+            ),
+          ],
+        ),
       ),
       const SizedBox(height: 24),
+      if (!_isLoading && !_firstStepsDismissed) ...[
+        _buildFirstSteps(context),
+        const SizedBox(height: 24),
+      ],
       _buildChildrenSection(),
       const SizedBox(height: 24),
       if (_isLoading)
@@ -1671,7 +1704,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       now: now,
       items: items,
       milestones: milestones,
-      onOpenCalendar: () => MainScreen.switchTab(context, MainScreen.calendarTab),
+      onOpenCalendar: () =>
+          MainScreen.switchTab(context, MainScreen.calendarTab),
     );
   }
 
@@ -1780,7 +1814,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       depth: 2.6,
       padding: const EdgeInsets.all(12),
       backgroundColor: isDark ? AppTheme.surfaceDark : Colors.white,
-      borderColor: isDark ? AppTheme.surfaceElevatedDark : AppTheme.outlineLight,
+      borderColor: isDark
+          ? AppTheme.surfaceElevatedDark
+          : AppTheme.outlineLight,
       highlightColor: isDark
           ? Colors.white.withValues(alpha: 0.07)
           : Colors.white.withValues(alpha: 0.95),
@@ -1820,7 +1856,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: AppTypography.sans(
               fontSize: 12,
               height: 1.35,
-              color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+              color: isDark
+                  ? AppTheme.onSurfaceVariantDark
+                  : AppTheme.onSurfaceVariantLight,
             ),
           ),
         ],
@@ -1861,8 +1899,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.tertiary
-                      .withValues(alpha: isDark ? 0.2 : 0.12),
+                  color: theme.colorScheme.tertiary.withValues(
+                    alpha: isDark ? 0.2 : 0.12,
+                  ),
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(

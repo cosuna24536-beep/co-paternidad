@@ -1,4 +1,5 @@
 import '../demo/demo_mode.dart';
+import '../widgets/app_notice.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import '../models/custody_calendar.dart';
@@ -304,12 +305,7 @@ class CalendarExportService {
     } catch (e) {
       debugPrint('Error exportando calendario a Android: $e');
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('No se pudo transferir el calendario: $e'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
+        showAppToast(context, 'No pudimos pasar el calendario. Inténtalo de nuevo desde Ajustes.');
       }
       return false;
     }

@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/custody_calendar.dart';
 import '../theme/app_theme.dart';
+import 'micro_motion.dart';
 
 const _weekHeads = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
@@ -43,7 +45,9 @@ class CustodyMonthGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final muted = isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight;
+    final muted = isDark
+        ? AppTheme.onSurfaceVariantDark
+        : AppTheme.onSurfaceVariantLight;
     final first = DateTime(month.year, month.month, 1);
     final lead = (first.weekday - 1) % 7;
     final days = DateUtils.getDaysInMonth(month.year, month.month);
@@ -92,7 +96,8 @@ class CustodyMonthGrid extends StatelessWidget {
                           holiday: isHoliday(cells[r * 7 + c]!),
                           events: eventCount(cells[r * 7 + c]!),
                           cancelled: hasCancelled(cells[r * 7 + c]!),
-                          handover: isHandover?.call(cells[r * 7 + c]!) ?? false,
+                          handover:
+                              isHandover?.call(cells[r * 7 + c]!) ?? false,
                           otherLabel: otherLabel,
                           onlyMine: onlyMine,
                           onTap: onSelect,
@@ -105,6 +110,9 @@ class CustodyMonthGrid extends StatelessWidget {
   }
 }
 
+/// Celda del mes con 3 senales maximo: fondo de custodia (relleno = Tu,
+/// rayado = otro progenitor), punto de evento y anillo de hoy. Festivos,
+/// entregas y cancelados se leen en el detalle del dia y en Semana.
 class _Cell extends StatelessWidget {
   final DateTime day;
   final DateTime today;
@@ -139,121 +147,116 @@ class _Cell extends StatelessWidget {
     final primary = theme.colorScheme.primary;
     final secondary = isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight;
     final strong = isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight;
-    final muted = isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight;
+    final muted = isDark
+        ? AppTheme.onSurfaceVariantDark
+        : AppTheme.onSurfaceVariantLight;
     final isToday = dateOnly2(day) == dateOnly2(today);
     final isSel = selected != null && dateOnly2(selected!) == dateOnly2(day);
     final dim = onlyMine && owner != DayOwner.me;
-    final amber = isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight;
 
     final ownerText = owner == DayOwner.me
         ? 'contigo'
         : owner == DayOwner.other
-            ? 'con $otherLabel'
-            : 'sin turno';
+        ? 'con $otherLabel'
+        : 'sin turno';
+    final showMine = owner == DayOwner.me && !dim;
+    final showOther = owner == DayOwner.other && !dim;
+    final height = math.max(52.0, MediaQuery.textScalerOf(context).scale(52));
 
     return Semantics(
       button: true,
       selected: isSel,
       excludeSemantics: true,
-      label: '${day.day}, ${isToday ? "hoy, " : ""}$ownerText'
+      label:
+          '${day.day}, ${isToday ? "hoy, " : ""}$ownerText'
           '${handover ? ", día de entrega" : ""}'
           '${holiday ? ", festivo" : ""}'
           '${events > 0 ? ", $events eventos" : ""}'
           '${cancelled ? ", hay eventos cancelados" : ""}',
-      child: InkWell(
-        borderRadius: AppRadius.br12,
-        onTap: () => onTap(day),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 58),
-          margin: const EdgeInsets.all(1),
-          padding: const EdgeInsets.symmetric(vertical: 2),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.br12,
-            border: Border.all(
-              color: isSel
-                  ? primary
-                  : holiday
-                      ? amber
-                      : Colors.transparent,
-              width: isSel ? 2 : 1.4,
+      child: SelectionPop(
+        selected: isSel,
+        peak: 1.08,
+        child: InkWell(
+          borderRadius: AppRadius.br12,
+          onTap: () => onTap(day),
+          child: Container(
+            constraints: BoxConstraints(minHeight: height),
+            margin: const EdgeInsets.all(1),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: AppRadius.br12,
+              color: showMine
+                  ? primary.withValues(alpha: isDark ? 0.34 : 0.20)
+                  : showOther
+                  ? secondary.withValues(alpha: 0.14)
+                  : null,
+              border: Border.all(
+                color: isSel ? strong.withValues(alpha: 0.7) : Colors.transparent,
+                width: 1.6,
+              ),
             ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    constraints: const BoxConstraints(minWidth: 22),
-                    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: isToday ? primary : null,
-                      borderRadius: AppRadius.br12,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${day.day}',
-                        textAlign: TextAlign.center,
-                        style: AppTypography.mono(
-                          fontSize: AppTypography.label14,
-                          fontWeight: isToday || isSel ? FontWeight.w700 : FontWeight.w500,
-                          color: isToday
-                              ? theme.colorScheme.onPrimary
-                              : dim
-                                  ? muted.withValues(alpha: 0.6)
-                                  : strong,
-                        ),
-                      ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (showOther)
+                  Positioned.fill(
+                    child: CustomPaint(
+                      key: Key('cell-bg-other-${day.day}'),
+                      painter: _StripePainter(secondary.withValues(alpha: 0.30)),
                     ),
                   ),
-                  if (holiday)
-                    Positioned(
-                      right: 1,
-                      top: -2,
-                      child: Icon(PhosphorIconsRegular.flag, size: 12, color: amber),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              _Band(owner: owner, dim: dim, primary: primary, secondary: secondary, otherLabel: otherLabel),
-              const SizedBox(height: 2),
-              SizedBox(
-                height: 10,
-                child: Row(
+                if (showMine) SizedBox.shrink(key: Key('cell-bg-mine-${day.day}')),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (handover)
-                      Icon(
-                        PhosphorIconsRegular.arrowsLeftRight,
-                        size: 10,
-                        color: primary,
+                    Container(
+                      key: isToday ? Key('cell-today-ring-${day.day}') : null,
+                      constraints: const BoxConstraints(
+                        minWidth: 28,
+                        minHeight: 28,
                       ),
-                    if (handover && (events > 0 || cancelled))
-                      const SizedBox(width: 3),
-                    if (events > 0)
-                      Container(
-                        width: 5,
-                        height: 5,
-                        decoration: BoxDecoration(color: strong, shape: BoxShape.circle),
-                      ),
-                    if (events > 0 && cancelled) const SizedBox(width: 3),
-                    if (cancelled)
-                      Container(
-                        width: 5,
-                        height: 5,
-                        decoration: const BoxDecoration(
-                          color: AppTheme.errorColor,
-                          shape: BoxShape.circle,
+                      alignment: Alignment.center,
+                      decoration: isToday
+                          ? BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: primary, width: 2),
+                            )
+                          : null,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${day.day}',
+                          textAlign: TextAlign.center,
+                          style: AppTypography.mono(
+                            fontSize: AppTypography.label14,
+                            fontWeight: isToday || isSel
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: dim ? muted.withValues(alpha: 0.6) : strong,
+                          ),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: 3),
+                    SizedBox(
+                      height: 6,
+                      child: events > 0
+                          ? Container(
+                              key: Key('cell-dot-${day.day}'),
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: strong,
+                                shape: BoxShape.circle,
+                              ),
+                            )
+                          : null,
+                    ),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -262,65 +265,6 @@ class _Cell extends StatelessWidget {
 }
 
 DateTime dateOnly2(DateTime d) => DateTime(d.year, d.month, d.day);
-
-class _Band extends StatelessWidget {
-  final DayOwner owner;
-  final bool dim;
-  final Color primary;
-  final Color secondary;
-  final String otherLabel;
-
-  const _Band({
-    required this.owner,
-    required this.dim,
-    required this.primary,
-    required this.secondary,
-    required this.otherLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    // La banda crece con el tamano de letra para no recortar "Tu"/iniciales.
-    final height = math.max(16.0, MediaQuery.textScalerOf(context).scale(16));
-    if (owner == DayOwner.none || dim) {
-      return SizedBox(height: height);
-    }
-    final isMe = owner == DayOwner.me;
-    final text = isMe ? 'Tú' : (otherLabel.length > 2 ? otherLabel.substring(0, 2) : otherLabel);
-    return Container(
-      height: height,
-      margin: const EdgeInsets.symmetric(horizontal: 3),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: isMe ? primary : secondary.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(5),
-        border: isMe ? null : Border.all(color: secondary, width: 1.2),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          if (!isMe)
-            Positioned.fill(
-              child: CustomPaint(painter: _StripePainter(secondary.withValues(alpha: 0.45))),
-            ),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.1,
-              fontWeight: FontWeight.w700,
-              color: isMe
-                  ? Theme.of(context).colorScheme.onPrimary
-                  : (Theme.of(context).brightness == Brightness.dark
-                      ? AppTheme.onSurfaceDark
-                      : AppTheme.onSurfaceLight),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _StripePainter extends CustomPainter {
   final Color color;
@@ -356,15 +300,24 @@ class CustodyLegend extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final secondary = isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight;
     final amber = isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight;
-    final muted = isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight;
+    final muted = isDark
+        ? AppTheme.onSurfaceVariantDark
+        : AppTheme.onSurfaceVariantLight;
     Widget item(Widget swatch, String label) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            swatch,
-            const SizedBox(width: 6),
-            Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: muted)),
-          ],
-        );
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        swatch,
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: muted,
+          ),
+        ),
+      ],
+    );
     return Wrap(
       spacing: AppSpacing.s16,
       runSpacing: AppSpacing.s8,
@@ -374,7 +327,10 @@ class CustodyLegend extends StatelessWidget {
           Container(
             width: 26,
             height: 14,
-            decoration: BoxDecoration(color: theme.colorScheme.primary, borderRadius: BorderRadius.circular(5)),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary,
+              borderRadius: BorderRadius.circular(5),
+            ),
           ),
           'Tú',
         ),
@@ -388,24 +344,176 @@ class CustodyLegend extends StatelessWidget {
               borderRadius: BorderRadius.circular(5),
               border: Border.all(color: secondary, width: 1.2),
             ),
-            child: CustomPaint(painter: _StripePainter(secondary.withValues(alpha: 0.45))),
+            child: CustomPaint(
+              painter: _StripePainter(secondary.withValues(alpha: 0.45)),
+            ),
           ),
           otherLabel,
         ),
         if (showHandoverLegend)
           item(
-            Icon(PhosphorIconsRegular.arrowsLeftRight, size: 14, color: theme.colorScheme.primary),
+            Icon(
+              PhosphorIconsRegular.arrowsLeftRight,
+              size: 14,
+              color: theme.colorScheme.primary,
+            ),
             'Entrega',
           ),
-        item(Icon(PhosphorIconsRegular.flag, size: 14, color: amber), 'Festivo'),
+        item(
+          Icon(PhosphorIconsRegular.flag, size: 14, color: amber),
+          'Festivo',
+        ),
         item(
           Container(
             width: 6,
             height: 6,
-            decoration: const BoxDecoration(color: AppTheme.errorColor, shape: BoxShape.circle),
+            decoration: const BoxDecoration(
+              color: AppTheme.errorColor,
+              shape: BoxShape.circle,
+            ),
           ),
           'Cancelado',
         ),
+      ],
+    );
+  }
+}
+
+/// Leyenda compacta y colapsable del mes. Se muestra abierta la primera vez
+/// (se recuerda en este dispositivo) y luego queda cerrada tras un toque.
+class CollapsibleCustodyLegend extends StatefulWidget {
+  final String otherLabel;
+
+  /// Solo pruebas: fuerza el estado inicial sin leer preferencias.
+  final bool? initiallyExpanded;
+  const CollapsibleCustodyLegend({
+    super.key,
+    required this.otherLabel,
+    this.initiallyExpanded,
+  });
+
+  static const String seenKey = 'calendar_legend_seen_v1';
+
+  @override
+  State<CollapsibleCustodyLegend> createState() =>
+      _CollapsibleCustodyLegendState();
+}
+
+class _CollapsibleCustodyLegendState extends State<CollapsibleCustodyLegend> {
+  bool _open = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initiallyExpanded != null) {
+      _open = widget.initiallyExpanded!;
+    } else {
+      _load();
+    }
+  }
+
+  Future<void> _load() async {
+    final p = await SharedPreferences.getInstance();
+    final seen = p.getBool(CollapsibleCustodyLegend.seenKey) ?? false;
+    if (!seen) await p.setBool(CollapsibleCustodyLegend.seenKey, true);
+    if (mounted) setState(() => _open = !seen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final primary = theme.colorScheme.primary;
+    final secondary = isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight;
+    final muted = isDark
+        ? AppTheme.onSurfaceVariantDark
+        : AppTheme.onSurfaceVariantLight;
+    final strong = isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight;
+    Widget item(Widget swatch, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        swatch,
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: AppTypography.sans(
+            fontSize: AppTypography.caption12,
+            fontWeight: FontWeight.w600,
+            color: muted,
+          ),
+        ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.center,
+          child: TextButton.icon(
+            key: const Key('calendar-legend-toggle'),
+            style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+            onPressed: () => setState(() => _open = !_open),
+            icon: Icon(
+              _open ? PhosphorIconsRegular.caretUp : PhosphorIconsRegular.caretDown,
+              size: 16,
+            ),
+            label: Text(_open ? 'Ocultar leyenda' : 'Leyenda'),
+          ),
+        ),
+        if (_open)
+          Wrap(
+            key: const Key('calendar-legend-items'),
+            spacing: AppSpacing.s16,
+            runSpacing: AppSpacing.s8,
+            alignment: WrapAlignment.center,
+            children: [
+              item(
+                Container(
+                  width: 22,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: primary.withValues(alpha: isDark ? 0.34 : 0.20),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                'Tú',
+              ),
+              item(
+                Container(
+                  width: 22,
+                  height: 14,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: secondary.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: CustomPaint(
+                    painter: _StripePainter(secondary.withValues(alpha: 0.30)),
+                  ),
+                ),
+                widget.otherLabel,
+              ),
+              item(
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: primary, width: 2),
+                  ),
+                ),
+                'Hoy',
+              ),
+              item(
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(color: strong, shape: BoxShape.circle),
+                ),
+                'Evento',
+              ),
+            ],
+          ),
       ],
     );
   }
@@ -416,7 +524,11 @@ class OvernightSummaryCard extends StatelessWidget {
   final OvernightSummary summary;
   final String otherLabel;
 
-  const OvernightSummaryCard({super.key, required this.summary, required this.otherLabel});
+  const OvernightSummaryCard({
+    super.key,
+    required this.summary,
+    required this.otherLabel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -424,7 +536,9 @@ class OvernightSummaryCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final palette = AppTheme.of(context);
     final secondary = isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight;
-    final muted = isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight;
+    final muted = isDark
+        ? AppTheme.onSurfaceVariantDark
+        : AppTheme.onSurfaceVariantLight;
     final strong = isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight;
     final bigText = MediaQuery.textScalerOf(context).scale(1.0) > 1.25;
 
@@ -435,74 +549,94 @@ class OvernightSummaryCard extends StatelessWidget {
       );
     }
 
-    Widget kpiCard(String label, int n, int pct, Color color, bool striped) => Container(
-          padding: const EdgeInsets.all(AppSpacing.s12),
-          decoration: BoxDecoration(
-            color: isDark ? palette.surfaceElevated : palette.surfaceMuted,
-            borderRadius: AppRadius.br16,
-            border: Border.all(
-              color: striped
-                  ? secondary.withValues(alpha: 0.35)
-                  : theme.colorScheme.primary.withValues(alpha: 0.28),
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    Widget kpiCard(
+      String label,
+      int n,
+      int pct,
+      Color color,
+      bool striped,
+    ) => Container(
+      padding: const EdgeInsets.all(AppSpacing.s12),
+      decoration: BoxDecoration(
+        color: isDark ? palette.surfaceElevated : palette.surfaceMuted,
+        borderRadius: AppRadius.br16,
+        border: Border.all(
+          color: striped
+              ? secondary.withValues(alpha: 0.35)
+              : theme.colorScheme.primary.withValues(alpha: 0.28),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 12,
-                    height: 12,
-                    clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(
-                      color: striped ? color.withValues(alpha: 0.18) : color,
-                      borderRadius: BorderRadius.circular(4),
-                      border: striped ? Border.all(color: color, width: 1.2) : null,
-                    ),
-                    child: striped
-                        ? CustomPaint(painter: _StripePainter(color.withValues(alpha: 0.45)))
-                        : null,
-                  ),
-                  AppSpacing.h8,
-                  Expanded(
-                    child: Text(
-                      'Noches $label',
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.caption12,
-                        fontWeight: FontWeight.w600,
-                        color: muted,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+              Container(
+                width: 12,
+                height: 12,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  color: striped ? color.withValues(alpha: 0.18) : color,
+                  borderRadius: BorderRadius.circular(4),
+                  border: striped ? Border.all(color: color, width: 1.2) : null,
+                ),
+                child: striped
+                    ? CustomPaint(
+                        painter: _StripePainter(color.withValues(alpha: 0.45)),
+                      )
+                    : null,
               ),
-              AppSpacing.v8,
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
+              AppSpacing.h8,
+              Expanded(
                 child: Text(
-                  '$n ($pct%)',
-                  style: AppTypography.mono(
-                    fontSize: AppTypography.title22,
-                    fontWeight: FontWeight.w700,
-                    color: striped ? secondary : theme.colorScheme.primary,
+                  'Noches $label',
+                  style: AppTypography.sans(
+                    fontSize: AppTypography.caption12,
+                    fontWeight: FontWeight.w600,
+                    color: muted,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
-        );
+          AppSpacing.v8,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '$n ($pct%)',
+              style: AppTypography.mono(
+                fontSize: AppTypography.title22,
+                fontWeight: FontWeight.w700,
+                color: striped ? secondary : theme.colorScheme.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (bigText) ...[
-          kpiCard('contigo', summary.mine, summary.minePct, theme.colorScheme.primary, false),
+          kpiCard(
+            'contigo',
+            summary.mine,
+            summary.minePct,
+            theme.colorScheme.primary,
+            false,
+          ),
           AppSpacing.v8,
-          kpiCard('con $otherLabel', summary.other, summary.otherPct, secondary, true),
+          kpiCard(
+            'con $otherLabel',
+            summary.other,
+            summary.otherPct,
+            secondary,
+            true,
+          ),
         ] else
           Row(
             children: [
@@ -547,7 +681,12 @@ class OvernightSummaryCard extends StatelessWidget {
                         child: Container(
                           decoration: BoxDecoration(
                             color: secondary.withValues(alpha: 0.35),
-                            border: Border(left: BorderSide(color: theme.colorScheme.surface, width: 2)),
+                            border: Border(
+                              left: BorderSide(
+                                color: theme.colorScheme.surface,
+                                width: 2,
+                              ),
+                            ),
                           ),
                         ),
                       ),

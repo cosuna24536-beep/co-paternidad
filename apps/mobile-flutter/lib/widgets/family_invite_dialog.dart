@@ -9,6 +9,7 @@ import '../services/analytics_service.dart';
 import '../services/deep_link_service.dart';
 import '../services/family_service.dart';
 import '../theme/app_theme.dart';
+import 'app_notice.dart';
 
 /// Muestra directamente el diálogo de código/enlace de invitación para invitar
 /// al otro progenitor desde el checklist u otros accesos rápidos.
@@ -24,11 +25,7 @@ Future<bool> showFamilyInviteDialog(
   if (!context.mounted) return false;
 
   if (code == null || code.trim().isEmpty) {
-    messenger.showSnackBar(
-      const SnackBar(
-        content: Text('No se pudo generar el código de invitación.'),
-      ),
-    );
+    showAppToastVia(messenger, 'No se pudo generar el código de invitación.', duration: const Duration(seconds: 5));
     return false;
   }
 

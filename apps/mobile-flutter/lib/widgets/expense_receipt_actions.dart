@@ -8,6 +8,7 @@ import '../models/expense_logic.dart';
 import '../services/family_service.dart';
 import '../theme/app_theme.dart';
 import 'app_custom_icon.dart';
+import 'app_notice.dart';
 
 Future<({String name, Uint8List bytes})?> _pickReceipt(String source) async {
   if (source == 'file') {
@@ -58,13 +59,7 @@ Future<Map<String, dynamic>?> pickExpenseWithoutReceipt(
       )
       .toList();
   if (candidates.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Todos tus gastos ya tienen comprobante. Para uno nuevo usa Agregar gasto.',
-        ),
-      ),
-    );
+    showAppToast(context, 'Todos tus gastos ya tienen comprobante. Para uno nuevo usa Agregar gasto.');
     return null;
   }
   return showModalBottomSheet<Map<String, dynamic>>(
@@ -142,9 +137,7 @@ Future<bool> attachReceiptToExpense(
   final messenger = ScaffoldMessenger.of(context);
   final picked = await _pickReceipt(source);
   if (picked == null) return false;
-  messenger.showSnackBar(
-    const SnackBar(content: Text('Subiendo comprobante...')),
-  );
+  showAppToastVia(messenger, 'Subiendo comprobante...');
   final fileId = await familyService.uploadFamilyFile(
     'receipts',
     picked.bytes,
@@ -177,9 +170,7 @@ Future<bool> requestReceiptFromOtherParent(
   final messenger = ScaffoldMessenger.of(context);
   final id = expense['id']?.toString();
   if (id != null && await familyService.requestExpenseReceipt(id)) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Solicitud enviada. Le llegó una notificación.')),
-    );
+    showAppToastVia(messenger, 'Solicitud enviada. Le llegó una notificación.');
     return true;
   }
   final ok = await familyService.sendChatMessage(

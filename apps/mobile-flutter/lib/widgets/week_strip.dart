@@ -58,6 +58,9 @@ class WeekStrip extends StatelessWidget {
   final String otherLabel;
   final bool Function(DateTime)? isHandover;
 
+  /// Hora del intercambio de ese dia (solo si existe un evento con hora).
+  final String? Function(DateTime)? handoverTime;
+
   const WeekStrip({
     super.key,
     required this.weekStart,
@@ -70,6 +73,7 @@ class WeekStrip extends StatelessWidget {
     required this.otherColor,
     this.otherLabel = 'Otro',
     this.isHandover,
+    this.handoverTime,
   });
 
   @override
@@ -87,6 +91,7 @@ class WeekStrip extends StatelessWidget {
               final day = weekStart.add(Duration(days: i));
               final owner = ownerOf(day);
               final handover = isHandover?.call(day) ?? false;
+              final hTime = handover ? handoverTime?.call(day) : null;
               final isSelected =
                   selected != null && dateOnly(selected!) == dateOnly(day);
               final isToday = dateOnly(today) == dateOnly(day);
@@ -103,14 +108,14 @@ class WeekStrip extends StatelessWidget {
                 selected: isSelected,
                 label: '${agendaDayLabel(day, today)}, '
                     '${owner == null ? "sin turno" : owner ? "turno tuyo" : "turno de $otherLabel"}'
-                    '${handover ? ", día de entrega" : ""}'
+                    '${handover ? ", día de entrega${hTime != null ? " a las $hTime" : ""}" : ""}'
                     '${hasEvents(day) ? ", con eventos" : ""}',
                 excludeSemantics: true,
                 child: InkWell(
                   borderRadius: AppRadius.br12,
                   onTap: () => onSelect(day),
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 88),
+                    constraints: const BoxConstraints(minHeight: 104),
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8, horizontal: 2),
                     decoration: BoxDecoration(
@@ -191,6 +196,19 @@ class WeekStrip extends StatelessWidget {
                             ],
                           ),
                         ),
+                        if (hTime != null)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              hTime,
+                              key: Key('week-handover-time-${day.day}'),
+                              style: AppTypography.amount(
+                                fontSize: AppTypography.caption12,
+                                fontWeight: FontWeight.w800,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),

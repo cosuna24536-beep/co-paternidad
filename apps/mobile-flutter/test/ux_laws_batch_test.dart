@@ -110,7 +110,7 @@ void main() {
     final scaffold = t.widget<Scaffold>(find.byType(Scaffold).first);
     expect(scaffold.bottomNavigationBar, isNotNull);
     expect(find.byKey(const Key('paywall-fixed-cta')), findsOneWidget);
-    expect(find.text('Comienza gratis · Plus IA'), findsOneWidget);
+    expect(find.text('Comienza gratis · Esencial'), findsOneWidget);
     expect(find.byKey(const Key('paywall-selected-plan')), findsOneWidget);
     expect(find.text('Quizá después'), findsOneWidget);
     expect(find.text('Sin anuncios'), findsOneWidget); // solo en Esencial
@@ -122,11 +122,17 @@ void main() {
     addTearDown(() => t.binding.setSurfaceSize(null));
     await t.pumpWidget(_app(const RegisterScreen()));
     await t.pump(const Duration(milliseconds: 200));
-    for (final label in ['Nombre completo', 'Correo electrónico', 'Contraseña']) {
-      final field = find.byWidgetPredicate(
-        (w) => w is InputDecorator && w.decoration.labelText == label,
-      );
-      expect(field, findsOneWidget, reason: label);
+    Finder labelled(String label) => find.byWidgetPredicate(
+          (w) => w is InputDecorator && w.decoration.labelText == label,
+        );
+    expect(labelled('Correo electrónico'), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, 'ana@correo.com');
+    await t.pump();
+    expect(find.text('Correo electrónico'), findsOneWidget);
+    await t.tap(find.text('Continuar'));
+    await t.pumpAndSettle();
+    for (final label in ['Nombre completo', 'Contraseña']) {
+      expect(labelled(label), findsOneWidget, reason: label);
     }
     await t.enterText(find.byType(TextField).first, 'Ana');
     await t.pump();

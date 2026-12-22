@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/biff_analyzer.dart';
 import '../theme/app_theme.dart';
 import 'app_custom_icon.dart';
 import 'biff_review_sheet.dart';
+import 'micro_motion.dart';
 import 'status_badge.dart';
+import 'tone_needle.dart';
 
 /// Compositor tipo pildora con selector de modo, etiqueta de tono + intensidad,
 /// interruptor de revision y boton de envio de 48 px.
@@ -31,6 +35,8 @@ class BiffComposerState extends State<BiffComposer> {
   bool _reviewOn = true;
   bool _toneOpen = false;
   BiffAnalysis? _analysis;
+  bool _neutralized = false;
+  Timer? _neutralTimer;
 
   BiffMode get mode => _mode;
   bool get reviewOn => _reviewOn;
@@ -47,9 +53,13 @@ class BiffComposerState extends State<BiffComposer> {
 
   @override
   void dispose() {
+    _neutralTimer?.cancel();
     widget.controller.removeListener(_onText);
     super.dispose();
   }
+
+  bool _isCalm(ToneLabel t) =>
+      t == ToneLabel.neutral || t == ToneLabel.colaborativo;
 
   void _onText() {
     final text = widget.controller.text;
@@ -57,7 +67,23 @@ class BiffComposerState extends State<BiffComposer> {
         ? analyzeMessage(text, mode: _mode)
         : null;
     if (!mounted) return;
-    setState(() => _analysis = next);
+    final prev = _analysis;
+    final neutralized =
+        prev != null &&
+        next != null &&
+        !_isCalm(prev.tone) &&
+        _isCalm(next.tone);
+    setState(() {
+      _analysis = next;
+      if (neutralized) _neutralized = true;
+      if (next == null) _neutralized = false;
+    });
+    if (neutralized) {
+      _neutralTimer?.cancel();
+      _neutralTimer = Timer(const Duration(milliseconds: 1800), () {
+        if (mounted) setState(() => _neutralized = false);
+      });
+    }
   }
 
   Future<void> _openReview() async {
@@ -106,13 +132,22 @@ class BiffComposerState extends State<BiffComposer> {
           children: [
             Row(
               children: [
-                if (a != null)
-                  StatusBadge(label: a.chipLabel, tone: toneBadgeFor(a.tone))
-                else
+                if (a != null) ...[
+                  StatusBadge(label: a.chipLabel, tone: toneBadgeFor(a.tone)),
+                  AppSpacing.h8,
+                  ToneNeedle(position: toneNeedlePosition(a.tone, a.intensity)),
+                  if (_neutralized) ...[
+                    AppSpacing.h8,
+                    DrawnCheck(
+                      key: const ValueKey('tone_neutralized_check'),
+                      color: theme.colorScheme.primary,
+                      size: 18,
+                      strokeWidth: 2.2,
+                    ),
+                  ],
+                ] else
                   Text(
-                    _reviewOn
-                        ? 'Tono: ${_mode.label}'
-                        : 'Revisión apagada',
+                    _reviewOn ? 'Tono: ${_mode.label}' : 'Revisión apagada',
                     style: AppTypography.sans(
                       fontSize: AppTypography.caption12,
                       color: muted,
@@ -272,7 +307,10 @@ class BiffComposerState extends State<BiffComposer> {
                               strokeWidth: 2,
                             ),
                           )
-                        : const Icon(PhosphorIconsRegular.paperPlaneRight, size: 22),
+                        : const Icon(
+                            PhosphorIconsRegular.paperPlaneRight,
+                            size: 22,
+                          ),
                   ),
                 ),
               ],

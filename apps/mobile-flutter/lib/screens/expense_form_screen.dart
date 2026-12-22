@@ -10,6 +10,9 @@ import '../theme/app_theme.dart';
 import '../widgets/app_custom_icon.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
+import '../widgets/option_choice.dart';
+import '../widgets/blur_validated_field.dart';
+import '../widgets/app_notice.dart';
 
 /// Lo que devuelve el formulario al guardar.
 class ExpenseFormResult {
@@ -81,7 +84,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     _title = TextEditingController(text: r?.description ?? '');
     _amount = TextEditingController(text: r?.amountText ?? '');
     _notes = TextEditingController(text: r?.notes ?? '');
-    _childId = r?.childId ??
+    _childId =
+        r?.childId ??
         (_children.isNotEmpty ? _children.first['id'] as String? : null);
     _category = r?.category ?? 'otros';
     _splitPctA = r?.splitPctA ?? widget.defaultSplitPctA;
@@ -164,13 +168,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
 
   bool _prepare() {
     if (_childId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Primero agrega un hijo o hija en la familia para registrar gastos.',
-          ),
-        ),
-      );
+      showAppToast(context, 'Primero agrega un hijo o hija en la familia para registrar gastos.', duration: const Duration(seconds: 5));
       return false;
     }
     if (!(_formKey.currentState?.validate() ?? false)) return false;
@@ -210,11 +208,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
       if (!(_formKey.currentState?.validate() ?? false)) return;
     }
     if (_step == 2 && _childId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Elige a quién corresponde el gasto o agrega un hijo/a.'),
-        ),
-      );
+      showAppToast(context, 'Elige a quién corresponde el gasto o agrega un hijo/a.', duration: const Duration(seconds: 5));
       return;
     }
     _goTo(_step + 1);
@@ -222,9 +216,12 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
 
   void _addQuickAmount(int delta) {
     HapticFeedback.selectionClick();
-    final current = double.tryParse(_amount.text.trim().replaceAll(',', '.')) ?? 0;
+    final current =
+        double.tryParse(_amount.text.trim().replaceAll(',', '.')) ?? 0;
     final next = current + delta;
-    final formatted = next % 1 == 0 ? next.toInt().toString() : next.toStringAsFixed(2);
+    final formatted = next % 1 == 0
+        ? next.toInt().toString()
+        : next.toStringAsFixed(2);
     setState(() {
       _amount.text = formatted;
       _amount.selection = TextSelection.collapsed(offset: formatted.length);
@@ -266,10 +263,15 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 child: OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(44, 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 8,
+                    ),
                     backgroundColor: palette.primarySoft,
                     foregroundColor: palette.primary,
-                    side: BorderSide(color: palette.primary.withValues(alpha: 0.25)),
+                    side: BorderSide(
+                      color: palette.primary.withValues(alpha: 0.25),
+                    ),
                     shape: RoundedRectangleBorder(borderRadius: AppRadius.br12),
                   ),
                   onPressed: () => _addQuickAmount(delta),
@@ -411,179 +413,194 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
 
     final stepBodies = <List<Widget>>[
       [
-                TextFormField(
-                  controller: _title,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: InputDecoration(
-                    labelText: sug ? '¿Qué quieres comprar?' : 'Título del gasto',
-                    hintText: sug ? 'Ej. Mochila escolar' : 'Ej. Uniforme',
-                  ),
-                  validator: (v) => (v ?? '').trim().isEmpty
-                      ? 'Escribe un título'
-                      : null,
-                ),
-                AppSpacing.v16,
-                if (!sug) ...[
-                  _DateField(
-                    label: 'Fecha de compra',
-                    value: _purchaseDate,
-                    emptyText: 'Elegir fecha',
-                    onTap: () => _pickDate(due: false),
-                    format: _ymd,
-                  ),
-                  AppSpacing.v16,
-                ],
-                label('Categoría'),
-                Wrap(
-                  spacing: AppSpacing.s8,
-                  runSpacing: AppSpacing.s8,
-                  children: [
-                    for (final c in kExpenseCategories)
-                      ChoiceChip(
-                        label: Text(c.label),
-                        selected: _category == c.key,
-                        materialTapTargetSize: MaterialTapTargetSize.padded,
-                        onSelected: (_) {
-                          HapticFeedback.selectionClick();
-                          setState(() => _category = c.key);
-                        },
-                      ),
-                  ],
-                ),
-      ],
-      [
-                TextFormField(
-                  controller: _amount,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    labelText: sug ? 'Precio (\$ MXN)' : 'Monto (\$ MXN)',
-                  ),
-                  validator: (v) {
-                    final n = double.tryParse(
-                      (v ?? '').trim().replaceAll(',', '.'),
-                    );
-                    return (n == null || n <= 0) ? 'Escribe un monto válido' : null;
+        BlurValidatedField(
+          controller: _title,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+            labelText: sug ? '¿Qué quieres comprar?' : 'Título del gasto',
+            hintText: sug ? 'Ej. Mochila escolar' : 'Ej. Uniforme',
+          ),
+          validator: (v) =>
+              (v ?? '').trim().isEmpty
+              ? 'Falta el título. Escribe cómo reconocer este gasto, por ejemplo: Uniforme.'
+              : null,
+        ),
+        AppSpacing.v16,
+        if (!sug) ...[
+          _DateField(
+            label: 'Fecha de compra',
+            value: _purchaseDate,
+            emptyText: 'Elegir fecha',
+            onTap: () => _pickDate(due: false),
+            format: _ymd,
+          ),
+          AppSpacing.v16,
+        ],
+        label('Categoría'),
+        Wrap(
+          spacing: AppSpacing.s8,
+          runSpacing: AppSpacing.s8,
+          children: [
+            for (final c in kExpenseCategories)
+              AnimatedScale(
+                scale: _category == c.key ? 1.08 : 1.0,
+                duration: AppMotion.reduced(context)
+                    ? Duration.zero
+                    : AppMotion.release,
+                curve: AppMotion.spring,
+                child: ChoiceChip(
+                  label: Text(c.label),
+                  selected: _category == c.key,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _category = c.key);
                   },
                 ),
-                _buildQuickAmountsAndKeypad(theme),
-                if (!sug) ...[
-                  AppSpacing.v12,
-                  label('Reparto: tú $_splitPctA% · otro padre/madre $other%'),
-                  Wrap(
-                    spacing: AppSpacing.s8,
-                    runSpacing: AppSpacing.s8,
-                    children: [
-                      for (final p in {50, 60, 70, 99, _splitPctA}.toList()
-                        ..sort())
-                        ChoiceChip(
-                          label: Text(p == 99 ? '100/0' : '$p/${100 - p}'),
-                          selected: _splitPctA == p,
-                          materialTapTargetSize: MaterialTapTargetSize.padded,
-                          onSelected: (_) {
-                            HapticFeedback.selectionClick();
-                            setState(() => _splitPctA = p);
-                          },
-                        ),
-                    ],
-                  ),
-                ],
-                if (!sug) ...[
-                  AppSpacing.v16,
-                  _DateField(
-                    label: 'Fecha límite (opcional)',
-                    value: _dueDate,
-                    emptyText: 'Sin fecha límite',
-                    onTap: () => _pickDate(due: true),
-                    onClear: () => setState(() => _dueDate = null),
-                    format: _ymd,
-                  ),
-                ],
+              ),
+          ],
+        ),
       ],
       [
-                if (_children.isEmpty)
-                  OutlinedButton.icon(
-                    icon: const Icon(PhosphorIconsRegular.userPlus),
-                    label: const Text('Agregar hijo/a para asociar gasto'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(44, 48),
-                    ),
-                    onPressed: widget.onAddChild == null
-                        ? null
-                        : () async {
-                            final id = await widget.onAddChild!();
-                            if (id == null || !mounted) return;
-                            setState(() {
-                              _childId = id;
-                              _children = [
-                                {'id': id, 'displayName': 'Hijo/a'},
-                              ];
-                            });
-                          },
-                  )
-                else
-                  DropdownButtonFormField<String>(
-                    initialValue: _childId,
-                    decoration: const InputDecoration(labelText: 'Hijo/a'),
-                    items: [
-                      for (final c in _children)
-                        DropdownMenuItem<String>(
-                          value: c['id'] as String,
-                          child: Text(c['displayName'] as String? ?? 'Hijo/a'),
-                        ),
-                    ],
-                    onChanged: (v) => setState(() => _childId = v),
-                  ),
-                AppSpacing.v24,
-                Row(
-                  children: [
-                    AppCustomIcon(
-                      AppCustomIconId.comprobante,
-                      size: 18,
-                      color: theme.colorScheme.primary,
-                    ),
-                    AppSpacing.h8,
-                    Expanded(
-                      child: label(sug ? 'Foto del producto' : 'Comprobante'),
-                    ),
+        BlurValidatedField(
+          controller: _amount,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: sug ? 'Precio (\$ MXN)' : 'Monto (\$ MXN)',
+          ),
+          validator: (v) {
+            final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
+            return (n == null || n <= 0)
+                ? 'Escribe el monto en pesos, por ejemplo 350.50.'
+                : null;
+          },
+        ),
+        _buildQuickAmountsAndKeypad(theme),
+        if (!sug) ...[
+          AppSpacing.v12,
+          label('Reparto: tú $_splitPctA% · otro padre/madre $other%'),
+          Wrap(
+            spacing: AppSpacing.s8,
+            runSpacing: AppSpacing.s8,
+            children: [
+              for (final p in {50, 60, 70, 99, _splitPctA}.toList()..sort())
+                ChoiceChip(
+                  label: Text(p == 99 ? '100/0' : '$p/${100 - p}'),
+                  selected: _splitPctA == p,
+                  materialTapTargetSize: MaterialTapTargetSize.padded,
+                  onSelected: (_) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _splitPctA = p);
+                  },
+                ),
+            ],
+          ),
+        ],
+        if (!sug) ...[
+          AppSpacing.v16,
+          _DateField(
+            label: 'Fecha límite (opcional)',
+            value: _dueDate,
+            emptyText: 'Sin fecha límite',
+            onTap: () => _pickDate(due: true),
+            onClear: () => setState(() => _dueDate = null),
+            format: _ymd,
+          ),
+        ],
+      ],
+      [
+        if (_children.isEmpty)
+          OutlinedButton.icon(
+            icon: const Icon(PhosphorIconsRegular.userPlus),
+            label: const Text('Agregar hijo/a para asociar gasto'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
+            onPressed: widget.onAddChild == null
+                ? null
+                : () async {
+                    final id = await widget.onAddChild!();
+                    if (id == null || !mounted) return;
+                    setState(() {
+                      _childId = id;
+                      _children = [
+                        {'id': id, 'displayName': 'Hijo/a'},
+                      ];
+                    });
+                  },
+          )
+        else
+          _children.length < 5
+              ? OptionChoice<String>(
+                  label: 'Hijo/a',
+                  value: _childId,
+                  options: [
+                    for (final c in _children)
+                      OptionChoiceItem<String>(
+                        c['id'] as String,
+                        c['displayName'] as String? ?? 'Hijo/a',
+                      ),
                   ],
+                  onChanged: (v) => setState(() => _childId = v),
+                )
+              : DropdownButtonFormField<String>(
+            initialValue: _childId,
+            decoration: const InputDecoration(labelText: 'Hijo/a'),
+            items: [
+              for (final c in _children)
+                DropdownMenuItem<String>(
+                  value: c['id'] as String,
+                  child: Text(c['displayName'] as String? ?? 'Hijo/a'),
                 ),
-                _ReceiptStep(
-                  suggestion: sug,
-                  fileName: _fileName,
-                  fileBytes: _fileBytes,
-                  onCamera: () => _pickImage(ImageSource.camera),
-                  onAttach: () => _showAttachSheet(context),
-                  onRemove: () => setState(() {
-                    _fileName = null;
-                    _fileBytes = null;
-                  }),
-                ),
+            ],
+            onChanged: (v) => setState(() => _childId = v),
+          ),
+        AppSpacing.v24,
+        Row(
+          children: [
+            AppCustomIcon(
+              AppCustomIconId.comprobante,
+              size: 18,
+              color: theme.colorScheme.primary,
+            ),
+            AppSpacing.h8,
+            Expanded(child: label(sug ? 'Foto del producto' : 'Comprobante')),
+          ],
+        ),
+        _ReceiptStep(
+          suggestion: sug,
+          fileName: _fileName,
+          fileBytes: _fileBytes,
+          onCamera: () => _pickImage(ImageSource.camera),
+          onAttach: () => _showAttachSheet(context),
+          onRemove: () => setState(() {
+            _fileName = null;
+            _fileBytes = null;
+          }),
+        ),
       ],
       [
-_summaryCard(theme),
+        _summaryCard(theme),
         AppSpacing.v16,
-                TextFormField(
-                  controller: _notes,
-                  maxLines: 3,
-                  maxLength: 1000,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Notas (opcional)',
-                    alignLabelWithHint: true,
-                  ),
-                ),
-                if (!sug)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Gasto privado'),
-                    subtitle: const Text(
-                      'Solo tú lo ves y no entra al balance compartido.',
-                    ),
-                    value: _private,
-                    onChanged: (v) => setState(() => _private = v),
-                  ),
+        TextFormField(
+          controller: _notes,
+          maxLines: 3,
+          maxLength: 1000,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Notas (opcional)',
+            alignLabelWithHint: true,
+          ),
+        ),
+        if (!sug)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Gasto privado'),
+            subtitle: const Text(
+              'Solo tú lo ves y no entra al balance compartido.',
+            ),
+            value: _private,
+            onChanged: (v) => setState(() => _private = v),
+          ),
       ],
     ];
 
@@ -600,9 +617,7 @@ _summaryCard(theme),
         }
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(sug ? 'Sugerir compra' : 'Registrar gasto'),
-        ),
+        appBar: AppBar(title: Text(sug ? 'Sugerir compra' : 'Registrar gasto')),
         body: SafeArea(
           child: Form(
             key: _formKey,
@@ -641,8 +656,9 @@ _summaryCard(theme),
                                 decoration: BoxDecoration(
                                   color: i <= _step
                                       ? theme.colorScheme.primary
-                                      : theme.colorScheme.primary
-                                          .withValues(alpha: 0.15),
+                                      : theme.colorScheme.primary.withValues(
+                                          alpha: 0.15,
+                                        ),
                                   borderRadius: BorderRadius.circular(3),
                                 ),
                               ),
@@ -705,7 +721,9 @@ _summaryCard(theme),
                       Expanded(
                         child: isLast
                             ? MorphingButton(
-                                label: sug ? 'Enviar sugerencia' : 'Guardar gasto',
+                                label: sug
+                                    ? 'Enviar sugerencia'
+                                    : 'Guardar gasto',
                                 onPressed: _prepare,
                                 onCompleted: _finish,
                               )
@@ -790,7 +808,10 @@ class _DateField extends StatelessWidget {
               ? IconButton(
                   icon: const Icon(PhosphorIconsRegular.x),
                   tooltip: 'Quitar fecha',
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
                   onPressed: onClear,
                 )
               : const Icon(PhosphorIconsRegular.calendar),
@@ -862,11 +883,17 @@ class _ReceiptStep extends StatelessWidget {
             AppSpacing.v8,
             Row(
               children: [
-                Icon(PhosphorIconsRegular.checkCircle, size: 18, color: primary),
+                Icon(
+                  PhosphorIconsRegular.checkCircle,
+                  size: 18,
+                  color: primary,
+                ),
                 AppSpacing.h4,
                 Expanded(
                   child: Text(
-                    suggestion ? 'Foto lista para enviar' : 'Comprobante listo para enviar',
+                    suggestion
+                        ? 'Foto lista para enviar'
+                        : 'Comprobante listo para enviar',
                     style: AppTypography.sans(
                       fontSize: AppTypography.caption12,
                       fontWeight: FontWeight.w600,
@@ -884,7 +911,10 @@ class _ReceiptStep extends StatelessWidget {
                   onPressed: onRemove,
                   tooltip: 'Quitar comprobante',
                   icon: const Icon(PhosphorIconsRegular.trash),
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
                 ),
               ],
             ),
@@ -901,7 +931,9 @@ class _ReceiptStep extends StatelessWidget {
             onPressed: onCamera,
             icon: const Icon(PhosphorIconsRegular.camera),
             label: Text(
-              suggestion ? 'Tomar foto del producto' : 'Tomar foto del comprobante',
+              suggestion
+                  ? 'Tomar foto del producto'
+                  : 'Tomar foto del comprobante',
             ),
             style: FilledButton.styleFrom(
               minimumSize: const Size(44, 52),

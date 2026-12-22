@@ -68,7 +68,7 @@ void main() {
 
       expect(find.text('Tú solicitaste'), findsOneWidget);
       expect(find.text('Día libre'), findsOneWidget);
-      expect(find.text('Esperando respuesta de tu co-padre'), findsOneWidget);
+      expect(find.text('Esperando respuesta del otro progenitor'), findsOneWidget);
       expect(find.text('Cancelar'), findsOneWidget);
       expect(find.text('Aceptar'), findsNothing);
     });

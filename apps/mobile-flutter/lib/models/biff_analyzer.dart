@@ -27,9 +27,12 @@ extension BiffModeInfo on BiffMode {
   };
 
   String get description => switch (this) {
-    BiffMode.biff => 'Breve, Informativo, Firme y Amigable: solo hechos y una petición clara.',
-    BiffMode.directo => 'Va al punto en pocas palabras, sin rodeos ni reproches.',
-    BiffMode.cordial => 'Tono amable y cooperativo, con saludo y agradecimiento.',
+    BiffMode.biff =>
+      'Breve, Informativo, Firme y Amigable: solo hechos y una petición clara.',
+    BiffMode.directo =>
+      'Va al punto en pocas palabras, sin rodeos ni reproches.',
+    BiffMode.cordial =>
+      'Tono amable y cooperativo, con saludo y agradecimiento.',
     BiffMode.firme => 'Marca tu límite con claridad y respeto, sin atacar.',
   };
 
@@ -235,7 +238,9 @@ final List<_Rule> _rules = [
     _remove,
   ),
   _Rule(
-    _w(r'tienes\s+que|debes|exijo|te\s+exijo|te\s+ordeno|haz\s+lo\s+que\s+te\s+digo'),
+    _w(
+      r'tienes\s+que|debes|exijo|te\s+exijo|te\s+ordeno|haz\s+lo\s+que\s+te\s+digo',
+    ),
     BiffPriority.media,
     'Suena a orden. Pídelo como petición: "Te pido que…" o "¿Podrías…?".',
     _advisory,
@@ -326,6 +331,67 @@ BiffAnalysis analyzeMessage(String text, {BiffMode mode = BiffMode.biff}) {
     lengthNote: lengthNote,
   );
 }
+
+/// Reglas locales y deterministas para suavizar frases que el analizador solo
+/// avisa (sin reemplazo automatico). Se usan unicamente en el demo; fuera de
+/// el la sugerencia real no cambia.
+final List<(RegExp, String)> _softRules = [
+  (_w(r'te\s+exijo|exijo'), 'te pido'),
+  (_w(r'te\s+ordeno'), 'te pido'),
+  (_w(r'haz\s+lo\s+que\s+te\s+digo'), 'te pido que lo hagamos como acordamos'),
+  (_w(r'tienes\s+que|debes'), 'podrías'),
+  (_w(r'por\s+tu\s+culpa'), 'a raíz de lo ocurrido'),
+  (
+    _w(r'(?:es|fue)\s+tu\s+culpa|tú\s+tienes\s+la\s+culpa|tu\s+culpa'),
+    'esto fue difícil para ambos',
+  ),
+  (_w(r'tú\s+(?:siempre\s+)?(?:lo\s+)?arruinas'), 'esto se complicó'),
+  (
+    _w(r'me\s+mentiste|me\s+estás\s+mintiendo|mientes'),
+    'lo que mencionas no coincide con lo acordado',
+  ),
+  (_w(r'mentiras?'), 'diferencias con lo acordado'),
+  (
+    _w(
+      r'(?:los\s+niños|el\s+niño|la\s+niña|mis\s+hijos|tu\s+hijo|tu\s+hija|tus\s+hijos)\s+'
+      r'(?:te\s+odian|ya\s+no\s+te\s+quieren|sufren\s+por\s+tu\s+culpa|no\s+quieren\s+verte)',
+    ),
+    'me preocupa cómo se sienten los niños',
+  ),
+  (
+    _w(r'dile\s+a\s+(?:tu\s+hijo|tu\s+hija|los\s+niños)\s+que'),
+    'conversemos con los niños para que',
+  ),
+  (_w(r'todo\s+el\s+tiempo|cada\s+vez'), 'con frecuencia'),
+  (_w(r'siempre'), 'a veces'),
+  (_w(r'nunca|jamás'), 'rara vez'),
+];
+
+/// Reemplazo suave para una frase solo-aviso, o null si no hay regla.
+String? softReplacementFor(String phrase) {
+  for (final (pattern, replacement) in _softRules) {
+    if (pattern.hasMatch(phrase)) {
+      return phrase.replaceAll(pattern, replacement);
+    }
+  }
+  return null;
+}
+
+/// Copia los hallazgos solo-aviso con un reemplazo suave (demo).
+List<BiffFinding> withSoftReplacements(Iterable<BiffFinding> findings) => [
+  for (final f in findings)
+    if (f.replacement != null)
+      f
+    else
+      BiffFinding(
+        start: f.start,
+        end: f.end,
+        phrase: f.phrase,
+        priority: f.priority,
+        why: f.why,
+        replacement: softReplacementFor(f.phrase),
+      ),
+];
 
 /// Aplica solo los hallazgos con reemplazo y luego ordena la puntuacion.
 String applyFindings(String text, Iterable<BiffFinding> selected) {

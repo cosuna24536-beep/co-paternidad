@@ -536,7 +536,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 fontSize: 12,
                 color: isDark
                     ? AppTheme.secondaryDark
-                    : AppTheme.secondaryLight,
+                    : AppTheme.alertCoralTextLight,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -662,7 +662,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                                           : AppTheme.onSurfaceVariantLight)
                                     : (isDark
                                           ? AppTheme.tertiaryDark
-                                          : AppTheme.tertiaryLight),
+                                          : AppTheme.warningTextLight),
                               ),
                             ),
                           ),
@@ -838,7 +838,9 @@ class _AiChatScreenState extends State<AiChatScreen> {
                 'Propuesta de Evento',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+                  color: isDark
+                      ? AppTheme.secondaryDark
+                      : AppTheme.alertCoralTextLight,
                   fontSize: 14,
                 ),
               ),

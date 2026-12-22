@@ -68,7 +68,7 @@ class _Tactile3DButtonState extends State<Tactile3DButton> {
 
     // Paleta de relieve 3D moderna y futurista
     final bg = widget.backgroundColor ??
-        (isDark ? AppTheme.surfaceElevatedDark : const Color(0xFFFFFFFF));
+        (isDark ? AppTheme.surfaceElevatedDark : AppTheme.surfaceElevatedLight);
 
     final border = widget.borderColor ??
         (isDark ? AppTheme.outlineDark : AppTheme.outlineLight);

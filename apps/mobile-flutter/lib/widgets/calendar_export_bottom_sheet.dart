@@ -240,7 +240,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                     style: TextStyle(
                       fontSize: 14,
                       height: 1.35,
-                      color: isDark ? Colors.white70 : AppTheme.onSurfaceLight,
+                      color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceLight,
                     ),
                   ),
                 ),
@@ -258,7 +258,7 @@ class _CalendarExportBottomSheetState extends State<CalendarExportBottomSheet> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white70 : AppTheme.onSurfaceVariantLight,
+                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                 ),
               ),
               const Spacer(),

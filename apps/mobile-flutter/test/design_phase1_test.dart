@@ -21,7 +21,7 @@ void main() {
     }
   });
 
-  testWidgets('estado vacio con ilustracion conserva frase y accion', (
+  testWidgets('estado vacio (sistema unico lineal) conserva frase y accion', (
     t,
   ) async {
     var taps = 0;
@@ -39,8 +39,9 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(SvgPicture), findsOneWidget);
-    expect(find.byIcon(Icons.add), findsNothing);
+    // Sistema unico lineal: ya no se dibujan ilustraciones, solo el icono.
+    expect(find.byType(SvgPicture), findsNothing);
+    expect(find.byIcon(Icons.add), findsOneWidget);
     await t.tap(find.text('Accion'));
     expect(taps, 1);
   });

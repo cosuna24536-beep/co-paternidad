@@ -7,6 +7,7 @@ import '../services/play_services.dart';
 import '../theme/app_theme.dart';
 import '../models/custody_calendar.dart';
 import 'app_custom_icon.dart';
+import 'app_notice.dart';
 
 class CustodySwapCard extends StatefulWidget {
   final Map<String, dynamic> swap;
@@ -71,27 +72,18 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
         playServices.recordMilestoneAndRequestReview('custody_swap_accepted');
       }
       widget.onActionCompleted();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            action == 'accept'
-                ? '¡Intercambio aceptado! El calendario ha sido actualizado.'
-                : action == 'reject'
-                    ? 'Solicitud de intercambio rechazada.'
-                    : 'Contrapropuesta enviada.',
-          ),
-          backgroundColor: action == 'accept' ? AppTheme.secondaryDark : AppTheme.primaryLight,
-        ),
+      showSuccessToast(
+        context,
+        action == 'accept'
+            ? 'Intercambio aceptado. El calendario ya lo refleja.'
+            : action == 'reject'
+                ? 'Solicitud de intercambio rechazada.'
+                : 'Otra fecha enviada.',
       );
     } catch (e) {
       if (!mounted) return;
       AppHaptics.warning();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${e.toString().replaceAll("Exception: ", "")}'),
-          backgroundColor: Colors.red.shade800,
-        ),
-      );
+      showAppToast(context, 'No se pudo enviar tu respuesta. Revisa tu conexión y vuelve a intentarlo.', duration: const Duration(seconds: 5));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -204,10 +196,10 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
         await familyService.cancelCustodySwap(widget.swap['id']);
         if (!mounted) return;
         widget.onActionCompleted();
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Solicitud cancelada')));
+        showAppToast(context, 'Solicitud cancelada');
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+        showAppToast(context, 'No se pudo cancelar la solicitud. Revisa tu conexión y vuelve a intentarlo.', duration: const Duration(seconds: 5));
       } finally {
         if (mounted) setState(() => _isLoading = false);
       }
@@ -222,7 +214,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
     final reason = widget.swap['reason'] as String?;
     final counterDate = widget.swap['counter_date'] as String?;
     final counterReason = widget.swap['counter_reason'] as String?;
-    final requesterName = widget.swap['requester_name'] ?? 'Co-padre';
+    final requesterName = widget.swap['requester_name'] ?? 'El otro progenitor';
 
     Color statusColor;
     String statusLabel;
@@ -233,7 +225,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
         statusLabel = 'Aceptada';
         break;
       case 'rejected':
-        statusColor = const Color(0xFFEF4444);
+        statusColor = AppTheme.errorColor;
         statusLabel = 'Rechazada';
         break;
       case 'counter_proposed':
@@ -302,7 +294,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                 ),
               ),
             ],
@@ -368,7 +360,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
               style: TextStyle(
                 fontSize: 12,
                 fontStyle: FontStyle.italic,
-                color: isDark ? Colors.grey.shade300 : Colors.grey.shade700,
+                color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
               ),
             ),
           ],
@@ -395,7 +387,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? AppTheme.tertiaryDark : const Color(0xFF92400E),
+                        color: isDark ? AppTheme.tertiaryDark : AppTheme.warningTextLight,
                       ),
                     ),
                   ),
@@ -418,7 +410,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
+                        color: isDark ? AppTheme.tertiaryDark : AppTheme.warningTextLight,
                       ),
                     ),
                   ),
@@ -436,8 +428,8 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                           child: OutlinedButton(
                             onPressed: () => _respond('reject'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
-                              side: BorderSide(color: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626)),
+                              foregroundColor: isDark ? AppTheme.destructiveDark : AppTheme.destructiveLight,
+                              side: BorderSide(color: isDark ? AppTheme.destructiveDark : AppTheme.destructiveLight),
                               minimumSize: const Size(0, 44),
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
@@ -482,7 +474,7 @@ class _CustodySwapCardState extends State<CustodySwapCard> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Esperando respuesta de tu co-padre',
+                    'Esperando respuesta del otro progenitor',
                     style: TextStyle(
                       fontSize: 12,
                       fontStyle: FontStyle.italic,

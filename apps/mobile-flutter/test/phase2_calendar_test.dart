@@ -196,7 +196,7 @@ void main() {
   });
 
   group('widgets', () {
-    testWidgets('mes legible a 360 dp: bandas con etiqueta, sin desbordes y toque >= 44', (tester) async {
+    testWidgets('mes legible a 360 dp: 3 senales, sin desbordes y toque >= 44', (tester) async {
       tester.view.physicalSize = const Size(360 * 3, 800 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -222,9 +222,12 @@ void main() {
         ),
       ));
       expect(tester.takeException(), isNull);
-      // Etiquetas visibles: no dependen solo del color
-      expect(find.text('Tú'), findsWidgets);
-      expect(find.text('An'), findsWidgets);
+      // 3 senales: fondo (relleno = Tu, rayado = otro), punto y anillo de hoy;
+      // el fondo rayado no depende solo del color.
+      expect(find.byKey(const Key('cell-bg-mine-2')), findsWidgets);
+      expect(find.byKey(const Key('cell-bg-other-9')), findsWidgets);
+      expect(find.byKey(const Key('cell-today-ring-16')), findsOneWidget);
+      expect(find.byKey(const Key('cell-dot-18')), findsOneWidget);
       // Toque minimo 44 dp
       final size = tester.getSize(find.byType(InkWell).first);
       expect(size.height, greaterThanOrEqualTo(44));

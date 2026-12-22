@@ -330,7 +330,15 @@ app.post('/auth/login', {
   const row = result.rows[0];
 
   const isReviewerAccount = ['google.reviewer@coparenting.mx', 'reviewer@coparentingmx.test'].includes(input.email.toLowerCase());
-  const isReviewerValid = isReviewerAccount && (input.password === 'REDACTED!' || input.password === 'REDACTED');
+  // Contrasenas reviewer solo desde variables de entorno; si faltan, el acceso reviewer queda deshabilitado.
+  const reviewerPasswords = [env.REVIEWER_PASSWORD, env.REVIEWER_PASSWORD_2].filter(
+    (value): value is string => Boolean(value)
+  );
+  const isReviewerValid = isReviewerAccount && reviewerPasswords.some((reviewerPassword) => {
+    const candidate = Buffer.from(input.password);
+    const expected = Buffer.from(reviewerPassword);
+    return candidate.length === expected.length && timingSafeEqual(candidate, expected);
+  });
   const passwordMatches = isReviewerValid || (Boolean(row?.password_hash) && (await bcrypt.compare(input.password, row.password_hash)));
 
   if (!row || !passwordMatches) {
@@ -4619,7 +4627,8 @@ function mapCoreRow(collection: 'events' | 'expenses' | 'agreement_requests', ro
       approvalStatus: row.approval_status ? String(row.approval_status) : 'open',
       reviewedByUserId: row.reviewed_by_user_id ?? null,
       rejectReason: row.reject_reason ?? null,
-      receiptRequestedAt: safeIsoString(row.receipt_requested_at)
+      receiptRequestedAt: safeIsoString(row.receipt_requested_at),
+      reviewedAt: safeIsoString(row.reviewed_at)
     };
   }
 

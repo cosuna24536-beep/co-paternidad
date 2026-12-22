@@ -28,7 +28,7 @@ void main() {
   });
 
   test('balance de Inicio muestra cifra neta real', () {
-    expect(balanceInsightLabel(1225, 0), 'Te deben \$1,225');
+    expect(balanceInsightLabel(1225, 0), 'Te deben \$1,225.00');
     expect(balanceInsightLabel(300, 925.5), 'Debes \$625.50');
     expect(balanceInsightLabel(0, 0), 'Al corriente');
   });

@@ -53,8 +53,8 @@ class _HomeAttentionSectionState extends State<HomeAttentionSection> {
           widget.items.any((i) => i.urgency == HomeAttentionUrgency.high);
       countBg = hasHigh ? palette.coralSoft : palette.amberSoft;
       countFg = hasHigh
-          ? (isDark ? palette.coral : const Color(0xFFB91C1C))
-          : (isDark ? palette.amber : const Color(0xFF92400E));
+          ? (isDark ? palette.coral : AppTheme.alertCoralTextLight)
+          : (isDark ? palette.amber : AppTheme.warningTextLight);
       countBorder = countFg.withValues(alpha: 0.35);
     }
 
@@ -252,10 +252,10 @@ class HomeUnifiedRequestCard extends StatelessWidget {
     switch (item.urgency) {
       case HomeAttentionUrgency.high:
         toneBg = palette.coralSoft;
-        toneFg = isDark ? palette.coral : const Color(0xFFB91C1C);
+        toneFg = isDark ? palette.coral : AppTheme.alertCoralTextLight;
       case HomeAttentionUrgency.medium:
         toneBg = palette.amberSoft;
-        toneFg = isDark ? palette.amber : const Color(0xFF92400E);
+        toneFg = isDark ? palette.amber : AppTheme.warningTextLight;
       case HomeAttentionUrgency.info:
         toneBg = palette.primarySoft;
         toneFg = palette.primary;
@@ -410,8 +410,8 @@ class AllergyAlertBadge extends StatelessWidget {
               : palette.coralSoft)
         : palette.amberSoft;
     final fg = severe
-        ? (isDark ? palette.coral : const Color(0xFFB91C1C))
-        : (isDark ? palette.amber : const Color(0xFF92400E));
+        ? (isDark ? palette.coral : AppTheme.alertCoralTextLight)
+        : (isDark ? palette.amber : AppTheme.warningTextLight);
     final border = severe
         ? AppTheme.errorColor.withValues(alpha: 0.55)
         : palette.amber.withValues(alpha: 0.55);

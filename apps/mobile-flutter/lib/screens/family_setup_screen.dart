@@ -13,7 +13,9 @@ import '../services/play_services.dart';
 import '../services/analytics_service.dart';
 import '../services/deep_link_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion.dart';
 import '../widgets/child_form_sheet.dart';
+import '../widgets/invite_code_field.dart';
 import 'main_screen.dart';
 import 'setup_assistant_screen.dart';
 
@@ -35,6 +37,8 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
   int _selectedTab = 0; // 0: Crear familia, 1: Unirme con código
   bool _isLoading = false;
   String? _errorMessage;
+  int _errorShake = 0;
+  bool _joinSuccess = false;
 
   // Controladores para crear familia
   final _familyNameController = TextEditingController();
@@ -80,7 +84,10 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             SnackBar(
               content: Row(
                 children: [
-                  const Icon(PhosphorIconsFill.checkCircle, color: Colors.greenAccent),
+                  const Icon(
+                    PhosphorIconsFill.checkCircle,
+                    color: Colors.greenAccent,
+                  ),
                   const SizedBox(width: 8),
                   Text('Código $extracted detectado y pegado'),
                 ],
@@ -93,7 +100,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         }
       } else {
         setState(() {
-          _inviteCodeController.text = data.text!.trim().toUpperCase();
+          _inviteCodeController.text = normalizeInviteCode(data.text!);
         });
       }
     }
@@ -112,7 +119,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
     final childName = _childNameController.text.trim();
 
     if (familyName.isEmpty) {
-      setState(() => _errorMessage = 'Por favor escribe el nombre de tu familia.');
+      setState(
+        () => _errorMessage = 'Por favor escribe el nombre de tu familia.',
+      );
       return;
     }
 
@@ -124,7 +133,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
     try {
       final success = await familyService.createFamily(familyName);
       if (!success) {
-        throw Exception('No se pudo crear el espacio familiar. Intenta de nuevo.');
+        throw Exception(
+          'No se pudo crear el espacio familiar. Intenta de nuevo.',
+        );
       }
       analyticsService.logFamilyCreated();
 
@@ -156,7 +167,11 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
   Future<void> _handleJoinFamily() async {
     final code = _inviteCodeController.text.trim().toUpperCase();
     if (code.length < 6) {
-      setState(() => _errorMessage = 'El código de invitación debe contener al menos 6 caracteres.');
+      setState(() {
+        _errorMessage =
+            'El código de invitación debe contener al menos 6 caracteres.';
+        _errorShake++;
+      });
       return;
     }
 
@@ -175,6 +190,16 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
 
       if (!mounted) return;
       HapticFeedback.lightImpact();
+      setState(() {
+        _joinSuccess = true;
+        _isLoading = false;
+      });
+      await Future<void>.delayed(
+        AppMotion.reduced(context)
+            ? const Duration(milliseconds: 150)
+            : const Duration(milliseconds: 550),
+      );
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Row(
@@ -203,6 +228,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
       setState(() {
         _errorMessage = e.toString().replaceAll('Exception: ', '');
         _isLoading = false;
+        _errorShake++;
       });
     }
   }
@@ -215,7 +241,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
     );
     final message = DeepLinkService.buildInviteMessage(code);
 
-    final whatsappUrl = Uri.parse('whatsapp://send?text=${Uri.encodeComponent(message)}');
+    final whatsappUrl = Uri.parse(
+      'whatsapp://send?text=${Uri.encodeComponent(message)}',
+    );
     try {
       if (await canLaunchUrl(whatsappUrl)) {
         await launchUrl(whatsappUrl);
@@ -307,7 +335,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? AppTheme.surfaceDark : AppTheme.primaryLight.withValues(alpha: 0.12),
+              color: isDark
+                  ? AppTheme.surfaceDark
+                  : AppTheme.primaryLight.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -329,12 +359,14 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Puedes crear un nuevo espacio para coordinar a tus hijos o unirte con el código que te compartió tu co-padre.',
+          'Puedes crear un nuevo espacio para coordinar a tus hijos o unirte con el código que te compartió el otro progenitor.',
           textAlign: TextAlign.center,
           style: AppTypography.sans(
             fontSize: 14,
             height: 1.4,
-            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+            color: isDark
+                ? AppTheme.onSurfaceVariantDark
+                : AppTheme.onSurfaceVariantLight,
           ),
         ),
         const SizedBox(height: 24),
@@ -362,15 +394,21 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                   },
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.s12,
+                    ),
                     decoration: BoxDecoration(
                       color: _selectedTab == 0
-                          ? (isDark ? theme.colorScheme.primary : AppTheme.surfaceLight)
+                          ? (isDark
+                                ? theme.colorScheme.primary
+                                : AppTheme.surfaceLight)
                           : Colors.transparent,
                       borderRadius: AppRadius.br12,
                       border: _selectedTab == 0
                           ? Border.all(
-                              color: isDark ? Colors.transparent : AppTheme.outlineLight,
+                              color: isDark
+                                  ? Colors.transparent
+                                  : AppTheme.outlineLight,
                             )
                           : null,
                     ),
@@ -381,8 +419,12 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                           fontWeight: FontWeight.w700,
                           fontSize: AppTypography.label14,
                           color: _selectedTab == 0
-                              ? (isDark ? Colors.white : theme.colorScheme.primary)
-                              : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+                              ? (isDark
+                                    ? Colors.white
+                                    : theme.colorScheme.primary)
+                              : (isDark
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : AppTheme.onSurfaceVariantLight),
                         ),
                       ),
                     ),
@@ -400,15 +442,21 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                   },
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.s12,
+                    ),
                     decoration: BoxDecoration(
                       color: _selectedTab == 1
-                          ? (isDark ? theme.colorScheme.primary : AppTheme.surfaceLight)
+                          ? (isDark
+                                ? theme.colorScheme.primary
+                                : AppTheme.surfaceLight)
                           : Colors.transparent,
                       borderRadius: AppRadius.br12,
                       border: _selectedTab == 1
                           ? Border.all(
-                              color: isDark ? Colors.transparent : AppTheme.outlineLight,
+                              color: isDark
+                                  ? Colors.transparent
+                                  : AppTheme.outlineLight,
                             )
                           : null,
                     ),
@@ -419,8 +467,12 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                           fontWeight: FontWeight.w700,
                           fontSize: AppTypography.label14,
                           color: _selectedTab == 1
-                              ? (isDark ? Colors.white : theme.colorScheme.primary)
-                              : (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
+                              ? (isDark
+                                    ? Colors.white
+                                    : theme.colorScheme.primary)
+                              : (isDark
+                                    ? AppTheme.onSurfaceVariantDark
+                                    : AppTheme.onSurfaceVariantLight),
                         ),
                       ),
                     ),
@@ -437,20 +489,31 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppTheme.errorColor.withValues(alpha: isDark ? 0.18 : 0.08),
+              color: AppTheme.errorColor.withValues(
+                alpha: isDark ? 0.18 : 0.08,
+              ),
               borderRadius: AppRadius.br12,
               border: Border.all(
-                color: AppTheme.errorColor.withValues(alpha: isDark ? 0.4 : 0.3),
+                color: AppTheme.errorColor.withValues(
+                  alpha: isDark ? 0.4 : 0.3,
+                ),
               ),
             ),
             child: Row(
               children: [
-                const Icon(PhosphorIconsRegular.warningCircle, color: AppTheme.errorColor, size: 20),
+                const Icon(
+                  PhosphorIconsRegular.warningCircle,
+                  color: AppTheme.errorColor,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     _errorMessage!,
-                    style: const TextStyle(color: AppTheme.errorColor, fontSize: 14),
+                    style: const TextStyle(
+                      color: AppTheme.errorColor,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ],
@@ -541,11 +604,17 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               ? const SizedBox(
                   height: 20,
                   width: 20,
-                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
                 )
               : Text(
                   'Crear Espacio Familiar',
-                  style: AppTypography.sans(fontWeight: FontWeight.w700, fontSize: 16),
+                  style: AppTypography.sans(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
         ),
       ],
@@ -565,39 +634,38 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        TextField(
-          controller: _inviteCodeController,
-          textCapitalization: TextCapitalization.characters,
-          style: AppTypography.mono(
-            fontSize: AppTypography.title22,
-            letterSpacing: 6,
-            fontWeight: FontWeight.w700,
-          ),
-          textAlign: TextAlign.center,
-          decoration: InputDecoration(
-            hintText: 'XXXXXXXX',
-            filled: true,
-            fillColor: isDark ? AppTheme.surfaceDark : AppTheme.backgroundLight,
-            suffixIcon: IconButton(
-              icon: const Icon(PhosphorIconsRegular.clipboardText),
-              tooltip: 'Pegar código o enlace',
-              onPressed: _pasteFromClipboard,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: AppRadius.br16,
-              borderSide: BorderSide(
-                color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
+        Row(
+          children: [
+            Expanded(
+              child: InviteCodeField(
+                controller: _inviteCodeController,
+                hasError: _errorMessage != null,
+                errorTrigger: _errorShake,
+                success: _joinSuccess,
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  }
+                },
               ),
             ),
-          ),
+            IconButton(
+              icon: const Icon(PhosphorIconsRegular.clipboardText),
+              tooltip: 'Pegar código o enlace',
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: _pasteFromClipboard,
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         Text(
-          'Pídele a tu co-padre o tutor que te comparta su enlace directo o código de invitación desde la app.',
+          'Pídele al otro progenitor o tutor que te comparta su enlace directo o código de invitación desde la app.',
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12,
-            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+            color: isDark
+                ? AppTheme.onSurfaceVariantDark
+                : AppTheme.onSurfaceVariantLight,
           ),
         ),
         const SizedBox(height: 32),
@@ -615,11 +683,17 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
               ? const SizedBox(
                   height: 20,
                   width: 20,
-                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
                 )
               : Text(
                   'Vincularme a la Familia',
-                  style: AppTypography.sans(fontWeight: FontWeight.w700, fontSize: 16),
+                  style: AppTypography.sans(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
         ),
       ],
@@ -652,10 +726,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         Text(
           '¡Familia Creada Exitosamente!',
           textAlign: TextAlign.center,
-          style: AppTypography.sans(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-          ),
+          style: AppTypography.sans(fontSize: 22, fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 8),
         Text(
@@ -663,7 +734,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           textAlign: TextAlign.center,
           style: AppTypography.sans(
             fontSize: 14,
-            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+            color: isDark
+                ? AppTheme.onSurfaceVariantDark
+                : AppTheme.onSurfaceVariantLight,
           ),
         ),
         const SizedBox(height: 24),
@@ -696,7 +769,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                   fontSize: AppTypography.headline28,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 6,
-                  color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
+                  color: isDark
+                      ? AppTheme.onSurfaceDark
+                      : AppTheme.onSurfaceLight,
                 ),
               ),
               const SizedBox(height: 8),
@@ -704,7 +779,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                 'Válido por 48 horas',
                 style: TextStyle(
                   fontSize: 12,
-                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+                  color: isDark
+                      ? AppTheme.onSurfaceVariantDark
+                      : AppTheme.onSurfaceVariantLight,
                 ),
               ),
             ],
@@ -718,7 +795,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           child: ElevatedButton(
             key: const Key('family-success-continue'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: isDark ? AppTheme.accentDark : AppTheme.accentLight,
+              backgroundColor: isDark
+                  ? AppTheme.accentDark
+                  : AppTheme.accentLight,
               foregroundColor: AppTheme.onColor(
                 isDark ? AppTheme.accentDark : AppTheme.accentLight,
               ),
@@ -758,10 +837,14 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
         // Botón Copiar Enlace Directo (matiz suave secundario)
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(
-            backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+            backgroundColor: Theme.of(
+              context,
+            ).colorScheme.primary.withValues(alpha: 0.08),
             foregroundColor: Theme.of(context).colorScheme.primary,
             side: BorderSide(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.25),
+              color: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: 0.25),
             ),
             minimumSize: const Size(double.infinity, 48),
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
@@ -772,7 +855,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           onPressed: () async {
             analyticsService.logInviteShared(method: 'direct_link');
             unawaited(
-              onboardingService.markInviteSent(familyId: familyService.familyId),
+              onboardingService.markInviteSent(
+                familyId: familyService.familyId,
+              ),
             );
             final directUrl = DeepLinkService.getDirectJoinUrl(code);
             await Clipboard.setData(ClipboardData(text: directUrl));
@@ -782,9 +867,14 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
                 const SnackBar(
                   content: Row(
                     children: [
-                      Icon(PhosphorIconsRegular.link, color: Colors.greenAccent),
+                      Icon(
+                        PhosphorIconsRegular.link,
+                        color: Colors.greenAccent,
+                      ),
                       SizedBox(width: 8),
-                      Text('¡Enlace directo copiado! Tu co-padre entrará en 1 toque.'),
+                      Text(
+                        'Enlace directo copiado. El otro progenitor entra en 1 toque.',
+                      ),
                     ],
                   ),
                   behavior: SnackBarBehavior.floating,

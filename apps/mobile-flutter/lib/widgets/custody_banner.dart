@@ -9,6 +9,7 @@ import '../services/family_service.dart';
 import 'app_custom_icon.dart';
 import 'tactile_3d_button.dart';
 import '../theme/app_theme.dart';
+import 'app_notice.dart';
 
 class CustodyBanner extends StatelessWidget {
   final Map<String, dynamic>? arrangement;
@@ -185,7 +186,7 @@ class CustodyBanner extends StatelessWidget {
                     child: Text(
                       '⇄ ${typeLabel.toUpperCase()}',
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: isDark ? AppTheme.tertiaryDark : const Color(0xFF92400E),
+                        color: isDark ? AppTheme.tertiaryDark : AppTheme.warningTextLight,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.4,
                         fontSize: 12,
@@ -413,7 +414,12 @@ class CustodyBanner extends StatelessWidget {
     );
   }
 
+  // Anti doble toque: la confirmacion legal se envia una sola vez a la vez.
+  static bool _confirmInFlight = false;
+
   Future<void> _confirmArrangement(BuildContext context) async {
+    if (_confirmInFlight) return;
+    _confirmInFlight = true;
     try {
       await familyService.confirmCustody();
       AppHaptics.success();
@@ -421,10 +427,10 @@ class CustodyBanner extends StatelessWidget {
     } catch (e) {
       AppHaptics.warning();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error al confirmar. Intenta de nuevo.')),
-        );
+        showAppToast(context, 'Error al confirmar. Intenta de nuevo.', duration: const Duration(seconds: 5));
       }
+    } finally {
+      _confirmInFlight = false;
     }
   }
 
@@ -434,9 +440,7 @@ class CustodyBanner extends StatelessWidget {
       onRefresh?.call();
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error al rechazar. Intenta de nuevo.')),
-        );
+        showAppToast(context, 'Error al rechazar. Intenta de nuevo.', duration: const Duration(seconds: 5));
       }
     }
   }
@@ -447,9 +451,7 @@ class CustodyBanner extends StatelessWidget {
       onRefresh?.call();
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error al responder. Intenta de nuevo.')),
-        );
+        showAppToast(context, 'Error al responder. Intenta de nuevo.', duration: const Duration(seconds: 5));
       }
     }
   }

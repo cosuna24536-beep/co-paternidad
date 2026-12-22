@@ -62,9 +62,11 @@ class NotificationService {
         '@mipmap/ic_launcher',
       );
       const darwinInitSettings = DarwinInitializationSettings(
-        requestAlertPermission: true,
-        requestBadgePermission: true,
-        requestSoundPermission: true,
+        // El permiso se pide despues del primer valor (ver
+        // notification_priming.dart), no al abrir la app.
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
       );
 
       const initSettings = InitializationSettings(
@@ -106,13 +108,10 @@ class NotificationService {
         );
 
         await androidPlatform.createNotificationChannel(androidChannel);
-
-        // Solicitar permisos en Android 13+
-        await androidPlatform.requestNotificationsPermission();
       }
 
-      // Configurar Firebase Cloud Messaging
-      await _fcm.requestPermission(alert: true, badge: true, sound: true);
+      // Firebase Cloud Messaging (el permiso del sistema se pide despues del
+      // primer valor, con `requestPermissions`).
 
       FirebaseMessaging.onBackgroundMessage(
         _firebaseMessagingBackgroundHandler,
@@ -213,6 +212,50 @@ class NotificationService {
     } catch (e) {
       debugPrint('[FCM] Error obteniendo FCM Token: $e');
       return null;
+    }
+  }
+
+  /// true si el sistema ya permite mostrar avisos.
+  Future<bool> notificationsEnabled() async {
+    try {
+      final android = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null) {
+        return (await android.areNotificationsEnabled()) ?? true;
+      }
+      final st = await _fcm.getNotificationSettings();
+      return st.authorizationStatus == AuthorizationStatus.authorized ||
+          st.authorizationStatus == AuthorizationStatus.provisional;
+    } catch (e) {
+      debugPrint('[Notifications] No se pudo leer el permiso: $e');
+      return true; // ante la duda, no insistir
+    }
+  }
+
+  /// Pide el permiso del sistema (Android 13+ / iOS). Solo debe llamarse
+  /// desde el priming, tras el primer valor.
+  Future<bool> requestPermissions() async {
+    try {
+      final android = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android != null) {
+        final ok = await android.requestNotificationsPermission();
+        await _fcm.requestPermission(alert: true, badge: true, sound: true);
+        return ok ?? false;
+      }
+      final st = await _fcm.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      return st.authorizationStatus == AuthorizationStatus.authorized;
+    } catch (e) {
+      debugPrint('[Notifications] No se pudo pedir el permiso: $e');
+      return false;
     }
   }
 

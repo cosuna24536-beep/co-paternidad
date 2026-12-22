@@ -508,7 +508,8 @@ void main() {
       await settleAsync(tester);
 
       expect(find.textContaining('Aprendió a nadar'), findsOneWidget);
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -400));
+      // Los encabezados de mes alargan la lista: se baja mas.
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.textContaining('pizza casera'), findsWidgets);
 

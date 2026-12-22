@@ -5,6 +5,7 @@ import '../services/family_service.dart';
 import '../services/haptic_feedback_service.dart';
 import '../services/analytics_service.dart';
 import '../services/play_services.dart';
+import 'app_notice.dart';
 
 class CustodyCheckinCard extends StatefulWidget {
   final String? currentUserId;
@@ -81,18 +82,14 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
       await _loadCheckin();
       widget.onCheckinUpdated?.call();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('¡Llegada registrada! Notificación enviada a tu co-padre.'),
-          backgroundColor: AppTheme.primaryLight,
-        ),
+      showSuccessToast(
+        context,
+        'Llegada registrada. Avisamos al otro progenitor.',
       );
     } catch (e) {
       AppHaptics.warning();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error registrando llegada: $e'), backgroundColor: Colors.red),
-      );
+      showAppToast(context, 'No se pudo registrar la llegada. Revisa tu conexión y vuelve a intentarlo.', duration: const Duration(seconds: 5));
     } finally {
       if (mounted) setState(() => _isActionLoading = false);
     }
@@ -110,18 +107,11 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
       await _loadCheckin();
       widget.onCheckinUpdated?.call();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('¡Recepción confirmada con éxito!'),
-          backgroundColor: AppTheme.secondaryDark,
-        ),
-      );
+      showSuccessToast(context, 'Recepción confirmada.');
     } catch (e) {
       AppHaptics.warning();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error confirmando recepción: $e'), backgroundColor: Colors.red),
-      );
+      showAppToast(context, 'No se pudo confirmar la recepción. Revisa tu conexión y vuelve a intentarlo.', duration: const Duration(seconds: 5));
     } finally {
       if (mounted) setState(() => _isActionLoading = false);
     }
@@ -142,7 +132,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF064E3B).withValues(alpha: 0.3) : const Color(0xFFECFDF5),
+          color: isDark ? AppTheme.successBgDark.withValues(alpha: 0.3) : AppTheme.successBgLight,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppTheme.secondaryDark.withValues(alpha: 0.4)),
         ),
@@ -163,7 +153,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                     style: AppTypography.sans(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white : const Color(0xFF065F46),
+                      color: isDark ? AppTheme.onSurfaceDark : AppTheme.successTextLight,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -171,7 +161,9 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                     'Llegada: $arrivalTime hrs · Recepción: $confirmTime hrs',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? const Color(0xFFA7F3D0) : const Color(0xFF047857),
+                      color: isDark
+                          ? AppTheme.successTextDark
+                          : AppTheme.successTextLight,
                     ),
                   ),
                 ],
@@ -184,7 +176,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
 
     // Caso 2: El otro co-padre ya llegó y está esperando mi confirmación
     if (checkin != null && checkin['user_id'] != widget.currentUserId) {
-      final otherName = checkin['user_name'] ?? 'Tu co-padre';
+      final otherName = checkin['user_name'] ?? 'El otro progenitor';
       final arrivalTime = _formatTime(checkin['checkin_time']);
 
       return Container(
@@ -264,7 +256,7 @@ class _CustodyCheckinCardState extends State<CustodyCheckinCard> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Esperando que tu co-padre confirme la recepción',
+                    'Esperando que el otro progenitor confirme la recepción',
                     style: TextStyle(
                       fontSize: 12,
                       color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,

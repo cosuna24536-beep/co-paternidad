@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../demo/demo_mode.dart';
 import '../models/biff_analyzer.dart';
 import '../theme/app_theme.dart';
 import 'app_custom_icon.dart';
@@ -78,7 +79,18 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
   void _analyze() {
     final text = _input.text.trim();
     if (text.isEmpty) return;
-    final a = analyzeMessage(text, mode: widget.mode);
+    var a = analyzeMessage(text, mode: widget.mode);
+    // Demo: las frases solo-aviso reciben un reemplazo suave con reglas
+    // locales deterministas (fuera de demo no cambia nada).
+    if (DemoMode.instance.active) {
+      a = BiffAnalysis(
+        text: a.text,
+        findings: withSoftReplacements(a.findings),
+        tone: a.tone,
+        intensity: a.intensity,
+        lengthNote: a.lengthNote,
+      );
+    }
     setState(() {
       _analysis = a;
       _included
@@ -429,7 +441,10 @@ class _BiffReviewSheetState extends State<BiffReviewSheet> {
                     minimumSize: const Size(0, 44),
                   ),
                   onPressed: _nextStyle,
-                  icon: const Icon(PhosphorIconsRegular.arrowsClockwise, size: 20),
+                  icon: const Icon(
+                    PhosphorIconsRegular.arrowsClockwise,
+                    size: 20,
+                  ),
                   label: const Text('Volver a generar'),
                 ),
                 OutlinedButton.icon(

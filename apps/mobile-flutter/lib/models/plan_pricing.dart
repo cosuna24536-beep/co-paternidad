@@ -19,7 +19,7 @@ class ResolvedPlanPrice {
   });
 
   static const Map<String, ({double numeric, String display, String currency})>
-      _fallbackPrices = {
+  _fallbackPrices = {
     'essential': (numeric: 69.0, display: '\$69 MXN', currency: 'MXN'),
     'essential_yearly': (numeric: 599.0, display: '\$599 MXN', currency: 'MXN'),
     'plus_monthly': (numeric: 119.0, display: '\$119 MXN', currency: 'MXN'),
@@ -46,7 +46,8 @@ class ResolvedPlanPrice {
       );
     }
 
-    final fallback = _fallbackPrices[planKey] ?? _fallbackPrices['plus_yearly']!;
+    final fallback =
+        _fallbackPrices[planKey] ?? _fallbackPrices['plus_yearly']!;
     return ResolvedPlanPrice(
       planKey: planKey,
       displayPrice: fallback.display,
@@ -138,4 +139,13 @@ int computeSavingsPercent({
   return ((1 - yearly.numericPrice / (monthly.numericPrice * 12)) * 100)
       .round()
       .clamp(0, 99);
+}
+
+/// Texto de total para el boton del paywall: importe de tienda + periodo.
+/// Devuelve null si el precio no viene de la tienda (carga o error): el boton
+/// no muestra importe para no inventar un precio.
+String? paywallCtaPriceLine(ResolvedPlanPrice price, {required bool yearly}) {
+  if (!price.isFromStore) return null;
+  final period = yearly ? 'año' : 'mes';
+  return '7 días gratis, luego ${price.storeAmountWithCurrency} / $period';
 }

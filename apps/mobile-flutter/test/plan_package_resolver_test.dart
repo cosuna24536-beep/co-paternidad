@@ -271,7 +271,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Por defecto: Plus IA mensual.
+        // Por defecto Esencial; se elige Plus IA mensual.
+        await tester.tap(find.text('Plus IA'));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('paywall-fixed-cta')));
         await tester.pumpAndSettle();
         expect(purchased!.identifier, 'plus_monthly');

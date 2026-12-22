@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/auth_service.dart';
 import '../services/biometric_auth_service.dart';
+import '../widgets/app_notice.dart';
 
 class TrustedDevicesScreen extends StatefulWidget {
   const TrustedDevicesScreen({super.key});
@@ -42,9 +43,7 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al cargar dispositivos: $e')),
-        );
+        showAppToast(context, 'No pudimos cargar tus dispositivos. Desliza para reintentar.');
       }
     }
   }
@@ -84,16 +83,12 @@ class _TrustedDevicesScreenState extends State<TrustedDevicesScreen> {
     try {
       await authService.revokeDevice(deviceId);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Dispositivo eliminado de la lista de confianza')),
-        );
+        showAppToast(context, 'Dispositivo eliminado de la lista de confianza');
         _loadDevices();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al eliminar: $e')),
-        );
+        showAppToast(context, 'No pudimos quitar el dispositivo. Inténtalo de nuevo.');
       }
     }
   }

@@ -34,7 +34,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
             ),
             child: const Icon(
               PhosphorIconsRegular.signOut,
-              color: Color(0xFFE53935),
+              color: AppTheme.logoutWarningColor,
               size: 28,
             ),
           ),
@@ -44,7 +44,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+              color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
             ),
             textAlign: TextAlign.center,
           ),
@@ -89,7 +89,7 @@ Future<bool> showLogoutConfirmationDialog(BuildContext context) async {
             Expanded(
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE53935),
+                  backgroundColor: AppTheme.logoutWarningColor,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   elevation: 0,

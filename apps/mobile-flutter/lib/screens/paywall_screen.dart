@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../widgets/app_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -12,12 +13,34 @@ import '../services/auth_service.dart';
 import '../services/family_service.dart';
 import '../services/purchases_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion.dart';
+import '../widgets/micro_motion.dart';
+import '../widgets/plan_comparison_table.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 import 'subscription_confirmation_screen.dart';
 
 enum PlanType { essential, plus }
+
 enum BillingPeriod { monthly, yearly }
+
+/// Fundido corto cuando cambia [swapKey] (plan/precio). Solo opacidad: con
+/// reducir movimiento usa la duracion minima.
+class _FadeSwap extends StatelessWidget {
+  final String swapKey;
+  final Widget child;
+  const _FadeSwap({required this.swapKey, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: AppMotion.reduced(context)
+          ? AppMotion.reducedFade
+          : const Duration(milliseconds: 200),
+      child: KeyedSubtree(key: ValueKey<String>(swapKey), child: child),
+    );
+  }
+}
 
 class PaywallScreen extends StatefulWidget {
   final Subscription? subscription;
@@ -26,7 +49,8 @@ class PaywallScreen extends StatefulWidget {
     Package package, {
     required String familyId,
     required String purchaserUserId,
-  })? purchasePackage;
+  })?
+  purchasePackage;
   final bool autoLoadStorePrices;
 
   const PaywallScreen({
@@ -45,22 +69,24 @@ class _PaywallScreenState extends State<PaywallScreen> {
   bool _checking = false;
   bool _purchasing = false;
   bool _restoring = false;
-  PlanType _planType = PlanType.plus;
+  // Preseleccion etica: el plan menor (Esencial). La persona elige Plus IA por
+  // decision propia; ver collab/STATE.md (decision paywall 2026-12-21).
+  PlanType _planType = PlanType.essential;
   BillingPeriod _billingPeriod = BillingPeriod.monthly;
   Map<String, Package> _storePackages = const {};
   String? _storePriceError;
 
   String get _selectedPlanKey => switch ((_planType, _billingPeriod)) {
-        (PlanType.essential, BillingPeriod.monthly) => 'essential',
-        (PlanType.essential, BillingPeriod.yearly) => 'essential_yearly',
-        (PlanType.plus, BillingPeriod.monthly) => 'plus_monthly',
-        (PlanType.plus, BillingPeriod.yearly) => 'plus_yearly',
-      };
+    (PlanType.essential, BillingPeriod.monthly) => 'essential',
+    (PlanType.essential, BillingPeriod.yearly) => 'essential_yearly',
+    (PlanType.plus, BillingPeriod.monthly) => 'plus_monthly',
+    (PlanType.plus, BillingPeriod.yearly) => 'plus_yearly',
+  };
 
   String get _planDisplayName => switch (_planType) {
-        PlanType.essential => 'Esencial',
-        PlanType.plus => 'Plus IA',
-      };
+    PlanType.essential => 'Esencial',
+    PlanType.plus => 'Plus IA',
+  };
 
   ResolvedPlanPrice _resolvedPrice(String planKey) =>
       ResolvedPlanPrice.fromPackageOrFallback(planKey, _storePackages[planKey]);
@@ -97,7 +123,6 @@ class _PaywallScreenState extends State<PaywallScreen> {
       });
     }
   }
-
 
   Future<bool> _recheck({
     bool showFailure = true,
@@ -146,11 +171,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     HapticFeedback.lightImpact();
     if (widget.purchasePackage == null && !purchasesService.isConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Compras no configuradas en esta compilación de prueba. Configura tu suscripción en Google Play o consulta soporte.',
-          ),
-        ),
+        const SnackBar(content: Text('Compras no configuradas en esta compilación de prueba. Configura tu suscripción en Google Play o consulta soporte.')),
       );
       return;
     }
@@ -166,9 +187,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       if (!mounted) return;
 
       if (package == null) {
-        final detail = _storePriceError != null
-            ? ' ($_storePriceError)'
-            : '';
+        final detail = _storePriceError != null ? ' ($_storePriceError)' : '';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -201,9 +220,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       setState(() => _purchasing = false);
 
       if (outcome.confirmed) {
-        unawaited(
-          familyService.fetchSubscription().catchError((_) => null),
-        );
+        unawaited(familyService.fetchSubscription().catchError((_) => null));
         final resolved = ResolvedPlanPrice.fromPackageOrFallback(
           planKey,
           package,
@@ -235,9 +252,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error al procesar el pago: $e')));
+      showAppToast(context, 'No pudimos completar el pago. No se hizo ningún cargo; inténtalo de nuevo.');
       setState(() => _purchasing = false);
     }
   }
@@ -246,11 +261,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
     if (DemoMode.instance.gate('restore-purchases')) return;
     if (!purchasesService.isConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Restauración no disponible en esta versión sin clave de tienda.',
-          ),
-        ),
+        const SnackBar(content: Text('Restauración no disponible en esta versión sin clave de tienda.')),
       );
       return;
     }
@@ -306,14 +317,15 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final essentialYearly = _resolvedPrice('essential_yearly');
     final maxSavingsPct = [
       computeSavingsPercent(yearly: plusYearly, monthly: plusMonthly),
-      computeSavingsPercent(
-        yearly: essentialYearly,
-        monthly: essentialMonthly,
-      ),
+      computeSavingsPercent(yearly: essentialYearly, monthly: essentialMonthly),
     ].reduce((a, b) => a > b ? a : b);
     final selectedPrice = _billingPeriod == BillingPeriod.yearly
         ? (_planType == PlanType.plus ? plusYearly : essentialYearly)
         : (_planType == PlanType.plus ? plusMonthly : essentialMonthly);
+    final ctaPriceLine = paywallCtaPriceLine(
+      selectedPrice,
+      yearly: _billingPeriod == BillingPeriod.yearly,
+    );
 
     return PopScope(
       canPop: canGoBack,
@@ -323,9 +335,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            icon: const Icon(PhosphorIconsRegular.arrowLeft),
+            key: const Key('paywall-close'),
+            icon: const Icon(PhosphorIconsRegular.x),
             onPressed: _handleBack,
-            tooltip: 'Volver',
+            tooltip: 'Cerrar',
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           ),
           actions: [
             TextButton(
@@ -358,23 +372,34 @@ class _PaywallScreenState extends State<PaywallScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  '$_planDisplayName · ${selectedPrice.displayPrice}'
-                  '${_billingPeriod == BillingPeriod.yearly ? ' / año' : ' / mes'}',
-                  key: const Key('paywall-selected-plan'),
-                  textAlign: TextAlign.center,
-                  style: AppTypography.sans(
-                    fontSize: AppTypography.caption12,
-                    fontWeight: FontWeight.w600,
-                    color: cs.onSurfaceVariant,
+                _FadeSwap(
+                  swapKey:
+                      '$_planDisplayName|${selectedPrice.displayPrice}|'
+                      '${_billingPeriod.name}',
+                  child: Text(
+                    '$_planDisplayName · ${selectedPrice.displayPrice}'
+                    '${_billingPeriod == BillingPeriod.yearly ? ' / año' : ' / mes'}',
+                    key: const Key('paywall-selected-plan'),
+                    textAlign: TextAlign.center,
+                    style: AppTypography.amount(
+                      fontSize: AppTypography.caption12,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 AppSpacing.v4,
-                SizedBox(
-                  height: 56,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
                   child: ElevatedButton(
                     key: const Key('paywall-fixed-cta'),
                     onPressed: busy ? null : _subscribe,
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s16,
+                        vertical: AppSpacing.s8,
+                      ),
+                    ),
                     child: _purchasing
                         ? SizedBox(
                             height: 22,
@@ -384,11 +409,38 @@ class _PaywallScreenState extends State<PaywallScreen> {
                               color: cs.onPrimary,
                             ),
                           )
-                        : Text(
-                            'Comienza gratis · $_planDisplayName',
-                            style: AppTypography.sans(
-                              fontSize: AppTypography.body16,
-                              fontWeight: FontWeight.w700,
+                        : _FadeSwap(
+                            swapKey: '$_planDisplayName|$ctaPriceLine',
+                            child: Semantics(
+                              container: true,
+                              label: ctaPriceLine == null
+                                  ? 'Comienza gratis, $_planDisplayName'
+                                  : 'Comienza gratis, $_planDisplayName, '
+                                        '$ctaPriceLine',
+                              excludeSemantics: true,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Comienza gratis · $_planDisplayName',
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.sans(
+                                      fontSize: AppTypography.body16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (ctaPriceLine != null)
+                                    Text(
+                                      ctaPriceLine,
+                                      key: const Key('paywall-cta-price'),
+                                      textAlign: TextAlign.center,
+                                      style: AppTypography.amount(
+                                        fontSize: AppTypography.caption12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                   ),
@@ -430,6 +482,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   ),
                 ),
                 AppSpacing.v8,
+                _buildFreeValueNote(cs),
+                AppSpacing.v12,
+                _buildBenefits(cs),
+                AppSpacing.v12,
                 Text(
                   'La suscripción es por familia. El otro progenitor se une sin comprar una segunda suscripción.',
                   textAlign: TextAlign.center,
@@ -441,11 +497,23 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 AppSpacing.v16,
                 _buildPeriodToggle(cs, maxSavingsPct: maxSavingsPct),
                 AppSpacing.v16,
+                PlanComparisonTable(
+                  essentialPrice: _billingPeriod == BillingPeriod.yearly
+                      ? essentialYearly.displayPrice
+                      : essentialMonthly.displayPrice,
+                  plusPrice: _billingPeriod == BillingPeriod.yearly
+                      ? plusYearly.displayPrice
+                      : plusMonthly.displayPrice,
+                  periodSuffix: _billingPeriod == BillingPeriod.yearly
+                      ? '/ año'
+                      : '/ mes',
+                ),
+                AppSpacing.v16,
                 _buildPlanCard(
                   cs: cs,
                   planType: PlanType.plus,
                   title: 'Plus IA',
-                  badgeText: 'MÁS POPULAR',
+                  badgeText: 'MÁS COMPLETO',
                   monthlyPrice: plusMonthly,
                   yearlyPrice: plusYearly,
                   aiQuota: 40,
@@ -536,33 +604,104 @@ class _PaywallScreenState extends State<PaywallScreen> {
     );
   }
 
+  /// Valor antes del pago: que ya probo o puede usar sin pagar.
+  Widget _buildFreeValueNote(ColorScheme cs) {
+    final demo = DemoMode.instance.active;
+    final text = demo
+        ? 'Estás en el demo: lo que probaste no se cobra ni se guarda. '
+              'Crea tu cuenta para conservar tus datos; el plan es opcional.'
+        : 'Puedes seguir sin pagar: el plan gratis incluye 5 gastos para '
+              'probar la app. Pagar solo desbloquea el resto.';
+    return Semantics(
+      container: true,
+      child: Text(
+        text,
+        key: const Key('paywall-free-value'),
+        textAlign: TextAlign.center,
+        style: AppTypography.sans(
+          fontSize: AppTypography.label14,
+          fontWeight: FontWeight.w600,
+          color: cs.onSurface,
+          height: 1.35,
+        ),
+      ),
+    );
+  }
+
+  /// Beneficios concretos (sin promesas genericas).
+  Widget _buildBenefits(ColorScheme cs) {
+    const items = <(IconData, String)>[
+      (
+        PhosphorIconsRegular.receipt,
+        'Gastos 50/50 con comprobante: cada gasto queda con monto, fecha y reparto.',
+      ),
+      (
+        PhosphorIconsRegular.fileText,
+        'Expediente en PDF con gastos y acuerdos para tu mediador o abogado (Plus IA).',
+      ),
+      (
+        PhosphorIconsRegular.clockCounterClockwise,
+        'Historial con fecha de gastos, acuerdos y mensajes, en un solo lugar.',
+      ),
+    ];
+    return Column(
+      key: const Key('paywall-benefits'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (icon, text) in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: Icon(icon, size: 18, color: cs.primary),
+                ),
+                AppSpacing.h8,
+                Expanded(
+                  child: Text(
+                    text,
+                    style: AppTypography.sans(
+                      fontSize: AppTypography.label14,
+                      color: cs.onSurfaceVariant,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _buildHero(ColorScheme cs) {
     final palette = AppTheme.of(context);
     Widget trustChip(IconData icon, String label) => Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.s8,
-            vertical: 4,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s8,
+        vertical: 4,
+      ),
+      decoration: BoxDecoration(
+        color: palette.surfaceMuted,
+        borderRadius: AppRadius.br12,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: cs.primary),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: AppTypography.sans(
+              fontSize: AppTypography.caption12,
+              fontWeight: FontWeight.w600,
+              color: cs.onSurfaceVariant,
+            ),
           ),
-          decoration: BoxDecoration(
-            color: palette.surfaceMuted,
-            borderRadius: AppRadius.br12,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 14, color: cs.primary),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: AppTypography.sans(
-                  fontSize: AppTypography.caption12,
-                  fontWeight: FontWeight.w600,
-                  color: cs.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        );
+        ],
+      ),
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -609,7 +748,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                 ),
                 AppSpacing.v4,
                 Text(
-                  'Revisa el tono de cada mensaje antes de enviarlo y conserva un historial claro de todo.',
+                  'Revisa el tono de cada mensaje antes de enviarlo y guarda un registro claro de lo que acuerdan.',
                   style: AppTypography.sans(
                     fontSize: AppTypography.label14,
                     color: cs.onSurfaceVariant,
@@ -621,7 +760,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   spacing: AppSpacing.s8,
                   runSpacing: AppSpacing.s8,
                   children: [
-                    trustChip(PhosphorIconsRegular.calendarCheck, 'Cancela en Google Play'),
+                    trustChip(
+                      PhosphorIconsRegular.calendarCheck,
+                      'Cancela en Google Play',
+                    ),
                   ],
                 ),
               ],
@@ -707,7 +849,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = AppTheme.of(context);
     final activePrice = isYearly ? yearlyPrice : monthlyPrice;
-    final weekly = (activePrice.numericPrice * (isYearly ? 1 : 12) / 52).round();
+    final weekly = (activePrice.numericPrice * (isYearly ? 1 : 12) / 52)
+        .round();
     final detail = isYearly ? '/ año' : '/ mes';
     final secondaryLine = isYearly
         ? buildAnnualExplanation(yearly: yearlyPrice, monthly: monthlyPrice)
@@ -716,162 +859,173 @@ class _PaywallScreenState extends State<PaywallScreen> {
         ? PhosphorIconsRegular.sparkle
         : PhosphorIconsRegular.shieldCheck;
 
-    return Semantics(
-      button: true,
+    return SelectionPop(
       selected: isSelected,
-      child: InkWell(
-        borderRadius: AppRadius.br24,
-        onTap: () {
-          HapticFeedback.lightImpact();
-          setState(() => _planType = planType);
-        },
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.all(AppSpacing.s16),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? cs.primary.withValues(alpha: isDark ? 0.14 : 0.05)
-                : cs.surface,
-            borderRadius: AppRadius.br24,
-            border: Border.all(
-              color: isSelected ? cs.primary : cs.outline,
-              width: isSelected ? 2 : 1,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        child: InkWell(
+          borderRadius: AppRadius.br24,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            setState(() => _planType = planType);
+          },
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.all(AppSpacing.s16),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? cs.primary.withValues(alpha: isDark ? 0.14 : 0.05)
+                  : cs.surface,
+              borderRadius: AppRadius.br24,
+              border: Border.all(
+                color: isSelected ? cs.primary : cs.outline,
+                width: isSelected ? 2 : 1,
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: isSelected ? palette.primarySoft : palette.surfaceMuted,
-                      borderRadius: AppRadius.br12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? palette.primarySoft
+                            : palette.surfaceMuted,
+                        borderRadius: AppRadius.br12,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        planIcon,
+                        size: 18,
+                        color: isSelected
+                            ? palette.primary
+                            : cs.onSurfaceVariant,
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      planIcon,
-                      size: 18,
-                      color: isSelected ? palette.primary : cs.onSurfaceVariant,
-                    ),
-                  ),
-                  AppSpacing.h12,
-                  Expanded(
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.s8,
-                      runSpacing: AppSpacing.s4,
-                      children: [
-                        Text(
-                          title,
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.body16,
-                            fontWeight: FontWeight.w800,
-                            color: cs.onSurface,
+                    AppSpacing.h12,
+                    Expanded(
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.s8,
+                        runSpacing: AppSpacing.s4,
+                        children: [
+                          Text(
+                            title,
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.body16,
+                              fontWeight: FontWeight.w800,
+                              color: cs.onSurface,
+                            ),
                           ),
-                        ),
-                        if (badgeText != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.s8,
-                              vertical: AppSpacing.s4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: cs.primary,
-                              borderRadius: AppRadius.br12,
-                            ),
-                            child: Text(
-                              badgeText,
-                              style: AppTypography.sans(
-                                fontSize: AppTypography.caption12,
-                                fontWeight: FontWeight.w800,
-                                color: cs.onPrimary,
+                          if (badgeText != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.s8,
+                                vertical: AppSpacing.s4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: cs.primary,
+                                borderRadius: AppRadius.br12,
+                              ),
+                              child: Text(
+                                badgeText,
+                                style: AppTypography.sans(
+                                  fontSize: AppTypography.caption12,
+                                  fontWeight: FontWeight.w800,
+                                  color: cs.onPrimary,
+                                ),
                               ),
                             ),
+                        ],
+                      ),
+                    ),
+                    AppSpacing.h8,
+                    Icon(
+                      isSelected
+                          ? PhosphorIconsFill.radioButton
+                          : PhosphorIconsRegular.circle,
+                      color: isSelected ? cs.primary : cs.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+                AppSpacing.v8,
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: AppSpacing.s8,
+                  children: [
+                    VerticalTickerText(
+                      activePrice.displayPrice,
+                      direction: isYearly ? 1 : -1,
+                      style: AppTypography.mono(
+                        fontSize: AppTypography.headline28,
+                        fontWeight: FontWeight.w700,
+                        color: cs.primary,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+                      child: Text(
+                        detail,
+                        style: AppTypography.sans(
+                          fontSize: AppTypography.label14,
+                          fontWeight: FontWeight.w600,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  secondaryLine,
+                  style: AppTypography.amount(
+                    fontSize: AppTypography.caption12,
+                    fontWeight: FontWeight.w600,
+                    color: isYearly ? cs.primary : cs.secondary,
+                    height: 1.35,
+                  ),
+                ),
+                AppSpacing.v12,
+                _buildAiQuotaMeter(
+                  cs: cs,
+                  quota: aiQuota,
+                  label: aiQuotaLabel,
+                  description: isSelected ? aiQuotaDescription : null,
+                ),
+                AppSpacing.v12,
+                Divider(color: cs.outline, height: 1),
+                AppSpacing.v12,
+                ...features.map(
+                  (f) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.s8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          PhosphorIconsRegular.checkCircle,
+                          size: 16,
+                          color: cs.secondary,
+                        ),
+                        AppSpacing.h8,
+                        Expanded(
+                          child: Text(
+                            f,
+                            style: AppTypography.sans(
+                              fontSize: AppTypography.caption12,
+                              fontWeight: FontWeight.w500,
+                              color: cs.onSurface,
+                            ),
                           ),
+                        ),
                       ],
                     ),
                   ),
-                  AppSpacing.h8,
-                  Icon(
-                    isSelected
-                        ? PhosphorIconsFill.radioButton
-                        : PhosphorIconsRegular.circle,
-                    color: isSelected ? cs.primary : cs.onSurfaceVariant,
-                  ),
-                ],
-              ),
-              AppSpacing.v8,
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: AppSpacing.s8,
-                children: [
-                  Text(
-                    activePrice.displayPrice,
-                    style: AppTypography.mono(
-                      fontSize: AppTypography.headline28,
-                      fontWeight: FontWeight.w700,
-                      color: cs.primary,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.s4),
-                    child: Text(
-                      detail,
-                      style: AppTypography.sans(
-                        fontSize: AppTypography.label14,
-                        fontWeight: FontWeight.w600,
-                        color: cs.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              Text(
-                secondaryLine,
-                style: AppTypography.sans(
-                  fontSize: AppTypography.caption12,
-                  fontWeight: FontWeight.w600,
-                  color: isYearly ? cs.primary : cs.secondary,
-                  height: 1.35,
                 ),
-              ),
-              AppSpacing.v12,
-              _buildAiQuotaMeter(
-                cs: cs,
-                quota: aiQuota,
-                label: aiQuotaLabel,
-                description: isSelected ? aiQuotaDescription : null,
-              ),
-              AppSpacing.v12,
-              Divider(color: cs.outline, height: 1),
-              AppSpacing.v12,
-              ...features.map(
-                (f) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.s8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(PhosphorIconsRegular.checkCircle,
-                          size: 16, color: cs.secondary),
-                      AppSpacing.h8,
-                      Expanded(
-                        child: Text(
-                          f,
-                          style: AppTypography.sans(
-                            fontSize: AppTypography.caption12,
-                            fontWeight: FontWeight.w500,
-                            color: cs.onSurface,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -899,11 +1053,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                PhosphorIconsRegular.sparkle,
-                size: 16,
-                color: cs.primary,
-              ),
+              Icon(PhosphorIconsRegular.sparkle, size: 16, color: cs.primary),
               AppSpacing.h8,
               Expanded(
                 child: Text(
@@ -961,11 +1111,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            PhosphorIconsRegular.info,
-            size: 18,
-            color: palette.primary,
-          ),
+          Icon(PhosphorIconsRegular.info, size: 18, color: palette.primary),
           AppSpacing.h8,
           Expanded(
             child: Text(
@@ -986,9 +1132,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
   Widget _buildTimeline(ColorScheme cs) {
     final palette = AppTheme.of(context);
     final steps = <(String, String, IconData)>[
-      ('Hoy', 'Empiezas gratis. No pagas nada ahora.', PhosphorIconsRegular.gift),
-      ('Día 5', 'Recordatorio antes de que termine tu prueba.', PhosphorIconsRegular.bell),
-      ('Día 7', 'Primer cobro: $_chargeLabel. Cancela antes desde Google Play.', PhosphorIconsRegular.calendarCheck),
+      (
+        'Hoy',
+        'Empiezas gratis. No pagas nada ahora.',
+        PhosphorIconsRegular.gift,
+      ),
+      (
+        'Día 5',
+        'Recordatorio antes de que termine tu prueba.',
+        PhosphorIconsRegular.bell,
+      ),
+      (
+        'Día 7',
+        'Primer cobro: $_chargeLabel. Cancela antes desde Google Play.',
+        PhosphorIconsRegular.calendarCheck,
+      ),
     ];
     return Container(
       padding: const EdgeInsets.all(AppSpacing.s16),

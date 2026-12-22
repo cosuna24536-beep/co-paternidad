@@ -460,7 +460,7 @@ class _SetupAssistantScreenState extends State<SetupAssistantScreen> {
       children: [
         _title(
           'Custodia',
-          'Define el esquema de convivencia. Tu co-padre/madre lo revisa cuando se una.',
+          'Define el esquema de convivencia. El otro progenitor lo revisa cuando se una.',
           muted,
         ),
         OutlinedButton.icon(

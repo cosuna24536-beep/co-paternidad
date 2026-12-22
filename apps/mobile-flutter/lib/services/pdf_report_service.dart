@@ -1036,7 +1036,7 @@ class PdfReportService {
                     children: [
                       _cellText(s['original_date'] ?? '—'),
                       _cellText(s['proposed_date'] ?? 'Día libre'),
-                      _cellText('${s['requester_name'] ?? 'Co-padre'}\n"${s['reason'] ?? 'Sin motivo'}"'),
+                      _cellText('${s['requester_name'] ?? 'Otro progenitor'}\n"${s['reason'] ?? 'Sin motivo'}"'),
                       _cellText(status),
                       _cellText(hash.length > 20 ? '${hash.substring(0, 18)}...' : hash),
                     ],
@@ -1080,7 +1080,7 @@ class PdfReportService {
                 ...checkins.map((c) {
                   final checkinTime = c['checkin_time'] != null ? c['checkin_time'].toString().replaceFirst('T', ' ').substring(0, 16) : '—';
                   final confirmedAt = c['confirmed_at'] != null ? c['confirmed_at'].toString().replaceFirst('T', ' ').substring(0, 16) : 'Pendiente';
-                  final userName = c['user_name'] ?? 'Co-padre';
+                  final userName = c['user_name'] ?? 'Otro progenitor';
                   return pw.TableRow(
                     children: [
                       _cellText(checkinTime),
@@ -1159,14 +1159,14 @@ class PdfReportService {
                 children: [
                   pw.Container(width: 140, height: 1, color: PdfColors.grey500),
                   pw.SizedBox(height: 4),
-                  pw.Text('Firma Co-Padre / Co-Madre (A)', style: const pw.TextStyle(fontSize: 7.5)),
+                  pw.Text('Firma Progenitor (A)', style: const pw.TextStyle(fontSize: 7.5)),
                 ],
               ),
               pw.Column(
                 children: [
                   pw.Container(width: 140, height: 1, color: PdfColors.grey500),
                   pw.SizedBox(height: 4),
-                  pw.Text('Firma Co-Padre / Co-Madre (B)', style: const pw.TextStyle(fontSize: 7.5)),
+                  pw.Text('Firma Progenitor (B)', style: const pw.TextStyle(fontSize: 7.5)),
                 ],
               ),
               pw.Column(

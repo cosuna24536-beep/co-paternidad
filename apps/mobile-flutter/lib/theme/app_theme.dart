@@ -98,7 +98,26 @@ class AppTypography {
       color: color,
       height: height,
       letterSpacing: letterSpacing,
-    );
+    ).tabular;
+  }
+
+  /// Montos y cifras alineables: Nunito (digitos de ancho fijo de fabrica) con
+  /// `tnum` solicitado por si la fuente cambia. Quicksand (display) NO es
+  /// tabular, por eso los montos no deben usar [display].
+  static TextStyle amount({
+    double fontSize = body16,
+    FontWeight fontWeight = FontWeight.w700,
+    Color? color,
+    double? height,
+    TextDecoration? decoration,
+  }) {
+    return sans(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      decoration: decoration,
+    ).tabular;
   }
 
   static TextTheme buildTextTheme(TextTheme base, Color color) {
@@ -225,6 +244,69 @@ class AppTheme {
   static Color get navPillDark => _d.navPill;
 
   static const Color errorColor = Color(0xFFEF4444);
+
+  // Tokens semanticos ad-hoc: mismos valores que ya se repetian como literales
+  // en pantallas/widgets (Fase 2 tokens/WCAG), solo nombrados para quitar el
+  // hardcode. No forman parte de la paleta oceano y no cambian el resultado
+  // visual existente.
+
+  /// Rojo destructivo (Borrar/Rechazar), ya documentado como excepcion fija.
+  static const Color destructiveLight = Color(0xFFDC2626);
+  static const Color destructiveDark = Color(0xFFF87171);
+  static const Color destructiveBorderDark = Color(0xFFFCA5A5);
+
+  /// Verde oficial de WhatsApp (marca de terceros, excepcion fija).
+  static const Color whatsappGreen = Color(0xFF25D366);
+
+  /// Acento morado reservado a contenido generado/asistido por IA.
+  static const Color aiAccent = Color(0xFF7C3AED);
+  static const Color aiAccentSoftBgLight = Color(0xFFFAF5FF);
+  static const Color aiAccentSoftBorderLight = Color(0xFFE9D5FF);
+  static const Color aiAccentTextLight = Color(0xFF6B21A8);
+
+  /// Aviso ambar fijo (texto/fondo) distinto del ambar de la paleta oceano,
+  /// usado en banners de aviso de Ajustes y custodia.
+  static const Color warningTextLight = Color(0xFF92400E);
+  static const Color warningBgLight = Color(0xFFFFFBEB);
+  static const Color warningBgDark = Color(0xFF2D2310);
+
+  /// Exito (banners de check-in de custodia y confirmaciones).
+  static const Color successTextLight = Color(0xFF065F46);
+  static const Color successTextDark = Color(0xFFA7F3D0);
+  static const Color successBgLight = Color(0xFFECFDF5);
+  static const Color successBgDark = Color(0xFF064E3B);
+  static const Color successSnackbarBg = Color(0xFF1B5E20);
+
+  /// Insignia de prueba gratis (Ajustes de Familia).
+  static const Color trialBadgeBgDark = Color(0xFF312E81);
+  static const Color trialBadgeFgDark = Color(0xFFA5B4FC);
+
+  /// Alerta del dialogo de cerrar sesion / eliminar cuenta.
+  static const Color logoutWarningColor = Color(0xFFE53935);
+
+  /// Texto de alerta coral fija (tarjeta "Requiere tu atencion" en claro).
+  static const Color alertCoralTextLight = Color(0xFFB91C1C);
+
+  /// Texto positivo (coral de la paleta): claro usa el coral oscuro AA,
+  /// oscuro conserva el coral de la paleta sin cambio.
+  static Color positiveTextColor(bool isDark) =>
+      isDark ? secondaryDark : alertCoralTextLight;
+
+  /// Banner de error de "Cambiar contrasena" (claro/oscuro).
+  static const Color passwordErrorBgLight = Color(0xFFFFF1F2);
+  static const Color passwordErrorBgDark = Color(0xFF3B1818);
+  static const Color passwordErrorBorderLight = Color(0xFFFECDD3);
+  static const Color passwordErrorBorderDark = Color(0xFF7F1D1D);
+  static const Color passwordErrorIcon = Color(0xFFE11D48);
+  static const Color passwordErrorTextLight = Color(0xFF9F1239);
+  static const Color passwordErrorTextDark = Color(0xFFFDA4AF);
+
+  /// Colores fijos de categoría para el Centro de Actividad (mismos valores
+  /// ya usados antes de la Fase 2 de tokens; solo se centralizaron aquí).
+  static const Color activityAmber = Color(0xFF825100);
+  static const Color activityPink = Color(0xFFC2185B);
+  static const Color activityGreen = Color(0xFF006C49);
+  static const Color activityRed = Color(0xFFB3261E);
 
   /// Paleta plana para categorías de gasto (donas / leyendas).
   static List<Color> get categoryPalette => [
@@ -588,4 +670,11 @@ class AppTheme {
       ),
     );
   }
+}
+
+/// Cifras tabulares (`tnum`) para cualquier [TextStyle].
+extension TabularFigures on TextStyle {
+  TextStyle get tabular => copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
 }

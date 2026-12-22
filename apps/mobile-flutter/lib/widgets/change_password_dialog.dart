@@ -164,7 +164,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                           style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                            color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                           ),
                         ),
                         Text(
@@ -184,22 +184,22 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF3B1818) : const Color(0xFFFFF1F2),
+                    color: isDark ? AppTheme.passwordErrorBgDark : AppTheme.passwordErrorBgLight,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isDark ? const Color(0xFF7F1D1D) : const Color(0xFFFECDD3),
+                      color: isDark ? AppTheme.passwordErrorBorderDark : AppTheme.passwordErrorBorderLight,
                     ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(PhosphorIconsRegular.warningCircle, color: Color(0xFFE11D48), size: 18),
+                      const Icon(PhosphorIconsRegular.warningCircle, color: AppTheme.passwordErrorIcon, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage!,
                           style: GoogleFonts.inter(
                             fontSize: 12,
-                            color: isDark ? const Color(0xFFFDA4AF) : const Color(0xFF9F1239),
+                            color: isDark ? AppTheme.passwordErrorTextDark : AppTheme.passwordErrorTextLight,
                           ),
                         ),
                       ),

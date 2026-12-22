@@ -7,6 +7,7 @@ import '../services/family_service.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_notice.dart';
 
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
@@ -125,9 +126,7 @@ class _TasksScreenState extends State<TasksScreen> {
       setState(() {
         task['status'] = isDone ? 'completed' : 'pending';
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error al actualizar la tarea')),
-      );
+      showAppToast(context, 'Error al actualizar la tarea', duration: const Duration(seconds: 5));
     }
   }
 
@@ -655,7 +654,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           decoration: isCompleted ? TextDecoration.lineThrough : null,
                           color: isCompleted
                               ? (isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight)
-                              : (isDark ? Colors.white : AppTheme.onSurfaceLight),
+                              : (isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight),
                         ),
                       ),
                       if (desc != null && desc.isNotEmpty) ...[
@@ -672,7 +671,7 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                 ),
                 PopupMenuButton<String>(
-                  icon: Icon(PhosphorIconsRegular.dotsThreeVertical, size: 18, color: isDark ? Colors.grey : Colors.grey.shade600),
+                  icon: Icon(PhosphorIconsRegular.dotsThreeVertical, size: 18, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                   onSelected: (action) async {
                     if (action == 'edit') {
                       _showAddTaskDialog(task);
@@ -792,7 +791,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         const SizedBox(width: 4),
                         Text(
                           assignedTo,
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: isDark ? AppTheme.secondaryDark : AppTheme.alertCoralTextLight),
                         ),
                       ],
                     ),

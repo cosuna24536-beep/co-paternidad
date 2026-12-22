@@ -1,4 +1,5 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'app_notice.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -126,19 +127,14 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
       Navigator.of(context).pop(true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Solicitud de cambio enviada a tu co-padre'),
+          content: Text('Solicitud de cambio enviada al otro progenitor'),
           backgroundColor: AppTheme.primaryLight,
         ),
       );
     } catch (e) {
       if (!mounted) return;
       AppHaptics.warning();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error enviando solicitud: ${e.toString().replaceAll("Exception: ", "")}'),
-          backgroundColor: Colors.red.shade800,
-        ),
-      );
+      showAppToast(context, 'No pudimos enviar la solicitud. Inténtalo de nuevo.');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -180,14 +176,14 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                           style: GoogleFonts.inter(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                            color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                           ),
                         ),
                         Text(
                           'Solicitud formal de intercambio de turno',
                           style: TextStyle(
                             fontSize: 12,
-                            color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                            color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                           ),
                         ),
                       ],
@@ -312,16 +308,16 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                               ? const SizedBox(
                                   width: 12,
                                   height: 12,
-                                  child: CircularProgressIndicator(strokeWidth: 1.5, color: Color(0xFF7C3AED)),
+                                  child: CircularProgressIndicator(strokeWidth: 1.5, color: AppTheme.aiAccent),
                                 )
-                              : const Icon(PhosphorIconsRegular.sparkle, size: 13, color: Color(0xFF7C3AED)),
+                              : const Icon(PhosphorIconsRegular.sparkle, size: 13, color: AppTheme.aiAccent),
                           const SizedBox(width: 4),
                           Text(
                             _isAiPolishing ? 'Mejorando...' : 'Pulir con IA',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF7C3AED),
+                              color: AppTheme.aiAccent,
                             ),
                           ),
                         ],
@@ -351,18 +347,18 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAF5FF),
+                    color: AppTheme.aiAccentSoftBgLight,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE9D5FF)),
+                    border: Border.all(color: AppTheme.aiAccentSoftBorderLight),
                   ),
                   child: Row(
                     children: [
-                      const Icon(PhosphorIconsRegular.checkCircle, size: 14, color: Color(0xFF7C3AED)),
+                      const Icon(PhosphorIconsRegular.checkCircle, size: 14, color: AppTheme.aiAccent),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Tono BIFF: ${_aiTips.join(" · ")}',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF6B21A8), fontStyle: FontStyle.italic),
+                          style: const TextStyle(fontSize: 12, color: AppTheme.aiAccentTextLight, fontStyle: FontStyle.italic),
                         ),
                       ),
                     ],
@@ -379,14 +375,23 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
-                    Icon(PhosphorIconsRegular.info, size: 16, color: Colors.amber),
-                    SizedBox(width: 8),
+                    Icon(
+                      PhosphorIconsRegular.info,
+                      size: 16,
+                      color: isDark ? Colors.amber : AppTheme.warningTextLight,
+                    ),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'La solicitud expira 24 horas antes del día solicitado si no hay respuesta.',
-                        style: TextStyle(fontSize: 12, color: Colors.amber),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: isDark
+                              ? Colors.amber
+                              : AppTheme.warningTextLight,
+                        ),
                       ),
                     ),
                   ],

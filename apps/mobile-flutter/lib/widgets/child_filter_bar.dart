@@ -127,48 +127,52 @@ class _ChildFilterChip extends StatelessWidget {
         child: AnimatedContainer(
           duration: duration,
           curve: AppMotion.easeEmphatic,
-          constraints: const BoxConstraints(minHeight: 40, minWidth: 64),
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             color: selected ? activeBg : Colors.transparent,
             borderRadius: AppRadius.br12,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!isAll) ...[
-                Container(
-                  width: 22,
-                  height: 22,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? activeFg.withValues(alpha: 0.2)
-                        : coralAccent.withValues(alpha: 0.16),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    initial,
-                    style: AppTypography.display(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? activeFg : coralAccent,
+          // La etiqueta del Semantics ya dice todo: inicial y nombre no se
+          // anuncian de nuevo.
+          child: ExcludeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!isAll) ...[
+                  Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? activeFg.withValues(alpha: 0.2)
+                          : coralAccent.withValues(alpha: 0.16),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      initial,
+                      style: AppTypography.display(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: selected ? activeFg : coralAccent,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.sans(
+                    fontSize: AppTypography.label14,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: selected ? activeFg : inactiveFg,
+                  ),
                 ),
-                const SizedBox(width: 6),
               ],
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.sans(
-                  fontSize: AppTypography.label14,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  color: selected ? activeFg : inactiveFg,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

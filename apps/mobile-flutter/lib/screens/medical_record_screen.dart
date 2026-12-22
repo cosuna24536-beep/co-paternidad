@@ -15,6 +15,9 @@ import '../widgets/shimmer_loader.dart';
 import 'settings_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_motion_extras.dart';
+import '../widgets/option_choice.dart';
+import '../widgets/app_notice.dart';
+import '../widgets/child_filter_bar.dart';
 
 class MedicalRecordScreen extends StatefulWidget {
   final String? initialChildId;
@@ -181,18 +184,15 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ),
               ),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: severity,
-                decoration: const InputDecoration(
-                  labelText: 'Severidad',
-                  border: OutlineInputBorder(),
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'leve', child: Text('Leve')),
-                  DropdownMenuItem(value: 'moderada', child: Text('Moderada')),
-                  DropdownMenuItem(value: 'grave', child: Text('Grave')),
+              OptionChoice<String>(
+                label: 'Severidad',
+                value: severity,
+                options: const [
+                  OptionChoiceItem('leve', 'Leve'),
+                  OptionChoiceItem('moderada', 'Moderada'),
+                  OptionChoiceItem('grave', 'Grave'),
                 ],
-                onChanged: (v) => setS(() => severity = v!),
+                onChanged: (v) => setS(() => severity = v),
               ),
             ],
           ),
@@ -320,22 +320,16 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                DropdownButtonFormField<String>(
-                  initialValue: recordType,
-                  decoration: const InputDecoration(
-                    labelText: 'Tipo',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'cita', child: Text('Cita médica')),
-                    DropdownMenuItem(value: 'receta', child: Text('Receta')),
-                    DropdownMenuItem(
-                      value: 'diagnostico',
-                      child: Text('Diagnóstico'),
-                    ),
-                    DropdownMenuItem(value: 'otro', child: Text('Otro')),
+                OptionChoice<String>(
+                  label: 'Tipo',
+                  value: recordType,
+                  options: const [
+                    OptionChoiceItem('cita', 'Cita médica'),
+                    OptionChoiceItem('receta', 'Receta'),
+                    OptionChoiceItem('diagnostico', 'Diagnóstico'),
+                    OptionChoiceItem('otro', 'Otro'),
                   ],
-                  onChanged: (v) => setS(() => recordType = v!),
+                  onChanged: (v) => setS(() => recordType = v),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -863,7 +857,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
-                                color: isDark ? Colors.white : Colors.black87,
+                                color: isDark
+                                    ? AppTheme.onSurfaceDark
+                                    : AppTheme.onSurfaceLight,
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -1058,20 +1054,29 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
             onPressed: () => openActivityCenter(context),
           ),
+        ],
+      ),
+      backgroundColor: theme.scaffoldBackgroundColor,
+      body: Column(
+        children: [
+          // Filtro de hijo: chips visibles bajo el AppBar (el AppBar ya lleva
+          // titulo, 5 pestanas y 2 acciones). Solo con 2+ hijos, sin "Todos":
+          // el expediente siempre es de un hijo/a.
           if (_children.length > 1)
             Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: DropdownButton<String>(
-                value: _selectedChildId,
-                underline: const SizedBox.shrink(),
-                icon: const Icon(PhosphorIconsRegular.caretDown),
-                items: _children.map((c) {
-                  return DropdownMenuItem<String>(
-                    value: c['id'] as String,
-                    child: Text(c['displayName'] as String? ?? 'Hijo/a'),
-                  );
-                }).toList(),
-                onChanged: (id) async {
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.s16,
+                AppSpacing.s8,
+                AppSpacing.s16,
+                AppSpacing.s4,
+              ),
+              child: ChildFilterBar(
+                key: const Key('medical-child-filter'),
+                children: _children,
+                selectedChildId: _selectedChildId,
+                showAllOption: false,
+                onSelected: (id) async {
+                  if (id == null || id == _selectedChildId) return;
                   setState(() {
                     _selectedChildId = id;
                   });
@@ -1079,19 +1084,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 },
               ),
             ),
-        ],
-      ),
-      backgroundColor: theme.scaffoldBackgroundColor,
-      body: _isLoading
-          ? ListView.builder(
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              itemCount: 4,
-              itemBuilder: (_, _) => const ShimmerListCard(),
-            )
-          : Column(
-              children: [
-                Expanded(
-                  child: TabBarView(
+          Expanded(
+            child: _isLoading
+                ? const ShimmerList(count: 4)
+                : TabBarView(
                     controller: _tabController,
                     children: [
                       _buildSummaryTab(theme, bottomInset),
@@ -1101,9 +1097,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                       _buildGrowthTab(theme, bottomInset),
                     ],
                   ),
-                ),
-              ],
-            ),
+          ),
+        ],
+      ),
       floatingActionButton: AnimatedBuilder(
         animation: _tabController,
         builder: (context, _) {
@@ -1274,7 +1270,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     if (_allergies.isEmpty) {
       return _buildTabEmpty(
         'Sin alergias registradas',
-        'Registra alergias conocidas para mantener al co-padre/madre informado/a.',
+        'Registra alergias conocidas para mantener informado al otro progenitor.',
         icon: PhosphorIconsRegular.warning,
         actionLabel: 'Registrar alergia',
         onActionPressed: _showAddAllergyDialog,
@@ -1349,7 +1345,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               trailing: IconButton(
                 icon: Icon(
                   PhosphorIconsRegular.trash,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey,
+                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                 ),
                 onPressed: () => _deleteEntry('allergies', a['id'] as String),
               ),
@@ -1467,7 +1463,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               trailing: IconButton(
                 icon: Icon(
                   PhosphorIconsRegular.trash,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey,
+                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                 ),
                 onPressed: () => _deleteEntry('vaccines', v['id'] as String),
               ),
@@ -1483,7 +1479,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     if (_records.isEmpty) {
       return _buildTabEmpty(
         'Sin registros médicos',
-        'Agrega citas, recetas o diagnósticos para compartirlos con el co-padre/madre.',
+        'Agrega citas, recetas o diagnósticos para compartirlos con el otro progenitor.',
         icon: PhosphorIconsRegular.firstAidKit,
         actionLabel: 'Agregar registro médico',
         onActionPressed: _showAddRecordDialog,
@@ -1544,7 +1540,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           color: isDark
                               ? AppTheme.onSurfaceVariantDark
                               : Colors.grey.shade700,
-                        ),
+                        ).tabular,
                       ),
                     ],
                   ),
@@ -1620,7 +1616,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
               trailing: IconButton(
                 icon: Icon(
                   PhosphorIconsRegular.trash,
-                  color: isDark ? Colors.grey.shade400 : Colors.grey,
+                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
                 ),
                 onPressed: () => _deleteEntry('records', r['id'] as String),
               ),
@@ -1765,7 +1761,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                   fontWeight: FontWeight.w600,
                                   color: diffHeight >= 0
                                       ? AppTheme.secondaryDark
-                                      : Colors.orange,
+                                      : (isDark
+                                            ? Colors.orange
+                                            : AppTheme.warningTextLight),
                                 ),
                               ),
                             ],
@@ -1806,7 +1804,9 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                   fontWeight: FontWeight.w600,
                                   color: diffWeight >= 0
                                       ? AppTheme.secondaryDark
-                                      : Colors.orange,
+                                      : (isDark
+                                            ? Colors.orange
+                                            : AppTheme.warningTextLight),
                                 ),
                               ),
                             ],
@@ -1906,10 +1906,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: isNormal
-                                    ? (isDark
-                                          ? AppTheme.secondaryDark
-                                          : AppTheme.secondaryLight)
-                                    : Colors.orange.shade800,
+                                    ? AppTheme.positiveTextColor(isDark)
+                                    : (isDark
+                                          ? Colors.orange.shade800
+                                          : AppTheme.warningTextLight),
                               ),
                             ),
                           ),
@@ -2255,9 +2255,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       });
       await _init();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo registrar el hijo/a.')),
-      );
+      showAppToast(context, 'No se pudo registrar el hijo/a.', duration: const Duration(seconds: 5));
     }
   }
 }

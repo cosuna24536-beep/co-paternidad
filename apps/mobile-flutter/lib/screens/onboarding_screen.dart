@@ -7,9 +7,10 @@ import '../demo/demo_entry.dart';
 import '../services/onboarding_service.dart';
 import '../theme/app_palettes.dart';
 import '../theme/app_theme.dart';
-import '../widgets/app_illustration.dart';
 import '../widgets/app_motion.dart';
 import '../widgets/coparenting_logo.dart';
+import '../widgets/onboarding_mini_widgets.dart';
+import '../widgets/onboarding_path_cards.dart';
 import 'login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -32,13 +33,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _nextPage() {
     HapticFeedback.lightImpact();
     if (_currentPage < _pageCount - 1) {
-      final duration = AppMotion.reduced(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 260);
-      _pageController.nextPage(
-        duration: duration,
-        curve: Curves.easeOutCubic,
-      );
+      if (AppMotion.reduced(context)) {
+        // animateToPage exige duracion > 0; con reducir movimiento se salta.
+        _pageController.jumpToPage(_currentPage + 1);
+      } else {
+        _pageController.nextPage(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+        );
+      }
     } else {
       _finishOnboarding();
     }
@@ -72,7 +75,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         title: 'Bienvenido a\nCoParenting MX',
         description: 'Crianza compartida con claridad y sin conflictos.',
         glowColor: palette.primarySoft,
-        visual: const CoParentingLogo(size: 170, showGlow: true),
+        visual: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CoParentingLogo(size: 84, showGlow: true),
+            AppSpacing.v16,
+            MiniCustodyWidget(active: _currentPage == 0),
+          ],
+        ),
       ),
       _OnboardingSlide(
         title: 'Calendario y gastos\nclaros',
@@ -86,12 +96,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Flexible(
-                child: AppIllustration(
-                  AppIllustrations.customTwoHomes,
-                  height: 172,
-                ),
-              ),
+              MiniExpenseSplitWidget(active: _currentPage == 1),
               AppSpacing.v12,
               Wrap(
                 spacing: AppSpacing.s8,
@@ -121,21 +126,65 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         description:
             'Prueba todas las funciones de pago sin compromisos. Sin necesidad de tarjeta de crédito para iniciar.',
         glowColor: palette.amberSoft,
-        visual: Container(
-          width: 140,
-          height: 140,
-          decoration: BoxDecoration(
-            color: palette.primarySoft,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            PhosphorIconsRegular.gift,
-            size: 84,
-            color: isDark ? AppTheme.secondaryDark : AppTheme.secondaryLight,
+        visual: MiniToneSoftenWidget(active: _currentPage == 2),
+      ),
+    ];
+  }
+
+  /// Ultima lamina: titulo + dos caminos (crear familia / probar demo).
+  Widget _buildPathsPage(_OnboardingSlide slide, PaletteColors palette) {
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: AppRadius.br24,
+                  border: Border.all(color: palette.outline),
+                ),
+                child: slide.visual,
+              ),
+              AppSpacing.v16,
+              Text(
+                slide.title,
+                textAlign: TextAlign.center,
+                style: AppTypography.display(
+                  fontSize: AppTypography.headline28,
+                  height: 1.2,
+                  color: palette.onSurface,
+                ),
+              ),
+              AppSpacing.v12,
+              Text(
+                slide.description,
+                textAlign: TextAlign.center,
+                style: AppTypography.sans(
+                  fontSize: AppTypography.body16,
+                  color: palette.onSurfaceVariant,
+                  height: 1.5,
+                ),
+              ),
+              AppSpacing.v24,
+              OnboardingPathCards(
+                onCreateFamily: () {
+                  HapticFeedback.lightImpact();
+                  _finishOnboarding();
+                },
+                onTryDemo: () => startDemo(context),
+              ),
+              AppSpacing.v16,
+            ],
           ),
         ),
       ),
-    ];
+    );
   }
 
   @override
@@ -152,12 +201,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         canPop: _currentPage == 0,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop && _currentPage > 0) {
-            _pageController.previousPage(
-              duration: reduced
-                  ? Duration.zero
-                  : const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-            );
+            if (reduced) {
+              _pageController.jumpToPage(_currentPage - 1);
+            } else {
+              _pageController.previousPage(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+              );
+            }
           }
         },
         child: Scaffold(
@@ -200,6 +251,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     itemCount: slides.length,
                     itemBuilder: (context, index) {
                       final slide = slides[index];
+                      if (index == slides.length - 1) {
+                        return _buildPathsPage(slide, palette);
+                      }
                       return LayoutBuilder(
                         builder: (context, constraints) {
                           return SingleChildScrollView(
@@ -239,7 +293,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                         ),
                                       ],
                                     ),
-                                    child: Center(child: slide.visual),
+                                    child: LayoutBuilder(
+                                      builder: (context, box) => Center(
+                                        // Con texto grande el minimundo se
+                                        // reduce en vez de desbordar.
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: SizedBox(
+                                            width: box.maxWidth,
+                                            child: slide.visual,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                   AppSpacing.v32,
                                   Text(
@@ -305,56 +371,39 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                       ),
                       AppSpacing.v24,
-                      SizedBox(
-                        width: double.infinity,
-                        height: 56,
-                        child: ElevatedButton(
-                          onPressed: _nextPage,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: theme.colorScheme.primary,
-                            foregroundColor: theme.colorScheme.onPrimary,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: AppRadius.br16,
+                      if (_currentPage < slides.length - 1)
+                        SizedBox(
+                          width: double.infinity,
+                          height: 56,
+                          child: ElevatedButton(
+                            onPressed: _nextPage,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: theme.colorScheme.primary,
+                              foregroundColor: theme.colorScheme.onPrimary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: AppRadius.br16,
+                              ),
+                              elevation: 0,
                             ),
-                            elevation: 0,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _currentPage == slides.length - 1
-                                    ? 'Comienza gratis'
-                                    : 'Siguiente',
-                                style: AppTypography.sans(
-                                  fontSize: AppTypography.body16,
-                                  fontWeight: FontWeight.w700,
-                                  color: theme.colorScheme.onPrimary,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  _currentPage == slides.length - 1
+                                      ? 'Comienza gratis'
+                                      : 'Siguiente',
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.body16,
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.colorScheme.onPrimary,
+                                  ),
                                 ),
-                              ),
-                              AppSpacing.h8,
-                              const Icon(
-                                PhosphorIconsRegular.arrowRight,
-                                size: 20,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      if (_currentPage == slides.length - 1)
-                        Center(
-                          child: TextButton(
-                            key: const Key('onboarding-demo-entry'),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(48, 48),
-                            ),
-                            onPressed: () => startDemo(context),
-                            child: Text(
-                              'Probar sin cuenta',
-                              style: AppTypography.sans(
-                                fontSize: AppTypography.label14,
-                                color: palette.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                              ),
+                                AppSpacing.h8,
+                                const Icon(
+                                  PhosphorIconsRegular.arrowRight,
+                                  size: 20,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -404,10 +453,7 @@ class _SlideFeaturePill extends StatelessWidget {
         horizontal: AppSpacing.s12,
         vertical: AppSpacing.s8,
       ),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppRadius.br12,
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.br12),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

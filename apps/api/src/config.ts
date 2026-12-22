@@ -42,6 +42,8 @@ const envSchema = z.object({
   SMTP_USER: z.string().min(3).optional(),
   SMTP_PASS: z.string().min(1).optional(),
   SMTP_FROM: z.string().email().optional(),
+  REVIEWER_PASSWORD: z.string().min(1).optional(),
+  REVIEWER_PASSWORD_2: z.string().min(1).optional(),
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(120).default(30),
   APP_ANDROID_MIN_VERSION: z.string().regex(/^\d+\.\d+\.\d+$/).default('1.0.0'),
 });

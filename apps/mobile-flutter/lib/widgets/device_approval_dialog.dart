@@ -1,4 +1,5 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'app_notice.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,19 +67,14 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                 ? 'Dispositivo autorizado con éxito'
                 : 'Acceso rechazado y bloqueado',
           ),
-          backgroundColor: approve ? AppTheme.secondaryLight : const Color(0xFFDC2626),
+          backgroundColor: approve ? AppTheme.secondaryLight : AppTheme.destructiveLight,
           behavior: SnackBarBehavior.floating,
         ),
       );
     } catch (e) {
       if (mounted) {
         setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al procesar solicitud: $e'),
-            backgroundColor: const Color(0xFFDC2626),
-          ),
-        );
+        showAppToast(context, 'No pudimos procesar la solicitud. Inténtalo de nuevo.');
       }
     }
   }
@@ -119,7 +115,7 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                 style: GoogleFonts.inter(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                  color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                 ),
               ),
               const SizedBox(height: 8),
@@ -212,11 +208,11 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
                           style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFFDC2626),
+                            color: AppTheme.destructiveLight,
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFFFCA5A5)),
+                          side: const BorderSide(color: AppTheme.destructiveBorderDark),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),

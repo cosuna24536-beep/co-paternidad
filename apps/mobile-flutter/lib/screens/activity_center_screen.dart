@@ -114,7 +114,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'event.created':
         return (
           icon: PhosphorIconsRegular.calendarCheck,
-          color: const Color(0xFF825100),
+          color: AppTheme.activityAmber,
           title: 'Evento en agenda',
           body: '$actor agendó una actividad en el calendario familiar.',
           category: 'Agenda',
@@ -123,7 +123,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'diary.created':
         return (
           icon: PhosphorIconsRegular.bookOpen,
-          color: const Color(0xFFC2185B),
+          color: AppTheme.activityPink,
           title: 'Nuevo recuerdo en el diario',
           body: '$actor compartió un recuerdo especial.',
           category: 'Diario',
@@ -140,7 +140,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'invite.created':
         return (
           icon: PhosphorIconsRegular.userPlus,
-          color: const Color(0xFF006C49),
+          color: AppTheme.activityGreen,
           title: 'Invitación creada',
           body: '$actor generó un código para vincular a otro adulto.',
           category: 'Todos',
@@ -148,7 +148,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'invite.accepted':
         return (
           icon: PhosphorIconsRegular.handshake,
-          color: const Color(0xFF006C49),
+          color: AppTheme.activityGreen,
           title: 'Invitación aceptada',
           body: '$actor se unió al equipo familiar.',
           category: 'Todos',
@@ -156,7 +156,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'child.created':
         return (
           icon: PhosphorIconsRegular.baby,
-          color: const Color(0xFF7C3AED),
+          color: AppTheme.aiAccent,
           title: 'Perfil infantil registrado',
           body: '$actor vinculó el perfil del hijo/a.',
           category: 'Todos',
@@ -164,7 +164,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'medical.record.created':
         return (
           icon: PhosphorIconsRegular.firstAidKit,
-          color: const Color(0xFFB3261E),
+          color: AppTheme.activityRed,
           title: 'Expediente médico',
           body: '${metadata['title'] ?? 'Registro de salud'} guardado por $actor.',
           category: 'Salud',
@@ -172,7 +172,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'medical.vaccine.created':
         return (
           icon: PhosphorIconsRegular.syringe,
-          color: const Color(0xFFB3261E),
+          color: AppTheme.activityRed,
           title: 'Vacuna aplicada',
           body: '${metadata['vaccineName'] ?? 'Vacuna'} registrada por $actor.',
           category: 'Salud',
@@ -180,7 +180,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'medical.allergy.created':
         return (
           icon: PhosphorIconsRegular.warning,
-          color: const Color(0xFFB3261E),
+          color: AppTheme.activityRed,
           title: 'Alergia registrada',
           body: '${metadata['name'] ?? 'Alergia'} registrada por $actor.',
           category: 'Salud',
@@ -204,7 +204,7 @@ class _ActivityCenterScreenState extends State<ActivityCenterScreen> {
       case 'legal.document.created':
         return (
           icon: PhosphorIconsRegular.scales,
-          color: const Color(0xFF7C3AED),
+          color: AppTheme.aiAccent,
           title: 'Convenio o documento legal',
           body: '${metadata['title'] ?? 'Documento'} registrado por $actor.',
           category: 'Todos',

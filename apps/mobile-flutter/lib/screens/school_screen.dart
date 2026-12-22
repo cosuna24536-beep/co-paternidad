@@ -15,6 +15,8 @@ import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/child_form_sheet.dart';
+import '../widgets/option_choice.dart';
+import '../widgets/app_notice.dart';
 
 class SchoolScreen extends StatefulWidget {
   const SchoolScreen({super.key});
@@ -167,7 +169,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Corresponde a cada padre (50%): ${fmtMoney(half, 2)} MXN',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.secondary, fontSize: 14),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).brightness == Brightness.dark ? Theme.of(context).colorScheme.secondary : AppTheme.alertCoralTextLight, fontSize: 14),
                   ),
                 ],
               ),
@@ -215,9 +217,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
           );
         }
       } else if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo registrar el gasto escolar.')),
-        );
+        showAppToast(context, 'No se pudo registrar el gasto escolar.', duration: const Duration(seconds: 5));
       }
     }
   }
@@ -249,28 +249,16 @@ class _SchoolScreenState extends State<SchoolScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                DropdownButtonFormField<String>(
-                  initialValue: category,
-                  decoration: const InputDecoration(
-                    labelText: 'Categoría',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'circular',
-                      child: Text('Circular / Aviso'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'calificacion',
-                      child: Text('Calificación'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'pago',
-                      child: Text('Pago escolar'),
-                    ),
-                    DropdownMenuItem(value: 'otro', child: Text('Otro')),
+                OptionChoice<String>(
+                  label: 'Categoría',
+                  value: category,
+                  options: const [
+                    OptionChoiceItem('circular', 'Circular / Aviso'),
+                    OptionChoiceItem('calificacion', 'Calificación'),
+                    OptionChoiceItem('pago', 'Pago escolar'),
+                    OptionChoiceItem('otro', 'Otro'),
                   ],
-                  onChanged: (v) => setS(() => category = v!),
+                  onChanged: (v) => setS(() => category = v),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -430,11 +418,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
     if (childId != null) {
       await _init();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se pudo registrar el hijo/a.'),
-        ),
-      );
+      showAppToast(context, 'No se pudo registrar el hijo/a.', duration: const Duration(seconds: 5));
     }
   }
 
@@ -780,8 +764,8 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                   horizontal: 8,
                                   vertical: 4,
                                 ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                minimumSize: const Size(44, 44),
+                                tapTargetSize: MaterialTapTargetSize.padded,
                               ),
                               onPressed: () => _markAcknowledged(item),
                               icon: Icon(
@@ -819,9 +803,9 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     horizontal: 8,
                                     vertical: 4,
                                   ),
-                                  minimumSize: Size.zero,
+                                  minimumSize: const Size(44, 44),
                                   tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
+                                      MaterialTapTargetSize.padded,
                                 ),
                                 onPressed: isExpenseSplit
                                     ? null

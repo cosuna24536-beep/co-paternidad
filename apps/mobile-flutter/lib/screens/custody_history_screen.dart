@@ -11,6 +11,7 @@ import '../services/analytics_service.dart';
 import '../services/play_services.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/app_notice.dart';
 
 class CustodyHistoryScreen extends StatefulWidget {
   const CustodyHistoryScreen({super.key});
@@ -92,12 +93,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
     } catch (e) {
       AppHaptics.warning();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error al exportar reporte: $e'),
-          backgroundColor: AppTheme.errorColor,
-        ),
-      );
+      showAppToast(context, 'No pudimos exportar el reporte. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -355,7 +351,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
     final status = item['status'] as String? ?? 'pending';
     final original = item['original_date'] ?? '—';
     final proposed = item['proposed_date'] ?? 'Día libre';
-    final requester = item['requester_name'] ?? 'Co-padre';
+    final requester = item['requester_name'] ?? 'Otro progenitor';
     final reason = item['reason'] as String?;
     final hash = item['hash'] as String?;
 
@@ -440,9 +436,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
               onTap: () {
                 Clipboard.setData(ClipboardData(text: hash));
                 AppHaptics.selection();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Hash SHA-256 copiado al portapapeles')),
-                );
+                showAppToast(context, 'Hash SHA-256 copiado al portapapeles');
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -475,7 +469,7 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
   Widget _buildCheckinHistoryItem(Map<String, dynamic> item, bool isDark) {
     final checkinTime = item['checkin_time'] as String?;
     final confirmedAt = item['confirmed_at'] as String?;
-    final userName = item['user_name'] ?? 'Co-padre';
+    final userName = item['user_name'] ?? 'Otro progenitor';
     final isConfirmed = confirmedAt != null;
 
     String formatDt(String? raw) {
@@ -539,14 +533,20 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
               Icon(
                 isConfirmed ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.clock,
                 size: 16,
-                color: isConfirmed ? AppTheme.secondaryDark : Colors.grey,
+                color: isConfirmed
+                    ? AppTheme.secondaryDark
+                    : (isDark
+                        ? AppTheme.onSurfaceVariantDark
+                        : AppTheme.onSurfaceVariantLight),
               ),
               const SizedBox(width: 8),
               Text(
                 'Recepción: ${formatDt(confirmedAt)}',
                 style: AppTypography.sans(
                   fontSize: 12,
-                  color: isConfirmed ? (isDark ? Colors.grey.shade300 : Colors.grey.shade800) : Colors.grey,
+                  color: isDark
+                      ? AppTheme.onSurfaceVariantDark
+                      : AppTheme.onSurfaceVariantLight,
                 ),
               ),
             ],

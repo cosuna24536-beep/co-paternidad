@@ -10,3 +10,7 @@ String fmtMoney(num v, [int decimals = 2]) {
   final dec = parts.length > 1 ? '.${parts[1]}' : '';
   return '${neg ? '-' : ''}\$$intPart$dec';
 }
+
+/// Formato MXN unico para saldo, listas, hoja de detalle y avisos: siempre 2
+/// decimales (\$1,275.00). No cambia montos, solo la presentacion.
+String fmtMxn(num v) => fmtMoney(v, 2);

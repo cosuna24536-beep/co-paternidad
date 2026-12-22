@@ -6,6 +6,7 @@ import '../models/custody_calendar.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
+import '../widgets/option_choice.dart';
 
 class CustodySetupScreen extends StatefulWidget {
   final bool isChangeRequest;
@@ -700,19 +701,13 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        Text('Base legal del acuerdo', style: theme.textTheme.labelLarge),
-        const SizedBox(height: 8),
-        DropdownButtonFormField<String?>(
-          initialValue: _legalBasis,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(borderRadius: AppRadius.br12),
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          ),
-          items: _legalBasisOptions.map((opt) => DropdownMenuItem<String?>(
-            value: opt['value'],
-            child: Text(opt['label']!),
-          )).toList(),
+        OptionChoice<String?>(
+          label: 'Base legal del acuerdo',
+          value: _legalBasis,
+          options: [
+            for (final opt in _legalBasisOptions)
+              OptionChoiceItem<String?>(opt['value'], opt['label']!),
+          ],
           onChanged: (val) {
             HapticFeedback.selectionClick();
             setState(() => _legalBasis = val);

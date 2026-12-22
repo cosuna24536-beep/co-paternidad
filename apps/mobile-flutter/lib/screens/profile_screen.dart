@@ -18,6 +18,7 @@ import '../widgets/pin_auth_dialog.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
 import 'trusted_devices_screen.dart';
+import '../widgets/app_notice.dart';
 
 /// Ajustes estrictamente personales: foto, tema, seguridad de acceso y
 /// cuenta. Los ajustes de familia (invitación, hijos, 50/50, reportes)
@@ -119,11 +120,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (success == true && mounted) {
       final hasPinNow = await biometricAuthService.hasConfiguredPin();
       setState(() => _hasPin = hasPinNow);
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('PIN de 4 dígitos guardado correctamente'),
-        ),
-      );
+      showAppToastVia(messenger, 'PIN de 4 dígitos guardado correctamente');
     }
   }
 
@@ -227,13 +224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
       await authService.signOut();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Solicitud recibida. La eliminación requiere revisión y no cancela tu suscripción. Para seguimiento, contacta a contacto@caalisolutions.com.',
-            ),
-          ),
-        );
+        showAppToast(context, 'Solicitud recibida. La eliminación requiere revisión y no cancela tu suscripción. Para seguimiento, contacta a contacto@caalisolutions.com.');
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => const LoginScreen()),
           (_) => false,
@@ -241,11 +232,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Error al enviar solicitud. Intenta de nuevo.'),
-          ),
-        );
+        showAppToast(context, 'Error al enviar solicitud. Intenta de nuevo.', duration: const Duration(seconds: 5));
       }
     }
   }

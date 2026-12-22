@@ -14,11 +14,13 @@ import 'package:share_plus/share_plus.dart';
 import 'package:video_player/video_player.dart';
 import '../demo/demo_mode.dart';
 import '../models/expediente.dart';
+import '../models/diary_timeline.dart';
 import '../services/family_service.dart';
 import '../widgets/expediente_widgets.dart';
 import '../services/auth_service.dart';
 import '../services/api_client.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
@@ -78,15 +80,57 @@ class _DiaryScreenState extends State<DiaryScreen> {
     });
   }
 
+  /// Entrada de diario optimista: aparece al instante como «Publicando…» (sin
+  /// hora inventada) y se revierte con aviso y «Reintentar» si falla.
+  Future<void> _publishOptimistic(
+    String content,
+    String authorName,
+    String avatarUrl,
+  ) async {
+    final local = <String, dynamic>{
+      'id': 'local-${DateTime.now().microsecondsSinceEpoch}',
+      'content': content,
+      'authorName': authorName,
+      'pending': true,
+    };
+    setState(() => _posts = [local, ..._posts]);
+    final ok = await familyService.createDiaryPost(
+      content: content,
+      authorName: authorName,
+      avatarUrl: avatarUrl,
+    );
+    if (!mounted) return;
+    if (ok) {
+      await _silentReloadPosts();
+      return;
+    }
+    setState(() => _posts = _posts.where((p) => p != local).toList());
+    HapticFeedback.heavyImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('No se pudo publicar el recuerdo.'),
+        action: SnackBarAction(
+          label: 'Reintentar',
+          onPressed: () => _publishOptimistic(content, authorName, avatarUrl),
+        ),
+      ),
+    );
+  }
+
   void _showAddPostBottomSheet() {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.r32)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.r32),
+        ),
       ),
       barrierColor: Colors.black.withAlpha(128),
-      builder: (context) => _CreatePostSheet(onPostCreated: _loadPosts),
+      builder: (context) => _CreatePostSheet(
+        onPostCreated: _loadPosts,
+        onOptimisticPost: _publishOptimistic,
+      ),
     );
   }
 
@@ -189,17 +233,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
               ),
             ),
       body: Container(
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
-        ),
+        decoration: BoxDecoration(color: theme.scaffoldBackgroundColor),
         child: _isLoading
-            ? SafeArea(
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(AppSpacing.s16),
-                  itemCount: 4,
-                  itemBuilder: (_, _) => const ShimmerListCard(),
-                ),
-              )
+            ? SafeArea(child: const ShimmerList(count: 4))
             : (familyService.failedFetches.contains('diary') && _posts.isEmpty)
             ? SafeArea(child: ErrorRetryCard(onRetry: _loadPosts))
             : RefreshIndicator(
@@ -215,13 +251,20 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         child: BackdropFilter(
                           filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                           child: Container(
-                            color: theme.colorScheme.surface.withAlpha(isDark ? 230 : 200),
+                            color: theme.colorScheme.surface.withAlpha(
+                              isDark ? 230 : 200,
+                            ),
                           ),
                         ),
                       ),
                       title: Row(
                         children: [
-                          ModuleHeroIcon(tag: 'modulo-diario', icon: PhosphorIconsRegular.bookOpen, size: 26, iconSize: 14),
+                          ModuleHeroIcon(
+                            tag: 'modulo-diario',
+                            icon: PhosphorIconsRegular.bookOpen,
+                            size: 26,
+                            iconSize: 14,
+                          ),
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
@@ -268,159 +311,204 @@ class _DiaryScreenState extends State<DiaryScreen> {
                         ),
                       ],
                     ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.s16),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
-                          borderRadius: AppRadius.br24,
-                          border: Border.all(
-                            color: isDark ? AppTheme.outlineDark : AppTheme.outlineLight,
-                            width: 1.0,
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.s16),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? AppTheme.surfaceDark
+                                : AppTheme.surfaceLight,
+                            borderRadius: AppRadius.br24,
+                            border: Border.all(
+                              color: isDark
+                                  ? AppTheme.outlineDark
+                                  : AppTheme.outlineLight,
+                              width: 1.0,
+                            ),
                           ),
-                        ),
-                        padding: const EdgeInsets.all(AppSpacing.s24),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (visiblePosts.isEmpty)
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: AppSpacing.s12),
-                                child: AppIllustration(
-                                  AppIllustrations.customGrowthLog,
-                                  height: 108,
+                          padding: const EdgeInsets.all(AppSpacing.s24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (visiblePosts.isEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: AppSpacing.s12,
+                                  ),
+                                  child: AppIllustration(
+                                    AppIllustrations.customGrowthLog,
+                                    height: 108,
+                                  ),
                                 ),
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: theme.colorScheme.primary
+                                          .withValues(alpha: 0.12),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: AppCustomIcon(
+                                      AppCustomIconId.hitoCrecimiento,
+                                      size: 22,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                  ),
+                                  AppSpacing.h12,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'DIARIO FAMILIAR',
+                                          style: AppTypography.sans(
+                                            fontSize: AppTypography.caption12,
+                                            fontWeight: FontWeight.w400,
+                                            letterSpacing: 1.0,
+                                            color: isDark
+                                                ? AppTheme.onSurfaceVariantDark
+                                                : AppTheme
+                                                      .onSurfaceVariantLight,
+                                          ),
+                                        ),
+                                        AppSpacing.v4,
+                                        Text(
+                                          heroTitle,
+                                          style: AppTypography.sans(
+                                            fontSize: AppTypography.title22,
+                                            fontWeight: FontWeight.w700,
+                                            color: theme.colorScheme.onSurface,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                            Row(
-                              children: [
-                                Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: AppCustomIcon(
-                                    AppCustomIconId.hitoCrecimiento,
-                                    size: 22,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                                AppSpacing.h12,
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'DIARIO FAMILIAR',
-                                        style: AppTypography.sans(
-                                          fontSize: AppTypography.caption12,
-                                          fontWeight: FontWeight.w400,
-                                          letterSpacing: 1.0,
-                                          color: isDark
-                                              ? AppTheme.onSurfaceVariantDark
-                                              : AppTheme.onSurfaceVariantLight,
-                                        ),
-                                      ),
-                                      AppSpacing.v4,
-                                      Text(
-                                        heroTitle,
-                                        style: AppTypography.sans(
-                                          fontSize: AppTypography.title22,
-                                          fontWeight: FontWeight.w700,
-                                          color: theme.colorScheme.onSurface,
-                                        ),
-                                      ),
-                                    ],
+                              if (visiblePosts.isEmpty) ...[
+                                AppSpacing.v12,
+                                Text(
+                                  heroBody,
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.label14,
+                                    color: isDark
+                                        ? AppTheme.onSurfaceVariantDark
+                                        : AppTheme.onSurfaceVariantLight,
+                                    height: 1.4,
                                   ),
                                 ),
                               ],
-                            ),
-                            if (visiblePosts.isEmpty) ...[
-                            AppSpacing.v12,
-                            Text(
-                              heroBody,
-                              style: AppTypography.sans(
-                                fontSize: AppTypography.label14,
-                                color: isDark
-                                    ? AppTheme.onSurfaceVariantDark
-                                    : AppTheme.onSurfaceVariantLight,
-                                height: 1.4,
-                              ),
-                            ),
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  if (_children.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.s16,
-                          0,
-                          AppSpacing.s16,
-                          AppSpacing.s16,
-                        ),
-                        child: DailySummaryCard(
-                          summary: dailySummary(
-                            _posts,
-                            DateTime.now(),
+                    if (_children.isNotEmpty)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.s16,
+                            0,
+                            AppSpacing.s16,
+                            AppSpacing.s16,
+                          ),
+                          child: DailySummaryCard(
+                            summary: dailySummary(
+                              _posts,
+                              DateTime.now(),
+                              childName: _children.length == 1
+                                  ? _children.first['displayName'] as String?
+                                  : null,
+                            ),
                             childName: _children.length == 1
                                 ? _children.first['displayName'] as String?
                                 : null,
+                            onCategory: _logDaily,
+                            onMilestone: _logMilestone,
                           ),
-                          childName: _children.length == 1
-                              ? _children.first['displayName'] as String?
-                              : null,
-                          onCategory: _logDaily,
-                          onMilestone: _logMilestone,
                         ),
                       ),
-                    ),
-                  visiblePosts.isEmpty
-                      ? SliverToBoxAdapter(
-                          child: EmptyStateCard(
-                            icon: PhosphorIconsRegular.image,
-                            illustration: _searchQuery.isEmpty ? AppIllustrations.diary : AppIllustrations.search,
-                            title: _searchQuery.isEmpty
-                                ? 'No hay recuerdos aún'
-                                : 'Sin coincidencias',
-                            description: _searchQuery.isEmpty
-                                ? 'Guarda fotos, videos o momentos importantes para compartir con tu familia.'
-                                : 'Intenta buscar con otra palabra o limpia el filtro.',
-                            actionLabel: _searchQuery.isEmpty
-                                ? 'Crear primer recuerdo'
-                                : 'Limpiar búsqueda',
-                            onActionPressed: _searchQuery.isEmpty
-                                ? _showAddPostBottomSheet
-                                : () => setState(() => _searchQuery = ''),
+                    visiblePosts.isEmpty
+                        ? SliverToBoxAdapter(
+                            child: EmptyStateCard(
+                              icon: PhosphorIconsRegular.image,
+                              illustration: _searchQuery.isEmpty
+                                  ? AppIllustrations.diary
+                                  : AppIllustrations.search,
+                              title: _searchQuery.isEmpty
+                                  ? 'No hay recuerdos aún'
+                                  : 'Sin coincidencias',
+                              description: _searchQuery.isEmpty
+                                  ? 'Guarda fotos, videos o momentos importantes para compartir con tu familia.'
+                                  : 'Intenta buscar con otra palabra o limpia el filtro.',
+                              actionLabel: _searchQuery.isEmpty
+                                  ? 'Crear primer recuerdo'
+                                  : 'Limpiar búsqueda',
+                              onActionPressed: _searchQuery.isEmpty
+                                  ? _showAddPostBottomSheet
+                                  : () => setState(() => _searchQuery = ''),
+                            ),
+                          )
+                        : Builder(
+                            builder: (_) {
+                              final rows = diaryRowsByMonth(visiblePosts);
+                              return SliverList(
+                                delegate: SliverChildBuilderDelegate((
+                                  context,
+                                  index,
+                                ) {
+                                  final row = rows[index];
+                                  if (row.heading != null) {
+                                    return Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        AppSpacing.s16,
+                                        AppSpacing.s8,
+                                        AppSpacing.s16,
+                                        AppSpacing.s8,
+                                      ),
+                                      child: Semantics(
+                                        header: true,
+                                        child: Text(
+                                          row.heading!,
+                                          key: Key('diary-month-${row.heading}'),
+                                          style: AppTypography.display(
+                                            fontSize: AppTypography.body16,
+                                            fontWeight: FontWeight.w700,
+                                            color: theme.colorScheme.onSurface,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  final post = row.post!;
+                                  final item = _DiaryTimelineItem(
+                                    post: post,
+                                    ageLabel: diaryAgeLabel(post, _children),
+                                    isFirst: index == 1,
+                                    isLast: index == rows.length - 1,
+                                  );
+                                  // Entrada escalonada solo en los primeros recuerdos
+                                  // (la lista es perezosa: no se anima al hacer scroll).
+                                  return index < 7
+                                      ? StaggeredEntry(index: index, child: item)
+                                      : item;
+                                }, childCount: rows.length),
+                              );
+                            },
                           ),
-                        )
-                      : SliverList(
-                          delegate: SliverChildBuilderDelegate((
-                            context,
-                            index,
-                          ) {
-                            final post = visiblePosts[index];
-                            return _DiaryTimelineItem(
-                              post: post,
-                              isFirst: index == 0,
-                              isLast: index == visiblePosts.length - 1,
-                            );
-                          }, childCount: visiblePosts.length),
-                        ),
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: bottomInset > 0 ? bottomInset + 100 : 100,
-                    ),
-                  ), // Bottom padding
-                ],
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: bottomInset > 0 ? bottomInset + 100 : 100,
+                      ),
+                    ), // Bottom padding
+                  ],
+                ),
               ),
-            ),
       ),
     );
   }
@@ -428,11 +516,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
 class _DiaryTimelineItem extends StatelessWidget {
   final dynamic post;
+  final String? ageLabel;
   final bool isFirst;
   final bool isLast;
 
   const _DiaryTimelineItem({
     required this.post,
+    this.ageLabel,
     this.isFirst = false,
     this.isLast = false,
   });
@@ -450,7 +540,9 @@ class _DiaryTimelineItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final date = _formatDate(post['createdAt']);
+    final date = post['pending'] == true
+        ? 'Publicando…'
+        : _formatDate(post['createdAt']);
 
     // Colors mapping based on the post type
     final contentType = post['contentType'] as String?;
@@ -511,7 +603,8 @@ class _DiaryTimelineItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    date,
+                    ageLabel == null ? date : '$date · $ageLabel',
+                    key: const Key('diary-item-date'),
                     style: AppTypography.mono(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontSize: AppTypography.caption12,
@@ -604,14 +697,17 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
 
     if (mediaFileId != null && familyId != null && _token != null) {
       try {
-        final url = '${ApiClient.baseUrl}/families/$familyId/files/$mediaFileId/download';
+        final url =
+            '${ApiClient.baseUrl}/families/$familyId/files/$mediaFileId/download';
         final response = await http.get(
           Uri.parse(url),
           headers: {'Authorization': 'Bearer $_token'},
         );
         if (response.statusCode == 200) {
           final tempDir = await getTemporaryDirectory();
-          final ext = contentType?.contains('jpeg') == true || contentType?.contains('jpg') == true
+          final ext =
+              contentType?.contains('jpeg') == true ||
+                  contentType?.contains('jpg') == true
               ? 'jpg'
               : (contentType?.contains('png') == true ? 'png' : 'bin');
           final filePath = '${tempDir.path}/recuerdo_$mediaFileId.$ext';
@@ -665,21 +761,32 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                 VideoPlayer(_videoController!),
                 VideoProgressIndicator(_videoController!, allowScrubbing: true),
                 Center(
-                  child: IconButton(
-                    icon: Icon(
-                      _videoController!.value.isPlaying
-                          ? PhosphorIconsFill.pauseCircle
-                          : PhosphorIconsFill.playCircle,
-                      color: Colors.white.withAlpha(204),
-                      size: 50,
+                  // Velo oscuro tras el icono: legible sobre videos claros.
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      color: Color(0x66000000),
+                      shape: BoxShape.circle,
                     ),
-                    onPressed: () {
-                      setState(() {
+                    child: IconButton(
+                      key: const Key('diary-video-toggle'),
+                      tooltip: _videoController!.value.isPlaying
+                          ? 'Pausar video'
+                          : 'Reproducir video',
+                      icon: Icon(
                         _videoController!.value.isPlaying
-                            ? _videoController!.pause()
-                            : _videoController!.play();
-                      });
-                    },
+                            ? PhosphorIconsFill.pauseCircle
+                            : PhosphorIconsFill.playCircle,
+                        color: Colors.white,
+                        size: 50,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _videoController!.value.isPlaying
+                              ? _videoController!.pause()
+                              : _videoController!.play();
+                        });
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -688,7 +795,13 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
         } else {
           mediaWidget = const SizedBox(
             height: 200,
-            child: ShimmerEffect(child: ShimmerBox(width: double.infinity, height: 200, borderRadius: 16)),
+            child: ShimmerEffect(
+              child: ShimmerBox(
+                width: double.infinity,
+                height: 200,
+                borderRadius: 16,
+              ),
+            ),
           );
         }
       } else {
@@ -702,6 +815,21 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
               PageRouteBuilder<void>(
                 opaque: false,
                 barrierColor: Colors.black87,
+                // La foto crece a pantalla completa como elemento compartido
+                // (Hero); con reducir movimiento solo hay un fundido corto.
+                transitionDuration: AppMotion.reduced(context)
+                    ? AppMotion.reducedFade
+                    : AppMotion.shared,
+                reverseTransitionDuration: AppMotion.reduced(context)
+                    ? AppMotion.reducedFade
+                    : AppMotion.shared,
+                transitionsBuilder: (_, animation, _, child) => FadeTransition(
+                  opacity: CurvedAnimation(
+                    parent: animation,
+                    curve: Curves.easeOut,
+                  ),
+                  child: child,
+                ),
                 pageBuilder: (_, _, _) => Scaffold(
                   backgroundColor: Colors.transparent,
                   appBar: AppBar(
@@ -866,7 +994,9 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.secondaryContainer.withAlpha(100),
+                        color: theme.colorScheme.secondaryContainer.withAlpha(
+                          100,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -874,7 +1004,9 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.secondary,
+                          color: theme.brightness == Brightness.dark
+                              ? theme.colorScheme.secondary
+                              : AppTheme.alertCoralTextLight,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -1053,7 +1185,9 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    contentType?.startsWith('video/') == true ? 'VIDEO' : 'FOTO',
+                    contentType?.startsWith('video/') == true
+                        ? 'VIDEO'
+                        : 'FOTO',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -1134,8 +1268,17 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
 
 class _CreatePostSheet extends StatefulWidget {
   final VoidCallback onPostCreated;
+  final Future<void> Function(
+    String content,
+    String authorName,
+    String avatarUrl,
+  )
+  onOptimisticPost;
 
-  const _CreatePostSheet({required this.onPostCreated});
+  const _CreatePostSheet({
+    required this.onPostCreated,
+    required this.onOptimisticPost,
+  });
 
   @override
   State<_CreatePostSheet> createState() => _CreatePostSheetState();
@@ -1189,6 +1332,18 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
   void _submitPost() async {
     final content = _contentController.text.trim();
     if (content.isEmpty && _selectedMedia == null) return;
+
+    // Solo texto: optimista (se cierra al instante, se revierte si falla).
+    // Con foto/video se espera la subida: no hay forma segura de adelantarla.
+    if (_selectedMedia == null && !DemoMode.instance.active) {
+      final author = authService.currentUser?.displayName ?? 'Usuario';
+      final avatar =
+          'https://ui-avatars.com/api/?name=${Uri.encodeComponent(author)}&background=random';
+      HapticFeedback.mediumImpact();
+      Navigator.pop(context);
+      unawaited(widget.onOptimisticPost(content, author, avatar));
+      return;
+    }
 
     setState(() => _isSubmitting = true);
 
@@ -1309,140 +1464,150 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
               24,
         ),
         child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Nuevo Recuerdo',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _contentController,
-            decoration: InputDecoration(
-              hintText: '¿Qué quieres recordar hoy?',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            maxLines: 4,
-            keyboardType: TextInputType.multiline,
-            enableSuggestions: true,
-          ),
-          const SizedBox(height: 16),
-          if (_selectedMedia != null) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.outlineLight.withAlpha(120),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(PhosphorIconsRegular.paperclip),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _selectedMedia!.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(PhosphorIconsRegular.x),
-                    onPressed: () => setState(() => _selectedMedia = null),
-                  ),
-                ],
-              ),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Nuevo Recuerdo',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
-          ],
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              IconButton(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: Icon(
-                  PhosphorIconsRegular.camera,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.primary,
+            TextField(
+              controller: _contentController,
+              decoration: InputDecoration(
+                hintText: '¿Qué quieres recordar hoy?',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                onPressed: _isSubmitting
-                    ? null
-                    : () => _pickMedia(ImageSource.camera, isVideo: false),
-                tooltip: 'Tomar Foto',
               ),
-              IconButton(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: Icon(
-                  PhosphorIconsRegular.videoCamera,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                onPressed: _isSubmitting
-                    ? null
-                    : () => _pickMedia(ImageSource.camera, isVideo: true),
-                tooltip: 'Grabar Video',
-              ),
-              IconButton(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: Icon(
-                  PhosphorIconsRegular.image,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                onPressed: _isSubmitting
-                    ? null
-                    : () => _pickMedia(ImageSource.gallery, isVideo: false),
-                tooltip: 'Subir Foto de Galería',
-              ),
-              IconButton(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                icon: Icon(
-                  PhosphorIconsRegular.filmSlate,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                onPressed: _isSubmitting
-                    ? null
-                    : () => _pickMedia(ImageSource.gallery, isVideo: true),
-                tooltip: 'Subir Video de Galería',
-              ),
-            ],
-          ),
-          AppSpacing.v24,
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(double.infinity, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: AppRadius.br16,
-              ),
+              maxLines: 4,
+              keyboardType: TextInputType.multiline,
+              enableSuggestions: true,
             ),
-            onPressed: _isSubmitting ? null : _submitPost,
-            child: _isSubmitting
-                ? const SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
+            const SizedBox(height: 16),
+            if (_selectedMedia != null) ...[
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppTheme.outlineLight.withAlpha(120),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(PhosphorIconsRegular.paperclip),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _selectedMedia!.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  )
-                : const Text(
-                    'Publicar',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                    IconButton(
+                      icon: const Icon(PhosphorIconsRegular.x),
+                      onPressed: () => setState(() => _selectedMedia = null),
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                IconButton(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
                   ),
-          ),
-        ],
+                  icon: Icon(
+                    PhosphorIconsRegular.camera,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => _pickMedia(ImageSource.camera, isVideo: false),
+                  tooltip: 'Tomar Foto',
+                ),
+                IconButton(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  icon: Icon(
+                    PhosphorIconsRegular.videoCamera,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => _pickMedia(ImageSource.camera, isVideo: true),
+                  tooltip: 'Grabar Video',
+                ),
+                IconButton(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  icon: Icon(
+                    PhosphorIconsRegular.image,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => _pickMedia(ImageSource.gallery, isVideo: false),
+                  tooltip: 'Subir Foto de Galería',
+                ),
+                IconButton(
+                  constraints: const BoxConstraints(
+                    minWidth: 48,
+                    minHeight: 48,
+                  ),
+                  icon: Icon(
+                    PhosphorIconsRegular.filmSlate,
+                    size: 20,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  onPressed: _isSubmitting
+                      ? null
+                      : () => _pickMedia(ImageSource.gallery, isVideo: true),
+                  tooltip: 'Subir Video de Galería',
+                ),
+              ],
+            ),
+            AppSpacing.v24,
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.s16),
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Colors.white,
+                minimumSize: const Size(double.infinity, 48),
+                shape: RoundedRectangleBorder(borderRadius: AppRadius.br16),
+              ),
+              onPressed: _isSubmitting ? null : _submitPost,
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text(
+                      'Publicar',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

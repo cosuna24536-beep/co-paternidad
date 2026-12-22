@@ -164,7 +164,7 @@ void main() {
       final s = src('expenses_screen.dart');
       expect(s, contains("'Gasto guardado en el demo.'"));
       expect(s, contains("'Gasto cancelado en el demo.'"));
-      expect(s, contains("'Gasto guardado. Se envía en 5 segundos.'"));
+      expect(s, contains("'Gasto pendiente de envío. Se envía en 5 segundos.'"));
       expect(s, contains("'Envío cancelado. Quedó como borrador.'"));
     });
 

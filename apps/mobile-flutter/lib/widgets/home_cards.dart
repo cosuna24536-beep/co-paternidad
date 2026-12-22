@@ -282,7 +282,7 @@ class HomePriorityCard extends StatelessWidget {
                                         fontSize: AppTypography.caption12,
                                         fontWeight: FontWeight.w700,
                                         color: isDark ? palette.primary : palette.primaryDeep,
-                                      ),
+                                      ).tabular,
                                     ),
                                   ),
                                 ],
@@ -856,19 +856,19 @@ class HomeBalanceCard extends StatelessWidget {
 
     if (isEven) {
       statusLabel = 'Cuentas al corriente';
-      amountText = fmtMoney(0, 0);
+      amountText = fmtMxn(0);
       badgeBg = palette.primarySoft;
       badgeFg = palette.primary;
       badgeIcon = PhosphorIconsRegular.checkCircle;
     } else if (inMyFavor) {
       statusLabel = 'Saldo a tu favor';
-      amountText = fmtMoney(net.abs(), 0);
+      amountText = fmtMxn(net.abs());
       badgeBg = palette.primarySoft;
       badgeFg = palette.primary;
       badgeIcon = PhosphorIconsRegular.arrowDownLeft;
     } else {
       statusLabel = 'Pendiente por liquidar';
-      amountText = fmtMoney(net.abs(), 0);
+      amountText = fmtMxn(net.abs());
       badgeBg = palette.coralSoft;
       badgeFg = palette.coral;
       badgeIcon = PhosphorIconsRegular.arrowUpRight;
@@ -932,7 +932,7 @@ class HomeBalanceCard extends StatelessWidget {
                       children: [
                         Text(
                           amountText,
-                          style: AppTypography.display(
+                          style: AppTypography.amount(
                             fontSize: AppTypography.title22,
                             fontWeight: FontWeight.w700,
                             color: badgeFg,
@@ -1005,8 +1005,8 @@ class HomeBalanceCard extends StatelessWidget {
                             ),
                             AppSpacing.v4,
                             Text(
-                              fmtMoney(theyOwe, 0),
-                              style: AppTypography.sans(
+                              fmtMxn(theyOwe),
+                              style: AppTypography.amount(
                                 fontSize: AppTypography.body16,
                                 fontWeight: FontWeight.w700,
                                 color: palette.primary,
@@ -1044,8 +1044,8 @@ class HomeBalanceCard extends StatelessWidget {
                             ),
                             AppSpacing.v4,
                             Text(
-                              fmtMoney(iOwe, 0),
-                              style: AppTypography.sans(
+                              fmtMxn(iOwe),
+                              style: AppTypography.amount(
                                 fontSize: AppTypography.body16,
                                 fontWeight: FontWeight.w700,
                                 color: iOwe > 0

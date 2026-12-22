@@ -200,6 +200,10 @@ class ProgressRing extends StatelessWidget {
   final Color color;
   final Color trackColor;
 
+  /// Reemplaza el texto central (p. ej. un ticker). [label] sigue siendo la
+  /// etiqueta semantica.
+  final Widget? labelWidget;
+
   const ProgressRing({
     super.key,
     required this.value,
@@ -207,6 +211,7 @@ class ProgressRing extends StatelessWidget {
     required this.color,
     required this.trackColor,
     this.size = 48,
+    this.labelWidget,
   });
 
   @override
@@ -231,14 +236,15 @@ class ProgressRing extends StatelessWidget {
                 backgroundColor: trackColor,
               ),
             ),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: size * 0.28,
-                fontWeight: FontWeight.w700,
-                color: color,
-              ),
-            ),
+            labelWidget ??
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: size * 0.28,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                  ),
+                ),
           ],
         ),
       ),

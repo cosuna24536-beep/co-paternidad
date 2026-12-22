@@ -43,7 +43,7 @@ void main() {
         myUserId: 'u_me',
         members: members,
       ),
-      'Co-padre',
+      'Otro progenitor',
     );
     expect(
       otherParentFirstName(myUserId: 'u_me', members: members),

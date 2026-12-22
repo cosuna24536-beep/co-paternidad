@@ -14,6 +14,8 @@ import 'main_screen.dart';
 import 'onboarding_screen.dart';
 import 'register_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_notice.dart';
+import '../widgets/blur_touch.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -38,6 +40,22 @@ class _LoginScreenState extends State<LoginScreen> {
   Timer? _challengePollTimer;
 
   bool get _showGoogleButton => authService.isGoogleSignInSupported;
+
+  // Validar al salir del campo: solo tras haberlo visitado y dejado.
+  late final BlurTouch _emailTouch = BlurTouch(_refresh);
+  late final BlurTouch _passwordTouch = BlurTouch(_refresh);
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
+  String? get _emailFieldError => _emailController.text.trim().isEmpty
+      ? 'Falta el correo. Escríbelo para entrar.'
+      : null;
+
+  String? get _passwordFieldError => _passwordController.text.isEmpty
+      ? 'Falta la contraseña. Escríbela para entrar.'
+      : null;
 
   @override
   void initState() {
@@ -259,11 +277,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await authService.sendPasswordReset(email);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Te enviamos instrucciones de recuperación.'),
-          ),
-        );
+        showAppToast(context, 'Te enviamos instrucciones de recuperación.');
       }
     } catch (e) {
       if (mounted) {
@@ -331,6 +345,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
+    _emailTouch.dispose();
+    _passwordTouch.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -404,7 +420,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: AppTypography.sans(
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                        color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                       ),
                     ),
                     const SizedBox(height: 24),
@@ -523,7 +539,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: AppTypography.sans(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+            color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
           ),
         ),
         const SizedBox(height: 8),
@@ -572,12 +588,16 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 16),
         TextField(
           controller: _emailController,
+          focusNode: _emailTouch.focus,
+          onChanged: (_) {
+            if (_emailTouch.touched) setState(() {});
+          },
           keyboardType: TextInputType.emailAddress,
           textCapitalization: TextCapitalization.none,
           cursorColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
           style: AppTypography.sans(
             fontSize: 16,
-            color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+            color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
             fontWeight: FontWeight.w500,
           ),
           decoration: _inputDecoration(
@@ -585,18 +605,25 @@ class _LoginScreenState extends State<LoginScreen> {
             placeholder: 'nombre@correo.com',
             icon: PhosphorIconsRegular.at,
             isDark: isDark,
+          ).copyWith(
+            errorText: _emailTouch.errorFor(_emailFieldError),
+            errorMaxLines: 3,
           ),
         ),
         const SizedBox(height: 12),
         TextField(
           controller: _passwordController,
+          focusNode: _passwordTouch.focus,
+          onChanged: (_) {
+            if (_passwordTouch.touched) setState(() {});
+          },
           obscureText: _obscurePassword,
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _handleLogin(),
           cursorColor: isDark ? AppTheme.primaryDark : AppTheme.primaryLight,
           style: AppTypography.sans(
             fontSize: 16,
-            color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+            color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
             fontWeight: FontWeight.w500,
           ),
           decoration: _inputDecoration(
@@ -605,6 +632,8 @@ class _LoginScreenState extends State<LoginScreen> {
             icon: PhosphorIconsRegular.lock,
             isDark: isDark,
           ).copyWith(
+            errorText: _passwordTouch.errorFor(_passwordFieldError),
+            errorMaxLines: 3,
             suffixIcon: IconButton(
               tooltip: _obscurePassword ? 'Mostrar contraseña' : 'Ocultar contraseña',
               icon: Icon(
@@ -865,7 +894,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: AppTypography.sans(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                      color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
                     ),
                   ),
                 ],
@@ -904,7 +933,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: AppTypography.sans(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+            color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
           ),
         ),
         const SizedBox(height: 8),
@@ -994,7 +1023,7 @@ class _LoginScreenState extends State<LoginScreen> {
               style: AppTypography.sans(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: isDark ? Colors.white : AppTheme.onSurfaceLight,
+                color: isDark ? AppTheme.onSurfaceDark : AppTheme.onSurfaceLight,
               ),
             ),
           ),

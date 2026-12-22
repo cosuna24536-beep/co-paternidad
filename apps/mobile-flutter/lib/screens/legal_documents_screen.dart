@@ -9,6 +9,9 @@ import '../services/family_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/shimmer_loader.dart';
+import '../widgets/option_choice.dart';
+import '../models/expediente_completeness.dart';
+import '../widgets/expediente_completeness_card.dart';
 
 class LegalDocumentsScreen extends StatefulWidget {
   const LegalDocumentsScreen({super.key});
@@ -80,12 +83,12 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
     }
   }
 
-  Future<void> _showAddDialog() async {
+  Future<void> _showAddDialog({String? presetType, String? presetChildId}) async {
     final titleCtrl = TextEditingController();
     final descCtrl = TextEditingController();
     final dateCtrl = TextEditingController();
-    String docType = 'acta_nacimiento';
-    String? selectedChildId;
+    String docType = presetType ?? 'acta_nacimiento';
+    String? selectedChildId = presetChildId;
     FamilyAttachment? attachment;
 
     try {
@@ -98,35 +101,17 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                DropdownButtonFormField<String>(
-                  initialValue: docType,
-                  decoration: const InputDecoration(
-                    labelText: 'Tipo de registro',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'acta_nacimiento',
-                      child: Text('Acta de Nacimiento'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'pasaporte',
-                      child: Text('Pasaporte / Visa'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'seguro',
-                      child: Text('Póliza de Seguro'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'convenio',
-                      child: Text('Convenio Legal'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'otro',
-                      child: Text('Otro registro'),
-                    ),
+                OptionChoice<String>(
+                  label: 'Tipo de registro',
+                  value: docType,
+                  options: const [
+                    OptionChoiceItem('acta_nacimiento', 'Acta de Nacimiento'),
+                    OptionChoiceItem('pasaporte', 'Pasaporte / Visa'),
+                    OptionChoiceItem('seguro', 'Póliza de Seguro'),
+                    OptionChoiceItem('convenio', 'Convenio Legal'),
+                    OptionChoiceItem('otro', 'Otro registro'),
                   ],
-                  onChanged: (v) => setS(() => docType = v!),
+                  onChanged: (v) => setS(() => docType = v),
                 ),
                 const SizedBox(height: 12),
                 if (_children.isNotEmpty) ...[
@@ -322,11 +307,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
         ),
       ),
       body: _isLoading
-          ? ListView.builder(
-              padding: const EdgeInsets.all(AppSpacing.s16),
-              itemCount: 4,
-              itemBuilder: (_, _) => const ShimmerListCard(),
-            )
+          ? const ShimmerList(count: 4)
           : _documents.isEmpty
           ? Center(
               child: SingleChildScrollView(
@@ -354,9 +335,21 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                 16,
                 bottomInset > 0 ? bottomInset + 80 : 80,
               ),
-              itemCount: _documents.length,
+              itemCount: _documents.length + 1,
               itemBuilder: (_, i) {
-                final doc = _documents[i] as Map<String, dynamic>;
+                if (i == 0) {
+                  return ExpedienteCompletenessCard(
+                    items: expedienteCompleteness(
+                      children: _children,
+                      documents: _documents,
+                    ),
+                    onAdd: (child, doc) => _showAddDialog(
+                      presetType: doc.type,
+                      presetChildId: doc.perChild ? child.childId : null,
+                    ),
+                  );
+                }
+                final doc = _documents[i - 1] as Map<String, dynamic>;
                 final type = doc['doc_type'] as String? ?? 'otro';
                 final (icon, color) = _docTypeVisual(type, isDark);
 
@@ -416,7 +409,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                                 'Vence: ${_formatDate(doc['expiry_date'])}',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: isDark ? AppTheme.tertiaryDark : AppTheme.tertiaryLight,
+                                  color: isDark ? AppTheme.tertiaryDark : AppTheme.warningTextLight,
                                 ),
                               ),
                             ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'app_motion.dart';
+import 'micro_motion.dart';
 import 'touchable_scale.dart';
 
 class FirstStep {
@@ -18,6 +19,56 @@ class FirstStep {
     required this.onTap,
     this.badge,
   });
+}
+
+/// Marca de un paso: circulo vacio; al completarse se rellena y la palomita se
+/// dibuja. Si ya llega completo al montar, se muestra sin animar.
+class _StepMark extends StatefulWidget {
+  final bool done;
+  final Color primary;
+  final Color idle;
+  final Color onPrimary;
+  const _StepMark({
+    required this.done,
+    required this.primary,
+    required this.idle,
+    required this.onPrimary,
+  });
+
+  @override
+  State<_StepMark> createState() => _StepMarkState();
+}
+
+class _StepMarkState extends State<_StepMark> {
+  late final bool _startedDone = widget.done;
+
+  @override
+  Widget build(BuildContext context) {
+    final off = AppMotion.reduced(context);
+    return AnimatedContainer(
+      duration: off ? Duration.zero : const Duration(milliseconds: 220),
+      width: 22,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: widget.done ? widget.primary : Colors.transparent,
+        border: Border.all(
+          color: widget.done ? widget.primary : widget.idle,
+          width: 1.5,
+        ),
+      ),
+      child: widget.done
+          ? DrawnCheck(
+              key: const ValueKey('step_check'),
+              color: widget.onPrimary,
+              size: 14,
+              strokeWidth: 2,
+              animate: !_startedDone,
+            )
+          : null,
+    );
+  }
 }
 
 /// Checklist "N de M" de primeros pasos con anillo de progreso.
@@ -129,6 +180,16 @@ class FirstStepsCard extends StatelessWidget {
                 label: '$doneCount/${steps.length}',
                 color: primary,
                 trackColor: primary.withValues(alpha: 0.18),
+                labelWidget: VerticalTickerText(
+                  '$doneCount/${steps.length}',
+                  alignment: Alignment.center,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 48 * 0.28,
+                    fontWeight: FontWeight.w700,
+                    color: primary,
+                  ),
+                ),
               ),
               AppSpacing.h12,
               Expanded(
@@ -153,6 +214,14 @@ class FirstStepsCard extends StatelessWidget {
               ),
             ],
           ),
+          AppSpacing.v12,
+          SpringProgressBar(
+            key: const ValueKey('first_steps_bar'),
+            value: doneCount / steps.length,
+            color: primary,
+            trackColor: primary.withValues(alpha: 0.18),
+            height: 6,
+          ),
           AppSpacing.v8,
           for (final s in steps)
             TouchableScale(
@@ -162,18 +231,11 @@ class FirstStepsCard extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 44),
                 child: Row(
                   children: [
-                    AnimatedSwitcher(
-                      duration: AppMotion.reduced(context)
-                          ? Duration.zero
-                          : const Duration(milliseconds: 260),
-                      child: Icon(
-                        s.done
-                            ? PhosphorIconsRegular.checkCircle
-                            : PhosphorIconsRegular.circle,
-                        key: ValueKey(s.done),
-                        size: 22,
-                        color: s.done ? primary : palette.onSurfaceVariant,
-                      ),
+                    _StepMark(
+                      done: s.done,
+                      primary: primary,
+                      idle: palette.onSurfaceVariant,
+                      onPrimary: theme.colorScheme.onPrimary,
                     ),
                     AppSpacing.h12,
                     Expanded(
@@ -236,9 +298,7 @@ class FirstStepsCard extends StatelessWidget {
             AppSpacing.v4,
             Center(
               child: TextButton(
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(48, 44),
-                ),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
                 onPressed: onDismiss,
                 child: Text(
                   'Recordarme después',

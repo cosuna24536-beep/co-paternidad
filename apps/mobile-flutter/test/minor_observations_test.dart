@@ -21,8 +21,21 @@ void main() {
         .widgetList<InputDecorator>(find.byType(InputDecorator))
         .map((w) => w.decoration)
         .where((d) => d.labelText != null);
-    expect(decorators.length, 3);
+    expect(decorators.length, 1); // registro progresivo: paso 1 = correo
     for (final d in decorators) {
+      expect(d.floatingLabelBehavior, FloatingLabelBehavior.always,
+          reason: d.labelText);
+    }
+    await t.enterText(find.byType(TextField).first, 'ana@correo.com');
+    await t.tap(find.text('Continuar'));
+    await t.pumpAndSettle();
+    final step2 = t
+        .widgetList<InputDecorator>(find.byType(InputDecorator))
+        .map((w) => w.decoration)
+        .where((d) => d.labelText != null)
+        .toList();
+    expect(step2.length, 2);
+    for (final d in step2) {
       expect(d.floatingLabelBehavior, FloatingLabelBehavior.always,
           reason: d.labelText);
     }
@@ -66,7 +79,7 @@ void main() {
         ),
       ),
     );
-    await t.pump(const Duration(milliseconds: 400));
+    await t.pumpAndSettle();
     final box = find.descendant(
       of: find.byType(ChildFilterBar),
       matching: find.byType(Container),

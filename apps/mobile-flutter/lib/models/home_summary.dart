@@ -231,7 +231,7 @@ String resolveParentName({
   required String? userId,
   required String? myUserId,
   required List<Map<String, dynamic>> members,
-  String fallback = 'Co-padre',
+  String fallback = 'Otro progenitor',
 }) {
   if (userId != null && userId.isNotEmpty && userId == myUserId) return 'Tú';
   for (final m in members) {
@@ -393,7 +393,7 @@ List<HomeAttentionItem> buildAttentionItems({
     final other = isMine
         ? (otherParentName != null && otherParentName.isNotEmpty
               ? otherParentName
-              : 'Co-padre')
+              : 'Otro progenitor')
         : nameOf(requesterId);
     final swapId = (swap['id'] ?? out.length).toString();
     out.add(
@@ -424,9 +424,9 @@ List<HomeAttentionItem> buildAttentionItems({
     if (id.isNotEmpty) seenExpenseIds.add(id);
     final desc = (raw['description'] ?? 'Gasto compartido').toString();
     final amount = expenseAmount(raw);
-    final amountStr = fmtMoney(amount, amount % 1 == 0 ? 0 : 2);
+    final amountStr = fmtMxn(amount);
     final share = expenseOtherShare(raw);
-    final shareStr = fmtMoney(share, share % 1 == 0 ? 0 : 2);
+    final shareStr = fmtMxn(share);
 
     out.add(
       HomeAttentionItem(
@@ -479,7 +479,7 @@ List<HomeAttentionItem> buildAttentionItems({
         actionLabel: hasSettle ? 'Liquidar mi parte' : 'Ver detalle',
         meta: amount == null
             ? null
-            : fmtMoney(amount, amount % 1 == 0 ? 0 : 2),
+            : fmtMxn(amount),
         alert: a,
         expense: a.expense,
       ),
@@ -505,7 +505,7 @@ List<HomeAttentionItem> buildAttentionItems({
         actionLabel: attach ? 'Adjuntar comprobante' : 'Solicitar comprobante',
         meta: amount == null
             ? null
-            : fmtMoney(amount, amount % 1 == 0 ? 0 : 2),
+            : fmtMxn(amount),
         alert: a,
         expense: a.expense,
       ),
@@ -516,7 +516,7 @@ List<HomeAttentionItem> buildAttentionItems({
   if (unread != null && unread.count > 0) {
     final sender = (unread.senderName ?? '').trim();
     final firstSender = sender.isEmpty
-        ? 'Co-padre'
+        ? 'Otro progenitor'
         : sender.split(RegExp(r'\s+')).first;
     out.add(
       HomeAttentionItem(

@@ -251,6 +251,8 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
+        await t.tap(find.text('Plus IA'));
+        await t.pumpAndSettle();
 
         expect(find.text('\$119 MXN'), findsOneWidget);
         expect(find.text('\$69 MXN'), findsOneWidget);
@@ -359,6 +361,8 @@ void main() {
           ),
         ),
       );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Plus IA'));
       await t.pumpAndSettle();
 
       expect(find.text('\$129.00'), findsOneWidget);

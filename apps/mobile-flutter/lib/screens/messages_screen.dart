@@ -147,7 +147,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
               ),
             ),
             _isLoading
-                ? const ShimmerListCard()
+                ? const LoadingAnnouncement(child: ShimmerListCard())
                 : familyService.failedFetches.contains('chat') && _familyMessages.isEmpty
                 ? SizedBox(
                     height: 280,
