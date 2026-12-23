@@ -113,16 +113,9 @@ class _SchoolScreenState extends State<SchoolScreen> {
     if (ok) {
       await _loadItems();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              nextStatus == 'visto'
+        showAppToast(context, nextStatus == 'visto'
                   ? '✓ Acuse registrado: Has marcado el aviso como enterado(a).'
-                  : 'Estado restablecido a pendiente.',
-            ),
-            duration: const Duration(seconds: 2),
-          ),
-        );
+                  : 'Estado restablecido a pendiente.', duration: const Duration(seconds: 2));
       }
     }
   }
@@ -206,15 +199,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
         await familyService.updateSchoolStatus(_selectedChildId!, item['id'] as String, 'pagado');
         await _loadItems();
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: Theme.of(context).colorScheme.secondary,
-              content: const Text(
-                '✓ Gasto escolar dividido y registrado en Finanzas familiares.',
-              ),
-              duration: const Duration(seconds: 3),
-            ),
-          );
+          showAppToast(context, '✓ Gasto escolar dividido y registrado en Finanzas familiares.', duration: const Duration(seconds: 3));
         }
       } else if (mounted) {
         showAppToast(context, 'No se pudo registrar el gasto escolar.', duration: const Duration(seconds: 5));
@@ -465,12 +450,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
             onPressed: () async {
               await _loadItems();
               if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Avisos escolares actualizados.'),
-                    duration: Duration(seconds: 1),
-                  ),
-                );
+                showAppToast(context, 'Avisos escolares actualizados.', duration: Duration(seconds: 1));
               }
             },
           ),
@@ -494,7 +474,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 },
               ),
             ),
-          IconButton(
+          IconButton(tooltip: 'Centro de actividad', 
             icon: Icon(
               PhosphorIconsRegular.bell,
               color: theme.colorScheme.onSurfaceVariant,
@@ -599,7 +579,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                 ],
                               ),
                             ),
-                            IconButton(
+                            IconButton(tooltip: 'Eliminar registro escolar', 
                               icon: Icon(
                                 PhosphorIconsRegular.trash,
                                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -645,14 +625,8 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     .toString(),
                               );
                               if (!result.success && context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      result.errorMessage ??
-                                          'No se pudo abrir el adjunto.',
-                                    ),
-                                  ),
-                                );
+                                showAppToast(context, result.errorMessage ??
+                                          'No se pudo abrir el adjunto.');
                               }
                             },
                             child: Container(
@@ -830,6 +804,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
             ),
       floatingActionButton: FloatingActionButton(
         heroTag: null,
+        tooltip: 'Agregar registro escolar',
         onPressed: _showAddDialog,
         child: const Icon(PhosphorIconsRegular.plus),
       ),

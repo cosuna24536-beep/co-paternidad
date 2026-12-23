@@ -327,6 +327,7 @@ enum HomeAttentionKind {
   custodyProposal,
   custodySwap,
   expenseToApprove,
+  expensePastDue,
   expenseOverdue,
   missingReceipt,
   swapTomorrow,
@@ -345,6 +346,10 @@ class HomeAttentionItem {
   final String subtitle;
   final String actionLabel;
   final String? meta;
+
+  /// Cuando ocurre o ocurrio ("Mañana", "Venció el 05/12"). Solo si hay un
+  /// dato real detras; nunca se inventa.
+  final String? whenLabel;
   final Map<String, dynamic>? swap;
   final FamilyAlert? alert;
   final Map<dynamic, dynamic>? expense;
@@ -358,10 +363,35 @@ class HomeAttentionItem {
     required this.subtitle,
     required this.actionLabel,
     this.meta,
+    this.whenLabel,
     this.swap,
     this.alert,
     this.expense,
   });
+}
+
+/// Orden de urgencia real: intercambio proximo, gasto vencido, acuerdo por
+/// confirmar, y al final lo demas informativo.
+int attentionRank(HomeAttentionKind kind) => switch (kind) {
+  HomeAttentionKind.swapTomorrow => 0,
+  HomeAttentionKind.expensePastDue => 1,
+  HomeAttentionKind.custodyProposal => 2,
+  HomeAttentionKind.custodySwap => 3,
+  HomeAttentionKind.expenseToApprove => 4,
+  HomeAttentionKind.expenseOverdue => 5,
+  HomeAttentionKind.missingReceipt => 6,
+  HomeAttentionKind.unreadMessages => 7,
+};
+
+String _dmy(DateTime d) =>
+    '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
+
+String? _dateLabel(dynamic raw, String prefix) {
+  if (raw == null) return null;
+  final s = raw.toString();
+  if (s.length < 10) return null;
+  final d = DateTime.tryParse(s.substring(0, 10));
+  return d == null ? null : '$prefix ${_dmy(d)}';
 }
 
 String _expenseIdOf(Map<dynamic, dynamic>? e) =>
@@ -381,6 +411,56 @@ List<HomeAttentionItem> buildAttentionItems({
 }) {
   final out = <HomeAttentionItem>[];
   final seenExpenseIds = <String>{};
+
+  // 0a. Acuerdo de custodia por confirmar (propuesta pendiente).
+  if (arrangement != null && arrangement['status']?.toString() == 'pending') {
+    final proposedBy = arrangement['proposed_by_user_id']?.toString();
+    final mine = proposedBy != null && proposedBy == myUserId;
+    out.add(
+      HomeAttentionItem(
+        id: 'arrangement_pending',
+        kind: HomeAttentionKind.custodyProposal,
+        urgency: HomeAttentionUrgency.high,
+        badgeLabel: 'Acuerdo por confirmar',
+        title: mine
+            ? 'Esperando confirmación del acuerdo de custodia'
+            : 'Hay una propuesta de custodia por confirmar',
+        subtitle: mine
+            ? 'Tu propuesta sigue pendiente de respuesta.'
+            : 'Revísala y confirma o ajusta el acuerdo.',
+        actionLabel: mine ? 'Ver propuesta' : 'Revisar acuerdo',
+        whenLabel: _dateLabel(
+          arrangement['created_at'] ?? arrangement['proposed_at'],
+          'Propuesto el',
+        ),
+      ),
+    );
+  }
+
+  // 0b. Gastos vencidos por fecha limite (pendientes, no privados).
+  for (final raw in expenses) {
+    if (raw is! Map) continue;
+    if (!expenseCounts(raw) || expenseIsPrivate(raw)) continue;
+    if (!isExpenseOverdue(raw, now)) continue;
+    final id = _expenseIdOf(raw);
+    if (id.isNotEmpty && !seenExpenseIds.add(id)) continue;
+    final due = expenseDueDate(raw);
+    final desc = (raw['description'] ?? 'Gasto compartido').toString();
+    out.add(
+      HomeAttentionItem(
+        id: 'expense_pastdue_${id.isEmpty ? out.length : id}',
+        kind: HomeAttentionKind.expensePastDue,
+        urgency: HomeAttentionUrgency.high,
+        badgeLabel: 'Gasto vencido',
+        title: desc,
+        subtitle: 'Pasó su fecha límite y sigue pendiente.',
+        actionLabel: 'Ver gasto',
+        meta: fmtMxn(expenseAmount(raw)),
+        whenLabel: due == null ? null : 'Venció el ${_dmy(due)}',
+        expense: raw,
+      ),
+    );
+  }
 
   // 1. Solicitudes de cambio de turno activas (CustodySwapCard).
   for (final raw in swaps) {
@@ -407,6 +487,10 @@ List<HomeAttentionItem> buildAttentionItems({
             : '$other propone cambio de turno',
         subtitle: 'Revisa las fechas y responde a la solicitud.',
         actionLabel: 'Responder',
+        whenLabel: _dateLabel(
+          swap['proposed_date'] ?? swap['original_date'],
+          'Cambio para el',
+        ),
         swap: swap,
       ),
     );
@@ -421,7 +505,7 @@ List<HomeAttentionItem> buildAttentionItems({
     if (paidBy == null || paidBy == myUserId) continue;
 
     final id = _expenseIdOf(raw);
-    if (id.isNotEmpty) seenExpenseIds.add(id);
+    if (id.isNotEmpty && !seenExpenseIds.add(id)) continue;
     final desc = (raw['description'] ?? 'Gasto compartido').toString();
     final amount = expenseAmount(raw);
     final amountStr = fmtMxn(amount);
@@ -437,6 +521,7 @@ List<HomeAttentionItem> buildAttentionItems({
         title: desc,
         subtitle: '${nameOf(paidBy)} registró este gasto · Tu parte: $shareStr',
         actionLabel: 'Revisar gasto',
+        whenLabel: _dateLabel(raw['createdAt'] ?? raw['created_at'], 'Registrado el'),
         meta: amountStr,
         expense: raw,
       ),
@@ -455,6 +540,7 @@ List<HomeAttentionItem> buildAttentionItems({
         title: a.title,
         subtitle: a.message,
         actionLabel: 'Ver calendario',
+        whenLabel: 'Mañana',
         alert: a,
       ),
     );
@@ -532,5 +618,11 @@ List<HomeAttentionItem> buildAttentionItems({
     );
   }
 
-  return out;
+  // Orden estable por urgencia real (ver [attentionRank]).
+  final indexed = [for (var i = 0; i < out.length; i++) (i, out[i])];
+  indexed.sort((a, b) {
+    final c = attentionRank(a.$2.kind).compareTo(attentionRank(b.$2.kind));
+    return c != 0 ? c : a.$1.compareTo(b.$1);
+  });
+  return [for (final e in indexed) e.$2];
 }

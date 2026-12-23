@@ -1,6 +1,8 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import '../models/form_hints.dart';
+import '../widgets/disabled_reason.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -37,6 +39,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _refresh() {
     if (mounted) setState(() {});
   }
+
+  String? get _ctaHint => registerStepHint(
+    step: _step,
+    email: _emailController.text,
+    name: _nameController.text,
+    password: _passwordController.text,
+  );
 
   String? get _emailFieldError {
     final email = _emailController.text.trim();
@@ -169,6 +178,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
         });
       }
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController.addListener(_refresh);
+    _emailController.addListener(_refresh);
+    _passwordController.addListener(_refresh);
   }
 
   @override
@@ -444,7 +461,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       width: double.infinity,
                       height: 55,
                       child: ElevatedButton(
-                        onPressed: _isLoading
+                        onPressed: (_isLoading || _ctaHint != null)
                             ? null
                             : (_step == 0 ? _handleContinue : _handleRegister),
                         style: ElevatedButton.styleFrom(
@@ -481,6 +498,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ),
                       ),
                     ),
+                    DisabledReason(reason: _isLoading ? null : _ctaHint),
                     if (_step == 1)
                       TextButton.icon(
                         key: const Key('register-back'),

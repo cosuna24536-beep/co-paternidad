@@ -2,6 +2,8 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/family_service.dart';
+import '../services/notification_service.dart';
+import '../services/theme_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/app_notice.dart';
 import '../widgets/child_form_sheet.dart';
@@ -45,6 +47,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   List<Map<String, dynamic>> _children = [];
   List<Map<String, dynamic>> _members = [];
   bool _isLoadingFamilyData = false;
+  int? _splitPctA;
+  bool? _custodyReminder;
   bool _showSwitchFamilyInput = false;
 
   final _searchController = TextEditingController();
@@ -183,11 +187,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final results = await Future.wait([
         familyService.fetchChildren(),
         familyService.fetchMembers(),
+        familyService.fetchCustody(),
+        notificationService.isCustodyReminderEnabled().catchError((_) => true),
       ]);
       if (mounted) {
+        final raw = results[2] as Map<String, dynamic>?;
+        final custody = (raw?['arrangement'] as Map<String, dynamic>?) ?? raw;
+        final pct = custody?['expenseSplitPctA'] ?? custody?['expense_split_pct_a'];
         setState(() {
-          _children = results[0];
-          _members = results[1];
+          _children = results[0] as List<Map<String, dynamic>>;
+          _members = results[1] as List<Map<String, dynamic>>;
+          _splitPctA = pct is num ? pct.toInt() : null;
+          _custodyReminder = results[3] as bool;
           _isLoadingFamilyData = false;
         });
       }
@@ -228,7 +239,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ?.toString();
     final ageSubtitle = formatChildAgeFromRaw(rawBirthDate);
 
-    await showModalBottomSheet<void>(
+    await showModalBottomSheet<void>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       useSafeArea: true,
       builder: (ctx) {
@@ -763,6 +774,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       subscription: _subscription,
                       children: _children,
                       members: _members,
+                      splitPctA: _splitPctA,
+                      darkTheme: themeService.isDarkMode,
+                      custodyReminder: _custodyReminder,
                     ),
                     onInvite: _generateInvite,
                   ),
@@ -1159,7 +1173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _exportCertifiedReport() async {
-    showModalBottomSheet(
+    showModalBottomSheet(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
@@ -2002,7 +2016,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      IconButton(
+                      IconButton(tooltip: 'Cerrar', 
                         icon: const Icon(PhosphorIconsRegular.x, size: 20),
                         onPressed: () =>
                             setState(() => _showSwitchFamilyInput = false),

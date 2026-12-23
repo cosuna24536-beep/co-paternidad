@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../screens/activity_center_screen.dart';
+import 'app_notice.dart';
 
 void showFeatureSnackBar(
   BuildContext context, {
   String message = 'Funcion disponible proximamente.',
 }) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  showAppToast(context, message);
 }
 
 void openActivityCenter(BuildContext context) {

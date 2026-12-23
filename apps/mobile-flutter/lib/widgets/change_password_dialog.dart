@@ -97,6 +97,7 @@ class _ChangePasswordDialogState extends State<ChangePasswordDialog> {
       fillColor: isDark ? AppTheme.backgroundDark : AppTheme.backgroundLight,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       suffixIcon: IconButton(
+        tooltip: obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
         icon: Icon(
           obscure ? PhosphorIconsRegular.eyeSlash : PhosphorIconsRegular.eye,
           color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,

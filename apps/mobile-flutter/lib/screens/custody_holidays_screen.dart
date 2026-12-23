@@ -235,12 +235,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
         AppHaptics.success();
         await _loadHolidays();
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Período vacacional registrado con éxito'),
-            backgroundColor: AppTheme.secondaryDark,
-          ),
-        );
+        showAppToast(context, 'Período vacacional registrado con éxito');
       } catch (e) {
         AppHaptics.warning();
         if (!mounted) return;
@@ -408,7 +403,7 @@ class _CustodyHolidaysScreenState extends State<CustodyHolidaysScreen> {
                                   ],
                                 ),
                               ),
-                              IconButton(
+                              IconButton(tooltip: 'Eliminar festivo', 
                                 icon: Icon(PhosphorIconsRegular.trash, size: 20, color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight),
                                 onPressed: () => _deleteHoliday(item['id']),
                               ),

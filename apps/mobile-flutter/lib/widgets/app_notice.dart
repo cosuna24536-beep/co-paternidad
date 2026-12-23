@@ -65,6 +65,13 @@ void showAppToastVia(
       action: action,
       content: Semantics(liveRegion: true, child: Text(message)),
     ),
+    // Sale mas rapido de lo que entra; sin animacion con reducir movimiento.
+    snackBarAnimationStyle: AppMotion.reduced(messenger.context)
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: AppMotion.popIn,
+            reverseDuration: AppMotion.popOut,
+          ),
   );
 }
 

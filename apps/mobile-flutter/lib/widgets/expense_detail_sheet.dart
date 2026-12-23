@@ -86,21 +86,55 @@ class ExpenseSheetData {
 }
 
 /// Hoja inferior con el resumen del gasto. Cerrarla (fuera, asa, X o atras)
-/// devuelve null y no toca la lista.
+/// devuelve null y no toca la lista. El contenido "crece" desde la fila
+/// tocada (escala con origen en la fila) mientras la hoja sube; salida mas
+/// rapida que la entrada; sin animacion con "reducir movimiento". Es solo
+/// presentacion: no muestra ningun estado nuevo del gasto.
 Future<ExpenseSheetAction?> showExpenseDetailSheet(
   BuildContext context, {
   required ExpenseSheetData data,
 }) {
+  var originX = 0.0;
+  final box = context.findRenderObject();
+  if (box is RenderBox && box.hasSize) {
+    final center = box.localToGlobal(box.size.center(Offset.zero));
+    final width = MediaQuery.sizeOf(context).width;
+    if (width > 0) originX = ((center.dx / width) * 2 - 1).clamp(-1.0, 1.0);
+  }
   return showModalBottomSheet<ExpenseSheetAction>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     useSafeArea: true,
-    sheetAnimationStyle: AppMotion.reduced(context)
-        ? AnimationStyle.noAnimation
-        : null,
-    builder: (_) => ExpenseDetailSheetBody(data: data),
+    sheetAnimationStyle: AppMotion.sheetStyle(context),
+    builder: (_) => GrowFromRow(
+      originX: originX,
+      child: ExpenseDetailSheetBody(data: data),
+    ),
   );
+}
+
+/// Escala el contenido de una hoja desde un origen sobre ella (la fila que
+/// la abrio) siguiendo la animacion de la ruta. No cambia el layout final.
+class GrowFromRow extends StatelessWidget {
+  final double originX;
+  final Widget child;
+  const GrowFromRow({super.key, required this.originX, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final anim = ModalRoute.of(context)?.animation;
+    if (anim == null || AppMotion.reduced(context)) return child;
+    return AnimatedBuilder(
+      animation: anim,
+      child: child,
+      builder: (context, c) => Transform.scale(
+        scale: 0.94 + 0.06 * Curves.easeOutCubic.transform(anim.value),
+        alignment: Alignment(originX, -1.6),
+        child: c,
+      ),
+    );
+  }
 }
 
 class ExpenseDetailSheetBody extends StatelessWidget {

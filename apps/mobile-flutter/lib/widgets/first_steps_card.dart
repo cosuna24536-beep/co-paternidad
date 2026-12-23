@@ -96,9 +96,20 @@ class FirstStepsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final doneCount = steps.where((s) => s.done).length;
     final allDone = steps.isNotEmpty && doneCount >= steps.length;
+    // Al completar el ultimo paso la tarjeta cambia de forma o se retira con
+    // animacion (altura colapsa, salida mas rapida), sin saltos de layout.
     if (allDone && !showCompletionCard) {
-      return const SizedBox.shrink();
+      return const AnimatedPresence(child: null);
     }
+    return AnimatedPresence(
+      child: KeyedSubtree(
+        key: ValueKey(allDone ? 'steps-complete' : 'steps-list'),
+        child: _card(context, doneCount, allDone),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, int doneCount, bool allDone) {
 
     final theme = Theme.of(context);
     final palette = AppTheme.of(context);
@@ -290,7 +301,11 @@ class FirstStepsCard extends StatelessWidget {
               height: 48,
               child: ElevatedButton(
                 onPressed: next.onTap,
-                child: Text(next.label),
+                child: AnimatedSwitcher(
+                  duration: AppMotion.durationOf(context, AppMotion.popIn),
+                  reverseDuration: AppMotion.durationOf(context, AppMotion.popOut),
+                  child: Text(next.label, key: ValueKey(next.label)),
+                ),
               ),
             ),
           ),

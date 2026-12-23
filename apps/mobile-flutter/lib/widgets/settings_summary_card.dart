@@ -90,6 +90,27 @@ class SettingsSummaryCard extends StatelessWidget {
             'Miembros',
             '${summary.memberCount}',
           ),
+          if (summary.splitLabel != null)
+            _line(
+              context,
+              PhosphorIconsRegular.chartPieSlice,
+              'Reparto de gastos',
+              summary.splitLabel!,
+            ),
+          if (summary.themeLabel != null)
+            _line(
+              context,
+              PhosphorIconsRegular.moon,
+              'Tema',
+              summary.themeLabel!,
+            ),
+          if (summary.remindersLabel != null)
+            _line(
+              context,
+              PhosphorIconsRegular.bell,
+              'Recordatorios de custodia',
+              summary.remindersLabel!,
+            ),
           if (summary.invitePending) ...[
             AppSpacing.v8,
             Container(

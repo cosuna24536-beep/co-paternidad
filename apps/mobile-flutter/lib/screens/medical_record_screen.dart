@@ -1,5 +1,6 @@
 import '../widgets/app_illustration.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../widgets/app_motion.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -553,11 +554,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 final head = double.tryParse(headCtrl.text.trim());
 
                 if (height == null && weight == null) {
-                  ScaffoldMessenger.of(c).showSnackBar(
-                    const SnackBar(
-                      content: Text('Ingresa al menos estatura o peso'),
-                    ),
-                  );
+                  showAppToast(c, 'Ingresa al menos estatura o peso');
                   return;
                 }
 
@@ -591,7 +588,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     );
     final childName = selectedChild['name'] ?? 'Mateo';
 
-    showModalBottomSheet(
+    showModalBottomSheet(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1047,7 +1044,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             tooltip: 'Actualizar',
             onPressed: _loadMedical,
           ),
-          IconButton(
+          IconButton(tooltip: 'Centro de actividad', 
             icon: Icon(
               PhosphorIconsRegular.bell,
               color: theme.colorScheme.onSurface,
@@ -1342,7 +1339,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ],
               ),
               isThreeLine: true,
-              trailing: IconButton(
+              trailing: IconButton(tooltip: 'Eliminar alergia', 
                 icon: Icon(
                   PhosphorIconsRegular.trash,
                   color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -1460,7 +1457,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ],
               ),
               isThreeLine: true,
-              trailing: IconButton(
+              trailing: IconButton(tooltip: 'Eliminar vacuna', 
                 icon: Icon(
                   PhosphorIconsRegular.trash,
                   color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -1613,7 +1610,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ],
               ),
               isThreeLine: true,
-              trailing: IconButton(
+              trailing: IconButton(tooltip: 'Eliminar registro médico', 
                 icon: Icon(
                   PhosphorIconsRegular.trash,
                   color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
@@ -1635,13 +1632,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           .toString(),
                 );
                 if (!result.success) {
-                  messenger.showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        result.errorMessage ?? 'No se pudo abrir el adjunto.',
-                      ),
-                    ),
-                  );
+                  showAppToastVia(messenger, result.errorMessage ?? 'No se pudo abrir el adjunto.');
                 }
               },
             ),
@@ -2150,7 +2141,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     ],
                   ],
                 ),
-                trailing: IconButton(
+                trailing: IconButton(tooltip: 'Eliminar medición', 
                   icon: const Icon(
                     PhosphorIconsRegular.trash,
                     size: 20,

@@ -1,5 +1,6 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_illustration.dart';
+import '../widgets/app_notice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -446,7 +447,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                       ],
                     ),
                     isThreeLine: true,
-                    trailing: IconButton(
+                    trailing: IconButton(tooltip: 'Eliminar documento', 
                       icon: const Icon(
                         PhosphorIconsRegular.trash,
                         color: Colors.grey,
@@ -470,14 +471,8 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
                                 .toString(),
                       );
                       if (!result.success && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              result.errorMessage ??
-                                  'No se pudo abrir el adjunto.',
-                            ),
-                          ),
-                        );
+                        showAppToast(context, result.errorMessage ??
+                                  'No se pudo abrir el adjunto.');
                       }
                     },
                   ),
@@ -490,6 +485,7 @@ class _LegalDocumentsScreenState extends State<LegalDocumentsScreen> {
               padding: EdgeInsets.only(bottom: bottomInset > 0 ? bottomInset : 0),
               child: FloatingActionButton(
                 heroTag: null,
+                tooltip: 'Agregar documento',
                 onPressed: _showAddDialog,
                 child: const Icon(PhosphorIconsRegular.plus),
               ),

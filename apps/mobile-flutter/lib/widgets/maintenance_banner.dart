@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../theme/app_theme.dart';
+import 'app_motion.dart';
 
 /// Banner informativo no bloqueante mostrado en Inicio cuando maintenance_mode está activo.
 class MaintenanceBanner extends StatelessWidget {
@@ -18,8 +19,10 @@ class MaintenanceBanner extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    if (!visible) return const SizedBox.shrink();
+  Widget build(BuildContext context) =>
+      AnimatedPresence(child: visible ? _content(context) : null);
+
+  Widget _content(BuildContext context) {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = isDark ? AppTheme.amberDark : AppTheme.amberLight;
@@ -30,6 +33,7 @@ class MaintenanceBanner extends StatelessWidget {
     final body = message.trim().isNotEmpty ? message.trim() : fallbackMessage;
 
     return Semantics(
+      key: const ValueKey('maintenance-banner'),
       container: true,
       liveRegion: true,
       child: Container(

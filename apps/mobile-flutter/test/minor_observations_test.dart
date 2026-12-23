@@ -27,6 +27,7 @@ void main() {
           reason: d.labelText);
     }
     await t.enterText(find.byType(TextField).first, 'ana@correo.com');
+    await t.pump();
     await t.tap(find.text('Continuar'));
     await t.pumpAndSettle();
     final step2 = t

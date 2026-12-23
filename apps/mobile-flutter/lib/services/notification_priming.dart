@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../widgets/app_motion.dart';
 import '../demo/demo_mode.dart';
 import '../theme/app_theme.dart';
 import 'notification_service.dart';
@@ -50,7 +51,7 @@ class NotificationPriming {
       return;
     }
     if (!context.mounted) return;
-    final accept = await showModalBottomSheet<bool>(
+    final accept = await showModalBottomSheet<bool>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       showDragHandle: true,
       useSafeArea: true,

@@ -147,15 +147,15 @@ void main() {
     );
 
     expect(items.map((i) => i.kind).toList(), [
+      HomeAttentionKind.swapTomorrow,
       HomeAttentionKind.custodySwap,
       HomeAttentionKind.expenseToApprove,
-      HomeAttentionKind.swapTomorrow,
       HomeAttentionKind.expenseOverdue,
       HomeAttentionKind.missingReceipt,
       HomeAttentionKind.unreadMessages,
     ]);
-    expect(items[1].title, 'Colegiatura');
-    expect(items[1].subtitle, contains('Carlos registró este gasto'));
+    expect(items[2].title, 'Colegiatura');
+    expect(items[2].subtitle, contains('Carlos registró este gasto'));
     expect(items.last.title, '2 mensajes sin leer');
     expect(items.last.subtitle, 'Conversación con Carlos');
   });

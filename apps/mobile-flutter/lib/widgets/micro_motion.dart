@@ -401,7 +401,16 @@ class _MonthSlideSwitcherState extends State<MonthSlideSwitcher> {
   Widget build(BuildContext context) {
     final off = AppMotion.reduced(context);
     final key = ValueKey<int>(widget.month.year * 12 + widget.month.month);
-    return AnimatedSwitcher(
+    // AnimatedSize: un mes de 5 filas y otro de 6 no producen un salto de altura.
+    Widget sized(Widget c) => off
+        ? c
+        : AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            alignment: Alignment.topCenter,
+            child: c,
+          );
+    return sized(
+      AnimatedSwitcher(
       duration: off ? AppMotion.reducedFade : const Duration(milliseconds: 260),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
@@ -424,6 +433,7 @@ class _MonthSlideSwitcherState extends State<MonthSlideSwitcher> {
         );
       },
       child: KeyedSubtree(key: key, child: widget.child),
+      ),
     );
   }
 }

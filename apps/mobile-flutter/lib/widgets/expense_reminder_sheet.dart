@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'app_motion.dart';
 import '../models/expense_reminder.dart';
 import '../theme/app_theme.dart';
 
@@ -11,7 +12,7 @@ Future<String?> showExpenseReminderSheet(
   required String draft,
   DateTime? lastSent,
 }) {
-  return showModalBottomSheet<String>(
+  return showModalBottomSheet<String>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

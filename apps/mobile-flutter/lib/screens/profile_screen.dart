@@ -1,5 +1,6 @@
 import 'package:image_picker/image_picker.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../widgets/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -82,15 +83,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await biometricAuthService.setBiometricEnabled(value);
     if (mounted) {
       setState(() => _biometricEnabled = value);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            value
+      showAppToast(context, value
                 ? 'Acceso biométrico habilitado'
-                : 'Acceso biométrico deshabilitado',
-          ),
-        ),
-      );
+                : 'Acceso biométrico deshabilitado');
     }
   }
 
@@ -98,16 +93,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await notificationService.setCustodyReminderEnabled(value);
     if (mounted) {
       setState(() => _custodyReminderEnabled = value);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            value
+      showAppToast(context, value
                 ? 'Recordatorio de custodia activo (Domingos 6:00 PM)'
-                : 'Recordatorio de custodia desactivado',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+                : 'Recordatorio de custodia desactivado');
     }
   }
 
@@ -155,14 +143,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await biometricAuthService.clearPin();
     setState(() => _hasPin = false);
     if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('PIN eliminado')));
+      showAppToast(context, 'PIN eliminado');
     }
   }
 
   Future<void> _openEditProfileSheet() async {
-    final updated = await showModalBottomSheet<bool>(
+    final updated = await showModalBottomSheet<bool>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -171,9 +157,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (updated == true && mounted) {
       setState(() {});
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Perfil actualizado')));
+      showAppToast(context, 'Perfil actualizado');
     }
   }
 
@@ -189,6 +173,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (_) {}
   }
 
+  /// Rojo sobrio con contraste AA sobre la superficie (claro B91C1C 6.5:1,
+  /// oscuro coral claro).
+  static Color _destructiveColor(bool isDark) =>
+      isDark ? AppTheme.secondaryDark : AppTheme.alertCoralTextLight;
+
   Future<void> _deleteAccount() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -202,13 +191,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: () => Navigator.pop(c, false),
             child: const Text('Cancelar'),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.errorColor,
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: AppTheme.alertCoralTextLight,
               foregroundColor: Colors.white,
+              minimumSize: const Size(44, 44),
             ),
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Eliminar cuenta'),
+            child: const Text('Sí, enviar solicitud de eliminación'),
           ),
         ],
       ),
@@ -437,15 +427,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onTap: () async {
                       final updated = await ChangePasswordDialog.show(context);
                       if (updated == true && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Contraseña actualizada correctamente',
-                            ),
-                            backgroundColor: AppTheme.secondaryLight,
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
+                        showAppToast(context, 'Contraseña actualizada correctamente');
                       }
                     },
                   ),
@@ -556,6 +538,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                             ),
+                            Text(
+                              darkSelected ? 'Actual: Oscuro' : 'Actual: Claro',
+                              key: const Key('profile-theme-value'),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 12),
@@ -663,29 +653,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     subtitle: const Text(
                       'Salir de tu cuenta en este dispositivo',
                     ),
-                    trailing: const Icon(PhosphorIconsRegular.caretRight),
                     onTap: () => showLogoutConfirmationDialog(context),
                   ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(
-                      PhosphorIconsRegular.trash,
-                      color: AppTheme.errorColor,
-                    ),
-                    title: const Text(
-                      'Eliminar cuenta',
-                      style: TextStyle(color: AppTheme.errorColor),
-                    ),
-                    subtitle: const Text(
-                      'Solicita la eliminación de tu cuenta y de tus datos',
-                    ),
-                    trailing: const Icon(
-                      PhosphorIconsRegular.caretRight,
-                      color: AppTheme.errorColor,
-                    ),
-                    onTap: _deleteAccount,
-                  ),
                 ],
+              ),
+            ),
+            // Zona delicada al fondo, separada del resto de la cuenta.
+            const SizedBox(height: 32),
+            Card(
+              key: const Key('profile-danger-zone'),
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: Icon(
+                  PhosphorIconsRegular.trash,
+                  color: _destructiveColor(isDark),
+                ),
+                title: Text(
+                  'Eliminar cuenta',
+                  style: TextStyle(
+                    color: _destructiveColor(isDark),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Solicita la eliminación de tu cuenta y de tus datos',
+                ),
+                onTap: _deleteAccount,
               ),
             ),
           ],
@@ -742,7 +735,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   }
 
   Future<void> _pickPhoto() async {
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showModalBottomSheet<ImageSource>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       useSafeArea: true,
       builder: (ctx) => SafeArea(

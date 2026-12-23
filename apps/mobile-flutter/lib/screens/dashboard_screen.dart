@@ -309,6 +309,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _handleAttentionAction(HomeAttentionItem item) async {
     switch (item.kind) {
       case HomeAttentionKind.expenseToApprove:
+      case HomeAttentionKind.expensePastDue:
         MainScreen.switchTab(context, MainScreen.expensesTab);
       case HomeAttentionKind.unreadMessages:
         await Navigator.push(
@@ -581,7 +582,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _openFirstActivityChooser() async {
     final palette = AppTheme.of(context);
-    final action = await showModalBottomSheet<String>(
+    final action = await showModalBottomSheet<String>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       useSafeArea: true,
       showDragHandle: true,
@@ -1537,7 +1538,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         CustodyBanner(arrangement: null, onRefresh: _loadData),
         const SizedBox(height: 16),
       ],
-      ...() {
+      () {
         final changes = CustodyChange.pending(
           swaps: _custodySwaps
               .whereType<Map>()
@@ -1546,19 +1547,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
           currentUserId: familyService.currentUserId,
           acknowledged: _ackedCustodyChanges,
         );
-        if (changes.isEmpty) return <Widget>[];
-        return <Widget>[
-          CustodyChangeCard(
-            change: changes.first,
-            onAcknowledge: () async {
-              final id = changes.first.swapId;
-              await CustodyChangeAckStore.acknowledge(id);
-              if (!mounted) return;
-              setState(() => _ackedCustodyChanges = {..._ackedCustodyChanges, id});
-            },
-          ),
-          const SizedBox(height: 16),
-        ];
+        return AnimatedPresence(
+          child: changes.isEmpty
+              ? null
+              : Padding(
+                  key: ValueKey('custody-change-${changes.first.swapId}'),
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: CustodyChangeCard(
+                    change: changes.first,
+                    onAcknowledge: () async {
+                      final id = changes.first.swapId;
+                      await CustodyChangeAckStore.acknowledge(id);
+                      if (!mounted) return;
+                      setState(
+                        () => _ackedCustodyChanges = {..._ackedCustodyChanges, id},
+                      );
+                    },
+                  ),
+                ),
+        );
       }(),
       HomeAttentionSection(
         items: attentionItems,

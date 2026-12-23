@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../models/form_hints.dart';
+import 'disabled_reason.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../models/biff_analyzer.dart';
 import '../theme/app_theme.dart';
@@ -297,7 +299,11 @@ class BiffComposerState extends State<BiffComposer> {
                   height: 48,
                   child: IconButton.filled(
                     tooltip: 'Enviar',
-                    onPressed: widget.isSending ? null : widget.onSend,
+                    onPressed:
+                        (widget.isSending ||
+                            messageSendHint(widget.controller.text) != null)
+                        ? null
+                        : widget.onSend,
                     icon: widget.isSending
                         ? const SizedBox(
                             width: 20,
@@ -315,6 +321,7 @@ class BiffComposerState extends State<BiffComposer> {
                 ),
               ],
             ),
+            DisabledReason(reason: messageSendHint(widget.controller.text)),
           ],
         ),
       ),

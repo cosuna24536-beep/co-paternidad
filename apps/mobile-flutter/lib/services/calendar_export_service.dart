@@ -1,7 +1,5 @@
 import '../demo/demo_mode.dart';
 import '../widgets/app_notice.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-import '../theme/app_theme.dart';
 import '../models/custody_calendar.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -280,24 +278,10 @@ class CalendarExportService {
       }
 
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                Icon(PhosphorIconsFill.checkCircle, color: Colors.greenAccent),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    '¡Agenda preparada! Confirma en tu app de calendario para guardar los turnos.',
-                    style: TextStyle(fontWeight: FontWeight.w500),
-                  ),
-                ),
-              ],
-            ),
-            backgroundColor: AppTheme.onSurfaceLight,
-            behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 4),
-          ),
+        showAppToast(
+          context,
+          '¡Agenda preparada! Confirma en tu app de calendario para guardar los turnos.',
+          duration: const Duration(seconds: 4),
         );
       }
 

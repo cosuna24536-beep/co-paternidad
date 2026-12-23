@@ -37,8 +37,14 @@ class _HomeAttentionSectionState extends State<HomeAttentionSection> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = AppTheme.of(context);
-    final totalCount =
-        widget.items.length + (widget.pendingArrangementBanner != null ? 1 : 0);
+    // La propuesta de custodia pendiente ya viene como item ordenado por
+    // urgencia; el banner solo va aparte si no hay item (uso antiguo).
+    final proposalInList = widget.items.any(
+      (i) => i.kind == HomeAttentionKind.custodyProposal,
+    );
+    final bannerSeparate =
+        widget.pendingArrangementBanner != null && !proposalInList;
+    final totalCount = widget.items.length + (bannerSeparate ? 1 : 0);
 
     final Color countBg;
     final Color countFg;
@@ -49,7 +55,7 @@ class _HomeAttentionSectionState extends State<HomeAttentionSection> {
       countBorder = palette.primary.withValues(alpha: 0.28);
     } else {
       final hasHigh =
-          widget.pendingArrangementBanner != null ||
+          bannerSeparate ||
           widget.items.any((i) => i.urgency == HomeAttentionUrgency.high);
       countBg = hasHigh ? palette.coralSoft : palette.amberSoft;
       countFg = hasHigh
@@ -103,7 +109,7 @@ class _HomeAttentionSectionState extends State<HomeAttentionSection> {
           ],
         ),
         AppSpacing.v12,
-        if (widget.pendingArrangementBanner != null) ...[
+        if (bannerSeparate) ...[
           widget.pendingArrangementBanner!,
           if (widget.checkinCard != null || visibleItems.isNotEmpty)
             AppSpacing.v12,
@@ -209,6 +215,10 @@ class _HomeAttentionSectionState extends State<HomeAttentionSection> {
   }
 
   Widget _buildItem(HomeAttentionItem item) {
+    if (item.kind == HomeAttentionKind.custodyProposal &&
+        widget.pendingArrangementBanner != null) {
+      return widget.pendingArrangementBanner!;
+    }
     if (item.kind == HomeAttentionKind.custodySwap &&
         item.swap != null &&
         widget.swapCardBuilder != null) {
@@ -236,6 +246,7 @@ class HomeUnifiedRequestCard extends StatelessWidget {
     HomeAttentionKind.custodyProposal => PhosphorIconsRegular.calendarCheck,
     HomeAttentionKind.custodySwap => PhosphorIconsRegular.arrowsLeftRight,
     HomeAttentionKind.expenseToApprove => PhosphorIconsRegular.receipt,
+    HomeAttentionKind.expensePastDue => PhosphorIconsRegular.warningCircle,
     HomeAttentionKind.expenseOverdue => PhosphorIconsRegular.clock,
     HomeAttentionKind.missingReceipt => PhosphorIconsRegular.fileText,
     HomeAttentionKind.swapTomorrow => PhosphorIconsRegular.arrowsLeftRight,
@@ -263,7 +274,9 @@ class HomeUnifiedRequestCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '${item.badgeLabel}: ${item.title}. ${item.subtitle}. ${item.actionLabel}',
+      label:
+          '${item.badgeLabel}: ${item.title}. ${item.subtitle}.'
+          '${item.whenLabel == null ? '' : ' ${item.whenLabel}.'} ${item.actionLabel}',
       child: PressFeedback(
         child: Material(
           color: isDark ? AppTheme.surfaceDark : AppTheme.surfaceLight,
@@ -356,6 +369,18 @@ class HomeUnifiedRequestCard extends StatelessWidget {
                                   color: palette.onSurfaceVariant,
                                 ),
                               ),
+                              if (item.whenLabel != null) ...[
+                                AppSpacing.v4,
+                                Text(
+                                  item.whenLabel!,
+                                  key: const Key('attention-when'),
+                                  style: AppTypography.sans(
+                                    fontSize: AppTypography.caption12,
+                                    fontWeight: FontWeight.w700,
+                                    color: toneFg,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),

@@ -125,12 +125,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
       AppHaptics.success();
       analyticsService.logCustodySwapRequested();
       Navigator.of(context).pop(true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Solicitud de cambio enviada al otro progenitor'),
-          backgroundColor: AppTheme.primaryLight,
-        ),
-      );
+      showAppToast(context, 'Solicitud de cambio enviada al otro progenitor');
     } catch (e) {
       if (!mounted) return;
       AppHaptics.warning();
@@ -267,7 +262,7 @@ class _RequestSwapDialogState extends State<RequestSwapDialog> {
                         ),
                       ),
                       if (_proposedDate != null)
-                        IconButton(
+                        IconButton(tooltip: 'Quitar fecha propuesta', 
                           icon: const Icon(PhosphorIconsRegular.x, size: 16, color: Colors.grey),
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),

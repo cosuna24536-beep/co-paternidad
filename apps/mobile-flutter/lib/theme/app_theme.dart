@@ -482,6 +482,9 @@ class AppTheme {
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        // Etiqueta persistente: no desaparece al escribir (mismo patron que
+        // login/registro).
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: true,
         fillColor: surfaceLight,
         hintStyle: AppTypography.sans(
@@ -635,6 +638,9 @@ class AppTheme {
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        // Etiqueta persistente: no desaparece al escribir (mismo patron que
+        // login/registro).
+        floatingLabelBehavior: FloatingLabelBehavior.always,
         filled: true,
         fillColor: surfaceElevatedDark,
         hintStyle: AppTypography.sans(

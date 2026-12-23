@@ -1,5 +1,6 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_illustration.dart';
+import '../widgets/app_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -149,7 +150,7 @@ class _TasksScreenState extends State<TasksScreen> {
     }
     final checkItemController = TextEditingController();
 
-    await showModalBottomSheet<void>(
+    await showModalBottomSheet<void>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -183,7 +184,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         editingTask == null ? 'Nueva Tarea Compartida' : 'Editar Tarea',
                         style: AppTypography.sans(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
-                      IconButton(
+                      IconButton(tooltip: 'Cerrar', 
                         icon: const Icon(PhosphorIconsRegular.x),
                         onPressed: () => Navigator.pop(modalCtx),
                       ),
@@ -322,7 +323,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                           if (dueDate != null) ...[
                             const Spacer(),
-                            IconButton(
+                            IconButton(tooltip: 'Quitar fecha límite', 
                               icon: const Icon(PhosphorIconsRegular.x, size: 16),
                               onPressed: () => setModalState(() => dueDate = null),
                             ),
@@ -346,7 +347,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           },
                         ),
                         Expanded(child: Text(item['item'] as String? ?? '')),
-                        IconButton(
+                        IconButton(tooltip: 'Quitar paso', 
                           icon: const Icon(PhosphorIconsRegular.minusCircle, size: 18, color: AppTheme.errorColor),
                           onPressed: () {
                             setModalState(() => checklist.removeAt(idx));
@@ -367,7 +368,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           ),
                         ),
                       ),
-                      IconButton(
+                      IconButton(tooltip: 'Añadir paso', 
                         icon: Icon(PhosphorIconsFill.plusCircle, color: AppTheme.primaryLight),
                         onPressed: () {
                           final text = checkItemController.text.trim();
@@ -394,9 +395,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       onPressed: () async {
                         final title = titleController.text.trim();
                         if (title.isEmpty) {
-                          ScaffoldMessenger.of(modalCtx).showSnackBar(
-                            const SnackBar(content: Text('Ingresa un título para la tarea')),
-                          );
+                          showAppToast(modalCtx, 'Ingresa un título para la tarea');
                           return;
                         }
 

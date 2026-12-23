@@ -855,7 +855,7 @@ ${report['legalNotice']}
 
     if (!mounted) return;
 
-    showModalBottomSheet(
+    showModalBottomSheet(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(

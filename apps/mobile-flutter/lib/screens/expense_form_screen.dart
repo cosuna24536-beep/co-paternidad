@@ -12,6 +12,8 @@ import '../widgets/app_motion.dart';
 import '../widgets/app_motion_extras.dart';
 import '../widgets/option_choice.dart';
 import '../widgets/blur_validated_field.dart';
+import '../widgets/disabled_reason.dart';
+import '../models/form_hints.dart';
 import '../widgets/app_notice.dart';
 
 /// Lo que devuelve el formulario al guardar.
@@ -94,10 +96,25 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
         : DateTime.tryParse(r!.purchaseDate!);
     _dueDate = r?.dueDate == null ? null : DateTime.tryParse(r!.dueDate!);
     _private = r?.isPrivate ?? false;
+    _title.addListener(_refreshHint);
+    _amount.addListener(_refreshHint);
   }
+
+  void _refreshHint() {
+    if (mounted) setState(() {});
+  }
+
+  String? get _stepHint => expenseStepHint(
+    step: _step,
+    title: _title.text,
+    amount: _amount.text,
+    childId: _childId,
+  );
 
   @override
   void dispose() {
+    _title.removeListener(_refreshHint);
+    _amount.removeListener(_refreshHint);
     _title.dispose();
     _amount.dispose();
     _notes.dispose();
@@ -703,7 +720,10 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                     AppSpacing.s16,
                     AppSpacing.s16,
                   ),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                  Row(
                     children: [
                       if (_step > 0) ...[
                         OutlinedButton(
@@ -728,7 +748,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                                 onCompleted: _finish,
                               )
                             : FilledButton(
-                                onPressed: _next,
+                                onPressed: _stepHint == null ? _next : null,
                                 style: FilledButton.styleFrom(
                                   minimumSize: const Size(44, 52),
                                   shape: RoundedRectangleBorder(
@@ -738,6 +758,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                                 child: const Text('Siguiente'),
                               ),
                       ),
+                    ],
+                  ),
+                  if (!isLast) DisabledReason(reason: _stepHint),
                     ],
                   ),
                 ),
@@ -750,7 +773,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   }
 
   Future<void> _showAttachSheet(BuildContext context) async {
-    final choice = await showModalBottomSheet<String>(
+    final choice = await showModalBottomSheet<String>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       builder: (ctx) => SafeArea(
         child: Column(

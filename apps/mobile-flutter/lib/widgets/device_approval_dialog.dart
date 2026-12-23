@@ -60,17 +60,9 @@ class _DeviceApprovalDialogState extends State<DeviceApprovalDialog> {
 
       Navigator.of(context, rootNavigator: true).pop();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            approve
+      showAppToast(context, approve
                 ? 'Dispositivo autorizado con éxito'
-                : 'Acceso rechazado y bloqueado',
-          ),
-          backgroundColor: approve ? AppTheme.secondaryLight : AppTheme.destructiveLight,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+                : 'Acceso rechazado y bloqueado');
     } catch (e) {
       if (mounted) {
         setState(() => _isSubmitting = false);

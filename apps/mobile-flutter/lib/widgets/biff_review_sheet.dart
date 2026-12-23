@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'app_motion.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../demo/demo_mode.dart';
 import '../models/biff_analyzer.dart';
@@ -27,7 +28,7 @@ Future<String?> showBiffReviewSheet(
   required String initialText,
   required BiffMode mode,
 }) {
-  return showModalBottomSheet<String>(
+  return showModalBottomSheet<String>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

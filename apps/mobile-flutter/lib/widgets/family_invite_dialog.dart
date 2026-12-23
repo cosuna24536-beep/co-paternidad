@@ -102,12 +102,7 @@ Future<bool> showFamilyInviteDialog(
             await Clipboard.setData(ClipboardData(text: directUrl));
             HapticFeedback.lightImpact();
             if (dialogCtx.mounted) Navigator.pop(dialogCtx);
-            messenger.showSnackBar(
-              const SnackBar(
-                content: Text('¡Enlace directo copiado al portapapeles!'),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+            showAppToastVia(messenger, '¡Enlace directo copiado al portapapeles!');
           },
           icon: const Icon(PhosphorIconsRegular.link, size: 18),
           label: const Text('Enlace'),
@@ -123,12 +118,7 @@ Future<bool> showFamilyInviteDialog(
             await Clipboard.setData(ClipboardData(text: code));
             HapticFeedback.lightImpact();
             if (dialogCtx.mounted) Navigator.pop(dialogCtx);
-            messenger.showSnackBar(
-              const SnackBar(
-                content: Text('¡Código copiado al portapapeles!'),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+            showAppToastVia(messenger, '¡Código copiado al portapapeles!');
           },
           icon: const Icon(PhosphorIconsRegular.copy, size: 18),
           label: const Text('Código'),

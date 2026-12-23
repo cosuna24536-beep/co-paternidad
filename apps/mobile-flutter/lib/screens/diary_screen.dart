@@ -1,5 +1,6 @@
 import '../widgets/app_custom_icon.dart';
 import '../widgets/app_illustration.dart';
+import '../widgets/app_notice.dart';
 import '../widgets/family_avatar.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'dart:async';
@@ -106,19 +107,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
     }
     setState(() => _posts = _posts.where((p) => p != local).toList());
     HapticFeedback.heavyImpact();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('No se pudo publicar el recuerdo.'),
-        action: SnackBarAction(
+    showAppToast(context, 'No se pudo publicar el recuerdo.', action: SnackBarAction(
           label: 'Reintentar',
           onPressed: () => _publishOptimistic(content, authorName, avatarUrl),
-        ),
-      ),
-    );
+        ));
   }
 
   void _showAddPostBottomSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -289,7 +285,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
                           tooltip: 'Actualizar',
                           onPressed: _loadPosts,
                         ),
-                        IconButton(
+                        IconButton(tooltip: 'Buscar recuerdos', 
                           icon: Icon(
                             PhosphorIconsRegular.magnifyingGlass,
                             color: theme.colorScheme.onSurfaceVariant,
@@ -1503,7 +1499,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    IconButton(
+                    IconButton(tooltip: 'Quitar archivo adjunto', 
                       icon: const Icon(PhosphorIconsRegular.x),
                       onPressed: () => setState(() => _selectedMedia = null),
                     ),

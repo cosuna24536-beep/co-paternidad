@@ -1,5 +1,6 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
+import '../widgets/app_notice.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -80,22 +81,10 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
           _errorMessage = null;
         });
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  const Icon(
-                    PhosphorIconsFill.checkCircle,
-                    color: Colors.greenAccent,
-                  ),
-                  const SizedBox(width: 8),
-                  Text('Código $extracted detectado y pegado'),
-                ],
-              ),
-              backgroundColor: AppTheme.onSurfaceLight,
-              behavior: SnackBarBehavior.floating,
-              duration: const Duration(seconds: 2),
-            ),
+          showAppToast(
+            context,
+            'Código $extracted detectado y pegado',
+            duration: const Duration(seconds: 2),
           );
         }
       } else {
@@ -200,19 +189,7 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             : const Duration(milliseconds: 550),
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              Icon(PhosphorIconsFill.checkCircle, color: Colors.white),
-              SizedBox(width: 8),
-              Text('¡Te has vinculado exitosamente a tu familia!'),
-            ],
-          ),
-          backgroundColor: AppTheme.secondaryLight,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      showAppToast(context, '¡Te has vinculado exitosamente a tu familia!');
 
       playServices.recordMilestoneAndRequestReview('family_joined');
       analyticsService.logFamilyJoined(
@@ -863,23 +840,9 @@ class _FamilySetupScreenState extends State<FamilySetupScreen> {
             await Clipboard.setData(ClipboardData(text: directUrl));
             HapticFeedback.lightImpact();
             if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Row(
-                    children: [
-                      Icon(
-                        PhosphorIconsRegular.link,
-                        color: Colors.greenAccent,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Enlace directo copiado. El otro progenitor entra en 1 toque.',
-                      ),
-                    ],
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                  duration: Duration(seconds: 3),
-                ),
+              showAppToast(
+                context,
+                'Enlace directo copiado. El otro progenitor entra en 1 toque.',
               );
             }
           },

@@ -37,6 +37,8 @@ import '../widgets/activity_pill.dart';
 import '../widgets/app_tabs.dart';
 import '../widgets/success_check.dart';
 import '../widgets/option_choice.dart';
+import '../widgets/disabled_reason.dart';
+import '../models/form_hints.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -372,6 +374,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 children: staggerAll([
                   TextField(
                     controller: titleController,
+                    onChanged: (_) => setDialogState(() {}),
                     decoration: const InputDecoration(
                       labelText: 'Título del evento',
                       hintText: 'Ej. Consulta con el pediatra',
@@ -525,6 +528,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     ],
                     onChanged: (val) => setDialogState(() => recurrence = val),
                   ),
+                  DisabledReason(
+                    reason:
+                        eventSaveHint(title: titleController.text) ??
+                        (selectedChildId == null
+                            ? 'Elige un hijo/a para continuar'
+                            : null),
+                  ),
                 ]),
               ),
               actions: staggerAll([
@@ -535,7 +545,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   child: const Text('Cancelar'),
                 ),
                 ElevatedButton(
-                  onPressed: isSubmitting
+                  onPressed:
+                      (isSubmitting ||
+                          eventSaveHint(title: titleController.text) != null ||
+                          selectedChildId == null)
                       ? null
                       : () async {
                           final title = titleController.text.trim();

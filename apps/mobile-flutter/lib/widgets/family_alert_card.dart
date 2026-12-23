@@ -99,7 +99,7 @@ Future<void> showFamilyAlertDetail(
   FamilyAlert alert,
   Future<void> Function(AlertAction action, FamilyAlert alert) onAction,
 ) {
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<void>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     showDragHandle: true,
     isScrollControlled: true,

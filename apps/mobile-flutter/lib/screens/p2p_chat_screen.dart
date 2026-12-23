@@ -96,7 +96,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
     final id = msg['id']?.toString();
     if (id == null) return;
     final isPinned = _pinned?.messageId == id;
-    final pick = await showModalBottomSheet<bool>(
+    final pick = await showModalBottomSheet<bool>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       showDragHandle: true,
       useSafeArea: true,
@@ -257,7 +257,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
         ? 'Familia de ${user!.displayName}'
         : 'Núcleo Familiar';
 
-    showModalBottomSheet(
+    showModalBottomSheet(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       backgroundColor: Theme.of(context).brightness == Brightness.dark
           ? AppTheme.surfaceDark
@@ -368,22 +368,13 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                             messages: _messages,
                           );
                       if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Reporte guardado en Descargas:\n$path',
-                            ),
-                            backgroundColor: AppTheme.secondaryDark,
-                            duration: const Duration(seconds: 6),
-                            action: SnackBarAction(
+                        showAppToast(context, 'Reporte guardado en Descargas:\n$path', duration: const Duration(seconds: 6), action: SnackBarAction(
                               label: 'ABRIR',
                               textColor: AppTheme.onColor(AppTheme.secondaryDark),
                               onPressed: () {
                                 OpenFilex.open(path);
                               },
-                            ),
-                          ),
-                        );
+                            ));
                       }
                     } catch (e) {
                       if (mounted) {
@@ -805,7 +796,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
             tooltip: 'Exportar historial legal a PDF',
             onPressed: _isExporting ? null : _exportChatPdf,
           ),
-          IconButton(
+          IconButton(tooltip: 'Actualizar mensajes', 
             icon: const Icon(PhosphorIconsRegular.arrowsClockwise, size: 20),
             onPressed: () {
               setState(() => _isLoading = true);
@@ -816,13 +807,17 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       ),
       body: Column(
         children: [
-          if (_pinned != null)
-            PinnedAgreementBanner(
-              agreement: _pinned!,
-              myUserId: myUserId,
-              onViewOriginal: _goToOriginal,
-              onUnpin: _unpin,
-            ),
+          AnimatedPresence(
+            child: _pinned == null
+                ? null
+                : PinnedAgreementBanner(
+                    key: const ValueKey('pinned-banner'),
+                    agreement: _pinned!,
+                    myUserId: myUserId,
+                    onViewOriginal: _goToOriginal,
+                    onUnpin: _unpin,
+                  ),
+          ),
           if (!_isLoading && _messages.isNotEmpty)
             MessageFilterBar(
               topic: _topic,
@@ -902,13 +897,21 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
                         key: msgId == null
                             ? null
                             : _bubbleKeys.putIfAbsent(msgId, () => GlobalKey()),
-                        child: GestureDetector(
-                          onLongPress: msgId == null
-                              ? null
-                              : () => _showMessageActions(
-                                  Map<String, dynamic>.from(msg),
-                                ),
-                          child: _buildMessageBubble(msg, isMe, theme, isDark),
+                        child: Semantics(
+                          onLongPressHint: 'Fijar como acuerdo',
+                          child: GestureDetector(
+                            onLongPress: msgId == null
+                                ? null
+                                : () => _showMessageActions(
+                                    Map<String, dynamic>.from(msg),
+                                  ),
+                            child: _buildMessageBubble(
+                              msg,
+                              isMe,
+                              theme,
+                              isDark,
+                            ),
+                          ),
                         ),
                       );
                       final bubble = msgId != null && _enterIds.contains(msgId)

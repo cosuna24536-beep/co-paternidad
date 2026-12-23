@@ -52,20 +52,26 @@ void main() {
 
     testWidgets('validacion del paso 1: vacio y correo invalido', (t) async {
       await open(t);
-      await t.tap(find.text('Continuar'));
-      await t.pump();
-      expect(find.text('Escribe tu correo electrónico.'), findsOneWidget);
+      // Vacio: boton deshabilitado y motivo visible (sin tocar nada).
+      expect(find.text('Escribe tu correo para continuar'), findsOneWidget);
+      final btn = t.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Continuar'),
+      );
+      expect(btn.onPressed, isNull);
       expect(find.text('Paso 1 de 2'), findsOneWidget);
       await t.enterText(find.byType(TextField), 'ana@');
+      await t.pump();
+      expect(find.text('Escribe tu correo para continuar'), findsNothing);
       await t.tap(find.text('Continuar'));
       await t.pump();
-      expect(find.textContaining('parece incompleto'), findsOneWidget);
+      expect(find.textContaining('parece incompleto'), findsWidgets);
       expect(find.text('Paso 1 de 2'), findsOneWidget);
     });
 
     testWidgets('avanza al paso 2 con nombre y contrasena', (t) async {
       await open(t);
       await t.enterText(find.byType(TextField), 'ana@correo.com');
+      await t.pump();
       await t.tap(find.text('Continuar'));
       await t.pumpAndSettle();
       expect(find.text('Paso 2 de 2'), findsOneWidget);
@@ -79,22 +85,28 @@ void main() {
     testWidgets('validacion del paso 2 queda en ese paso', (t) async {
       await open(t);
       await t.enterText(find.byType(TextField), 'ana@correo.com');
+      await t.pump();
       await t.tap(find.text('Continuar'));
       await t.pumpAndSettle();
-      await t.tap(find.text('Registrarse'));
-      await t.pump();
-      expect(find.text('Escribe tu nombre y crea una contraseña.'),
-          findsOneWidget);
+      // Sin nombre ni contrasena: deshabilitado, con motivo; sigue en paso 2.
+      expect(find.text('Escribe tu nombre para registrarte'), findsOneWidget);
+      expect(
+        t.widget<ElevatedButton>(
+          find.widgetWithText(ElevatedButton, 'Registrarse'),
+        ).onPressed,
+        isNull,
+      );
       expect(find.text('Paso 2 de 2'), findsOneWidget);
       await t.enterText(find.byType(TextField).first, 'Ana Pérez');
-      await t.tap(find.text('Registrarse'));
       await t.pump();
-      expect(find.text('Crea una contraseña.'), findsOneWidget);
+      expect(find.text('Crea una contraseña para registrarte'), findsOneWidget);
+      expect(find.text('Escribe tu nombre para registrarte'), findsNothing);
     });
 
     testWidgets('atras conserva los datos escritos', (t) async {
       await open(t);
       await t.enterText(find.byType(TextField), 'ana@correo.com');
+      await t.pump();
       await t.tap(find.text('Continuar'));
       await t.pumpAndSettle();
       await t.enterText(find.byType(TextField).first, 'Ana Pérez');
@@ -113,6 +125,7 @@ void main() {
     testWidgets('el boton atras del sistema vuelve al paso 1', (t) async {
       await open(t);
       await t.enterText(find.byType(TextField), 'ana@correo.com');
+      await t.pump();
       await t.tap(find.text('Continuar'));
       await t.pumpAndSettle();
       await t.binding.handlePopRoute();
@@ -135,6 +148,7 @@ void main() {
       ));
       await t.pump();
       await t.enterText(find.byType(TextField), 'ana@correo.com');
+      await t.pump();
       await t.tap(find.text('Continuar'));
       await t.pump();
       expect(find.text('Paso 2 de 2'), findsOneWidget);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'app_motion.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../theme/app_theme.dart';
@@ -220,7 +221,7 @@ Future<ChildFormResult?> showChildFormSheet(
   String? initialBirthDate,
   bool isEditing = false,
 }) {
-  return showModalBottomSheet<ChildFormResult>(
+  return showModalBottomSheet<ChildFormResult>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

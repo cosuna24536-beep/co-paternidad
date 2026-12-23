@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../widgets/app_motion.dart';
 
 import '../theme/app_theme.dart';
 import 'demo_store.dart';
@@ -31,7 +32,7 @@ const String kDemoPrivacyNote =
     'no se migran automáticamente.';
 
 Future<DemoNamesResult?> showDemoNamesSheet(BuildContext context) {
-  return showModalBottomSheet<DemoNamesResult>(
+  return showModalBottomSheet<DemoNamesResult>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,

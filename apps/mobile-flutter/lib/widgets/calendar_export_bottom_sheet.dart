@@ -1,5 +1,6 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../theme/app_theme.dart';
+import 'app_motion.dart';
 import 'package:flutter/material.dart';
 import '../services/analytics_service.dart';
 import '../services/calendar_export_service.dart';
@@ -33,7 +34,7 @@ class CalendarExportBottomSheet extends StatefulWidget {
     required VoidCallback onExportCompleted,
   }) {
     AppHaptics.selection();
-    return showModalBottomSheet(
+    return showModalBottomSheet(sheetAnimationStyle: AppMotion.sheetStyle(context), 
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

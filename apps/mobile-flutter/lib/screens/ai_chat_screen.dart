@@ -1,5 +1,6 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter/material.dart';
+import '../widgets/app_notice.dart';
 import '../widgets/typing_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -415,14 +416,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
     if (!mounted) return;
 
     if (children.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Primero debes añadir a un hijo en la familia para agendar eventos.',
-          ),
-          backgroundColor: Colors.orange,
-        ),
-      );
+      showAppToast(context, 'Primero debes añadir a un hijo en la familia para agendar eventos.');
       return;
     }
 
@@ -475,12 +469,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       });
       _scrollToBottom();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error al crear el evento. Intenta de nuevo.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showAppToast(context, 'Error al crear el evento. Intenta de nuevo.');
     }
   }
 
@@ -1018,14 +1007,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       if (Navigator.of(context).canPop()) {
                         Navigator.of(context).pop(cleanText);
                       } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Mensaje copiado al portapapeles. Listo para pegar en el chat.',
-                            ),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
+                        showAppToast(context, 'Mensaje copiado al portapapeles. Listo para pegar en el chat.', duration: Duration(seconds: 2));
                       }
                     },
                     scaleDown: 0.9,
@@ -1070,12 +1052,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
                       Clipboard.setData(
                         ClipboardData(text: _cleanMarkdownText(text)),
                       );
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Propuesta copiada al portapapeles'),
-                          duration: Duration(seconds: 2),
-                        ),
-                      );
+                      showAppToast(context, 'Propuesta copiada al portapapeles', duration: Duration(seconds: 2));
                     },
                     scaleDown: 0.9,
                     semanticLabel: 'Copiar propuesta al portapapeles',

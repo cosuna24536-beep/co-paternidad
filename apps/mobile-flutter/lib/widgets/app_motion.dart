@@ -20,6 +20,22 @@ class AppMotion {
   static const Curve easeOutSoft = Cubic(0.16, 1.0, 0.3, 1.0);
   static const Curve easeEmphatic = Cubic(0.22, 1.0, 0.36, 1.0);
 
+  /// Entrada y salida de elementos emergentes (hojas, banners, tarjetas,
+  /// avisos): la salida es siempre mas rapida que la entrada.
+  static const Duration popIn = Duration(milliseconds: 280);
+  static const Duration popOut = Duration(milliseconds: 150);
+
+  /// Estilo de animacion para hojas inferiores: sale mas rapido de lo que
+  /// entra; sin animacion con "reducir movimiento".
+  static AnimationStyle sheetStyle(BuildContext context) => reduced(context)
+      ? AnimationStyle.noAnimation
+      : const AnimationStyle(
+          duration: popIn,
+          reverseDuration: popOut,
+          curve: easeOutSoft,
+          reverseCurve: Curves.easeIn,
+        );
+
   static bool reduced(BuildContext context) =>
       MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
@@ -313,6 +329,38 @@ class _AuroraGlowState extends State<AuroraGlow>
           child: child,
         );
       },
+    );
+  }
+}
+
+
+/// Muestra u oculta [child] (null = oculto) con entrada de [AppMotion.popIn]
+/// y salida mas rapida ([AppMotion.popOut]). Colapsa la altura al salir para
+/// no dejar saltos de layout. Con "reducir movimiento" cambia al instante.
+/// Un [child] distinto debe llevar `key` distinta para animar el reemplazo.
+class AnimatedPresence extends StatelessWidget {
+  final Widget? child;
+  const AnimatedPresence({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final off = AppMotion.reduced(context);
+    return AnimatedSwitcher(
+      duration: off ? Duration.zero : AppMotion.popIn,
+      reverseDuration: off ? Duration.zero : AppMotion.popOut,
+      switchInCurve: AppMotion.easeOutSoft,
+      switchOutCurve: Curves.easeIn,
+      transitionBuilder: (c, anim) => SizeTransition(
+        sizeFactor: anim,
+        alignment: Alignment.topCenter,
+        child: FadeTransition(opacity: anim, child: c),
+      ),
+      layoutBuilder: (current, previous) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [...previous, ?current],
+      ),
+      child: child ?? const SizedBox.shrink(key: ValueKey('presence-none')),
     );
   }
 }

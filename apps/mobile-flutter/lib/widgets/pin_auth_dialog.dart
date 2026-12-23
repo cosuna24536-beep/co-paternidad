@@ -193,6 +193,7 @@ class _PinAuthDialogState extends State<PinAuthDialog> {
               width: 64,
               height: 56,
               child: IconButton(
+                tooltip: 'Borrar dígito',
                 onPressed: _onBackspace,
                 icon: const Icon(PhosphorIconsRegular.backspace),
                 color: theme.colorScheme.onSurfaceVariant,

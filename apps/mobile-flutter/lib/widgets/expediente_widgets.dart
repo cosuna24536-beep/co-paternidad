@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'app_notice.dart';
+import 'app_motion.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -96,7 +98,7 @@ class _RingPainter extends CustomPainter {
 // ── Hoja base ───────────────────────────────────────────────────────────────
 
 Future<T?> _showSheet<T>(BuildContext context, Widget child) {
-  return showModalBottomSheet<T>(
+  return showModalBottomSheet<T>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -220,7 +222,7 @@ String _childName(List<Map<String, dynamic>> kids, String? id) {
 }
 
 void _toast(BuildContext context, String msg) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  showAppToast(context, msg);
 }
 
 // ── Registrar sintoma (chips) ───────────────────────────────────────────────

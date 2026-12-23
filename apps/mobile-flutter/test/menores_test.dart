@@ -317,6 +317,7 @@ void main() {
         'paso 2 no valida campos no visitados', (t) async {
       await openRegister(t);
       await t.enterText(find.byType(TextField), 'ana@correo.com');
+      await t.pump();
       await t.tap(find.text('Continuar'));
       await t.pump(const Duration(milliseconds: 600));
       expect(find.text('Paso 2 de 2'), findsOneWidget);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import '../widgets/app_notice.dart';
 
 import '../screens/login_screen.dart';
 import '../screens/onboarding_screen.dart';
@@ -74,9 +75,8 @@ class _DemoShellState extends State<DemoShell> {
   void _onNotice(String message) {
     final ctx = _overlayContext;
     if (ctx == null || !ctx.mounted) return;
-    ScaffoldMessenger.maybeOf(ctx)
-      ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    final messenger = ScaffoldMessenger.maybeOf(ctx);
+    if (messenger != null) showAppToastVia(messenger, message);
   }
 
   bool _namesOpen = false;
@@ -243,7 +243,7 @@ class DemoBanner extends StatelessWidget {
 /// Hoja «Crea tu cuenta para guardar esto». Devuelve true si el usuario
 /// eligio crear cuenta, false/null si sigue en el demo.
 Future<bool?> showDemoSignupSheet(BuildContext context) {
-  return showModalBottomSheet<bool>(
+  return showModalBottomSheet<bool>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,

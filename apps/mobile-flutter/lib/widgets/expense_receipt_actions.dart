@@ -1,5 +1,6 @@
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../utils/money.dart';
+import 'app_motion.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -62,7 +63,7 @@ Future<Map<String, dynamic>?> pickExpenseWithoutReceipt(
     showAppToast(context, 'Todos tus gastos ya tienen comprobante. Para uno nuevo usa Agregar gasto.');
     return null;
   }
-  return showModalBottomSheet<Map<String, dynamic>>(
+  return showModalBottomSheet<Map<String, dynamic>>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     showDragHandle: true,
     builder: (ctx) => SafeArea(
@@ -104,7 +105,7 @@ Future<bool> attachReceiptToExpense(
 ) async {
   final expenseId = expense['id']?.toString();
   if (expenseId == null) return false;
-  final source = await showModalBottomSheet<String>(
+  final source = await showModalBottomSheet<String>(sheetAnimationStyle: AppMotion.sheetStyle(context), 
     context: context,
     showDragHandle: true,
     builder: (ctx) => SafeArea(
@@ -147,15 +148,9 @@ Future<bool> attachReceiptToExpense(
       fileId != null &&
       await familyService.attachExpenseEvidence(expenseId, fileId);
   messenger.clearSnackBars();
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(
-        ok
+  showAppToastVia(messenger, ok
             ? 'Comprobante adjuntado al gasto.'
-            : 'No se pudo adjuntar el comprobante. Intenta de nuevo.',
-      ),
-    ),
-  );
+            : 'No se pudo adjuntar el comprobante. Intenta de nuevo.');
   if (ok) HapticFeedback.mediumImpact();
   return ok;
 }
@@ -176,14 +171,8 @@ Future<bool> requestReceiptFromOtherParent(
   final ok = await familyService.sendChatMessage(
     'Hola, ¿puedes subir el comprobante del gasto "$desc" (\$$amount)? Gracias.',
   );
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(
-        ok
+  showAppToastVia(messenger, ok
             ? 'Solicitud enviada por el chat.'
-            : 'No se pudo enviar la solicitud. Intenta de nuevo.',
-      ),
-    ),
-  );
+            : 'No se pudo enviar la solicitud. Intenta de nuevo.');
   return ok;
 }
