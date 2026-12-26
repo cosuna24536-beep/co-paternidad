@@ -9,7 +9,9 @@ import '../services/family_attachment_picker.dart';
 import '../services/family_file_opener.dart';
 import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
+import '../models/number_input.dart';
 import '../widgets/child_form_sheet.dart';
+import '../widgets/optional_date_field.dart';
 import '../widgets/empty_state_card.dart';
 import '../widgets/expediente_widgets.dart';
 import '../widgets/shimmer_loader.dart';
@@ -226,81 +228,77 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
 
   Future<void> _showAddVaccineDialog() async {
     final nameCtrl = TextEditingController();
-    final appliedCtrl = TextEditingController();
-    final nextCtrl = TextEditingController();
     final notesCtrl = TextEditingController();
+    DateTime? applied;
+    DateTime? next;
 
     await showDialog(
       context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Añadir Vacuna'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre de la vacuna *',
-                  border: OutlineInputBorder(),
+      builder: (c) => StatefulBuilder(
+        builder: (c, setS) => AlertDialog(
+          title: const Text('Añadir Vacuna'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre de la vacuna *',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: appliedCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Fecha aplicada (AAAA-MM-DD)',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                OptionalDateField(
+                  label: 'Fecha aplicada',
+                  value: applied,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime.now(),
+                  onChanged: (d) => setS(() => applied = d),
                 ),
-                keyboardType: TextInputType.datetime,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: nextCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Próxima dosis (AAAA-MM-DD)',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                OptionalDateField(
+                  label: 'Próxima dosis',
+                  value: next,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime.now().add(const Duration(days: 365 * 10)),
+                  onChanged: (d) => setS(() => next = d),
                 ),
-                keyboardType: TextInputType.datetime,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: notesCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Notas (opcional)',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: notesCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Notas (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (nameCtrl.text.trim().isEmpty) return;
+                final ok = await familyService.addVaccine(
+                  _selectedChildId!,
+                  vaccineName: nameCtrl.text.trim(),
+                  appliedDate: applied == null ? null : formatYmd(applied!),
+                  nextDoseDate: next == null ? null : formatYmd(next!),
+                  notes: notesCtrl.text.trim().isEmpty
+                      ? null
+                      : notesCtrl.text.trim(),
+                );
+                if (c.mounted) Navigator.pop(c);
+                if (ok) await _loadMedical();
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (nameCtrl.text.trim().isEmpty) return;
-              final ok = await familyService.addVaccine(
-                _selectedChildId!,
-                vaccineName: nameCtrl.text.trim(),
-                appliedDate: appliedCtrl.text.trim().isEmpty
-                    ? null
-                    : appliedCtrl.text.trim(),
-                nextDoseDate: nextCtrl.text.trim().isEmpty
-                    ? null
-                    : nextCtrl.text.trim(),
-                notes: notesCtrl.text.trim().isEmpty
-                    ? null
-                    : notesCtrl.text.trim(),
-              );
-              if (c.mounted) Navigator.pop(c);
-              if (ok) await _loadMedical();
-            },
-            child: const Text('Guardar'),
-          ),
-        ],
       ),
     );
   }
@@ -549,9 +547,21 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             ),
             FilledButton(
               onPressed: () async {
-                final height = double.tryParse(heightCtrl.text.trim());
-                final weight = double.tryParse(weightCtrl.text.trim());
-                final head = double.tryParse(headCtrl.text.trim());
+                NumberParse? bad;
+                double? read(TextEditingController ctrl, String example) {
+                  if (ctrl.text.trim().isEmpty) return null;
+                  final r = parseMeasureInput(ctrl.text, example: example);
+                  if (!r.ok) bad ??= r;
+                  return r.value;
+                }
+
+                final height = read(heightCtrl, '92.5');
+                final weight = read(weightCtrl, '14.2');
+                final head = read(headCtrl, '48.0');
+                if (bad != null) {
+                  showAppToast(c, bad!.error!);
+                  return;
+                }
 
                 if (height == null && weight == null) {
                   showAppToast(c, 'Ingresa al menos estatura o peso');
@@ -588,7 +598,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
     );
     final childName = selectedChild['name'] ?? 'Mateo';
 
-    showModalBottomSheet(sheetAnimationStyle: AppMotion.sheetStyle(context), 
+    showModalBottomSheet(
+      sheetAnimationStyle: AppMotion.sheetStyle(context),
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1044,7 +1055,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
             tooltip: 'Actualizar',
             onPressed: _loadMedical,
           ),
-          IconButton(tooltip: 'Centro de actividad', 
+          IconButton(
+            tooltip: 'Centro de actividad',
             icon: Icon(
               PhosphorIconsRegular.bell,
               color: theme.colorScheme.onSurface,
@@ -1339,10 +1351,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ],
               ),
               isThreeLine: true,
-              trailing: IconButton(tooltip: 'Eliminar alergia', 
+              trailing: IconButton(
+                tooltip: 'Eliminar alergia',
                 icon: Icon(
                   PhosphorIconsRegular.trash,
-                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+                  color: isDark
+                      ? AppTheme.onSurfaceVariantDark
+                      : AppTheme.onSurfaceVariantLight,
                 ),
                 onPressed: () => _deleteEntry('allergies', a['id'] as String),
               ),
@@ -1457,10 +1472,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ],
               ),
               isThreeLine: true,
-              trailing: IconButton(tooltip: 'Eliminar vacuna', 
+              trailing: IconButton(
+                tooltip: 'Eliminar vacuna',
                 icon: Icon(
                   PhosphorIconsRegular.trash,
-                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+                  color: isDark
+                      ? AppTheme.onSurfaceVariantDark
+                      : AppTheme.onSurfaceVariantLight,
                 ),
                 onPressed: () => _deleteEntry('vaccines', v['id'] as String),
               ),
@@ -1610,10 +1628,13 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                 ],
               ),
               isThreeLine: true,
-              trailing: IconButton(tooltip: 'Eliminar registro médico', 
+              trailing: IconButton(
+                tooltip: 'Eliminar registro médico',
                 icon: Icon(
                   PhosphorIconsRegular.trash,
-                  color: isDark ? AppTheme.onSurfaceVariantDark : AppTheme.onSurfaceVariantLight,
+                  color: isDark
+                      ? AppTheme.onSurfaceVariantDark
+                      : AppTheme.onSurfaceVariantLight,
                 ),
                 onPressed: () => _deleteEntry('records', r['id'] as String),
               ),
@@ -1632,7 +1653,10 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                           .toString(),
                 );
                 if (!result.success) {
-                  showAppToastVia(messenger, result.errorMessage ?? 'No se pudo abrir el adjunto.');
+                  showAppToastVia(
+                    messenger,
+                    result.errorMessage ?? 'No se pudo abrir el adjunto.',
+                  );
                 }
               },
             ),
@@ -2141,7 +2165,8 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
                     ],
                   ],
                 ),
-                trailing: IconButton(tooltip: 'Eliminar medición', 
+                trailing: IconButton(
+                  tooltip: 'Eliminar medición',
                   icon: const Icon(
                     PhosphorIconsRegular.trash,
                     size: 20,
@@ -2246,7 +2271,11 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       });
       await _init();
     } else {
-      showAppToast(context, 'No se pudo registrar el hijo/a.', duration: const Duration(seconds: 5));
+      showAppToast(
+        context,
+        'No se pudo registrar el hijo/a.',
+        duration: const Duration(seconds: 5),
+      );
     }
   }
 }

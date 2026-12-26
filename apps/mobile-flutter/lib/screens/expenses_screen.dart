@@ -17,6 +17,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:open_filex/open_filex.dart';
 import '../demo/demo_mode.dart';
 import '../demo/demo_store.dart';
+import '../models/number_input.dart';
 import '../models/expense_logic.dart';
 import '../models/expense_reminder.dart';
 import '../models/expense_summary.dart';
@@ -2611,7 +2612,7 @@ ${report['legalNotice']}
     final d = _draft!;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final amount = double.tryParse(d.amountText.trim());
+    final amount = parseMoneyInput(d.amountText).value;
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: AppSpacing.s16),

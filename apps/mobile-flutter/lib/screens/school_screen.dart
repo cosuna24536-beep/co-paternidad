@@ -16,6 +16,7 @@ import '../services/family_service.dart';
 import '../widgets/app_feedback.dart';
 import '../widgets/child_form_sheet.dart';
 import '../widgets/option_choice.dart';
+import '../models/number_input.dart';
 import '../widgets/app_notice.dart';
 
 class SchoolScreen extends StatefulWidget {
@@ -291,7 +292,9 @@ class _SchoolScreenState extends State<SchoolScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: amountCtrl,
-                    keyboardType: TextInputType.number,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: const InputDecoration(
                       labelText: 'Monto (\$) *',
                       border: OutlineInputBorder(),
@@ -326,8 +329,12 @@ class _SchoolScreenState extends State<SchoolScreen> {
                 if (titleCtrl.text.trim().isEmpty) return;
                 double? amount;
                 if (category == 'pago') {
-                  amount = double.tryParse(amountCtrl.text.trim());
-                  if (amount == null) return;
+                  final parsed = parseMoneyInput(amountCtrl.text);
+                  if (!parsed.ok) {
+                    showAppToast(c, parsed.error!);
+                    return;
+                  }
+                  amount = parsed.value;
                 }
                 String? attachmentFileId;
                 if (attachment != null) {

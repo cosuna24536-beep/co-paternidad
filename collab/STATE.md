@@ -1,6 +1,13 @@
 # Estado compartido (AG + CC) — mantener < 60 líneas
 
-Última actualización: 2026-12-23 · CC (lotes Instagram rápido+medio; analyze 0, test 561/561)
+Última actualización: 2026-12-24 · CC (lote Postel; analyze 0, test 587/587)
+
+## Lote Postel (2026-12-24, CC, commit 2026-12-26 por orden de Cesar)
+- **Parser** `models/number_input.dart`: `parseMoneyInput` ($1,250.50, 1250,50, 1 250, $350, 350 MXN, 1.250,50, 1,250,000) y `parseMeasureInput` (un separador = decimal). Rechaza con texto tranquilo y ejemplo: vacío/sin número, negativo, más de un número, `.50` suelto, `1.250` (punto+3 dígitos ambiguo), grupos inválidos. Coma+3 dígitos = miles (convención MX). Cero se devuelve: cada campo conserva su rango.
+- **Reutilizado**: `expense_form_screen` (validador, finish, rápidos, resumen), `form_hints` (pista del paso monto), `expenses_screen` borrador, `school_screen` (monto aviso de pago; ya no falla en silencio, toast; teclado decimal), `medical_record_screen` (estatura/peso/perímetro: error solo si hay texto inválido; regla "al menos estatura o peso" intacta).
+- **Fecha de vacunas**: `widgets/optional_date_field.dart` (selector nativo, opcional, quitar fecha) reemplaza AAAA-MM-DD en aplicada/próxima dosis; se guarda igual `formatYmd`.
+- **Fuera**: `amount_mxn` en `expenses_screen`/`school_screen`/`expense_logic` (datos del API, no texto del usuario). Otras fechas escritas AAAA-MM-DD: ninguna más en `lib/`.
+- Tests `test/postel_test.dart` (26). analyze 0, test 587/587 (antes 561). APK `asistente-local/coparenting-postel-debug-2026-12-24.apk` (134,536,489 B, arm64), sin instalar. `dart format` tocó `medical_record_screen.dart` (ruido de formato).
 
 ## Lotes Instagram rápido + medio (2026-12-23, CC, sin commit)
 - **1** `models/form_hints.dart` + `widgets/disabled_reason.dart`: CTA deshabilitado con motivo bajo el botón (gasto por paso, enviar mensaje en `BiffComposer`, guardar evento, registro paso 1/2; solo falta de datos, no revela cuentas). **2** `SettingsSummary` suma reparto de gastos (custodia `expenseSplitPctA`), tema y recordatorios; Perfil: valor de tema, Cerrar sesión sin chevron, Eliminar cuenta en tarjeta aparte al fondo (B91C1C / coral oscuro AA) y botón de confirmación AA con texto reforzado. **3** 20 tooltips (IconButton/FAB) + `onLongPressHint` en burbujas; test-guardia escanea `lib/`. **4** `AppMotion.popIn/popOut` (280/150), `AppMotion.sheetStyle` en las 24 hojas, `AnimatedPresence` (banner de acuerdo fijado, tarjeta de cambio de custodia, mantenimiento, Primeros pasos), toasts con salida más rápida; reduce motion = sin animación. **5** `floatingLabelBehavior: always` en el tema global (todos los formularios).

@@ -2,8 +2,9 @@
 // tranquilo con el siguiente paso. null = el boton se puede usar.
 // Nunca revela si una cuenta existe (registro/login).
 
-double? _parseAmount(String raw) =>
-    double.tryParse(raw.trim().replaceAll(',', '.'));
+import 'number_input.dart';
+
+double? _parseAmount(String raw) => parseMoneyInput(raw).value;
 
 /// Paso del formulario de gasto (0 titulo, 1 monto, 2 hijo/a, 3 revision).
 String? expenseStepHint({

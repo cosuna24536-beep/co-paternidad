@@ -14,6 +14,7 @@ import '../widgets/option_choice.dart';
 import '../widgets/blur_validated_field.dart';
 import '../widgets/disabled_reason.dart';
 import '../models/form_hints.dart';
+import '../models/number_input.dart';
 import '../widgets/app_notice.dart';
 
 /// Lo que devuelve el formulario al guardar.
@@ -195,7 +196,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   }
 
   void _finish() {
-    final amount = double.parse(_amount.text.trim().replaceAll(',', '.'));
+    final amount = parseMoneyInput(_amount.text).value ?? 0;
     Navigator.pop(
       context,
       ExpenseFormResult(
@@ -233,8 +234,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
 
   void _addQuickAmount(int delta) {
     HapticFeedback.selectionClick();
-    final current =
-        double.tryParse(_amount.text.trim().replaceAll(',', '.')) ?? 0;
+    final current = parseMoneyInput(_amount.text).value ?? 0;
     final next = current + delta;
     final formatted = next % 1 == 0
         ? next.toInt().toString()
@@ -353,7 +353,7 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
   ];
 
   Widget _summaryCard(ThemeData theme) {
-    final amount = double.tryParse(_amount.text.trim().replaceAll(',', '.'));
+    final amount = parseMoneyInput(_amount.text).value;
     final other = 100 - _splitPctA;
     final lines = <String>[
       'Gasto: ${_title.text.trim().isEmpty ? '-' : _title.text.trim()}',
@@ -487,8 +487,9 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
             labelText: sug ? 'Precio (\$ MXN)' : 'Monto (\$ MXN)',
           ),
           validator: (v) {
-            final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
-            return (n == null || n <= 0)
+            final r = parseMoneyInput(v);
+            if (r.error != null) return r.error;
+            return r.value! <= 0
                 ? 'Escribe el monto en pesos, por ejemplo 350.50.'
                 : null;
           },
