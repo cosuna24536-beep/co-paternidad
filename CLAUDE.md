@@ -111,6 +111,10 @@ marketing/          # Landing page, videos, campañas
   Un solo APK, reemplaza al anterior, sin duplicados.
 - GitHub solo respaldo, sin push sin orden. Nunca secretos en el repo.
 
+- Migracion 030 ya aplicada y desplegada el 2026-12-26; no repetirla.
+  Si una tarea depende de ella, verificar en el servidor (ssh
+  servidor-ubuntu) que el esquema ya la incluye y seguir con lo demas.
+
 ## Puente de contexto compartido (Nala <-> Claude Code)
 - Al arrancar, leer el estado vigente en `D:\03_Proyectos\_contexto-compartido\co-paternidad.md` y las decisiones globales en `D:\03_Proyectos\_contexto-compartido\decisiones.md`. Esa es la fuente de estado compartida con Nala; no re-explorar el repo para reconstruirlo.
 - Al cerrar la corrida o tomar una decision con Cesar, actualizar ese archivo de estado: fecha, que cambio y pendientes, podando lo viejo para mantenerlo bajo 50 lineas.
