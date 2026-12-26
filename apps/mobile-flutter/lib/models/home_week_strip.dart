@@ -53,12 +53,19 @@ List<HomeWeekDay> buildHomeWeek({
 class NextHandoff {
   final DateTime day;
   final String? time; // HH:mm
-  const NextHandoff(this.day, this.time);
+  final String? place;
+  const NextHandoff(this.day, this.time, {this.place});
 }
 
 /// Hora (HH:mm) del intercambio de [day] si hay un evento de tipo entrega
 /// con hora registrada; null si no (nunca se inventa).
-String? handoffTimeOn(List<dynamic> events, DateTime day) {
+String? handoffTimeOn(
+  List<dynamic> events,
+  DateTime day, {
+  String? configTime,
+}) {
+  // La hora del regimen (handover_time) manda; el evento de entrega es respaldo.
+  if (configTime != null) return configTime;
   final times = <String>[];
   for (final raw in events.whereType<Map>()) {
     final e = Map<String, dynamic>.from(raw);
@@ -78,10 +85,19 @@ String? handoffTimeOn(List<dynamic> events, DateTime day) {
 NextHandoff? findNextHandoff(
   List<HomeWeekDay> week,
   List<dynamic> events,
-  DateTime now,
-) {
+  DateTime now, {
+  Map<String, dynamic>? arrangement,
+}) {
+  final cfgTime = handoverTimeOf(arrangement);
+  final place = handoverPlaceOf(arrangement);
   for (final d in week) {
-    if (d.isHandover) return NextHandoff(d.day, handoffTimeOn(events, d.day));
+    if (d.isHandover) {
+      return NextHandoff(
+        d.day,
+        handoffTimeOn(events, d.day, configTime: cfgTime),
+        place: place,
+      );
+    }
   }
   return null;
 }
@@ -107,6 +123,8 @@ DateTime _at(DateTime day, String hhmm) {
   );
 }
 
+String _placeTail(NextHandoff h) => h.place == null ? '' : ' · ${h.place}';
+
 const _dow = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
 /// "Intercambio hoy 18:00 · en 3 h". Sin hora registrada lo dice, no la inventa.
@@ -120,7 +138,7 @@ String handoffLabel(NextHandoff h, DateTime now) {
       : 'el ${_dow[h.day.weekday - 1]} ${h.day.day}';
   if (h.time == null) {
     final tail = diffDays <= 1 ? 'sin hora registrada' : 'en $diffDays días';
-    return 'Intercambio $when · $tail';
+    return 'Intercambio $when · $tail${_placeTail(h)}';
   }
   final at = _at(h.day, h.time!);
   final diff = at.difference(now);
@@ -134,5 +152,5 @@ String handoffLabel(NextHandoff h, DateTime now) {
   } else {
     tail = 'en ${diff.inDays} ${diff.inDays == 1 ? 'día' : 'días'}';
   }
-  return 'Intercambio $when ${h.time} · $tail';
+  return 'Intercambio $when ${h.time} · $tail${_placeTail(h)}';
 }

@@ -36,6 +36,10 @@ import {
 import { enterSystemContext, pool, runAsSystem, setDbUserContext, withTransaction } from './db.js';
 import { sendEmail } from './mailer.js';
 import {
+  deriveInviteStatus, inviteRef, inviteRefSchema, maskInviteCode,
+  normalizeHandover, pinnedBodySchema, validateHandover
+} from './familyExtras.js';
+import {
   buildPasswordResetEmail,
   generateResetToken,
   hashResetToken,
@@ -1126,7 +1130,7 @@ app.get('/families/:familyId', { preHandler: requireAuth }, async (request) => {
 
   await requireActiveMember(familyId, user.id);
 
-  const [children, members, subscription, freeExpensesUsed] = await Promise.all([
+  const [children, members, subscription, freeExpensesUsed, pinned] = await Promise.all([
     pool.query(
       `select id, display_name, birth_date, avatar_label, is_active
        from children where family_id = $1 and is_active = true order by created_at asc`,
@@ -1144,10 +1148,31 @@ app.get('/families/:familyId', { preHandler: requireAuth }, async (request) => {
       [familyId]
     ),
     pool.query('select * from subscriptions where family_id = $1', [familyId]),
-    countFamilyExpensesThisMonth(familyId)
+    countFamilyExpensesThisMonth(familyId),
+    pool.query(
+      `select cm.id, cm.content, cm.created_at, cm.sender_user_id, u.display_name as sender_name,
+              f.pinned_by_user_id, f.pinned_at, pb.display_name as pinned_by_name
+       from families f
+       join chat_messages cm on cm.id = f.pinned_message_id and cm.family_id = f.id
+       left join users u on u.id = cm.sender_user_id
+       left join users pb on pb.id = f.pinned_by_user_id
+       where f.id = $1`,
+      [familyId]
+    )
   ]);
+  const pinnedRow = pinned.rows[0];
 
   return {
+    pinnedMessage: pinnedRow ? {
+      id: String(pinnedRow.id),
+      content: String(pinnedRow.content),
+      createdAt: safeIsoString(pinnedRow.created_at),
+      senderUserId: String(pinnedRow.sender_user_id),
+      senderName: pinnedRow.sender_name ? String(pinnedRow.sender_name) : null,
+      pinnedByUserId: pinnedRow.pinned_by_user_id ? String(pinnedRow.pinned_by_user_id) : null,
+      pinnedByName: pinnedRow.pinned_by_name ? String(pinnedRow.pinned_by_name) : null,
+      pinnedAt: safeIsoString(pinnedRow.pinned_at)
+    } : null,
     children: children.rows.map(mapChild),
     members: members.rows.map(mapMember),
     subscription: {
@@ -1178,6 +1203,58 @@ app.post('/families/:familyId/invites', { preHandler: requireAuth }, async (requ
     code,
     expiresAt: expiresAt.toISOString()
   };
+});
+
+app.get('/families/:familyId/invites', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireManager(familyId, user.id);
+
+  const result = await pool.query<{
+    code: string; is_active: boolean; accepted_at: Date | null; expires_at: Date; created_at: Date;
+  }>(
+    `select code, is_active, accepted_at, expires_at, created_at
+     from family_invites where family_id = $1
+     order by created_at desc limit 50`,
+    [familyId]
+  );
+  const now = new Date();
+
+  return {
+    invites: result.rows.map((row) => ({
+      ref: inviteRef(row.code),
+      maskedCode: maskInviteCode(row.code),
+      status: deriveInviteStatus(row, now),
+      createdAt: safeIsoString(row.created_at),
+      expiresAt: safeIsoString(row.expires_at),
+      acceptedAt: row.accepted_at ? safeIsoString(row.accepted_at) : null
+    }))
+  };
+});
+
+app.delete('/families/:familyId/invites/:inviteRef', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { inviteRef: ref } = z.object({ inviteRef: inviteRefSchema }).parse(request.params);
+
+  await requireManager(familyId, user.id);
+
+  const rows = await pool.query<{ code: string; is_active: boolean; accepted_at: Date | null }>(
+    `select code, is_active, accepted_at from family_invites
+     where family_id = $1 and left(encode(sha256(convert_to(code, 'UTF8')), 'hex'), 16) = $2`,
+    [familyId, ref]
+  );
+  const row = rows.rows[0];
+  if (!row) return reply.code(404).send({ error: 'invite_not_found' });
+  if (row.accepted_at) return reply.code(409).send({ error: 'invite_already_accepted' });
+
+  // Idempotente: si ya estaba inactiva no cambia nada ni duplica auditoria.
+  if (row.is_active) {
+    await pool.query('update family_invites set is_active = false where code = $1', [row.code]);
+    await writeAudit(pool, familyId, user.id, 'invite.revoked', 'family_invites', ref);
+  }
+  return { revoked: true, ref };
 });
 
 app.post('/families/join', { preHandler: requireAuth }, async (request, reply) => {
@@ -2430,6 +2507,50 @@ app.get('/families/:familyId/chat', { preHandler: requireAuth }, async (request)
     [familyId]
   );
   return { messages: result.rows };
+});
+
+app.put('/families/:familyId/chat/pinned', { preHandler: requireAuth }, async (request, reply) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+  const { messageId } = pinnedBodySchema.parse(request.body);
+
+  await requireActiveMember(familyId, user.id);
+
+  const msg = await pool.query('select 1 from chat_messages where id = $1 and family_id = $2', [messageId, familyId]);
+  if (msg.rowCount !== 1) return reply.code(404).send({ error: 'message_not_found' });
+
+  const upd = await pool.query<{ pinned_at: Date }>(
+    `update families set pinned_message_id = $2, pinned_by_user_id = $3, pinned_at = now()
+     where id = $1 returning pinned_at`,
+    [familyId, messageId, user.id]
+  );
+  await writeAudit(pool, familyId, user.id, 'chat.pinned', 'chat_messages', messageId);
+  notifyOtherParent(familyId, user.id, {
+    title: 'Chat familiar',
+    body: 'Se actualizó el mensaje fijado.',
+    data: { type: 'chat_pinned', familyId }
+  });
+  return { pinned: true, messageId, pinnedAt: safeIsoString(upd.rows[0]?.pinned_at) };
+});
+
+app.delete('/families/:familyId/chat/pinned', { preHandler: requireAuth }, async (request) => {
+  const user = request.user!;
+  const { familyId } = familyParamsSchema.parse(request.params);
+
+  await requireActiveMember(familyId, user.id);
+
+  const prev = await pool.query<{ pinned_message_id: string | null }>(
+    'select pinned_message_id from families where id = $1', [familyId]
+  );
+  const prevId = prev.rows[0]?.pinned_message_id;
+  if (prevId) {
+    await pool.query(
+      'update families set pinned_message_id = null, pinned_by_user_id = null, pinned_at = null where id = $1',
+      [familyId]
+    );
+    await writeAudit(pool, familyId, user.id, 'chat.unpinned', 'chat_messages', prevId);
+  }
+  return { pinned: false };
 });
 
 app.get('/families/:familyId/chat/unread', { preHandler: requireAuth }, async (request) => {
@@ -5060,7 +5181,9 @@ const proposeCustodySchema = z.object({
   if (!result.success) {
     result.error.issues.forEach(issue => ctx.addIssue({ ...issue, path: ['config', ...issue.path] }));
   }
-});
+  const handoverIssues = validateHandover(val.config);
+  handoverIssues.forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['config', ...i.path] }));
+}).transform((val) => ({ ...val, config: normalizeHandover(val.config) }));
 
 const changeRequestSchema = z.object({
   new_arrangement_type: custodyArrangementTypeEnum,
@@ -5072,7 +5195,9 @@ const changeRequestSchema = z.object({
   if (!result.success) {
     result.error.issues.forEach(issue => ctx.addIssue({ ...issue, path: ['new_config', ...issue.path] }));
   }
-});
+  const handoverIssues = validateHandover(val.new_config);
+  handoverIssues.forEach(i => ctx.addIssue({ code: 'custom', message: i.message, path: ['new_config', ...i.path] }));
+}).transform((val) => ({ ...val, new_config: normalizeHandover(val.new_config) }));
 
 const changeRequestActionSchema = z.object({
   action: z.enum(['approve', 'reject'])

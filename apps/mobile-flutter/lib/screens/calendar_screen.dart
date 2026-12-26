@@ -815,7 +815,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
               },
               hasEvents: (d) => _dayEvents(d).isNotEmpty,
               isHandover: (d) => _isHandoverDay(r, d),
-              handoverTime: (d) => handoffTimeOn(_scopedEvents, d),
+              handoverTime: (d) => handoffTimeOn(
+                _scopedEvents,
+                d,
+                configTime: handoverTimeOf(_custody),
+              ),
               otherLabel: _otherShort,
               onSelect: _selectDay,
               mineColor: theme.colorScheme.primary,
@@ -1322,8 +1326,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
               title: owner == DayOwner.me
                   ? 'Recibes de $_otherShort'
                   : 'Entregas a $_otherShort',
-              subtitle:
-                  'Buen momento para revisar la mochila, medicinas y pendientes.',
+              subtitle: [
+                if (handoffTimeOn(
+                      _scopedEvents,
+                      sel,
+                      configTime: handoverTimeOf(_custody),
+                    ) !=
+                    null)
+                  'A las ${handoffTimeOn(_scopedEvents, sel, configTime: handoverTimeOf(_custody))}',
+                if (handoverPlaceOf(_custody) != null)
+                  'en ${handoverPlaceOf(_custody)}',
+                'Buen momento para revisar la mochila, medicinas y pendientes.',
+              ].join(' · '),
             ),
           if (overlapNotice != null)
             Container(

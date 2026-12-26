@@ -7,7 +7,13 @@ import '../theme/app_theme.dart';
 class SettingsSummaryCard extends StatelessWidget {
   final SettingsSummary summary;
   final VoidCallback? onInvite;
-  const SettingsSummaryCard({super.key, required this.summary, this.onInvite});
+  final void Function(InviteInfo invite)? onRevoke;
+  const SettingsSummaryCard({
+    super.key,
+    required this.summary,
+    this.onInvite,
+    this.onRevoke,
+  });
 
   Widget _line(
     BuildContext context,
@@ -111,6 +117,34 @@ class SettingsSummaryCard extends StatelessWidget {
               'Recordatorios de custodia',
               summary.remindersLabel!,
             ),
+          if (summary.invites != null)
+            for (final inv in summary.invites!.take(3))
+              Padding(
+                key: Key('settings-invite-${inv.ref}'),
+                padding: const EdgeInsets.only(top: AppSpacing.s4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Invitación ${inv.maskedCode} · ${inv.statusLabel}',
+                        style: AppTypography.sans(
+                          fontSize: AppTypography.label14,
+                          color: palette.onSurface,
+                        ),
+                      ),
+                    ),
+                    if (inv.isPending && onRevoke != null)
+                      TextButton(
+                        key: Key('settings-invite-revoke-${inv.ref}'),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: () => onRevoke!(inv),
+                        child: const Text('Revocar'),
+                      ),
+                  ],
+                ),
+              ),
           if (summary.invitePending) ...[
             AppSpacing.v8,
             Container(

@@ -2,12 +2,11 @@
 
 ## Colaboración con Antigravity (AG)
 
-Trabajas en paralelo con otro agente. Protocolo y estado compartido (léelos al iniciar sesión):
-
-@collab/PROTOCOL.md
-@collab/STATE.md
-
-Al terminar un turno: actualiza `collab/STATE.md` y añade una línea a `collab/LOG.md`.
+Trabajas en paralelo con otro agente. Protocolo en `collab/PROTOCOL.md`.
+NO leer `collab/STATE.md` ni `collab/LOG.md` completos (100+ KB, quema tokens):
+solo si la tarea lo exige, leer las ultimas 80 lineas. El estado vigente esta
+abajo en este archivo + git status/log.
+Al terminar un turno: anade una linea a `collab/LOG.md`.
 
 ## Estructura del proyecto
 
@@ -92,3 +91,28 @@ marketing/          # Landing page, videos, campañas
 | Agente | Cuándo usarlo |
 |--------|---------------|
 | `security-reviewer` | Al modificar auth, JWT, webhooks RevenueCat o queries SQL |
+
+## Estado vigente (2026-12-25)
+
+- Produccion servida: 1.2.8+62 desde 2026-12-03. La 1.2.9+63 se envio a
+  revision de Google para produccion el 2026-12-24, rollout 100%,
+  publicacion automatica si se aprueba. No reenviar sin orden.
+- Lote Postel aplicado 2026-12-24 sin commitear (parser de montos pegados en
+  gasto/escuela/mediciones, selector nativo de fecha de vacunas):
+  analyze limpio, 587/587 tests, un solo APK debug. Arbol con 11 entradas
+  incluido pubspec.yaml. Sin push/AAB/Play sin orden.
+- Colores de produccion fijos oscuro azul 1D4ED8/3B82F6, no recolorear.
+- Planes por familia: Gratis $0, Esencial $69/mes o $599/ano, Plus IA
+  $119/mes o $899/ano, prueba 7 dias, preseleccion en Esencial.
+- IA: Groq, Gemini gratis en 429, fallback local, Cloudflare ultimo recurso.
+- Marketing en espera hasta que Cesar avise; $0 en anuncios hasta 10 resenas.
+- iOS en stand by hasta que Cesar pueda pagar Apple Developer; no re-preguntar.
+- Instalar en A55 con adb install --user 0, sin clon en usuario 95.
+  Un solo APK, reemplaza al anterior, sin duplicados.
+- GitHub solo respaldo, sin push sin orden. Nunca secretos en el repo.
+
+## Puente de contexto compartido (Nala <-> Claude Code)
+- Al arrancar, leer el estado vigente en `D:\03_Proyectos\_contexto-compartido\co-paternidad.md` y las decisiones globales en `D:\03_Proyectos\_contexto-compartido\decisiones.md`. Esa es la fuente de estado compartida con Nala; no re-explorar el repo para reconstruirlo.
+- Al cerrar la corrida o tomar una decision con Cesar, actualizar ese archivo de estado: fecha, que cambio y pendientes, podando lo viejo para mantenerlo bajo 50 lineas.
+- Protocolo completo en `D:\03_Proyectos\_contexto-compartido\README.md`.
+

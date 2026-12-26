@@ -553,3 +553,42 @@ ActivityKind inferEventKind(String title) {
   }
   return ActivityKind.evento;
 }
+
+// ── Hora/lugar de intercambio (config jsonb del regimen, sin migracion) ─────
+
+final _handoverTimeRe = RegExp(r'^([01]\d|2[0-3]):[0-5]\d$');
+
+bool isValidHandoverTime(String? v) => v != null && _handoverTimeRe.hasMatch(v);
+
+Map<String, dynamic>? _cfgOf(Map<String, dynamic>? arr) {
+  final c = arr?['config'];
+  return c is Map ? Map<String, dynamic>.from(c) : null;
+}
+
+/// handover_time (HH:mm) del regimen, null si falta o no es valida (nunca se inventa).
+String? handoverTimeOf(Map<String, dynamic>? arr) {
+  final v = _cfgOf(arr)?['handover_time']?.toString().trim();
+  return isValidHandoverTime(v) ? v : null;
+}
+
+String? handoverPlaceOf(Map<String, dynamic>? arr) {
+  final v = _cfgOf(arr)?['handover_place']?.toString().trim();
+  return (v == null || v.isEmpty) ? null : v;
+}
+
+/// Copia de [cfg] con hora/lugar de intercambio; null o vacio los quita.
+Map<String, dynamic> withHandover(
+  Map<String, dynamic> cfg, {
+  String? time,
+  String? place,
+}) {
+  final out = Map<String, dynamic>.from(cfg)
+    ..remove('handover_time')
+    ..remove('handover_place');
+  if (isValidHandoverTime(time)) out['handover_time'] = time;
+  final p = place?.trim();
+  if (p != null && p.isNotEmpty) {
+    out['handover_place'] = p.length > 120 ? p.substring(0, 120) : p;
+  }
+  return out;
+}

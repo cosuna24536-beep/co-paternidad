@@ -42,6 +42,10 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   // custom
   final _descriptionController = TextEditingController();
 
+  // Hora/lugar de intercambio (config.handover_time / handover_place), opcionales.
+  String? _handoverTime;
+  final _handoverPlaceController = TextEditingController();
+
   static const _templateIcons = <String, IconData>{
     'alternating_weeks': PhosphorIconsRegular.arrowsLeftRight,
     '2_2_3': PhosphorIconsRegular.columns,
@@ -85,7 +89,26 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.isChangeRequest && widget.childId == null) _preloadHandover();
+  }
+
+  Future<void> _preloadHandover() async {
+    final raw = await familyService.fetchCustody();
+    final arr = (raw?['arrangement'] as Map<String, dynamic>?) ?? raw;
+    if (!mounted || arr == null) return;
+    setState(() {
+      _handoverTime = handoverTimeOf(arr);
+      if (_handoverPlaceController.text.isEmpty) {
+        _handoverPlaceController.text = handoverPlaceOf(arr) ?? '';
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    _handoverPlaceController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -145,7 +168,11 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
         setState(() { _submitted = true; _isSubmitting = false; });
         return;
       }
-      final config = _buildConfig();
+      final config = withHandover(
+        _buildConfig(),
+        time: _handoverTime,
+        place: _handoverPlaceController.text,
+      );
       await familyService.proposeCustody(
         arrangementType: _arrangementType,
         config: config,
@@ -313,7 +340,13 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           title: const Text('Configuración'),
           isActive: _currentStep >= 1,
           state: _currentStep > 1 ? StepState.complete : StepState.indexed,
-          content: _buildConfigForm(theme),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildConfigForm(theme),
+              if (widget.childId == null) _buildHandoverFields(theme),
+            ],
+          ),
         ),
         Step(
           title: const Text('Confirmar'),
@@ -485,6 +518,69 @@ class _CustodySetupScreenState extends State<CustodySetupScreen> {
           ),
         );
       }),
+      ],
+    );
+  }
+
+  Widget _buildHandoverFields(ThemeData theme) {
+    return Column(
+      key: const Key('custody-handover-fields'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 16),
+        Text('Intercambio (opcional)', style: theme.textTheme.labelLarge),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            OutlinedButton.icon(
+              key: const Key('custody-handover-time'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(44, 48)),
+              onPressed: () async {
+                final init = isValidHandoverTime(_handoverTime)
+                    ? TimeOfDay(
+                        hour: int.parse(_handoverTime!.substring(0, 2)),
+                        minute: int.parse(_handoverTime!.substring(3, 5)),
+                      )
+                    : const TimeOfDay(hour: 18, minute: 0);
+                final picked = await showTimePicker(
+                  context: context,
+                  initialTime: init,
+                  helpText: 'Hora del intercambio',
+                  builder: (ctx, child) => MediaQuery(
+                    data: MediaQuery.of(ctx).copyWith(alwaysUse24HourFormat: true),
+                    child: child!,
+                  ),
+                );
+                if (picked != null) {
+                  setState(() {
+                    _handoverTime =
+                        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+                  });
+                }
+              },
+              icon: const Icon(PhosphorIconsRegular.clock, size: 18),
+              label: Text(_handoverTime ?? 'Hora'),
+            ),
+            if (_handoverTime != null)
+              TextButton(
+                key: const Key('custody-handover-time-clear'),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+                onPressed: () => setState(() => _handoverTime = null),
+                child: const Text('Quitar'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          key: const Key('custody-handover-place'),
+          controller: _handoverPlaceController,
+          maxLength: 120,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Lugar (opcional)',
+            hintText: 'Ej. Escuela, casa de la abuela',
+          ),
+        ),
       ],
     );
   }

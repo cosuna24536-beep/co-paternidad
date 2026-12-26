@@ -352,6 +352,8 @@ class DemoBackend {
           'parent_a_user_id': _me,
           'parent_b_user_id': _other,
           'reference_date': _ymd(monday),
+          'handover_time': '18:00',
+          'handover_place': 'Casa de $_otherName',
         },
         'expense_split_pct_a': 50,
         'legal_basis': null,

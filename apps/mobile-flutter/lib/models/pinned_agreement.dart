@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../demo/demo_mode.dart';
 
-/// Acuerdo fijado encima del chat. Marca LOCAL (este dispositivo, por
-/// familia): el servidor no tiene campo para fijar mensajes, asi que no se
-/// sincroniza con el otro progenitor. La UI lo dice. Ver collab/STATE.md.
+/// Acuerdo fijado encima del chat. Verdad del servidor (migracion 030,
+/// [synced] = true). Si la API falla o no hay red queda una marca LOCAL de este
+/// dispositivo ([synced] = false) y la UI lo avisa.
 class PinnedAgreement {
   final String messageId;
   final String text;
@@ -13,6 +13,9 @@ class PinnedAgreement {
   final String pinnedByName;
   final DateTime pinnedAt;
 
+  /// true = confirmado por el servidor (lo ve el otro progenitor).
+  final bool synced;
+
   const PinnedAgreement({
     required this.messageId,
     required this.text,
@@ -20,7 +23,36 @@ class PinnedAgreement {
     required this.pinnedById,
     required this.pinnedByName,
     required this.pinnedAt,
+    this.synced = false,
   });
+
+  PinnedAgreement copyWith({bool? synced}) => PinnedAgreement(
+    messageId: messageId,
+    text: text,
+    messageAt: messageAt,
+    pinnedById: pinnedById,
+    pinnedByName: pinnedByName,
+    pinnedAt: pinnedAt,
+    synced: synced ?? this.synced,
+  );
+
+  /// Desde `pinnedMessage` de GET /families/:id (null si no hay o no es valido).
+  static PinnedAgreement? fromServer(dynamic raw) {
+    if (raw is! Map) return null;
+    final j = Map<String, dynamic>.from(raw);
+    final id = j['id']?.toString();
+    final at = DateTime.tryParse('${j['pinnedAt']}');
+    if (id == null || id.isEmpty || at == null) return null;
+    return PinnedAgreement(
+      messageId: id,
+      text: (j['content'] ?? '').toString(),
+      messageAt: DateTime.tryParse('${j['createdAt']}'),
+      pinnedById: j['pinnedByUserId']?.toString(),
+      pinnedByName: (j['pinnedByName'] ?? '').toString(),
+      pinnedAt: at,
+      synced: true,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'messageId': messageId,

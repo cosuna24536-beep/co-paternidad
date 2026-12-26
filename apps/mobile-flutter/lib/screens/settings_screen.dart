@@ -46,6 +46,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   List<Map<String, dynamic>> _children = [];
   List<Map<String, dynamic>> _members = [];
+  List<Map<String, dynamic>>? _invites;
   bool _isLoadingFamilyData = false;
   int? _splitPctA;
   bool? _custodyReminder;
@@ -188,6 +189,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         familyService.fetchChildren(),
         familyService.fetchMembers(),
         familyService.fetchCustody(),
+        familyService.fetchInvites(),
         notificationService.isCustodyReminderEnabled().catchError((_) => true),
       ]);
       if (mounted) {
@@ -198,7 +200,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           _children = results[0] as List<Map<String, dynamic>>;
           _members = results[1] as List<Map<String, dynamic>>;
           _splitPctA = pct is num ? pct.toInt() : null;
-          _custodyReminder = results[3] as bool;
+          _invites = results[3] as List<Map<String, dynamic>>?;
+          _custodyReminder = results[4] as bool;
           _isLoadingFamilyData = false;
         });
       }
@@ -500,6 +503,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _revokeInvite(InviteInfo invite) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Revocar invitación'),
+        content: Text(
+          'El código ${invite.maskedCode} dejará de funcionar. Puedes crear otro cuando quieras.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Revocar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final done = await familyService.revokeInvite(invite.ref);
+    if (!mounted) return;
+    showAppToast(
+      context,
+      done ? 'Invitación revocada.' : 'No se pudo revocar. Intenta de nuevo.',
+    );
+    if (done) _loadFamilyData();
+  }
+
   void _generateInvite() async {
     if (familyService.familyId == null) {
       showAppToast(
@@ -777,8 +810,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       splitPctA: _splitPctA,
                       darkTheme: themeService.isDarkMode,
                       custodyReminder: _custodyReminder,
+                      invites: _invites,
                     ),
                     onInvite: _generateInvite,
+                    onRevoke: _revokeInvite,
                   ),
                   const SizedBox(height: 16),
                 ],

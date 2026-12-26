@@ -8,7 +8,8 @@ String _dmyHm(DateTime d) =>
     '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 
 /// Banner «Acuerdo fijado» encima del chat: texto, fecha del mensaje, quien
-/// lo fijo y cuando, enlace al mensaje original. Aclara que la marca es local.
+/// lo fijo y cuando, enlace al mensaje original. Avisa que la marca es local
+/// solo si aun no se sincronizo con el servidor.
 class PinnedAgreementBanner extends StatelessWidget {
   final PinnedAgreement agreement;
   final String? myUserId;
@@ -90,11 +91,12 @@ class PinnedAgreementBanner extends StatelessWidget {
             key: const Key('pinned-meta'),
             style: small,
           ),
-          Text(
-            'Marca guardada solo en este dispositivo.',
-            key: const Key('pinned-local-note'),
-            style: small,
-          ),
+          if (!agreement.synced)
+            Text(
+              'Marca guardada solo en este dispositivo.',
+              key: const Key('pinned-local-note'),
+              style: small,
+            ),
           Row(
             children: [
               TextButton(

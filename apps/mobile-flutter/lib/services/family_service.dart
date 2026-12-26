@@ -5,6 +5,7 @@ import 'auth_service.dart';
 import 'offline_cache_service.dart';
 import '../models/custody_calendar.dart' show inferEventKind, swapExpiresAtPayload;
 import '../models/expense_logic.dart';
+import '../models/pinned_agreement.dart';
 import '../models/subscription.dart';
 import 'notification_service.dart';
 
@@ -316,6 +317,38 @@ class FamilyService {
     } catch (e) {
       debugPrint('Error generating invite: $e');
       return null;
+    }
+  }
+
+  /// Invitaciones de la familia con estado real. null si no se pudo leer
+  /// (sin permiso, sin red); nunca incluye el codigo completo.
+  Future<List<Map<String, dynamic>>?> fetchInvites() async {
+    if (_familyId == null) return null;
+    try {
+      final r = await ApiClient.request('/families/$_familyId/invites');
+      if (r is Map && r['invites'] is List) {
+        return (r['invites'] as List)
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('Error fetching invites: $e');
+    }
+    return null;
+  }
+
+  Future<bool> revokeInvite(String ref) async {
+    if (_familyId == null) return false;
+    try {
+      final r = await ApiClient.request(
+        '/families/$_familyId/invites/$ref',
+        method: 'DELETE',
+      );
+      return r is Map && r['revoked'] == true;
+    } catch (e) {
+      debugPrint('Error revoking invite: $e');
+      return false;
     }
   }
 
@@ -1106,6 +1139,51 @@ class FamilyService {
       failedFetches.add('chat');
     }
     return [];
+  }
+
+  /// Mensaje fijado del servidor. reachable=false si no hubo respuesta (se usa
+  /// la marca local); reachable=true con pinned=null si no hay mensaje fijado.
+  Future<({bool reachable, PinnedAgreement? pinned})>
+  fetchPinnedMessage() async {
+    if (_familyId == null) return (reachable: false, pinned: null);
+    try {
+      final r = await ApiClient.request('/families/$_familyId');
+      if (r is Map && r.containsKey('pinnedMessage')) {
+        return (reachable: true, pinned: PinnedAgreement.fromServer(r['pinnedMessage']));
+      }
+    } catch (e) {
+      debugPrint('Error fetching pinned message: $e');
+    }
+    return (reachable: false, pinned: null);
+  }
+
+  Future<bool> pinChatMessage(String messageId) async {
+    if (_familyId == null) return false;
+    try {
+      final r = await ApiClient.request(
+        '/families/$_familyId/chat/pinned',
+        method: 'PUT',
+        body: {'messageId': messageId},
+      );
+      return r is Map && r['pinned'] == true;
+    } catch (e) {
+      debugPrint('Error pinning message: $e');
+      return false;
+    }
+  }
+
+  Future<bool> unpinChatMessage() async {
+    if (_familyId == null) return false;
+    try {
+      final r = await ApiClient.request(
+        '/families/$_familyId/chat/pinned',
+        method: 'DELETE',
+      );
+      return r is Map && r['pinned'] == false;
+    } catch (e) {
+      debugPrint('Error unpinning message: $e');
+      return false;
+    }
   }
 
   /// Mensajes sin leer del otro padre/madre, sin marcarlos como leidos.

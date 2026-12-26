@@ -1527,7 +1527,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             final week = buildHomeWeek(resolver: resolver, now: now);
             return HomeWeekStrip(
               days: week,
-              next: findNextHandoff(week, _activeEvents, now),
+              next: findNextHandoff(
+                week,
+                _activeEvents,
+                now,
+                arrangement: _arrangement,
+              ),
               now: now,
               onOpenCalendar: openCalendar,
             );

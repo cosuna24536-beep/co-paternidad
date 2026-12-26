@@ -62,7 +62,18 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
   Future<void> _loadPinned() async {
     final fid = familyService.familyId;
     if (fid == null) return;
-    final p = await PinnedAgreementStore.load(fid);
+    final local = await PinnedAgreementStore.load(fid);
+    if (mounted && local != null) setState(() => _pinned = local);
+    final server = await familyService.fetchPinnedMessage();
+    if (!server.reachable) return; // sin red/API: se queda la marca local
+    var p = server.pinned;
+    if (p == null && local != null && !DemoMode.instance.active) {
+      // Marca local previa a la sincronizacion: se sube una vez.
+      final ok = await familyService.pinChatMessage(local.messageId);
+      p = ok ? local.copyWith(synced: true) : local;
+    }
+    if (p != null && p.synced) await PinnedAgreementStore.save(fid, p);
+    if (p == null) await PinnedAgreementStore.clear(fid);
     if (mounted) setState(() => _pinned = p);
   }
 
@@ -79,17 +90,32 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
       pinnedByName: user?.displayName ?? '',
       pinnedAt: DateTime.now(),
     );
-    await PinnedAgreementStore.save(fid, a);
+    final synced = await familyService.pinChatMessage(id);
+    final saved = a.copyWith(synced: synced);
+    await PinnedAgreementStore.save(fid, saved);
     if (!mounted) return;
-    setState(() => _pinned = a);
-    showAppToast(context, 'Acuerdo fijado en este dispositivo.');
+    setState(() => _pinned = saved);
+    showAppToast(
+      context,
+      synced
+          ? 'Acuerdo fijado para ambos.'
+          : 'Acuerdo fijado en este dispositivo (sin conexión con el servidor).',
+    );
   }
 
   Future<void> _unpin() async {
     final fid = familyService.familyId;
     if (fid == null) return;
+    final wasSynced = _pinned?.synced ?? false;
+    final ok = !wasSynced || await familyService.unpinChatMessage();
     await PinnedAgreementStore.clear(fid);
     if (mounted) setState(() => _pinned = null);
+    if (!ok && wasSynced && mounted) {
+      showAppToast(
+        context,
+        'Se quitó aquí; sin conexión, el servidor la conserva hasta reintentar.',
+      );
+    }
   }
 
   Future<void> _showMessageActions(Map<String, dynamic> msg) async {
@@ -106,7 +132,7 @@ class _P2pChatScreenState extends State<P2pChatScreen> {
           minVerticalPadding: 12,
           leading: const Icon(PhosphorIconsRegular.pushPin),
           title: Text(isPinned ? 'Quitar acuerdo fijado' : 'Fijar como acuerdo'),
-          subtitle: const Text('La marca se guarda solo en este dispositivo.'),
+          subtitle: const Text('El otro progenitor también lo verá.'),
           onTap: () => Navigator.pop(context, true),
         ),
       ),
