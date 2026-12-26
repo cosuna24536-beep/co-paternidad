@@ -150,7 +150,7 @@ class PersistentNotice extends StatelessWidget {
                   key: const Key('persistent-notice-action'),
                   onPressed: onAction,
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size(44, 44),
+                    minimumSize: const Size(48, 48),
                   ),
                   child: Text(actionLabel),
                 ),

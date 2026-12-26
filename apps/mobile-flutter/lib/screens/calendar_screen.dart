@@ -908,7 +908,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final palette = AppTheme.of(context);
     return OutlinedButton.icon(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size(44, 44),
+        minimumSize: const Size(48, 48),
         backgroundColor: palette.surfaceMuted,
         foregroundColor: palette.onSurface,
         side: BorderSide(color: palette.outline),
@@ -1026,7 +1026,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 children: [
                   TextButton(
                     style: TextButton.styleFrom(
-                      minimumSize: const Size(44, 44),
+                      minimumSize: const Size(48, 48),
                     ),
                     onPressed: () {
                       AppHaptics.selection();
@@ -1050,7 +1050,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     TextButton(
                       key: const Key('child-regime-button'),
                       style: TextButton.styleFrom(
-                        minimumSize: const Size(44, 44),
+                        minimumSize: const Size(48, 48),
                       ),
                       onPressed: () {
                         AppHaptics.selection();
@@ -1291,7 +1291,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ? null
                 : TextButton.icon(
                     style: TextButton.styleFrom(
-                      minimumSize: const Size(44, 44),
+                      minimumSize: const Size(48, 48),
                     ),
                     onPressed: _goToToday,
                     icon: const Icon(

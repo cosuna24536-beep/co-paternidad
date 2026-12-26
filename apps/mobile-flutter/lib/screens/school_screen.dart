@@ -745,7 +745,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                   horizontal: 8,
                                   vertical: 4,
                                 ),
-                                minimumSize: const Size(44, 44),
+                                minimumSize: const Size(48, 48),
                                 tapTargetSize: MaterialTapTargetSize.padded,
                               ),
                               onPressed: () => _markAcknowledged(item),
@@ -784,7 +784,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
                                     horizontal: 8,
                                     vertical: 4,
                                   ),
-                                  minimumSize: const Size(44, 44),
+                                  minimumSize: const Size(48, 48),
                                   tapTargetSize:
                                       MaterialTapTargetSize.padded,
                                 ),

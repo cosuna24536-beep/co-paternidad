@@ -3,6 +3,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../widgets/app_motion.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../models/expediente.dart';
 import '../services/family_attachment_picker.dart';
@@ -440,6 +441,7 @@ class _MedicalRecordScreenState extends State<MedicalRecordScreen>
       ),
     );
     if (confirm == true) {
+      HapticFeedback.mediumImpact();
       await familyService.deleteMedicalEntry(
         _selectedChildId!,
         section,

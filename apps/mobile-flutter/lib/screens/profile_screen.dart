@@ -195,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: FilledButton.styleFrom(
               backgroundColor: AppTheme.alertCoralTextLight,
               foregroundColor: Colors.white,
-              minimumSize: const Size(44, 44),
+              minimumSize: const Size(48, 48),
             ),
             onPressed: () => Navigator.pop(c, true),
             child: const Text('Sí, enviar solicitud de eliminación'),

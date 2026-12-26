@@ -12,6 +12,11 @@ import 'login_screen.dart';
 import 'main_screen.dart';
 import 'onboarding_screen.dart';
 
+// Tinte decorativo del degradado de splash en modo claro, sin equivalente en
+// AppTheme/AppPalettes (no forma parte del sistema de color de producción).
+const _splashTintLavender = Color(0xFFF0EEFF);
+const _splashTintPink = Color(0xFFFFEFF5);
+
 class SplashScreen extends StatefulWidget {
   final Future<User?> Function()? hydrateUserOverride;
   final Future<bool> Function()? hasSeenTourOverride;
@@ -186,8 +191,8 @@ class _SplashScreenState extends State<SplashScreen>
                     ]
                   : [
                       AppTheme.primaryLight.withValues(alpha: 0.12),
-                      Color(0xFFF0EEFF),
-                      Color(0xFFFFEFF5),
+                      _splashTintLavender,
+                      _splashTintPink,
                     ],
               stops: const [0.0, 0.56, 1.0],
             ),

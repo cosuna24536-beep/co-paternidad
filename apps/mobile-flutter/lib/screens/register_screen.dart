@@ -162,10 +162,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       await authService.registerWithEmail(name, email, password);
       analyticsService.logSignUp(method: 'email');
+      HapticFeedback.mediumImpact();
       if (mounted) {
         await _navigateAfterRegister();
       }
     } catch (e) {
+      HapticFeedback.selectionClick();
       if (mounted) {
         setState(() {
           _errorMessage = e.toString().replaceAll('Exception: ', '');
