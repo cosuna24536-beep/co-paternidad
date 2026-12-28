@@ -75,9 +75,9 @@ class _CustodyHistoryScreenState extends State<CustodyHistoryScreen> with Single
     setState(() => _isExporting = true);
 
     try {
-      final familyName = 'Familia';
+      final familyName = await familyService.fetchFamilyName() ?? 'Familia';
       final childNames = _children.isNotEmpty
-          ? _children.map((c) => c['name'] ?? 'Hijo').join(', ')
+          ? _children.map((c) => c['displayName'] ?? 'Hijo').join(', ')
           : 'Hijos';
 
       await pdfReportService.previewCustodyReport(

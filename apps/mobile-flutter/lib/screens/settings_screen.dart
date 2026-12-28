@@ -1328,7 +1328,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                       final path = await PdfReportService()
                           .downloadExpensesReportToDevice(
-                            familyName: 'Familia CoParenting MX',
+                            familyName:
+                                await familyService.fetchFamilyName() ??
+                                'Familia CoParenting MX',
                             expenses: castedExpenses,
                             balance: balance,
                             childName: childName,
@@ -1410,7 +1412,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           .toList();
 
                       await PdfReportService().generateAndShareExpensesReport(
-                        familyName: 'Familia CoParenting MX',
+                        familyName:
+                            await familyService.fetchFamilyName() ??
+                            'Familia CoParenting MX',
                         expenses: castedExpenses,
                         balance: balance,
                         childName: childName,

@@ -1130,7 +1130,8 @@ app.get('/families/:familyId', { preHandler: requireAuth }, async (request) => {
 
   await requireActiveMember(familyId, user.id);
 
-  const [children, members, subscription, freeExpensesUsed, pinned] = await Promise.all([
+  const [family, children, members, subscription, freeExpensesUsed, pinned] = await Promise.all([
+    pool.query<{ name: string }>('select name from families where id = $1', [familyId]),
     pool.query(
       `select id, display_name, birth_date, avatar_label, is_active
        from children where family_id = $1 and is_active = true order by created_at asc`,
@@ -1163,6 +1164,7 @@ app.get('/families/:familyId', { preHandler: requireAuth }, async (request) => {
   const pinnedRow = pinned.rows[0];
 
   return {
+    familyName: family.rows[0]?.name ?? null,
     pinnedMessage: pinnedRow ? {
       id: String(pinnedRow.id),
       content: String(pinnedRow.content),

@@ -977,7 +977,9 @@ ${report['legalNotice']}
                     try {
                       final path = await pdfReportService
                           .downloadExpensesReportToDevice(
-                            familyName: 'Familia CoParenting',
+                            familyName:
+                                await familyService.fetchFamilyName() ??
+                                'Familia CoParenting',
                             expenses: expensesList,
                             balance: balanceMap,
                             childName: childName,
@@ -1076,7 +1078,9 @@ ${report['legalNotice']}
                     );
                     try {
                       await pdfReportService.generateAndShareWithFormalMessage(
-                        familyName: 'Familia CoParenting',
+                        familyName:
+                            await familyService.fetchFamilyName() ??
+                            'Familia CoParenting',
                         expenses: expensesList,
                         balance: balanceMap,
                         childName: childName,
@@ -1157,7 +1161,9 @@ ${report['legalNotice']}
                     );
                     try {
                       await pdfReportService.generateAndShareExpensesReport(
-                        familyName: 'Familia CoParenting',
+                        familyName:
+                            await familyService.fetchFamilyName() ??
+                            'Familia CoParenting',
                         expenses: expensesList,
                         balance: balanceMap,
                         childName: childName,

@@ -100,6 +100,19 @@ class FamilyService {
     return null;
   }
 
+  // Nombre de la familia (para encabezados de reportes/PDF)
+  Future<String?> fetchFamilyName() async {
+    if (_familyId == null) return null;
+    try {
+      final response = await ApiClient.request('/families/$_familyId');
+      final name = response?['familyName'] as String?;
+      return (name != null && name.trim().isNotEmpty) ? name : null;
+    } catch (e) {
+      debugPrint('Error fetching family name: $e');
+      return null;
+    }
+  }
+
   // Miembros de la familia
   Future<List<Map<String, dynamic>>> fetchMembers() async {
     if (_familyId == null) return [];
