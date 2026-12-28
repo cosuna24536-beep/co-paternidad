@@ -9,6 +9,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../demo/demo_backend.dart';
 import '../demo/demo_mode.dart';
 
+/// El backend respondio 401: el token expiro o ya no es valido.
+class AuthExpiredException implements Exception {
+  final String message;
+  AuthExpiredException([this.message = 'Tu sesión expiró. Inicia sesión de nuevo.']);
+  @override
+  String toString() => message;
+}
+
 class ApiClient {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
@@ -24,6 +32,11 @@ class ApiClient {
   );
 
   static final http.Client _sharedClient = http.Client();
+
+  /// Se dispara (incrementa) cuando el backend responde 401 con un token
+  /// presente: la sesion murio y hay que forzar logout + volver a login.
+  static final ValueNotifier<int> sessionExpiredSignal = ValueNotifier<int>(0);
+  static bool _sessionExpiredHandled = false;
 
   static Future<String?> getToken() async {
     // Demo: nunca exponer ni leer el token de una sesion real.
@@ -60,6 +73,8 @@ class ApiClient {
         await _secureStorage.delete(key: _tokenKey);
       } else {
         await _secureStorage.write(key: _tokenKey, value: token);
+        // Token nuevo (login): la siguiente expiracion debe volver a avisar.
+        _sessionExpiredHandled = false;
       }
     } catch (e) {
       debugPrint('Error guardando token de autenticación: $e');
@@ -108,6 +123,14 @@ class ApiClient {
       }
       return jsonDecode(response.body);
     } else {
+      if (response.statusCode == 401 && authenticated) {
+        if (!_sessionExpiredHandled) {
+          _sessionExpiredHandled = true;
+          await setToken(null);
+          sessionExpiredSignal.value++;
+        }
+        throw AuthExpiredException();
+      }
       // Intentar extraer mensaje de error estructurado
       String errorMessage = 'Error en la petición: ${response.statusCode}';
       try {
@@ -160,6 +183,34 @@ class ApiClient {
         return MediaType('video', 'quicktime');
     }
     return null;
+  }
+
+  /// Descarga el cuerpo binario de un archivo del API (token fresco, con
+  /// timeout). Lanza [AuthExpiredException] si la sesion expiro.
+  static Future<Uint8List> downloadBytes(String path) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final token = await getToken();
+    final headers = <String, String>{
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+    http.Response response;
+    try {
+      response = await _sharedClient.get(uri, headers: headers).timeout(_requestTimeout);
+    } on TimeoutException {
+      throw Exception('La descarga tardó demasiado. Revisa tu conexión e inténtalo de nuevo.');
+    }
+    if (response.statusCode == 401) {
+      if (!_sessionExpiredHandled) {
+        _sessionExpiredHandled = true;
+        await setToken(null);
+        sessionExpiredSignal.value++;
+      }
+      throw AuthExpiredException();
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('Error descargando archivo: ${response.statusCode}');
+    }
+    return response.bodyBytes;
   }
 
   /// Resuelve rutas relativas del API (como `/avatars/...`) usando [baseUrl].

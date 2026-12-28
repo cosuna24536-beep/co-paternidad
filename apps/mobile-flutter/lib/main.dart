@@ -10,8 +10,11 @@ import 'demo/demo_overlay.dart';
 import 'demo/demo_mode.dart';
 import 'screens/splash_screen.dart';
 import 'screens/family_setup_screen.dart';
+import 'screens/login_screen.dart';
 import 'services/analytics_service.dart';
+import 'services/api_client.dart';
 import 'services/app_check_service.dart';
+import 'services/auth_service.dart';
 import 'services/in_app_messaging_service.dart';
 import 'services/notification_service.dart';
 import 'services/performance_service.dart';
@@ -19,6 +22,7 @@ import 'services/remote_config_service.dart';
 import 'services/theme_service.dart';
 import 'services/deep_link_service.dart';
 import 'theme/app_theme.dart';
+import 'widgets/app_notice.dart';
 
 /// Inicializa de forma no bloqueante y tolerante a fallos los servicios gratuitos de Firebase.
 Future<void> initFirebaseFreeServices({
@@ -114,6 +118,23 @@ void main() async {
         ),
       );
     }
+  });
+
+  // Sesion expirada (401 del backend): forzar logout y volver a login.
+  ApiClient.sessionExpiredSignal.addListener(() async {
+    if (DemoMode.instance.active) return;
+    await authService.signOut();
+    final navState = rootNavigatorKey.currentState;
+    if (navState == null || !navState.mounted) return;
+    navState.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
+    if (!navState.mounted) return;
+    showAppToastVia(
+      ScaffoldMessenger.of(navState.context),
+      'Tu sesión expiró. Inicia sesión de nuevo.',
+    );
   });
 
   // Evitar que Flutter dibuje la franja o pantalla roja de error ante micro-glitches de layout en transiciones

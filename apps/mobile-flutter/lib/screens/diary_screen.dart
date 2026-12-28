@@ -8,7 +8,6 @@ import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -691,29 +690,33 @@ class _DiaryPostCardContentState extends State<_DiaryPostCardContent> {
     final familyId = familyService.familyId;
     final shareText = 'Recuerdo en CoParenting MX:\n"$text"\nPor: $authorName';
 
-    if (mediaFileId != null && familyId != null && _token != null) {
+    if (mediaFileId != null && familyId != null) {
       try {
-        final url =
-            '${ApiClient.baseUrl}/families/$familyId/files/$mediaFileId/download';
-        final response = await http.get(
-          Uri.parse(url),
-          headers: {'Authorization': 'Bearer $_token'},
+        final bytes = await ApiClient.downloadBytes(
+          '/families/$familyId/files/$mediaFileId/download',
         );
-        if (response.statusCode == 200) {
-          final tempDir = await getTemporaryDirectory();
-          final ext =
-              contentType?.contains('jpeg') == true ||
-                  contentType?.contains('jpg') == true
-              ? 'jpg'
-              : (contentType?.contains('png') == true ? 'png' : 'bin');
-          final filePath = '${tempDir.path}/recuerdo_$mediaFileId.$ext';
-          final file = File(filePath);
-          await file.writeAsBytes(response.bodyBytes);
-          // ignore: deprecated_member_use
-          await Share.shareXFiles([XFile(filePath)], text: shareText);
-          return;
+        final tempDir = await getTemporaryDirectory();
+        final ext =
+            contentType?.contains('jpeg') == true ||
+                contentType?.contains('jpg') == true
+            ? 'jpg'
+            : (contentType?.contains('png') == true ? 'png' : 'bin');
+        final filePath = '${tempDir.path}/recuerdo_$mediaFileId.$ext';
+        final file = File(filePath);
+        await file.writeAsBytes(bytes);
+        // ignore: deprecated_member_use
+        await Share.shareXFiles([XFile(filePath)], text: shareText);
+        return;
+      } catch (e) {
+        if (mounted) {
+          showAppToast(
+            context,
+            e is AuthExpiredException
+                ? e.toString()
+                : 'No se pudo adjuntar la foto o video, se comparte solo el texto.',
+          );
         }
-      } catch (_) {}
+      }
     }
     // ignore: deprecated_member_use
     await Share.share(shareText, subject: 'Recuerdo familiar CoParenting');
