@@ -2514,7 +2514,7 @@ app.put('/families/:familyId/chat/pinned', { preHandler: requireAuth }, async (r
   const { familyId } = familyParamsSchema.parse(request.params);
   const { messageId } = pinnedBodySchema.parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireManager(familyId, user.id);
 
   const msg = await pool.query('select 1 from chat_messages where id = $1 and family_id = $2', [messageId, familyId]);
   if (msg.rowCount !== 1) return reply.code(404).send({ error: 'message_not_found' });
@@ -2537,7 +2537,7 @@ app.delete('/families/:familyId/chat/pinned', { preHandler: requireAuth }, async
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
 
-  await requireActiveMember(familyId, user.id);
+  await requireManager(familyId, user.id);
 
   const prev = await pool.query<{ pinned_message_id: string | null }>(
     'select pinned_message_id from families where id = $1', [familyId]
@@ -3180,8 +3180,9 @@ app.post('/webhooks/revenuecat', { preHandler: systemContext }, async (request, 
   await pool.query(
     `insert into subscriptions
       (family_id, payer_user_id, plan_id, status, store, current_period_ends_at, entitlements,
-       revenuecat_event_type, revenuecat_product_id, updated_at)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, now())
+       revenuecat_event_type, revenuecat_product_id, revenuecat_event_id,
+       revenuecat_event_timestamp_ms, updated_at)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, now())
      on conflict (family_id) do update set
        payer_user_id = coalesce(excluded.payer_user_id, subscriptions.payer_user_id),
        plan_id = excluded.plan_id,
@@ -3191,7 +3192,12 @@ app.post('/webhooks/revenuecat', { preHandler: systemContext }, async (request, 
        entitlements = excluded.entitlements,
        revenuecat_event_type = excluded.revenuecat_event_type,
        revenuecat_product_id = excluded.revenuecat_product_id,
-       updated_at = now()`,
+       revenuecat_event_id = excluded.revenuecat_event_id,
+       revenuecat_event_timestamp_ms = excluded.revenuecat_event_timestamp_ms,
+       updated_at = now()
+     where subscriptions.revenuecat_event_timestamp_ms is null
+        or excluded.revenuecat_event_timestamp_ms is null
+        or excluded.revenuecat_event_timestamp_ms >= subscriptions.revenuecat_event_timestamp_ms`,
     [
       validatedFamilyId,
       payerUserId,
@@ -3201,7 +3207,9 @@ app.post('/webhooks/revenuecat', { preHandler: systemContext }, async (request, 
       event.expiration_at_ms ? new Date(event.expiration_at_ms) : null,
       normalizeEntitlements(event.entitlement_ids),
       event.type,
-      event.product_id ?? null
+      event.product_id ?? null,
+      event.id ?? null,
+      event.event_timestamp_ms ?? null
     ]
   );
 
@@ -3282,7 +3290,7 @@ app.post('/families/:familyId/broadcast', { preHandler: requireAuth }, async (re
   const { familyId } = familyParamsSchema.parse(request.params);
   const { title, body } = broadcastSchema.parse(request.body);
 
-  await requireActiveMember(familyId, user.id);
+  await requireManager(familyId, user.id);
 
   // Fire-and-forget — topic send must not fail the request
   sendFcmTopicNotification(familyId, { title, body }).catch((err) => {
@@ -3974,10 +3982,13 @@ app.post('/families/:familyId/tasks', { preHandler: requireAuth }, async (reques
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
   const input = taskCreateSchema.parse(request.body);
-  await requireActiveMember(familyId, user.id);
+  await requireManager(familyId, user.id);
 
   if (input.childId) {
     await requireActiveChild(familyId, input.childId);
+  }
+  if (input.assignedToUserId) {
+    await requireActiveMember(familyId, input.assignedToUserId);
   }
 
   const result = await pool.query<{ id: string }>(
@@ -4014,7 +4025,7 @@ app.patch('/families/:familyId/tasks/:taskId', { preHandler: requireAuth }, asyn
   const { familyId } = familyParamsSchema.parse(request.params);
   const { taskId } = z.object({ taskId: uuidSchema }).parse(request.params);
   const input = taskUpdateSchema.parse(request.body);
-  await requireActiveMember(familyId, user.id);
+  await requireManager(familyId, user.id);
 
   const current = await pool.query(
     `select id, status from family_tasks where id = $1 and family_id = $2`,
@@ -4022,6 +4033,9 @@ app.patch('/families/:familyId/tasks/:taskId', { preHandler: requireAuth }, asyn
   );
   if (current.rows.length === 0) {
     return reply.code(404).send({ error: 'task_not_found', message: 'Tarea no encontrada' });
+  }
+  if (input.assignedToUserId) {
+    await requireActiveMember(familyId, input.assignedToUserId);
   }
 
   const updates: string[] = [];
@@ -4093,7 +4107,7 @@ app.delete('/families/:familyId/tasks/:taskId', { preHandler: requireAuth }, asy
   const user = request.user!;
   const { familyId } = familyParamsSchema.parse(request.params);
   const { taskId } = z.object({ taskId: uuidSchema }).parse(request.params);
-  await requireActiveMember(familyId, user.id);
+  await requireManager(familyId, user.id);
 
   const del = await pool.query(
     `delete from family_tasks where id = $1 and family_id = $2 returning id`,
@@ -5093,8 +5107,10 @@ const toneCheckSchema = z.object({
 });
 const revenueCatWebhookSchema = z.object({
   event: z.object({
+    id: z.string().optional(),
     app_user_id: z.string().optional(),
     entitlement_ids: z.array(z.string()).nullable().optional(),
+    event_timestamp_ms: z.number().nullable().optional(),
     expiration_at_ms: z.number().nullable().optional(),
     period_type: z.string().optional(),
     product_id: z.string().optional(),

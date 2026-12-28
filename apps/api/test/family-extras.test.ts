@@ -84,7 +84,7 @@ describe('mensaje fijado', () => {
   it('API valida pertenencia a la familia y auditoria sin texto', () => {
     const put = server.slice(server.indexOf("app.put('/families/:familyId/chat/pinned'"), server.indexOf("app.get('/families/:familyId/chat/unread'"));
     expect(put).toMatch(/id = \$1 and family_id = \$2/);
-    expect(put).toMatch(/requireActiveMember/);
+    expect(put).toMatch(/requireManager/);
     expect(put).toMatch(/'chat\.pinned', 'chat_messages', messageId\)/);
     expect(put).not.toMatch(/content/);
   });
